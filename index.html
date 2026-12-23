@@ -40,7 +40,10 @@
   button { padding: 14px 36px; border: 0; background: var(--amber); color: var(--ink); font: inherit; font-size: 18px; font-weight: 700; cursor: pointer; }
   select { display: block; max-width: 100%; margin-top: 4px; padding: 8px; font: inherit; }
   button:hover { background: var(--ivory); }
-  button:focus-visible, select:focus-visible { outline: 3px solid var(--ivory); outline-offset: 3px; }
+  #heroes { display: flex; gap: 12px; }
+  #heroes a { padding: 10px 24px; border: 2px solid var(--amber); color: var(--ivory); text-decoration: none; font-weight: 700; }
+  #heroes a[aria-current] { background: var(--amber); color: var(--ink); }
+  button:focus-visible, select:focus-visible, #heroes a:focus-visible { outline: 3px solid var(--ivory); outline-offset: 3px; }
 </style>
 </head>
 <body>
@@ -51,11 +54,11 @@
 <div class="hud" id="arms">
   <div class="row"><span>Missões</span><span id="missions-done">0</span></div>
   <div class="row"><span>Drones destruídos</span><span id="drones">0</span></div>
-  <div class="row"><span>Mísseis</span><span id="missiles">Prontos</span></div>
-  <div class="bar"><div id="reload"></div></div>
-  <div class="row"><span>1: raio do peito</span><span id="chest">Pronto</span></div>
+  <div class="row" data-estrondo=""><span>Mísseis</span><span id="missiles">Prontos</span></div>
+  <div class="bar" data-estrondo=""><div id="reload"></div></div>
+  <div class="row"><span data-estrondo="R: raio">1: raio do peito</span><span id="chest">Pronto</span></div>
   <div class="bar"><div id="chest-charge"></div></div>
-  <div class="row"><span>2: lasers das mãos</span><span id="hands">Pronto</span></div>
+  <div class="row"><span data-estrondo="2: supremo">2: lasers das mãos</span><span id="hands">Pronto</span></div>
   <div class="bar"><div id="hands-charge"></div></div>
 </div>
 <canvas class="hud" id="minimap" role="img" aria-label="Minimapa com as missões"></canvas>
@@ -71,7 +74,8 @@
 <div class="hud" id="fps"></div>
 <div class="hud" id="reticle"></div>
 <main id="menu">
-  <h1>Carcará</h1>
+  <h1 data-estrondo="Estrondo">Carcará</h1>
+  <nav id="heroes" aria-label="Escolha o herói"><a id="pick-suit" href="?">Carcará</a><a id="pick-storm" href="?heroi=estrondo">Estrondo</a></nav>
   <p>Sobrevoe Porto Áureo. Os feixes de luz marcam missões opcionais.</p>
   <dl>
     <dt>W A S D</dt><dt>Analógico esquerdo</dt><dd>Mover</dd>
@@ -79,14 +83,14 @@
     <dt>Espaço</dt><dt>X</dt><dd>Pular; segure para decolar e subir</dd>
     <dt>C</dt><dt>L1</dt><dd>Descer</dd>
     <dt>Shift</dt><dt>L2</dt><dd>Correr ou voar em alta velocidade</dd>
-    <dt>Clique</dt><dt>R2</dt><dd>Disparar</dd>
-    <dt>R ou botão direito</dt><dt>R1</dt><dd>Lançar mísseis</dd>
-    <dt>1</dt><dt>Seta para a esquerda</dt><dd>Raio azul do peito</dd>
-    <dt>2</dt><dt>Seta para a direita</dt><dd>Lasers vermelhos das mãos</dd>
+    <dt>Clique</dt><dt>R2</dt><dd data-estrondo="Golpear com o Racha-Céu">Disparar</dd>
+    <dt>R ou botão direito</dt><dt>R1</dt><dd data-estrondo="Lançar raio">Lançar mísseis</dd>
+    <dt data-estrondo="">1</dt><dt data-estrondo="">Seta para a esquerda</dt><dd data-estrondo="">Raio azul do peito</dd>
+    <dt>2</dt><dt>Seta para a direita</dt><dd data-estrondo="Supremo: Racha-Céu e Trovoada juntos">Lasers vermelhos das mãos</dd>
     <dt>Q</dt><dt>Círculo</dt><dd>Esquivar</dd>
     <dt>F</dt><dt>Quadrado</dt><dd>Mergulho com impacto</dd>
     <dt>E</dt><dt>Triângulo</dt><dd>Ligar ou desligar o voo</dd>
-    <dt>V</dt><dt>R3</dt><dd>Retirar ou vestir a armadura</dd>
+    <dt data-estrondo="">V</dt><dt data-estrondo="">R3</dt><dd data-estrondo="">Retirar ou vestir a armadura</dd>
     <dt>T</dt><dt>Seta para cima</dt><dd>Começar ou sair de uma missão</dd>
     <dt>M</dt><dt>Seta para baixo</dt><dd>Mostrar ou esconder o marcador de missões</dd>
     <dt>Esc</dt><dt>Options</dt><dd>Pausar</dd>

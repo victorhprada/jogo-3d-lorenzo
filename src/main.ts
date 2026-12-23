@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import type { BeamKind, Input } from './contracts.ts';
 import { createCombat } from './combat/combat.ts';
 import { createCity } from './city/city.ts';
-import { BEAM_RELOAD } from './hero/beam.ts';
 import { createHero } from './hero/hero.ts';
+import { createStorm } from './hero/storm.ts';
 import { createMinimap } from './minimap.ts';
 import { createMissions, KINDS } from './missions/missions.ts';
 import { loadProgress, saveProgress } from './progress.ts';
@@ -22,7 +22,14 @@ document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(62, 1, 0.1, 4000);
 const world = createCity(scene);
-const hero = createHero(scene);
+// Changing hero reloads the page: missions and combat are built around one hero.
+const storm = new URLSearchParams(location.search).get('heroi') === 'estrondo';
+const hero = (storm ? createStorm : createHero)(scene);
+if (storm) for (const el of document.querySelectorAll<HTMLElement>('[data-estrondo]')) {
+  if (el.dataset.estrondo) el.textContent = el.dataset.estrondo;
+  else el.hidden = true;
+}
+$(storm ? 'pick-storm' : 'pick-suit').setAttribute('aria-current', 'true');
 hero.position.copy(world.spawn);
 const combat = createCombat(scene, hero, world);
 const missions = createMissions(scene, hero, world, combat);
@@ -237,7 +244,7 @@ function updateHud(rawDt: number) {
   $('drones').textContent = String(combat.destroyed);
   for (const kind of ['chest', 'hands'] as BeamKind[]) {
     const charge = hero.beams.charge[kind];
-    $(kind).textContent = hero.beams.active === kind ? 'Disparando' : charge < 1 ? `${Math.ceil((1 - charge) * BEAM_RELOAD)} s` : 'Pronto';
+    $(kind).textContent = hero.beams.active === kind ? 'Disparando' : charge < 1 ? `${Math.ceil((1 - charge) * hero.beams.reload[kind])} s` : 'Pronto';
     $(`${kind}-charge`).style.transform = `scaleX(${charge})`;
   }
 }
@@ -311,7 +318,7 @@ renderer.setAnimationLoop((now: number) => {
   aim.set(-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
   if (playing) {
     hero.update(dt, input, aim, combat.world);
-    combat.update(dt, input.missiles && hero.suited, aim);
+    combat.update(dt, input.missiles && hero.suited && !storm, aim);
     missions.update(dt, act);
     frighten();
     rumble(now);

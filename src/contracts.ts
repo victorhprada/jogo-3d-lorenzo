@@ -92,7 +92,9 @@ export interface Hero {
   fired: boolean;
   object: Object3D;
   /** charge: 1 = ready; drains to 0 while the beam burns, then refills. */
-  beams: { readonly active: BeamKind | null; readonly charge: Readonly<Record<BeamKind, number>> };
+  beams: { readonly active: BeamKind | null; readonly charge: Readonly<Record<BeamKind, number>>;
+    /** Seconds from empty to ready. */
+    readonly reload: Readonly<Record<BeamKind, number>> };
   /** Missile launch points on the right and left shoulder. */
   pods: Object3D[];
   /** False while the pilot goes without armour. */
