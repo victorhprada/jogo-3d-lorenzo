@@ -1,4 +1,5 @@
-"""Peças para montar naves: placas chanfradas, blocos e tornos. Usado por couracado.py, ferrao.py e drone.py.
+"""Peças para montar naves: placas chanfradas, blocos e tornos. Usado por couracado.py, ferrao.py e drone.py,
+e por boneco.py, que monta os vilões.
 
 Tudo aqui usa os eixos do jogo: x para o lado, y para cima e o nariz em +z. Só na hora de criar a malha
 os pontos passam para os eixos do Blender. Este arquivo não faz nada sozinho: rode o script de uma nave.
@@ -197,8 +198,8 @@ class Nave:
                 soma[i].append((n, aberto / raios))
         return lambda i, n: (lambda s: sum(s) / len(s))([a for m, a in soma[i] if m.dot(n) > 0.6])
 
-    def exportar(self, arquivo, sombra=0.75):
-        """Refaz a coleção desta nave na cena, com os objetos "casco" e "luz", e grava o GLB."""
+    def _colecao(self):
+        """Refaz a coleção desta nave na cena. Devolve a função que cria um objeto nela a partir de pontos nos eixos do jogo."""
         antiga = bpy.data.collections.get(self.nome)
         if antiga:
             for o in list(antiga.objects):
@@ -213,27 +214,33 @@ class Nave:
             bpy.ops.object.mode_set(mode="OBJECT")
         bpy.ops.object.select_all(action="DESELECT")
 
-        def objeto(nome, pontos, faces):
+        def objeto(nome, pontos, faces, junta=(0, 0, 0)):
+            """junta: a origem do objeto, em volta da qual ele gira."""
+            x, y, z = junta
             malha = bpy.data.meshes.new(f"{self.nome}-{nome}")
-            malha.from_pydata([(p.x, -p.z, p.y) for p in pontos], [], faces)
+            malha.from_pydata([(p.x - x, z - p.z, p.y - y) for p in pontos], [], faces)
             o = bpy.data.objects.new(f"{self.nome}-{nome}", malha)
+            o.location = (x, -z, y)
             colecao.objects.link(o)
             o.select_set(True)
             bpy.context.view_layer.objects.active = o
             return o, malha
 
-        casco, malha = objeto("casco", self.pontos, self.faces)
-        normais = [Vector((f.normal.x, f.normal.z, -f.normal.y)) for f in malha.polygons]
-        ceu = self._sombra(normais)
+        return objeto
+
+    def _pintar(self, casco, malha, quais, normais, pontos, ceu, sombra):
+        """Cores, sombra dos vãos e normais de uma malha com as faces `quais`; pontos: o índice de cada ponto dela na nave inteira."""
         cor = malha.color_attributes.new("Cor", "BYTE_COLOR", "CORNER")
-        nomes = [n for n in self.cores if n in self.tintas]
+        usadas = {self.tintas[k] for k in quais}
+        nomes = [n for n in self.cores if n in usadas]
         for nome in nomes:
             malha.materials.append(self._material(nome))
-        for f, nome, quina, n in zip(malha.polygons, self.tintas, self.quinas, normais):
+        for f, k in zip(malha.polygons, quais):
+            nome, n = self.tintas[k], normais[k]
             f.material_index = nomes.index(nome)
-            tom = linear(self.cores[nome][0]) * (self.desgaste if quina else 1)
+            tom = linear(self.cores[nome][0]) * (self.desgaste if self.quinas[k] else 1)
             for canto, i in zip(f.loop_indices, f.vertices):
-                c = tom * (1 - sombra * (1 - ceu(i, n)))
+                c = tom * (1 - sombra * (1 - ceu(pontos[i], n)))
                 cor.data[canto].color = (*(min(1, v) for v in c), 1)
         malha.shade_smooth()
         malha.set_sharp_from_angle(angle=DOBRA)
@@ -242,15 +249,24 @@ class Nave:
         peso.keep_sharp = True
         peso.weight = 100
 
+    def _gravar(self, arquivo, triangulos):
+        arquivo = Path(arquivo)
+        bpy.ops.export_scene.gltf(filepath=str(arquivo), export_format="GLB", use_selection=True, export_apply=True, export_yup=True,
+                                  export_texcoords=False, export_vertex_color="MATERIAL")
+        print(f"{self.nome}: {arquivo} ({triangulos} triângulos, {arquivo.stat().st_size // 1024} kB)")
+
+    def exportar(self, arquivo, sombra=0.75):
+        """Refaz a coleção desta nave na cena, com os objetos "casco" e "luz", e grava o GLB."""
+        objeto = self._colecao()
+        casco, malha = objeto("casco", self.pontos, self.faces)
+        normais = [Vector((f.normal.x, f.normal.z, -f.normal.y)) for f in malha.polygons]
+        self._pintar(casco, malha, range(len(self.faces)), normais, range(len(self.pontos)), self._sombra(normais), sombra)
         triangulos = [sum(len(f) - 2 for f in self.faces)]
         for i, (pontos, faces) in enumerate(self.luzes):
             objeto(f"luz-{i}", pontos, faces)[1].materials.append(self._material("luz", (0xFF66C4, 0.5, 0, 4)))
         if self.luzes:
             triangulos.append(sum(len(f) - 2 for _, faces in self.luzes for f in faces))
-        arquivo = Path(arquivo)
-        bpy.ops.export_scene.gltf(filepath=str(arquivo), export_format="GLB", use_selection=True, export_apply=True, export_yup=True,
-                                  export_texcoords=False, export_vertex_color="MATERIAL")
-        print(f"{self.nome}: {arquivo} ({' + '.join(map(str, triangulos))} triângulos, {arquivo.stat().st_size // 1024} kB)")
+        self._gravar(arquivo, " + ".join(map(str, triangulos)))
 
     def _material(self, nome, valores=None):
         chave = f"{self.nome}-{nome}"

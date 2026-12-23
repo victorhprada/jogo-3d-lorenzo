@@ -7,12 +7,12 @@ const use = (storage: unknown) => Object.defineProperty(globalThis, 'localStorag
 test('progress survives a reload, and damaged or blocked storage never stops the game', () => {
   let text: string | null = null;
   use({ getItem: () => text, setItem: (_: string, value: string) => { text = value; } });
-  assert.deepEqual(loadProgress(), { missions: 0, drones: 0 });
-  saveProgress({ missions: 3, drones: 12 });
-  assert.deepEqual(loadProgress(), { missions: 3, drones: 12 });
-  for (text of ['{', 'null', '[]', '{"missions":"9","drones":-1}', '{"missions":1.5}']) assert.deepEqual(loadProgress(), { missions: 0, drones: 0 });
+  assert.deepEqual(loadProgress(), { missions: 0, drones: 0, villains: [] });
+  saveProgress({ missions: 3, drones: 12, villains: ['ferrugem'] });
+  assert.deepEqual(loadProgress(), { missions: 3, drones: 12, villains: ['ferrugem'] });
+  for (text of ['{', 'null', '[]', '{"missions":"9","drones":-1}', '{"missions":1.5,"villains":3}']) assert.deepEqual(loadProgress(), { missions: 0, drones: 0, villains: [] });
   const blocked = () => { throw new Error('blocked'); };
   use({ getItem: blocked, setItem: blocked });
-  assert.deepEqual(loadProgress(), { missions: 0, drones: 0 });
-  saveProgress({ missions: 1, drones: 1 });
+  assert.deepEqual(loadProgress(), { missions: 0, drones: 0, villains: [] });
+  saveProgress({ missions: 1, drones: 1, villains: [] });
 });

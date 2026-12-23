@@ -1,5 +1,5 @@
 const KEY = 'carcara-progresso';
-export interface Progress { missions: number; drones: number }
+export interface Progress { missions: number; drones: number; /** Names of the villains beaten. */ villains: string[] }
 
 const count = (n: unknown) => (Number.isSafeInteger(n) && (n as number) >= 0 ? (n as number) : 0);
 
@@ -7,8 +7,8 @@ const count = (n: unknown) => (Number.isSafeInteger(n) && (n as number) >= 0 ? (
 export function loadProgress(): Progress {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}');
-    return { missions: count(saved?.missions), drones: count(saved?.drones) };
-  } catch { return { missions: 0, drones: 0 }; }
+    return { missions: count(saved?.missions), drones: count(saved?.drones), villains: Array.isArray(saved?.villains) ? saved.villains.filter((v: unknown) => typeof v === 'string') : [] };
+  } catch { return { missions: 0, drones: 0, villains: [] }; }
 }
 
 export function saveProgress(progress: Progress) {

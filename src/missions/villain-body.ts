@@ -1,0 +1,184 @@
+// Bodies of the villains made in Blender (scripts in blender/, files in public/modelos): one mesh per joint, turned by code.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { join } from '../combat/ships.ts';
+
+export const VILLAINS = ['ferrugem', 'vespeira', 'miragem', 'eclipse'] as const;
+export type Villain = (typeof VILLAINS)[number];
+/** What the body is doing. */
+export type Act = 'idle' | 'walk' | 'fly' | 'aim' | 'strike' | 'dash' | 'leap' | 'stun' | 'down';
+
+/** Which part each part hangs from; limbs keep their side, -e (left, +X) or -d. */
+const PARENT: Record<string, string> = {
+  tronco: 'quadril', cauda: 'quadril', coxa: 'quadril', cabeca: 'tronco', halo: 'tronco', capa: 'tronco',
+  asa: 'tronco', asinha: 'tronco', braco: 'tronco', antebraco: 'braco', canela: 'coxa',
+};
+export function parentOf(part: string) {
+  const [name, side] = part.split('-'), parent = PARENT[name];
+  return parent && side && PARENT[parent] && parent !== 'tronco' ? `${parent}-${side}` : parent;
+}
+
+export interface Part { name: string; at: THREE.Vector3; geometry: THREE.BufferGeometry }
+/** The parts of a model, each with its joint at the origin of the geometry and `at` in the body. */
+export function bodyParts(model: THREE.Object3D): Part[] {
+  model.updateWorldMatrix(true, true);
+  return model.children.map((o) => {
+    const at = o.getWorldPosition(new THREE.Vector3());
+    return { name: o.name.slice(o.name.indexOf('-') + 1), at, geometry: join([o], true).translate(-at.x, -at.y, -at.z) };
+  });
+}
+
+const files = new Map<Villain, Promise<Part[]>>();
+const load = (name: Villain) => {
+  if (!files.has(name)) files.set(name, new GLTFLoader().loadAsync(`/modelos/${name}.glb`).then(({ scene }) => bodyParts(scene)));
+  return files.get(name)!;
+};
+
+/** Angles of a joint. Limbs hang down: x negative swings them forward, and `out` lifts them sideways. */
+type Turn = [x: number, y: number, out: number];
+
+export function createBody(name: Villain, size: number, material: THREE.Material, shadow = true) {
+  const object = new THREE.Group(), joints = new Map<string, THREE.Object3D>(), rest = new Map<string, THREE.Vector3>();
+  object.name = name;
+  object.rotation.order = 'YXZ';
+  object.scale.setScalar(size);
+  object.visible = false;
+  // Shown until the model arrives, and kept if it never does.
+  const simple = new THREE.Mesh(new THREE.CapsuleGeometry(0.4, 1.1, 4, 10).translate(0, 1, 0), new THREE.MeshStandardMaterial({ color: 0x3a3442, roughness: 0.5, metalness: 0.4 }));
+  object.add(simple);
+
+  function dress(parts: Part[]) {
+    for (const { name: part, geometry } of parts) {
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.castShadow = shadow;
+      joints.set(part, mesh);
+    }
+    for (const { name: part, at } of parts) {
+      const parent = parentOf(part), from = parts.find((p) => p.name === parent);
+      const place = from ? at.clone().sub(from.at) : at.clone();
+      joints.get(part)!.position.copy(place);
+      rest.set(part, place);
+      (from ? joints.get(parent!)! : object).add(joints.get(part)!);
+    }
+    object.remove(simple);
+    simple.geometry.dispose();
+  }
+  if (typeof document !== 'undefined') load(name).then(dress).catch((error) => console.error(`Modelo ${name}:`, error));
+
+  const goals = new Map<string, Turn>();
+  const set = (part: string, x: number, y = 0, out = 0) => { goals.set(part, [x, y, out]); };
+  const both = (part: string, x: number, y = 0, out = 0) => { set(`${part}-e`, x, y, out); set(`${part}-d`, x, y, out); };
+  let time = Math.random() * 9, stride = 0, sink = 0;
+
+  return {
+    object, dress,
+    /** t: 0..1 through the act, where it has an end. speed: metres per second over the ground. */
+    pose(act: Act, dt: number, t = 0, speed = 0) {
+      time += dt;
+      stride += (speed / size) * dt * 2.2;
+      const breath = Math.sin(time * 1.9), sway = Math.sin(time * 1.1);
+      const heavy = name === 'ferrugem', floats = !heavy;
+      // Standing, the starting point of every act.
+      set('quadril', 0);
+      set('tronco', (heavy ? 0.16 : 0) + breath * 0.02, sway * 0.04);
+      set('cabeca', breath * 0.03, sway * 0.12);
+      both('braco', -0.1 + breath * 0.03, 0, 0.12);
+      both('antebraco', -0.3);
+      both('coxa', 0, 0, heavy ? 0.06 : 0.03);
+      both('canela', 0);
+      set('capa', 0.05 + breath * 0.03);
+      set('cauda', sway * 0.12, Math.sin(time * 1.4) * 0.12);
+      let drop = 0, rate = 9;
+      if (floats && act !== 'down') { // legs trail in the air
+        both('coxa', 0.18 + breath * 0.04, 0, 0.05);
+        both('canela', 0.5);
+        set('coxa-d', -0.25 + breath * 0.04, 0, 0.05);
+        set('canela-d', 0.85);
+        set('capa', 0.3 + Math.sin(time * 5) * 0.07);
+        drop = Math.sin(time * 1.7) * 0.06;
+      }
+      if (act === 'idle') { // a taunt now and then: fists together, or arms crossed low
+        const taunt = Math.sin(time * 0.7) > 0.35;
+        if (heavy && taunt) { both('braco', -0.75, 0, -0.12); both('antebraco', -1.25 + Math.max(0, Math.sin(time * 9)) * 0.35); }
+        else if (taunt) { set('braco-d', -1.25 + breath * 0.1, 0, 0.25); set('antebraco-d', -0.5 + Math.sin(time * 5) * 0.25); }
+        if (name === 'eclipse' && !taunt) { both('braco', -0.45, 0, 0.05); both('antebraco', -1.7); }
+      } else if (act === 'walk') {
+        const s = Math.sin(stride);
+        for (const [side, k] of [['e', s], ['d', -s]] as const) {
+          set(`coxa-${side}`, -k * 0.55, 0, 0.06);
+          set(`canela-${side}`, Math.max(0, k) * 0.2 + Math.max(0, -Math.cos(stride) * (side === 'e' ? -1 : 1)) * 0.6);
+          set(`braco-${side}`, k * 0.45, 0, 0.2);
+          set(`antebraco-${side}`, -0.45);
+        }
+        set('tronco', 0.26, s * 0.14);
+        drop = Math.abs(Math.cos(stride)) * 0.05;
+        rate = 16;
+      } else if (act === 'fly') {
+        const lean = Math.min(speed / 40, 0.6);
+        set('quadril', lean);
+        set('cabeca', -lean * 0.8, sway * 0.1);
+        both('braco', 0.25, 0, 0.3);
+      } else if (act === 'aim') {
+        rate = 12;
+        if (heavy) { both('braco', -2.75, 0, 0.15); both('antebraco', -0.35); set('tronco', -0.22); }
+        else if (name === 'vespeira') { set('quadril', -0.35); both('braco', 0.7, 0, 0.6); both('antebraco', -1.6); set('cauda', -0.7); }
+        else if (name === 'miragem') { both('braco', -1.35, 0, 0.75); both('antebraco', -0.25); set('tronco', -0.12); }
+        else { both('braco', -0.5, 0, 1.9); both('antebraco', -0.5); set('tronco', -0.18); set('cabeca', -0.2); }
+      } else if (act === 'strike') {
+        rate = 26;
+        if (heavy) { both('braco', -0.8, 0, -0.05); both('antebraco', -0.15); set('tronco', 0.75); both('coxa', -0.7, 0, 0.12); both('canela', 0.9); drop = 0.2; }
+        else { set('braco-d', -1.55, 0, 0.05); set('antebraco-d', -0.05); set('braco-e', 0.3, 0, 0.35); set('tronco', 0.12, 0.35); }
+      } else if (act === 'dash') {
+        rate = 18;
+        set('quadril', 1.25);
+        set('cabeca', -1.0);
+        both('braco', -2.8, 0, 0.05);
+        both('antebraco', -0.05);
+        both('coxa', 0.15);
+        both('canela', 0.1);
+        set('cauda', 0.5);
+      } else if (act === 'leap') {
+        rate = 12;
+        both('braco', t < 0.75 ? -2.6 : -1.1, 0, 0.3);
+        both('coxa', -0.9 + t * 0.5, 0, 0.12);
+        both('canela', 1.3 - t * 0.8);
+        set('tronco', t < 0.75 ? -0.1 : 0.5);
+      } else if (act === 'stun') {
+        set('tronco', 0.5 + breath * 0.06, Math.sin(time * 3) * 0.1);
+        set('cabeca', 0.45, Math.sin(time * 4) * 0.3);
+        both('braco', heavy ? -0.35 : 0.1, 0, 0.1);
+        both('antebraco', -0.15);
+        if (heavy) { both('coxa', -0.55, 0, 0.12); both('canela', 0.8); drop = 0.13; }
+      } else if (act === 'down') { // on the knees, then forward
+        set('tronco', 0.35 + t * 0.55);
+        set('cabeca', 0.6);
+        both('braco', -0.25, 0, 0.2);
+        both('coxa', -0.35);
+        both('canela', 1.75);
+        set('capa', 0.15);
+        drop = 0.42;
+        rate = 6;
+      }
+
+      const k = 1 - Math.exp(-rate * dt);
+      for (const [part, [x, y, out]] of goals) {
+        const joint = joints.get(part);
+        if (!joint) continue;
+        const r = joint.rotation, z = part.endsWith('-d') ? -out : out;
+        r.set(r.x + (x - r.x) * k, r.y + (y - r.y) * k, r.z + (z - r.z) * k);
+      }
+      sink += (drop - sink) * k;
+      const hips = joints.get('quadril');
+      if (hips) hips.position.y = rest.get('quadril')!.y - sink;
+      // Wings and halo never stop.
+      const flap = act === 'down' ? 0.1 : act === 'stun' ? 0.25 + Math.sin(time * 11) * 0.12 : Math.sin(time * (act === 'dash' ? 75 : 46)) * 0.42;
+      for (const [part, lag] of [['asa', 0], ['asinha', 0.6]] as const) for (const [side, s] of [['e', 1], ['d', -1]] as const) {
+        const wing = joints.get(`${part}-${side}`);
+        if (wing) wing.rotation.set(0, s * (flap * (1 - lag * 0.4) + (act === 'dash' ? 0.7 : 0.15)), act === 'down' ? -s * 0.7 : 0);
+      }
+      const halo = joints.get('halo');
+      if (halo) halo.rotation.z += dt * (act === 'aim' ? 5 : 0.6);
+    },
+  };
+}
+export type Body = ReturnType<typeof createBody>;

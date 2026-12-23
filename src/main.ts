@@ -7,7 +7,8 @@ import { CARCARA, ESTRONDO, loadArmour } from './hero/blender-armour.ts';
 import { createHero } from './hero/hero.ts';
 import { createStorm } from './hero/storm.ts';
 import { createMinimap } from './minimap.ts';
-import { createMissions, KINDS } from './missions/missions.ts';
+import { createMissions, isVillain, KINDS } from './missions/missions.ts';
+import { VILLAINS } from './missions/villain-body.ts';
 import { loadProgress, saveProgress } from './progress.ts';
 import { createPost } from './post.ts';
 import { createLatch, stick } from './gamepad.ts';
@@ -41,6 +42,7 @@ const missions = createMissions(scene, hero, world, combat);
 const saved = loadProgress();
 missions.done = saved.missions;
 combat.destroyed = saved.drones;
+for (const v of VILLAINS) if (saved.villains.includes(v)) missions.beaten.add(v);
 
 const minimap = createMinimap($('minimap') as HTMLCanvasElement);
 
@@ -320,12 +322,16 @@ function updateMissionHud() {
     text('objective', missions.objective);
     $('shield-row').hidden = !KINDS[active].fight;
     $('shield').style.transform = `scaleX(${missions.shield})`;
+    $('boss-row').hidden = missions.boss === null;
+    $('boss').style.transform = `scaleX(${missions.boss ?? 0})`;
   }
-  text('notice', offer ? `${KINDS[offer.kind].name}: ${KINDS[offer.kind].brief}. Aperte T ou a seta para cima para começar.` : missions.notice);
+  text('notice', offer ? `${KINDS[offer.kind].name}: ${isVillain(offer.kind) ? 'aceita o duelo?' : `${KINDS[offer.kind].brief}.`} Aperte T ou a seta para cima para começar.` : missions.notice);
   text('missions-done', String(missions.done));
+  text('villains-done', `${missions.beaten.size} de ${VILLAINS.length}`);
   if (missions.done !== saved.missions || combat.destroyed !== saved.drones) {
     saved.missions = missions.done;
     saved.drones = combat.destroyed;
+    saved.villains = [...missions.beaten];
     saveProgress(saved);
   }
   $('hurt').style.opacity = String(missions.hit * 0.8);
