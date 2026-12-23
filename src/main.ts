@@ -3,6 +3,7 @@ import type { BeamKind, Input } from './contracts.ts';
 import { createCombat } from './combat/combat.ts';
 import { createCity } from './city/city.ts';
 import { ASGARD } from './city/layout.ts';
+import { SUN } from './city/materials.ts';
 import { CARCARA, ESTRONDO, loadArmour } from './hero/blender-armour.ts';
 import { createHero } from './hero/hero.ts';
 import { createStorm } from './hero/storm.ts';
@@ -47,7 +48,8 @@ for (const v of VILLAINS) if (saved.villains.includes(v)) missions.beaten.add(v)
 
 const minimap = createMinimap($('minimap') as HTMLCanvasElement);
 
-const post = createPost(renderer, scene, camera);
+// Porto Áureo is seen in late afternoon; Asgard keeps its own light.
+const post = ASGARD ? createPost(renderer, scene, camera) : createPost(renderer, scene, camera, 0.16, undefined, { sun: SUN, focus: hero.position });
 let pixelRatio = Math.min(devicePixelRatio, 1.25);
 function resize() {
   renderer.setPixelRatio(pixelRatio);

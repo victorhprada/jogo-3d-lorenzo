@@ -3,10 +3,11 @@ import { ASGARD, CURB, FLOORS, GROUND, LAKE, PARK, PATHS_X, PATHS_Z, SHOPS, TAXI
 import type { Layout } from './layout.ts';
 import { contains } from './polygon.ts';
 
-// Asgard sits under a low northern sun.
-export const SUN = (ASGARD ? new THREE.Vector3(-0.5, 0.34, 0.8) : new THREE.Vector3(-0.58, 0.5, 0.64)).normalize();
+// Asgard sits under a low northern sun. Porto Áureo's stands almost in line with the avenue, ahead of the hero, so its
+// late light runs down the whole street.
+export const SUN = (ASGARD ? new THREE.Vector3(-0.5, 0.34, 0.8) : new THREE.Vector3(-0.012, 0.19, -1)).normalize();
 /** Scene fog for the hero and effects, matching the haze of the city shaders. */
-export const FOG = { density: 0.00035, color: ASGARD ? new THREE.Color().setRGB(0.74, 0.7, 0.66) : new THREE.Color().setRGB(0.58, 0.65, 0.71) };
+export const FOG = { density: ASGARD ? 0.00035 : 0.0009, color: ASGARD ? new THREE.Color().setRGB(0.74, 0.7, 0.66) : new THREE.Color().setRGB(0.85, 0.62, 0.4) };
 /** Shared by every city material. */
 export const shared = {
   uTime: { value: 0 }, uFocus: { value: new THREE.Vector3() },
@@ -57,9 +58,9 @@ export function createCityMap({ solids: s, shapes }: Layout) {
     }
   }
   // Walk away from the sun: a cell is hidden up to what hides its neighbour, less the drop of the sun's ray.
-  const hidden = height.slice(), shift = SUN.x / SUN.z, drop = (SUN.y / SUN.z) * cell;
-  for (let z = h - 2; z >= 0; z--) for (let x = 0; x < w; x++) {
-    const u = Math.min(w - 1.001, Math.max(0, x + shift)), i = Math.floor(u), o = (z + 1) * w + i;
+  const hidden = height.slice(), side = Math.sign(SUN.z), shift = SUN.x / Math.abs(SUN.z), drop = (SUN.y / Math.abs(SUN.z)) * cell;
+  for (let n = 1; n < h; n++) for (let x = 0, z = side > 0 ? h - 1 - n : n; x < w; x++) {
+    const u = Math.min(w - 1.001, Math.max(0, x + shift)), i = Math.floor(u), o = (z + side) * w + i;
     hidden[z * w + x] = Math.max(height[z * w + x], hidden[o] * (1 - u + i) + hidden[o + 1] * (u - i) - drop);
   }
   const blur = (from: Float32Array, step: number, n: number, m: number, other: number) => {
@@ -84,7 +85,7 @@ export function createCityMap({ solids: s, shapes }: Layout) {
 }
 
 const SKY = ASGARD ? { zenith: [0.05, 0.1, 0.32], middle: [0.28, 0.4, 0.66], haze: [0.78, 0.73, 0.68], warm: [1.3, 0.85, 0.45] }
-  : { zenith: [0.1, 0.21, 0.45], middle: [0.3, 0.46, 0.7], haze: [0.62, 0.69, 0.76], warm: [1.05, 0.78, 0.52] };
+  : { zenith: [0.09, 0.15, 0.32], middle: [0.27, 0.3, 0.42], haze: [0.56, 0.4, 0.29], warm: [2.4, 1.3, 0.56] };
 
 /** The sky gradient of the shaders with clouds, a hint of skyline and street below, for reflections and ambient light. */
 export function createEnvironment() {
@@ -161,14 +162,14 @@ vec3 skyColor(vec3 d) {
   float y = max(d.y, 0.), s = max(dot(d, SUN), 0.), low = exp(-y * 7.);
   vec3 c = ${vec(...SKY.zenith)} + ${vec(...SKY.middle.map((v, i) => v - SKY.zenith[i]))} * exp(-y * 2.2) + ${vec(...SKY.haze.map((v, i) => v - SKY.middle[i]))} * low;
   c = mix(c, ${vec(...SKY.warm)}, pow(s, 4.) * low * .75);
-  return c + vec3(1., .8, .55) * pow(s, 40.) * .35;
+  return c + vec3(1., .8, .55) * pow(s, 40.) * ${ASGARD ? '.35' : '.8'};
 }
 /** Haze thickens with distance and thins with height; it glows towards the sun. */
 vec3 aerial(vec3 c, vec3 p) {
   vec3 v = p - cameraPosition; float d = length(v); v /= d;
   float air = exp(-max(0., (p.y + cameraPosition.y) * .5) * .0022);
   vec3 haze = skyColor(normalize(vec3(v.x, max(v.y, .015), v.z))) * .94;
-  return mix(c, haze, 1. - exp(-pow(d * .00029, 1.45) * air));
+  return mix(c, haze, 1. - exp(-${ASGARD ? 'pow(d * .00029, 1.45)' : 'pow(d * .0009, 1.2)'} * air));
 }
 vec4 cityAt(vec2 p) {
   vec2 u = (p - ${vec(MAP.x, MAP.z)}) / ${vec(MAP.w * MAP.cell, MAP.h * MAP.cell)}, e = step(abs(u - .5), vec2(.498));
@@ -287,7 +288,7 @@ vec3 room(vec2 q, vec3 r, vec2 size, vec2 cell, float shop) {
     c = paint * .8;
     if (shop > 0.) c = goods(h.zy, id + .3) * .8;
   }
-  float lit = step(shop > 0. ? .15 : .84, fract(id * 31.));
+  float lit = step(shop > 0. ? ${ASGARD ? '.15 : .84' : '.1 : .62'}, fract(id * 31.));
   return c * mix(vec3(.1, .11, .12) * (1. - .75 * h.z / deep), vec3(.78, .58, .37) * (1. - .6 * h.z / deep) * (.55 + .6 * h.y / size.y), lit);
 }
 
@@ -431,7 +432,7 @@ void surface(inout vec3 col) {
     inside = mix(1. - .12, inside, close);
     vec3 frame = glass ? vec3(.17, .18, .19) : fract(seed * 29.) < .5 ? vec3(.06, .065, .06) : vec3(.42, .41, .38);
     float id = hash(cell + seed * 91.), blind = !glass && shop < .5 ? step(.35, id) * fract(id * 17.) * .75 : glass ? step(.55, id) * fract(id * 17.) * .5 : 0.;
-    vec3 behind = vec3(.035, .036, .036) + vec3(.6, .42, .24) * step(.86, fract(id * 41.)) * .4;
+    vec3 behind = vec3(.035, .036, .036) + vec3(.6, .42, .24) * ${ASGARD ? 'step(.86, fract(id * 41.)) * .4' : 'step(.68, fract(id * 41.)) * .7'};
     float near = close * (1. - smoothstep(70., 130., dist));
     if (near > 0.) behind = mix(behind, room(clamp(q, vec2(.01), vec2(bay, fl) - .01), ray, vec2(bay, fl), cell, shop), near);
     behind = mix(behind, vec3(.3, .285, .25) * (.35 + .65 * gOpen), smoothstep(-.02, .02, q.y - (o.w - blind * fh)) * .85);
@@ -746,7 +747,7 @@ void surface(inout vec3 col) {
   col *= vTint * (.75 + .5 * noise(vW.xz * .021).r);
   gRough = 1.;
   float through = pow(max(dot(normalize(vW - cameraPosition), SUN), 0.), 3.);
-  gGlow = col * vec3(1.2, 1.25, .5) * (.12 + 1.1 * through) * gSun * gOpen;
+  gGlow = col * ${ASGARD ? 'vec3(1.2, 1.25, .5) * (.12 + 1.1 * through)' : 'vec3(1.35, .95, .3) * (.05 + .4 * through)'} * gSun * gOpen;
   // Cards seen from the side would show as streaks.
   gAlpha = smoothstep(.12, .4, abs(dot(normalize(cross(dFdx(vW), dFdy(vW))), normalize(vW - cameraPosition))));
 }`, { map, vertexColors: true, side: THREE.DoubleSide, alphaTest: 0.42, alphaToCoverage: true });
