@@ -2,16 +2,30 @@
 // (rivers, long avenues, a diagonal, a central park). No three.js or DOM, so it runs in Node. North is -Z.
 import { area, bounds, centre, chamfer, clip, contains, inset, intersect, isBox, planes, rect, regular } from './polygon.ts';
 import type { Poly } from './polygon.ts';
+import { buildAsgard } from './asgard.ts'; // circular: asgard.ts reads this module's constants only inside its function
+
+/** The second world, picked by the address: ?mundo=asgard. Same island, park and physics; everything on it is Norse. */
+export const ASGARD = typeof location !== 'undefined' && /[?&]mundo=asgard\b/.test(location.search);
 
 /** Wall and roof looks of the facade shader. */
-export const STYLE = { brownstone: 0, walkup: 1, prewar: 2, deco: 3, glass: 4, modern: 5, plain: 6, metal: 7, roof: 8 } as const;
+export const STYLE = { brownstone: 0, walkup: 1, prewar: 2, deco: 3, glass: 4, modern: 5, plain: 6, metal: 7, roof: 8, timber: 9, shingle: 10, turf: 11, shield: 12 } as const;
 /** Looks of the ground shader; streets use 0. */
 export const GROUND = { street: 0, sidewalk: 1, park: 2, plaza: 3, promenade: 4, lawn: 5 } as const;
 /** Storey height by style. */
 export const FLOORS = [3.5, 3.2, 3.4, 3.7, 4, 3.8, 4, 4];
 
-/** Extruded convex polygon. taper: scale of the top around the centre. */
-export interface Prism { p: Poly; y0: number; y1: number; style: number; color: number; seed: number; taper: number }
+/** Extruded convex polygon. taper: scale of the top around the centre. ridge: direction (x, z) along which the top keeps
+ *  the given share of its length instead, so a low taper makes a gabled roof. */
+export interface Prism { p: Poly; y0: number; y1: number; style: number; color: number; seed: number; taper: number; ridge?: number[] }
+/** The top outline of a prism. */
+export function lifted(p: Poly, taper: number, ridge?: number[]): Poly {
+  if (taper === 1 && !ridge) return p;
+  const [cx, cz] = centre(p), [ux, uz, keep] = ridge ?? [1, 0, taper];
+  return p.map((_, i) => {
+    const j = i - (i % 2), dx = p[j] - cx, dz = p[j + 1] - cz, a = (dx * ux + dz * uz) * keep, b = (dz * ux - dx * uz) * taper;
+    return i % 2 ? cz + a * uz + b * ux : cx + a * ux - b * uz;
+  });
+}
 /** turn: rotation around Y; the object's front (-Z) faces (-sin, -cos). */
 export interface Thing { x: number; y: number; z: number; turn: number; scale: number; tint: number }
 export interface Ground { p: Poly; y: number; style: number }
@@ -21,6 +35,11 @@ export interface Street { p: Poly; along: 'x' | 'z' | 'diagonal' | 'crossing'; m
 export interface Lane { x: number; z: number; dx: number; dz: number; length: number; ramp: number }
 /** Upright rectangle facing (nx, nz). */
 export interface Screen { x: number; y: number; z: number; nx: number; nz: number; w: number; h: number; seed: number }
+/** A line someone paces up and down at height y, resting at both ends. */
+export interface Stroll { x0: number; z0: number; x1: number; z1: number; y: number }
+/** Everyday objects of Asgard. */
+export const CRAFTS = ['doors', 'fires', 'barrels', 'crates', 'wood', 'carts', 'wells', 'stalls', 'shields', 'spears', 'anvils', 'banners', 'runes', 'fish', 'fences', 'hay', 'ships', 'boats', 'smoke'] as const;
+export type Craft = typeof CRAFTS[number];
 export interface Bridge { side: number; z: number; steel: boolean }
 
 export const CURB = 0.15;
@@ -37,6 +56,8 @@ export const CROSS = { pitch: 64, width: 10, count: 35, first: -1088 };
 /** The avenue that cuts the grid: a point, its direction and its half width. */
 export const DIAGONAL = { x: -195, z: -448, ux: 0.3307, uz: 0.9437, half: 8, z0: -443, z1: 251 };
 export const BRIDGE = { start: 279, shore: 575, end: 1180, top: 24, half: 10, towers: [690, 1010], tower: 78 };
+/** The rainbow bridge of Asgard: deck from x0 to x1 along z = 0, then a round terrace centred on x. */
+export const BIFROST = { x0: 575, x1: 712, half: 9, x: 748, radius: 38 };
 export const SHOPS = [
   'AURORA DELI', 'BIDU COFFEE', 'LOLA & FILHOS', 'PIZZA DO TITO', 'KIOSK 21', 'LIVRARIA CAIS', 'VERDE MARKET', 'NINA FLORES',
   'OTTO SHOES', 'LAVANDERIA SOL', 'BAR MIRANTE', 'TACO LUNAR', 'PADARIA LEVE', 'RITMO DISCOS', 'FARMÁCIA IPÊ', 'NOODLE NORTE',
@@ -67,7 +88,7 @@ const PAINT = [0xd9dadb, 0x1d1f22, 0x8c9094, 0x3a3e44, 0x6a1e1e, 0x1f3450, 0xb8b
 export const TAXI = 0xe2a312;
 const AWNING = [0x6e1f22, 0x1f3f33, 0x22304f, 0x8a7a5a, 0x2a2a2c, 0x9a4a20];
 
-export function createLayout(seed = 1889) {
+export function createLayout(seed = 1889, asgard = ASGARD) {
   const rnd = random(seed);
   const range = (a: number, b: number) => a + rnd() * (b - a);
   const pick = <T>(list: T[]) => list[Math.floor(rnd() * list.length)];
@@ -82,6 +103,8 @@ export function createLayout(seed = 1889) {
     awnings: [] as Thing[], escapes: [] as Thing[], tanks: [] as Thing[], units: [] as Thing[], rocks: [] as Thing[], rails: [] as Thing[],
     benches: [] as Thing[], steam: [] as Thing[],
   };
+  /** Only Asgard has these. */
+  const crafts = asgard ? Object.fromEntries(CRAFTS.map((kind) => [kind, [] as Thing[]])) as Record<Craft, Thing[]> : null, strolls: Stroll[] = [];
   /** Collision solids, six numbers each: x0 y0 z0 x1 y1 z1. Those that are not boxes also have a footprint in shapes. */
   const solids: number[] = [];
   const shapes = new Map<number, Poly>();
@@ -92,17 +115,18 @@ export function createLayout(seed = 1889) {
     solids.push(x0, y0, z0, x1, y1, z1);
   };
   /** Decoration: drawn, not collided with. */
-  const prop = (p: Poly, y0: number, y1: number, style: number, color: number, taper = 1) => {
-    prisms.push({ p, y0, y1, style, color, seed: rnd(), taper });
+  const prop = (p: Poly, y0: number, y1: number, style: number, color: number, taper = 1, ridge?: number[]) => {
+    prisms.push({ p, y0, y1, style, color, seed: rnd(), taper, ridge });
   };
   const solid = (p: Poly, y0: number, y1: number, style: number, color: number) => { prop(p, y0, y1, style, color); block(p, y0, y1); };
   /** Sloped sides; collision climbs in steps of at most 2 m. */
-  const tapered = (p: Poly, y0: number, y1: number, style: number, color: number, taper: number) => {
-    prop(p, y0, y1, style, color, taper);
+  const tapered = (p: Poly, y0: number, y1: number, style: number, color: number, taper: number, ridge?: number[]) => {
+    prop(p, y0, y1, style, color, taper, ridge);
     const n = Math.ceil((y1 - y0) / 2), [cx, cz] = centre(p);
     for (let i = 0; i < n; i++) {
-      const k = 1 + (taper - 1) * ((i + 0.5) / n);
-      block(p.map((v, j) => (j % 2 ? cz + (v - cz) * k : cx + (v - cx) * k)), y0 + ((y1 - y0) * i) / n, y0 + ((y1 - y0) * (i + 1)) / n);
+      const t = (i + 0.5) / n, k = 1 + (taper - 1) * t;
+      const q = ridge ? lifted(p, k, [ridge[0], ridge[1], 1 + (ridge[2] - 1) * t]) : p.map((v, j) => (j % 2 ? cz + (v - cz) * k : cx + (v - cx) * k));
+      block(q, y0 + ((y1 - y0) * i) / n, y0 + ((y1 - y0) * (i + 1)) / n);
     }
   };
   const ground = (p: Poly, style: number, y = CURB) => {
@@ -110,12 +134,16 @@ export function createLayout(seed = 1889) {
     grounds.push({ p, y, style });
     block(p, y - 1, y);
   };
-  const put = (kind: keyof typeof things, x: number, z: number, y = CURB, turn = rnd() * 6.283, scale = 1, tint = 0xffffff) => {
-    things[kind].push({ x, y, z, turn, scale, tint });
+  const put = (kind: keyof typeof things | Craft, x: number, z: number, y = CURB, turn = rnd() * 6.283, scale = 1, tint = 0xffffff) => {
+    (kind in things ? things[kind as keyof typeof things] : crafts![kind as Craft]).push({ x, y, z, turn, scale, tint });
   };
   const box = (x: number, z: number, w: number, d: number) => rect(x - w / 2, z - d / 2, x + w / 2, z + d / 2);
   const facing = (nx: number, nz: number) => Math.atan2(-nx, -nz);
   const storeys = (h: number, style: number) => Math.max(1, Math.round(h / FLOORS[style])) * FLOORS[style];
+  if (asgard) {
+    buildAsgard({ rnd, range, pick, solid, tapered, ground, put, block, streets, strolls, solids, shapes });
+    return { prisms, grounds, streets, lanes, screens, bridges: [] as Bridge[], solids, shapes, ...things, crafts, strolls, spawn: { x: 0, y: 0, z: 290 } };
+  }
 
   // --- Roofs and buildings.
   function roofscape(p: Poly, y: number, tank: number, color: number) {
@@ -490,7 +518,7 @@ export function createLayout(seed = 1889) {
     if (contains(p, x, z) && !underBridge(x, z)) put('steam', x, z, 0, undefined, range(0.85, 1.1));
   }
 
-  return { prisms, grounds, streets, lanes, screens, bridges, solids, shapes, ...things, spawn: { x: 0, y: 0, z: 290 } };
+  return { prisms, grounds, streets, lanes, screens, bridges, solids, shapes, ...things, crafts, strolls, spawn: { x: 0, y: 0, z: 290 } };
 }
 
 export type Layout = ReturnType<typeof createLayout>;

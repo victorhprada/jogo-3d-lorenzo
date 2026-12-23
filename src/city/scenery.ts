@@ -1,11 +1,16 @@
 import * as THREE from 'three';
-import { BRIDGE, COAST, CURB, DIAGONAL, GROUND, LAKE, PARK, SEA_LEVEL, STYLE, random } from './layout.ts';
-import type { Layout, Prism, Thing } from './layout.ts';
-import { createFacadeMaterial, createGrassMaterial, createGroundMaterial, createLeafMaterial, createLeaves, createPeopleMaterial, createPropMaterial, GRASS_REACH, createScreenMaterial, createSkyMaterial, createSteamMaterial, createWaterMaterial } from './materials.ts';
+import { ASGARD, BIFROST, BRIDGE, COAST, CRAFTS, CURB, DIAGONAL, GROUND, LAKE, PARK, SEA_LEVEL, STYLE, lifted, random } from './layout.ts';
+import type { Craft, Layout, Prism, Thing } from './layout.ts';
+import { createFacadeMaterial, createGrassMaterial, createGroundMaterial, createLeafMaterial, createLeaves, createNorseDepthMaterial, createPeopleMaterial, createPropMaterial, GRASS_REACH, createScreenMaterial, createSkyMaterial, createSteamMaterial, createWaterMaterial } from './materials.ts';
 import { area, bounds, centre, clip, inset, outset, planes, rect, regular } from './polygon.ts';
 import type { Poly } from './polygon.ts';
 import { createCars } from './cars.ts';
-import { box, createModels, merge } from './props.ts';
+import { loadDragons } from './models.ts';
+import { LOOKS, loadPeople } from './people.ts';
+import type { People } from './people.ts';
+import { loadPortals } from './valhalla.ts';
+import { box, createModels, createNorseModels, merge } from './props.ts';
+import { TUFT_REACH, barkOver, loadYggdrasil } from './yggdrasil.ts';
 
 const color = new THREE.Color();
 const FLOAT = (list: number[], size: number) => new THREE.Float32BufferAttribute(list, size);
@@ -37,11 +42,11 @@ function mesher(sizes: Record<string, number>) {
 
 function facadeGeometry(prisms: Prism[], detailed = true) {
   const m = mesher({ aUv: 2, aDim: 2, aFx: 3, aTint: 3 });
-  for (const { p, y0, y1, style, color: hex, seed, taper } of prisms) {
-    const tint = color.set(hex).toArray(), n = p.length / 2, [cx, cz] = centre(p), height = y1 - y0;
+  for (const { p, y0, y1, style, color: hex, seed, taper, ridge } of prisms) {
+    const tint = color.set(hex).toArray(), n = p.length / 2, height = y1 - y0;
     const fx = [style, seed, y0 < 1 ? 1 : 0], roof = [STYLE.roof, seed, 0], none = [0, 0];
     const at = (q: Poly, i: number) => [q[(i % n) * 2], q[(i % n) * 2 + 1]] as const;
-    const up = taper === 1 ? p : p.map((v, i) => (i % 2 ? cz + (v - cz) * taper : cx + (v - cx) * taper));
+    const up = lifted(p, taper, ridge);
     const walls = (low: Poly, high: Poly, a: number, b: number, look: number[], tone: number[], flip = 1) => {
       for (let i = 0; i < n; i++) {
         const [ax, az] = at(low, i), [bx, bz] = at(low, i + 1), [cx1, cz1] = at(high, i), [dx, dz] = at(high, i + 1);
@@ -207,7 +212,7 @@ function createRing(geometry: THREE.BufferGeometry, material: THREE.Material, th
   return { mesh, refill };
 }
 
-const PERSON_NEAR = 45, PERSON_FAR = 190, CROWD = 700;
+const PERSON_CLOSE = 18, CLOSE_MOST = 10, PERSON_NEAR = 45, PERSON_FAR = 190, CROWD = 700;
 const RUN = 5.2, TURN_TIME = 0.25;
 interface Person {
   /** Start of the strip and direction along it. */
@@ -217,11 +222,20 @@ interface Person {
   turn: number; heading: number;
   /** Seconds of running left, and until a frightened person reacts. */
   fear: number; delay: number; pace: number;
+  y: number;
+  /** Goes back and forth instead of leaving at the end of the strip; seconds of rest left there. */
+  stays: boolean; rest: number;
 }
 /** People strolling up and down the clear strip of every sidewalk, who run from danger along it. */
-function createCrowd({ streets, solids: s }: Layout, models: ReturnType<typeof createModels>) {
+function createCrowd({ streets, solids: s, crafts, strolls }: Layout, models: Pick<ReturnType<typeof createModels>, 'person' | 'personFar'>) {
   const rnd = random(55), people: Person[] = [];
-  const clothes = [0x22252b, 0x3d4654, 0x7a7f86, 0xb9b4a8, 0x5a2f2a, 0x2f4a5e, 0x6b6a4a, 0x8a6a4c, 0x394a3a, 0xa8a39c];
+  // In Asgard: madder, rust, weld, woad, lichen, walnut and undyed wool.
+  const clothes = crafts ? [0x74352a, 0x87512f, 0x94753a, 0x3f5266, 0x555e3c, 0x5a4450, 0x574431, 0x7b6d58, 0x9a8d76, 0x4a5c72]
+    : [0x22252b, 0x3d4654, 0x7a7f86, 0xb9b4a8, 0x5a2f2a, 0x2f4a5e, 0x6b6a4a, 0x8a6a4c, 0x394a3a, 0xa8a39c];
+  const looks = () => ({
+    turn: 1, heading: 1, fear: 0, delay: 0, pace: 0, speed: 1.1 + rnd() * 0.6, size: 0.93 + rnd() * 0.13,
+    tint: color.set(clothes[Math.floor(rnd() * clothes.length)]).toArray().map((v) => v * (0.85 + rnd() * 0.3)),
+  });
   const low: number[] = [];
   for (let i = 0; i < s.length; i += 6) if (s[i + 1] < 2 && s[i + 4] > 0.6) low.push(i);
   for (const { along, mid, width, from, to } of streets) {
@@ -233,13 +247,27 @@ function createCrowd({ streets, solids: s }: Layout, models: ReturnType<typeof c
         const way = rnd() < 0.5 ? 1 : -1, lane = c + (rnd() - 0.5) * 1.3, start = way > 0 ? from : to;
         people.push({
           x: along === 'x' ? start : lane, z: along === 'x' ? lane : start, dx: along === 'x' ? way : 0, dz: along === 'x' ? 0 : way,
-          length: to - from, way: rnd() * (to - from), turn: 1, heading: 1, fear: 0, delay: 0, pace: 0, speed: 1.1 + rnd() * 0.6, size: 0.93 + rnd() * 0.13,
-          tint: color.set(clothes[Math.floor(rnd() * clothes.length)]).toArray().map((v) => v * (0.85 + rnd() * 0.3)),
+          length: to - from, way: rnd() * (to - from), y: CURB, stays: false, rest: 0, ...looks(),
         });
       }
     }
   }
-  const material = createPeopleMaterial(), sets = [models.person, models.personFar].map((g, i) => instanced(g, material, CROWD, i === 0)), counts = [0, 0];
+  for (const { x0, z0, x1, z1, y } of strolls) {
+    const length = Math.hypot(x1 - x0, z1 - z0), resting = rnd() < 0.5;
+    people.push({ x: x0, z: z0, dx: (x1 - x0) / length, dz: (z1 - z0) / length, length, way: resting ? length : rnd() * length, y, stays: true, rest: resting ? rnd() * 15 : 0, ...looks() });
+  }
+  // In the city, one set for each look and distance: very near, near and far. In Asgard only near and far.
+  const material = createPeopleMaterial(!!crafts), kinds = crafts ? 1 : LOOKS.length, levels = crafts ? [models.person, models.personFar] : [models.person, models.person, models.personFar];
+  const sets = levels.flatMap((g) => Array.from({ length: kinds }, () => instanced(g, material, CROWD, g === models.person))), counts = sets.map(() => 0);
+  /** Changes the people of the city into the ones made in Blender. */
+  const wear = (made: People) => sets.forEach(({ mesh }, i) => {
+    const { index, attributes } = made[i % kinds][Math.floor(i / kinds)];
+    mesh.geometry.setIndex(index);
+    for (const k in attributes) mesh.geometry.setAttribute(k, attributes[k]);
+  });
+  let close = PERSON_CLOSE ** 2;
+  const closest: number[] = [];
+  if (crafts) sets[0].mesh.customDepthMaterial = createNorseDepthMaterial();
   const running = sets.map(({ mesh }) => {
     const attribute = new THREE.InstancedBufferAttribute(new Float32Array(CROWD), 1).setUsage(THREE.DynamicDrawUsage);
     mesh.geometry.setAttribute('aRun', attribute);
@@ -249,10 +277,18 @@ function createCrowd({ streets, solids: s }: Layout, models: ReturnType<typeof c
     if (p.delay > 0) p.delay -= dt;
     else p.fear = Math.max(0, p.fear - dt);
     const run = p.fear > 0 && p.delay <= 0;
-    p.pace += ((run ? RUN * (0.8 + p.speed * 0.2) : p.speed) - p.pace) * (1 - Math.exp(-5 * dt));
+    if (p.rest > 0 && (p.rest -= dt) <= 0) p.turn = p.way > 0 ? -1 : 1;
+    p.pace += ((run ? RUN * (0.8 + p.speed * 0.2) : p.rest > 0 ? 0 : p.speed) - p.pace) * (1 - Math.exp(-5 * dt));
     p.heading += THREE.MathUtils.clamp(p.turn - p.heading, (-2 * dt) / TURN_TIME, (2 * dt) / TURN_TIME);
     p.way += p.pace * p.heading * dt;
     if (p.way >= 0 && p.way < p.length) return;
+    if (p.stays) {
+      p.way = p.way < 0 ? 0 : p.length;
+      p.pace = 0;
+      // Whoever is still afraid waits here for the danger to pass.
+      if (p.fear <= 0 && p.rest <= 0 && p.turn === (p.way > 0 ? 1 : -1)) p.rest = 3 + rnd() * 14;
+      return;
+    }
     // Out of the strip: a calm walker enters at the other end, far from what scared this one.
     p.way = THREE.MathUtils.euclideanModulo(p.way, p.length);
     p.fear = 0;
@@ -265,10 +301,12 @@ function createCrowd({ streets, solids: s }: Layout, models: ReturnType<typeof c
       p.turn = px * p.dx + pz * p.dz >= 0 ? 1 : -1;
       if (p.fear <= 0) p.delay = 0.1 + rnd() * 0.4 + Math.sqrt(d) * 0.006;
       p.fear = 6 + rnd() * 5;
+      p.rest = 0;
     }
   };
   const update = (dt: number, focus: THREE.Vector3) => {
     counts.fill(0);
+    closest.length = 0;
     for (let i = 0; i < people.length; i++) {
       const person = people[i];
       move(person, dt);
@@ -277,20 +315,26 @@ function createCrowd({ streets, solids: s }: Layout, models: ReturnType<typeof c
       const side = Math.sqrt(Math.max(0, 1 - heading * heading)), dx = person.dx * heading - person.dz * side, dz = person.dz * heading + person.dx * side;
       const d = (px - focus.x) ** 2 + focus.y ** 2 + (pz - focus.z) ** 2;
       if (d > PERSON_FAR ** 2) continue;
-      const set = d > PERSON_NEAR ** 2 ? 1 : 0, o = counts[set] * 16, k = size * (Math.min(1, way, length - way) + 1e-4);
+      if (d < PERSON_CLOSE ** 2) closest.push(d);
+      const level = d > PERSON_NEAR ** 2 ? levels.length - 1 : crafts || d >= close ? levels.length - 2 : 0;
+      const set = level * kinds + Math.floor(((i * 0.618) % 1) * kinds), o = counts[set] * 16, k = size * (person.stays ? 1 : Math.min(1, way, length - way) + 1e-4);
       if (counts[set] === CROWD) continue;
       const m = sets[set].mesh.instanceMatrix.array, c = sets[set].tint.array;
       m.fill(0, o, o + 16);
       m[o] = -dz * k; m[o + 2] = dx * k; m[o + 5] = k; m[o + 8] = -dx * k; m[o + 10] = -dz * k;
-      m[o + 12] = px; m[o + 13] = CURB; m[o + 14] = pz; m[o + 15] = 1;
+      m[o + 12] = px; m[o + 13] = person.y; m[o + 14] = pz; m[o + 15] = 1;
       for (let j = 0; j < 3; j++) c[counts[set] * 3 + j] = tint[j];
-      running[set].array[counts[set]] = person.fear > 0 && person.delay <= 0 ? 1 : 0;
+      const run = person.fear > 0 && person.delay <= 0 && (!person.stays || (way > 0 && way < length));
+      // Below 0 a stroller slows down, to -1 at rest.
+      running[set].array[counts[set]] = run ? 1 : person.stays ? Math.min(0, person.pace / person.speed - 1) : 0;
       counts[set]++;
     }
-    sets[0].send(counts[0]); sets[1].send(counts[1]);
+    sets.forEach((x, i) => x.send(counts[i]));
+    // In a throng only the closest few get the detailed model.
+    close = closest.sort((a, b) => a - b)[CLOSE_MOST] ?? PERSON_CLOSE ** 2;
     for (const r of running) r.needsUpdate = true;
   };
-  return { meshes: sets.map((x) => x.mesh), people, update, scare };
+  return { meshes: sets.map((x) => x.mesh), people, update, scare, wear };
 }
 
 const TUFTS = 14000;
@@ -315,6 +359,8 @@ function screenGeometry(screens: Layout['screens']) {
 }
 
 const REFILL = 24;
+/** How far away the objects of Asgard are drawn and whether they cast shadows, where it is not 200 m with shadows. */
+const CRAFT_REACH: Partial<Record<Craft, [number, boolean]>> = { doors: [260, false], barrels: [140, true], crates: [140, true], wood: [170, true], banners: [420, true], ships: [1100, true], boats: [420, true], hay: [320, true], stalls: [320, true], smoke: [300, false] };
 const LEAF_TINTS = [0x6f8a3a, 0x5f7d36, 0x77893c, 0x557234, 0x858a3e, 0x728c44];
 
 export function createScenery(layout: Layout) {
@@ -336,9 +382,13 @@ export function createScenery(layout: Layout) {
     if (list) list.push(prism); else chunks.set(key, [prism]);
   }
   for (const list of chunks.values()) add(facadeGeometry(list), facade, true);
-  add(farShore(), facade, false, false);
+  if (!ASGARD) add(farShore(), facade, false, false); // Asgard stands alone in its sea
   add(groundGeometry(layout), createGroundMaterial());
-  add(bridgeGeometry(layout.bridges), props, true);
+  if (layout.bridges.length) add(bridgeGeometry(layout.bridges), props, true);
+  if (ASGARD) add(merge([0xff3b30, 0xff9500, 0xffd60a, 0x34c759, 0x32ade6, 0x5856d6, 0xaf52de].map((hue, i) =>
+    box(BIFROST.x1 - BIFROST.x0, 0.06, 2.4, hue, [0.25, 0, 1.6, 0], (BIFROST.x0 + BIFROST.x1) / 2, CURB + 0.03, (i - 3) * 2.4))), props);
+  if (ASGARD) loadDragons().then((dragons) => add(dragons, props, true), (error) => console.error('Dragões de Valhalla:', error));
+  if (ASGARD) loadPortals().then((halves) => halves.forEach((half) => add(half, props, true)), (error) => console.error('Portal de Valhalla:', error));
   add(seaGeometry(), createWaterMaterial(1), false, false);
   const lake = mesher({});
   const outline = regular(0, 0, 1, 48);
@@ -362,7 +412,17 @@ export function createScenery(layout: Layout) {
   for (const { mesh } of rings) group.add(mesh);
   rings[rings.length - 1].mesh.renderOrder = 2;
   const cars = createCars(layout.lanes, layout.cars, layout.taxis, instanced);
-  const crowd = createCrowd(layout, models), grass = createGrass(models.tuft);
+  const norse = layout.crafts && createNorseModels();
+  if (norse) for (const kind of CRAFTS) {
+    const smoke = kind === 'smoke', [far, shadow] = CRAFT_REACH[kind] ?? [200, true];
+    const ring = createRing(smoke ? new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0) : norse[kind], smoke ? createSteamMaterial() : props, layout.crafts![kind], 0, far, shadow);
+    if (smoke) ring.mesh.renderOrder = 2;
+    group.add(ring.mesh);
+    rings.push(ring);
+  }
+  const crowd = createCrowd(layout, norse ?? models), grass = createGrass(models.tuft);
+  // Without a DOM (tests) they keep the simple models.
+  if (!norse && typeof document !== 'undefined') loadPeople().then(crowd.wear, (error) => console.error('Pedestres:', error));
   group.add(...cars.meshes, ...crowd.meshes, grass);
 
   const sky = add(new THREE.SphereGeometry(100, 24, 16), createSkyMaterial(), false, false);
@@ -370,6 +430,12 @@ export function createScenery(layout: Layout) {
   sky.renderOrder = 1; // after the solids, so hidden sky costs nothing
 
   const filled = new THREE.Vector3(Infinity, 0, 0);
+  if (ASGARD) loadYggdrasil().then(({ wood, near, far, tufts }) => {
+    add(wood, barkOver(createPropMaterial()), true);
+    const [reach, end] = TUFT_REACH;
+    for (const ring of [createRing(near, leaves, tufts, 0, reach, true), createRing(far, leaves, tufts, reach, end)]) { group.add(ring.mesh); rings.push(ring); }
+    filled.setX(Infinity); // fills the new rings on the next update
+  }, (error) => console.error('Yggdrasil:', error));
   return {
     group, cars, crowd,
     update(dt: number, focus: THREE.Vector3) {

@@ -28,7 +28,7 @@ function fakeWorld(): World {
     update() {},
   };
 }
-const idle: Input = { strafe: 0, forward: 0, up: false, down: false, boost: false, fire: false, dodge: false, slam: false, missiles: false, toggleFlight: false, chestBeam: false, handBeam: false, toggleSuit: false };
+const idle: Input = { strafe: 0, forward: 0, up: false, down: false, boost: false, fire: false, dodge: false, slam: false, missiles: false, toggleFlight: false, chestBeam: false, handBeam: false, thunder: false, toggleSuit: false };
 const north = new Vector3(0, 0, -1), south = new Vector3(0, 0, 1);
 
 function setup(dt = 1 / 60) {

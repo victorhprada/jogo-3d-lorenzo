@@ -19,6 +19,7 @@
   .bar #reload { background: #ff6a2b; }
   .bar #chest-charge { background: #4fb4ff; }
   .bar #hands-charge { background: #ff3b30; }
+  .bar #thunder-charge { background: #a866ff; }
   #minimap { left: 32px; top: 24px; width: 160px; height: 160px; border-radius: 50%; }
   #arms { right: 32px; bottom: 28px; width: 230px; }
   @media (max-width: 560px) { #arms { right: auto; left: 32px; bottom: 150px; } }
@@ -40,6 +41,19 @@
   button { padding: 14px 36px; border: 0; background: var(--amber); color: var(--ink); font: inherit; font-size: 18px; font-weight: 700; cursor: pointer; }
   select { display: block; max-width: 100%; margin-top: 4px; padding: 8px; font: inherit; }
   button:hover { background: var(--ivory); }
+  #settings { margin: auto; padding: 32px; border: 0; max-width: min(520px, 92vw); background: var(--ink); color: var(--ivory); }
+  #settings::backdrop { background: #16143a99; }
+  #settings form { display: grid; gap: 24px; }
+  fieldset { display: flex; flex-wrap: wrap; gap: 12px; padding: 0; border: 0; }
+  legend { padding: 0 0 8px; color: var(--amber); }
+  fieldset label { position: relative; padding: 12px 24px; border: 2px solid var(--amber); font-size: 18px; font-weight: 700; cursor: pointer; }
+  fieldset input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+  fieldset label:has(:checked) { background: var(--amber); color: var(--ink); }
+  /* Plain :focus, because browsers may not show :focus-visible for a gamepad. */
+  fieldset label:has(:focus), #settings button:focus { outline: 3px solid var(--ivory); outline-offset: 3px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  button.quiet { background: none; box-shadow: inset 0 0 0 2px var(--amber); color: var(--ivory); }
+  button.quiet:hover { background: var(--ivory); color: var(--ink); }
   button:focus-visible, select:focus-visible { outline: 3px solid var(--ivory); outline-offset: 3px; }
 </style>
 </head>
@@ -51,12 +65,14 @@
 <div class="hud" id="arms">
   <div class="row"><span>Missões</span><span id="missions-done">0</span></div>
   <div class="row"><span>Drones destruídos</span><span id="drones">0</span></div>
-  <div class="row"><span>Mísseis</span><span id="missiles">Prontos</span></div>
-  <div class="bar"><div id="reload"></div></div>
-  <div class="row"><span>1: raio do peito</span><span id="chest">Pronto</span></div>
+  <div class="row" data-estrondo=""><span>Mísseis</span><span id="missiles">Prontos</span></div>
+  <div class="bar" data-estrondo=""><div id="reload"></div></div>
+  <div class="row"><span data-estrondo="R: raio">1: raio do peito</span><span id="chest">Pronto</span></div>
   <div class="bar"><div id="chest-charge"></div></div>
-  <div class="row"><span>2: lasers das mãos</span><span id="hands">Pronto</span></div>
+  <div class="row"><span data-estrondo="2: supremo">2: lasers das mãos</span><span id="hands">Pronto</span></div>
   <div class="bar"><div id="hands-charge"></div></div>
+  <div class="row" data-so-estrondo hidden><span>3: tempestade</span><span id="thunder">Pronto</span></div>
+  <div class="bar" data-so-estrondo hidden><div id="thunder-charge"></div></div>
 </div>
 <canvas class="hud" id="minimap" role="img" aria-label="Minimapa com as missões"></canvas>
 <div class="hud" id="hurt"></div>
@@ -71,25 +87,26 @@
 <div class="hud" id="fps"></div>
 <div class="hud" id="reticle"></div>
 <main id="menu">
-  <h1>Carcará</h1>
-  <p>Sobrevoe Porto Áureo. Os feixes de luz marcam missões opcionais.</p>
+  <h1 data-estrondo="Estrondo">Carcará</h1>
+  <p>Sobrevoe <span id="place">Porto Áureo</span>. Os feixes de luz marcam missões opcionais.</p>
   <dl>
     <dt>W A S D</dt><dt>Analógico esquerdo</dt><dd>Mover</dd>
     <dt>Mouse</dt><dt>Analógico direito</dt><dd>Mirar</dd>
     <dt>Espaço</dt><dt>X</dt><dd>Pular; segure para decolar e subir</dd>
     <dt>C</dt><dt>L1</dt><dd>Descer</dd>
     <dt>Shift</dt><dt>L2</dt><dd>Correr ou voar em alta velocidade</dd>
-    <dt>Clique</dt><dt>R2</dt><dd>Disparar</dd>
-    <dt>R ou botão direito</dt><dt>R1</dt><dd>Lançar mísseis</dd>
-    <dt>1</dt><dt>Seta para a esquerda</dt><dd>Raio azul do peito</dd>
-    <dt>2</dt><dt>Seta para a direita</dt><dd>Lasers vermelhos das mãos</dd>
+    <dt>Clique</dt><dt>R2</dt><dd data-estrondo="Golpear com o Racha-Céu">Disparar</dd>
+    <dt>R ou botão direito</dt><dt>R1</dt><dd data-estrondo="Lançar raio">Lançar mísseis</dd>
+    <dt>1</dt><dt>Seta para a esquerda</dt><dd data-estrondo="Arremessar o Racha-Céu, que volta para a mão">Raio azul do peito</dd>
+    <dt>2</dt><dt>Seta para a direita</dt><dd data-estrondo="Supremo: Racha-Céu e Trovoada juntos">Lasers vermelhos das mãos</dd>
+    <dt data-so-estrondo hidden>3</dt><dt data-so-estrondo hidden>L3 ou touchpad</dt><dd data-so-estrondo hidden>Tempestade: segure 3 por 7 segundos e solte; no controle, aperte, espere encher e aperte de novo</dd>
     <dt>Q</dt><dt>Círculo</dt><dd>Esquivar</dd>
     <dt>F</dt><dt>Quadrado</dt><dd>Mergulho com impacto</dd>
     <dt>E</dt><dt>Triângulo</dt><dd>Ligar ou desligar o voo</dd>
-    <dt>V</dt><dt>R3</dt><dd>Retirar ou vestir a armadura</dd>
+    <dt data-estrondo="">V</dt><dt data-estrondo="">R3</dt><dd data-estrondo="">Retirar ou vestir a armadura</dd>
     <dt>T</dt><dt>Seta para cima</dt><dd>Começar ou sair de uma missão</dd>
     <dt>M</dt><dt>Seta para baixo</dt><dd>Mostrar ou esconder o marcador de missões</dd>
-    <dt>Esc</dt><dt>Options</dt><dd>Pausar</dd>
+    <dt>Esc</dt><dt>Options</dt><dd>Pausar; no controle, abre as configurações</dd>
   </dl>
   <div>
     <label for="motion">Movimento do controle (teste)</label>
@@ -101,9 +118,27 @@
     </select>
     <p id="motion-status" role="status"></p>
   </div>
-  <button id="play">Jogar</button>
+  <div class="actions"><button id="play">Jogar</button><button id="open-settings" class="quiet">Configurações</button></div>
   <p>No controle do PS5, aperte X para jogar.</p>
 </main>
+<dialog id="settings" aria-labelledby="settings-title">
+  <form>
+    <h2 id="settings-title">Configurações</h2>
+    <fieldset>
+      <legend>Personagem</legend>
+      <label><input type="radio" name="heroi" value="carcara" checked>Carcará</label>
+      <label><input type="radio" name="heroi" value="estrondo">Estrondo</label>
+    </fieldset>
+    <fieldset>
+      <legend>Mundo</legend>
+      <label><input type="radio" name="mundo" value="porto" checked>Porto Áureo</label>
+      <label><input type="radio" name="mundo" value="asgard">Asgard</label>
+    </fieldset>
+    <p>Trocar recomeça a partida. Missões concluídas e drones destruídos continuam salvos.</p>
+    <div class="actions"><button>Jogar</button><button type="button" id="close-settings" class="quiet">Voltar</button></div>
+    <p>No controle: setas ou analógico esquerdo escolhem, X avança e confirma, Círculo volta.</p>
+  </form>
+</dialog>
 <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

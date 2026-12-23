@@ -25,17 +25,26 @@ export interface Rig {
   /** The person inside; only drawn while the armour is open. */
   pilot: THREE.Object3D;
   shells: THREE.Mesh[];
+  /** Weapons in the right and left hand; empty for the soldier. */
+  held: THREE.Group[];
 }
 
-export function createRig(textureSize?: number): Rig {
-  const nano = createNano(), { pieces, materials } = createArmour(textureSize);
+export interface Armour {
+  pieces: Record<'body' | 'chest' | 'head' | 'shoulder' | 'elbow' | 'hip' | 'knee' | 'ankle' | 'wing', Piece> & { shoulderLeft?: Piece; held?: Piece[] };
+  materials: Partial<Record<Kind, THREE.Material>>;
+}
+
+export type BuildArmour = (textureSize?: number) => Armour;
+
+export function createRig(textureSize?: number, build: BuildArmour = createArmour): Rig {
+  const nano = createNano(), { pieces, materials } = build(textureSize);
   for (const material of Object.values(materials)) nano.patch(material);
 
   const joint = (parent: THREE.Object3D, [x, y, z]: V3, piece: Piece) => {
     const g = new THREE.Group();
     g.position.set(x, y, z);
     for (const [kind, geo] of piece()) {
-      const mesh = new THREE.Mesh(geo, materials[kind as Kind]);
+      const mesh = new THREE.Mesh(geo, materials[kind]);
       mesh.castShadow = mesh.receiveShadow = kind !== 'glow';
       g.add(mesh);
     }
@@ -77,7 +86,7 @@ export function createRig(textureSize?: number): Rig {
       return o;
     };
     const upper = flip(chest), lower = flip(body);
-    const shoulder = joint(upper, [0.29, 0.36, 0], pieces.shoulder), elbow = joint(shoulder, [0, -0.3, 0], pieces.elbow);
+    const shoulder = joint(upper, [0.29, 0.36, 0], (sign < 0 && pieces.shoulderLeft) || pieces.shoulder), elbow = joint(shoulder, [0, -0.3, 0], pieces.elbow);
     const hip = joint(lower, [0.13, -0.04, 0], pieces.hip), knee = joint(hip, [0, -THIGH, 0], pieces.knee), ankle = joint(knee, [0, -SHIN, 0], pieces.ankle);
     const arm = mark(upper, 0.2, 0.325, 0), forearm = mark(arm, 0.05, -0.245, 0);
     const wing = joint(upper, [0.17, 0.4, 0.2], pieces.wing);
@@ -88,6 +97,7 @@ export function createRig(textureSize?: number): Rig {
     };
   };
   const sides: [Side, Side] = [makeSide(1), makeSide(-1)];
+  const held = (pieces.held ?? []).map((piece, i) => Object.assign(joint(sides[i].elbow, [0, -0.4, -0.02], piece), { name: `weapon ${i}` }));
   const palm = new THREE.Object3D();
   palm.position.set(0.012, -0.36, -0.02);
   palm.name = 'hand';
@@ -98,7 +108,7 @@ export function createRig(textureSize?: number): Rig {
   nano.cover(clothed, false);
   pilot.add(clothed);
   pilot.visible = false;
-  return { object, body, chest, head, sides, nano, pilot, shells: nano.bake(object, head, materials) };
+  return { object, body, chest, head, sides, held, nano, pilot, shells: nano.bake(object, head, materials) };
 }
 
 /** open 0 = tucked beside the pack, 1 = full span; sweep 0..1 folds the panel back. */

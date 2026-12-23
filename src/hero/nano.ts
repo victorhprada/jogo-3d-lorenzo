@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { Kind } from './kit.ts';
 
 const WAIT = 0.7, SPREAD = 2, CLOSED = WAIT + SPREAD;
 const CORE = new THREE.Vector3(0, 1.4, 0), REACH = 1.45;
@@ -57,7 +58,7 @@ export function createNano() {
   };
 
   /** Call once in the rest pose. `head` closes last. */
-  const bake = (root: THREE.Object3D, head: THREE.Object3D, materials: Record<'plate' | 'under' | 'rubber' | 'glass' | 'glow', THREE.Material>) => {
+  const bake = (root: THREE.Object3D, head: THREE.Object3D, materials: Partial<Record<Kind, THREE.Material>>) => {
     root.updateMatrixWorld(true);
     const shells: THREE.Mesh[] = [];
     root.traverse((o) => {

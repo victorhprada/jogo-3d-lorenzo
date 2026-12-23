@@ -74,4 +74,16 @@ export function centre(p: Poly): [number, number] {
 }
 
 export const contains = (p: Poly, x: number, z: number) => planes(p).every(([nx, nz, d]) => nx * x + nz * z <= d);
+
+/** Whether the segment a-b comes within m metres of the polygon; corners count as square. */
+export function crosses(p: Poly, ax: number, az: number, bx: number, bz: number, m: number) {
+  let from = 0, to = 1;
+  for (const [nx, nz, d] of planes(p)) {
+    const a = nx * ax + nz * az - d - m, b = nx * bx + nz * bz - d - m;
+    if (a >= 0 && b >= 0) return false;
+    if (a > 0) from = Math.max(from, a / (a - b)); else if (b > 0) to = Math.min(to, a / (a - b));
+  }
+  return from < to;
+}
+
 export const isBox = (p: Poly) => p.length === 8 && planes(p).every(([nx, nz]) => Math.abs(nx * nz) < 1e-9);

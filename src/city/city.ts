@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { CreateCity } from '../contracts.ts';
-import { createLayout } from './layout.ts';
+import { ASGARD, createLayout } from './layout.ts';
 import { createCityMap, createEnvironment, createNoise, createSigns, FOG, shared, SUN } from './materials.ts';
 import { createPhysics } from './physics.ts';
 import { createScenery } from './scenery.ts';
@@ -9,7 +9,7 @@ const SHADOW_SIZE = 200;
 const SHADOW_MAP = 2048;
 
 function createSun() {
-  const light = new THREE.DirectionalLight(0xffe0bc, 4.6);
+  const light = new THREE.DirectionalLight(ASGARD ? 0xffc98a : 0xffe0bc, 4.6);
   light.castShadow = true;
   light.shadow.mapSize.set(SHADOW_MAP, SHADOW_MAP);
   light.shadow.normalBias = 0.12;

@@ -2,13 +2,15 @@ import * as THREE from 'three';
 import type { BeamKind, Input } from './contracts.ts';
 import { createCombat } from './combat/combat.ts';
 import { createCity } from './city/city.ts';
-import { BEAM_RELOAD } from './hero/beam.ts';
+import { ASGARD } from './city/layout.ts';
+import { CARCARA, ESTRONDO, loadArmour } from './hero/blender-armour.ts';
 import { createHero } from './hero/hero.ts';
+import { createStorm } from './hero/storm.ts';
 import { createMinimap } from './minimap.ts';
 import { createMissions, KINDS } from './missions/missions.ts';
 import { loadProgress, saveProgress } from './progress.ts';
 import { createPost } from './post.ts';
-import { stick } from './gamepad.ts';
+import { createLatch, stick } from './gamepad.ts';
 import { connectSensors, createSensors } from './sensors.ts';
 
 const $ = (id: string) => document.getElementById(id)!;
@@ -21,8 +23,18 @@ document.body.prepend(renderer.domElement);
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(62, 1, 0.1, 4000);
+// Changing hero reloads the page: missions and combat are built around one hero.
+const storm = new URLSearchParams(location.search).get('heroi') === 'estrondo';
+// The model downloads while the city is being built.
+const model = loadArmour(storm ? ESTRONDO : CARCARA);
 const world = createCity(scene);
-const hero = createHero(scene);
+const hero = (storm ? createStorm : createHero)(scene, undefined, await model);
+if (storm) for (const el of document.querySelectorAll<HTMLElement>('[data-estrondo]')) {
+  if (el.dataset.estrondo) el.textContent = el.dataset.estrondo;
+  else el.hidden = true;
+}
+for (const el of document.querySelectorAll<HTMLElement>('[data-so-estrondo]')) el.hidden = !storm;
+if (ASGARD) $('place').textContent = 'Asgard';
 hero.position.copy(world.spawn);
 const combat = createCombat(scene, hero, world);
 const missions = createMissions(scene, hero, world, combat);
@@ -57,7 +69,43 @@ function setPlaying(on: boolean) {
   $('menu').hidden = on;
   if (!on) { keys.clear(); pressed.clear(); firing = false; }
 }
+const settings = $('settings') as HTMLDialogElement, choices = settings.querySelector('form')!;
+const current = { heroi: storm ? 'estrondo' : 'carcara', mundo: ASGARD ? 'asgard' : 'porto' };
+function openSettings() {
+  for (const [name, value] of Object.entries(current)) (choices.elements.namedItem(name) as RadioNodeList).value = value;
+  settings.showModal();
+  choices.querySelector<HTMLElement>(':checked')!.focus();
+}
+$('open-settings').addEventListener('click', openSettings);
+$('close-settings').addEventListener('click', () => settings.close());
+// A new choice submits the form, which reloads the page with it in the address.
+choices.addEventListener('submit', (e) => {
+  const picked = new FormData(choices);
+  if (Object.entries(current).some(([name, value]) => picked.get(name) !== value)) return;
+  e.preventDefault();
+  start();
+});
+const rows = [...choices.querySelectorAll('fieldset, .actions')].map((row) => [...row.querySelectorAll<HTMLElement>('input, button')]);
+/** Gamepad in the settings: down and up change row, right and left pick an option or a button of it. */
+function moveChoice(right: number, down: number) {
+  const at = Math.max(0, rows.findIndex((row) => row.includes(document.activeElement as HTMLElement)));
+  if (down) {
+    const row = rows[THREE.MathUtils.clamp(at + down, 0, rows.length - 1)];
+    (row.find((e) => e.matches(':checked')) ?? row[0]).focus();
+  } else if (right) {
+    const row = rows[at], next = row[THREE.MathUtils.clamp(row.indexOf(document.activeElement as HTMLElement) + right, 0, row.length - 1)];
+    next.focus();
+    if (next instanceof HTMLInputElement) next.checked = true;
+  }
+}
+/** X goes from an option to the next row, and presses a button. */
+function confirmChoice() {
+  if (document.activeElement instanceof HTMLButtonElement) document.activeElement.click();
+  else moveChoice(0, 1);
+}
+
 function start() {
+  settings.close();
   setPlaying(true);
   if (!suited) hero.suitUp();
   suited = true;
@@ -90,14 +138,17 @@ addEventListener('mousemove', (e) => {
 
 const input: Input = {
   strafe: 0, forward: 0, up: false, down: false, boost: false,
-  fire: false, dodge: false, slam: false, missiles: false, toggleFlight: false, chestBeam: false, handBeam: false, toggleSuit: false,
+  fire: false, dodge: false, slam: false, missiles: false, toggleFlight: false, chestBeam: false, handBeam: false, thunder: false, toggleSuit: false,
 };
 const held = (...codes: string[]) => codes.some((c) => keys.has(c));
 // Button indexes of the browser's "standard" gamepad layout, with PlayStation names.
-const PAD = { cross: 0, circle: 1, square: 2, triangle: 3, l1: 4, r1: 5, l2: 6, r2: 7, options: 9, r3: 11, up: 12, down: 13, left: 14, right: 15 };
+const PAD = { cross: 0, circle: 1, square: 2, triangle: 3, l1: 4, r1: 5, l2: 6, r2: 7, options: 9, l3: 10, r3: 11, up: 12, down: 13, left: 14, right: 15, touchpad: 17 };
 const PAD_TURN = 3; // rad/s with the stick fully tilted
 let padBefore: boolean[] = [];
+let stickBefore = [0, 0]; // left stick as arrows in the settings: right and down, -1 to 1
 let padUp = false;
+const latch = createLatch();
+let padThunder = false;
 let act = false; // start or quit a mission
 let guide = true; // marker to the nearest mission
 const findPad = () => navigator.getGamepads().find((p) => p?.mapping === 'standard');
@@ -120,13 +171,23 @@ function readInput(dt: number, now: number) {
   const pad = findPad();
   const buttons = pad?.buttons.map((b) => b.pressed) ?? [];
   const hit = (i: number) => buttons[i] && !padBefore[i];
+  const [moveX, moveY] = stick(pad?.axes[0] ?? 0, pad?.axes[1] ?? 0);
+  const push = [moveX, moveY].map((v) => (Math.abs(v) > 0.5 ? Math.sign(v) : 0));
+  const [pushX, pushY] = push.map((v, i) => (v === stickBefore[i] ? 0 : v));
+  stickBefore = push;
   // The press that starts the game must not also make the hero jump.
   padUp = !!buttons[PAD.cross] && (padUp || (playing && hit(PAD.cross)));
   if (playing && hit(PAD.options)) {
     setPlaying(false);
     document.exitPointerLock();
-  } else if (!playing && (hit(PAD.options) || hit(PAD.cross))) start();
-  const [moveX, moveY] = stick(pad?.axes[0] ?? 0, pad?.axes[1] ?? 0);
+    openSettings();
+  } else if (settings.open) {
+    moveChoice(Number(!!hit(PAD.right)) - Number(!!hit(PAD.left)) || pushX, Number(!!hit(PAD.down)) - Number(!!hit(PAD.up)) || pushY);
+    if (hit(PAD.cross)) confirmChoice();
+    else if (hit(PAD.circle)) settings.close();
+    else if (hit(PAD.options)) start();
+  } else if (!playing && hit(PAD.options)) openSettings();
+  else if (!playing && hit(PAD.cross)) start();
   const [lookX, lookY] = stick(pad?.axes[2] ?? 0, pad?.axes[3] ?? 0);
   if (playing) {
     const turn = PAD_TURN * Math.hypot(lookX, lookY) * dt; // finer aim near the centre
@@ -161,6 +222,8 @@ function readInput(dt: number, now: number) {
   input.toggleFlight = pressed.has('KeyE') || hit(PAD.triangle);
   input.chestBeam = pressed.has('Digit1') || !!hit(PAD.left);
   input.handBeam = pressed.has('Digit2') || !!hit(PAD.right);
+  if (playing) padThunder = latch(!!(buttons[PAD.l3] || buttons[PAD.touchpad]), hero.thunder?.charge === 1, dt);
+  input.thunder = held('Digit3') || padThunder;
   input.toggleSuit = pressed.has('KeyV') || !!hit(PAD.r3);
   act = pressed.has('KeyT') || !!hit(PAD.up);
   if (pressed.has('KeyM') || hit(PAD.down)) guide = !guide;
@@ -237,8 +300,13 @@ function updateHud(rawDt: number) {
   $('drones').textContent = String(combat.destroyed);
   for (const kind of ['chest', 'hands'] as BeamKind[]) {
     const charge = hero.beams.charge[kind];
-    $(kind).textContent = hero.beams.active === kind ? 'Disparando' : charge < 1 ? `${Math.ceil((1 - charge) * BEAM_RELOAD)} s` : 'Pronto';
+    $(kind).textContent = hero.beams.active === kind ? 'Disparando' : charge < 1 ? `${Math.ceil((1 - charge) * hero.beams.reload[kind])} s` : 'Pronto';
     $(`${kind}-charge`).style.transform = `scaleX(${charge})`;
+  }
+  if (hero.thunder) {
+    const { charge } = hero.thunder;
+    $('thunder').textContent = charge >= 1 ? (padThunder ? 'Aperte L3!' : 'Solte!') : charge > 0 ? `Carregando ${Math.floor(charge * 100)}%` : 'Pronto';
+    $('thunder-charge').style.transform = `scaleX(${charge})`;
   }
 }
 
@@ -311,7 +379,7 @@ renderer.setAnimationLoop((now: number) => {
   aim.set(-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
   if (playing) {
     hero.update(dt, input, aim, combat.world);
-    combat.update(dt, input.missiles && hero.suited, aim);
+    combat.update(dt, input.missiles && hero.suited && !storm, aim);
     missions.update(dt, act);
     frighten();
     rumble(now);

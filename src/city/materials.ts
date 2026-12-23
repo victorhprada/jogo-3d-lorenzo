@@ -1,11 +1,12 @@
 import * as THREE from 'three';
-import { CURB, FLOORS, GROUND, LAKE, PARK, PATHS_X, PATHS_Z, SHOPS, TAXI, random } from './layout.ts';
+import { ASGARD, CURB, FLOORS, GROUND, LAKE, PARK, PATHS_X, PATHS_Z, SHOPS, TAXI, random } from './layout.ts';
 import type { Layout } from './layout.ts';
 import { contains } from './polygon.ts';
 
-export const SUN = new THREE.Vector3(-0.58, 0.5, 0.64).normalize();
+// Asgard sits under a low northern sun.
+export const SUN = (ASGARD ? new THREE.Vector3(-0.5, 0.34, 0.8) : new THREE.Vector3(-0.58, 0.5, 0.64)).normalize();
 /** Scene fog for the hero and effects, matching the haze of the city shaders. */
-export const FOG = { density: 0.00035, color: new THREE.Color().setRGB(0.58, 0.65, 0.71) };
+export const FOG = { density: 0.00035, color: ASGARD ? new THREE.Color().setRGB(0.74, 0.7, 0.66) : new THREE.Color().setRGB(0.58, 0.65, 0.71) };
 /** Shared by every city material. */
 export const shared = {
   uTime: { value: 0 }, uFocus: { value: new THREE.Vector3() },
@@ -82,7 +83,8 @@ export function createCityMap({ solids: s, shapes }: Layout) {
   return texture;
 }
 
-const SKY = { zenith: [0.1, 0.21, 0.45], middle: [0.3, 0.46, 0.7], haze: [0.62, 0.69, 0.76], warm: [1.05, 0.78, 0.52] };
+const SKY = ASGARD ? { zenith: [0.05, 0.1, 0.32], middle: [0.28, 0.4, 0.66], haze: [0.78, 0.73, 0.68], warm: [1.3, 0.85, 0.45] }
+  : { zenith: [0.1, 0.21, 0.45], middle: [0.3, 0.46, 0.7], haze: [0.62, 0.69, 0.76], warm: [1.05, 0.78, 0.52] };
 
 /** The sky gradient of the shaders with clouds, a hint of skyline and street below, for reflections and ambient light. */
 export function createEnvironment() {
@@ -296,6 +298,29 @@ void surface(inout vec3 col) {
   vec2 uv = vUv2, w = max(fwidth(uv), vec2(.0015));
   vec4 big = noise(vW.xz * .009 + vW.y * .013 + seed), mid = noise(uv * vec2(.11, .09) + seed * 3.);
   col = vTint * (.86 + .28 * big.r);
+  if (style > 8.5) { // Norse building: upright staves, shingles, turf, a roof of round shields
+    float sharp = 1. - smoothstep(.15, .5, max(w.x, w.y) / .34);
+    if (style < 9.5) {
+      col *= mix(1., .7 + .55 * hash(vec2(floor(uv.x / .34), seed * 91.)), sharp) * (1. - .5 * rep(uv.x, .34, 0., .035, w.x)) * (.75 + .4 * mid.b) * (.6 + .4 * smoothstep(0., 2.5, uv.y));
+      // Firelight through small openings in the walls of a house.
+      float slit = rep(uv.x, 5.2, 2.2, 2.9, w.x) * span(uv.y, 1.5, 2.3, w.y) * vFx.z * step(vDim.y, 20.) * step(6., vDim.x);
+      col = mix(col, vec3(.02), slit);
+      gGlow = slit * vec3(1., .5, .18) * (.5 + .7 * hash(vec2(floor(uv.x / 5.2), seed)));
+    } else if (style < 10.5) {
+      float row = floor(uv.y / .34), x = uv.x + mod(row, 2.) * .21;
+      col *= mix(.85, (.62 + .55 * hash(vec2(floor(x / .42), row + seed * 53.))) * (.6 + .5 * fract(uv.y / .34)), sharp) * (1. - .4 * rep(x, .42, 0., .03, w.x));
+      gRough = .8;
+    } else if (style < 11.5) {
+      col *= .5 + .55 * noise(vW.xz * .9 + vW.y * .7).b + .35 * noise(vW.xz * .11 + vW.y * .05).r;
+      gRough = 1.;
+    } else {
+      vec2 g = vec2(uv.x + mod(floor(uv.y / 1.5), 2.) * .8, uv.y) / vec2(1.6, 1.5), c = (fract(g) - .5) * vec2(1.067, 1.);
+      float d = length(c), e = max(w.x, w.y) * .7, disc = 1. - smoothstep(.43 - e, .43 + e, d);
+      col *= mix(.4, (.78 + .35 * hash(floor(g) + seed)) * (1. - .3 * smoothstep(.3, .43, d)) + .35 * (1. - smoothstep(.08, .11, d)), disc);
+      gRough = mix(.6, .28, disc); gMetal = .9 * disc;
+    }
+    return;
+  }
 
   if (style > 7.5) { // roofs
     uv = vW.xz; mid = noise(uv * .06 + seed);
@@ -310,7 +335,7 @@ void surface(inout vec3 col) {
     float metal = step(6.5, style);
     float joint = metal > 0. ? rep(uv.x, .45, 0., .09, w.x) : max(rep(uv.y, .8, 0., .02, w.y), 0.);
     col *= (1. - .28 * joint) * (.72 + .5 * mid.b) * (.8 + .3 * grime);
-    gRough = metal > 0. ? .5 : .88; gMetal = metal * .35;
+    gRough = metal > 0. ? ${ASGARD ? '.3' : '.5'} : .88; gMetal = metal * ${ASGARD ? '.9' : '.35'};
     return;
   }
 
@@ -462,7 +487,7 @@ void surface(inout vec3 col) {
   vec4 big = noise(p * .011), fine = noise(p * .31);
   vec2 wp = max(fwidth(p), vec2(.001)); float wm = max(wp.x, wp.y);
   if (gN.y < .5) { col = vec3(.32, .31, .295) * (.7 + .5 * big.b); return; }
-  if (vStyle < .5) {
+  if (vStyle < ${ASGARD ? '-1.' : '.5'}) { // Asgard lays planks instead, further down
     asphalt(col, p);
     vec2 m = fract(p / vec2(13., 32.)) * vec2(13., 32.) - vec2(4.6, 11.);
     float lid = length(m);
@@ -503,6 +528,17 @@ void surface(inout vec3 col) {
     gRough = .95;
     return;
   }
+  ${ASGARD ? /* glsl */`if (vStyle < .5) { // plank road, boards laid across the way
+    bool road = vRoad.z > 1.; float v = road ? vRoad.y : p.y, board = floor(v / .38);
+    col = vec3(.3, .21, .13) * (.65 + .5 * hash(vec2(board, 3.))) * (.7 + .45 * noise(vec2((road ? vRoad.x : p.x) * .2 + board * .37, v * 2.)).b) * (1. - .55 * rep(v, .38, 0., .03, max(fwidth(v), .001)));
+    gRough = .9;
+    return;
+  }
+  if (vStyle == ${f(GROUND.plaza)}) { // trodden earth of a yard
+    col = vec3(.25, .2, .14) * (.6 + .5 * big.b + .4 * fine.r) * (1. - .25 * noise(p * .05).a);
+    gRough = .95;
+    return;
+  }` : ''}
   // Paving: scored concrete on sidewalks, granite setts elsewhere.
   float size = vStyle == ${f(GROUND.sidewalk)} ? 1.5 : vStyle == ${f(GROUND.plaza)} ? .9 : 1.1;
   float shift = vStyle == ${f(GROUND.sidewalk)} ? 0. : mod(floor(p.y / size), 2.) * size * .5;
@@ -546,13 +582,21 @@ varying vec4 vInfo;
 varying vec3 vP, vL;`, `
   vPart = aPart; vInfo = aInfo; vTint = aTint; vP = position; vL = normal;
   vSpin = dot(instanceMatrix[3].xyz, normalize(instanceMatrix[2].xyz)) / .35;
+  if (aPart > 7.5) { // wheels made in Blender roll about their hub
+    float roll = mod(vSpin * .35 / aInfo.z, 6.2831853), c = cos(roll), s = sin(roll);
+    mat2 m = mat2(c, s, -s, c);
+    transformed.yz = m * aInfo.xy + position.yz - aInfo.xy;
+    vL.yz = m * normal.yz; vN = mat3(instanceMatrix) * vL;
+  }
   // Only taxis carry the roof sign.
-  if (aPart > 3.5 && distance(aTint, ${vec(...new THREE.Color(TAXI).toArray())}) > .02) transformed = vec3(0., .5, 0.);`, /* glsl */`
+  if (aPart > 3.5 && aPart < 4.5 && distance(aTint, ${vec(...new THREE.Color(TAXI).toArray())}) > .02) transformed = vec3(0., .5, 0.);`, /* glsl */`
 flat varying float vPart;
 flat varying vec3 vTint;
 flat varying float vSpin;
 varying vec4 vInfo;
 varying vec3 vP, vL;
+/** Distance to a rectangle of half size h with corners of radius r. */
+float box2(vec2 p, vec2 h, float r) { vec2 q = abs(p) - h + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }
 void paint(inout vec3 col, vec3 r) {
   col = vTint * .85; gRough = .2; gMetal = .3;
   float dust = smoothstep(.75, .25, vP.y) * (.35 + .5 * noise(vP.zy * .9 + vTint.x).b);
@@ -569,10 +613,30 @@ void surface(inout vec3 col) {
     gRough = .95; gMetal = 0.;
     return;
   }
-  if (vPart > 3.5) { col = vec3(.9, .82, .6); gGlow = col * .35; gRough = .4; return; }
+  if (vPart > 4.5 && vPart < 9.5) {
+    if (vPart < 5.5) { col = vec3(.022); gRough = .62; } // plastic
+    else if (vPart < 6.5) { col = vec3(.55); gRough = .22; gMetal = 1.; }
+    else if (vPart < 7.5) { col = vec3(.5, .54, .58); gRough = .04; gMetal = 1.; }
+    else if (vPart < 8.5) { col = vec3(.46, .47, .49); gRough = .3; gMetal = .85; }
+    else { // tread and lettered side of the tyre
+      float d = length(vInfo.xy) / vInfo.z;
+      col = vec3(.02) * (.8 + .4 * step(.5, fract(d * 11.))) * (1. - .5 * step(.97, d) * rep(p.x, .034, 0., .008, w.x));
+      gRough = .92;
+    }
+    return;
+  }
+  if (vPart > 3.5) { // roof sign, lettered TAXI on both faces
+    vec2 q = vec2(p.x * sign(n.z), p.y - 1.545) / .034; float c = floor(q.x / 2.6 + 2.), ink = 9.; q.x -= (c - 1.5) * 2.6; vec2 a = abs(q);
+    if (c == 0.) ink = min(box2(q - vec2(0., .82), vec2(.8, .18), 0.), box2(q, vec2(.2, 1.), 0.));
+    else if (c == 1.) ink = min(abs(a.x - .4 * (1. - q.y)) - .2, box2(q + vec2(0., .4), vec2(.55, .16), 0.));
+    else if (c == 2.) ink = abs(a.x - .7 * a.y) - .22;
+    else if (c == 3.) ink = a.x - .2;
+    ink = max(ink, a.y - 1.);
+    col = mix(vec3(.9, .82, .6), vec3(.02), clamp(.5 - ink * .034 / w.x, 0., 1.) * step(.6, abs(n.z)));
+    gGlow = col * .35; gRough = .4; return; }
   if (vPart > 2.5) { col = vec3(.012); gRough = 1.; return; }
   if (vPart > 1.5) { // wheel
-    float d = length(vInfo.xy) / vInfo.z, a = atan(vInfo.x, vInfo.y) - vSpin * 1., e = max(fwidth(d), .004);
+    float d = length(vInfo.xy) / vInfo.z, a = atan(vInfo.x, vInfo.y) + mod(vSpin * .35 / vInfo.z, 6.2831853), e = max(fwidth(d), .004);
     col = vec3(.018) * (.8 + .5 * step(.5, fract(d * 14.)));
     gRough = .92;
     float rim = (1. - smoothstep(.66 - e, .66 + e, d)) * step(.5, abs(n.x));
@@ -608,40 +672,68 @@ void surface(inout vec3 col) {
   } else if (vInfo.x < 50.) { // body
     float half_ = vInfo.x, W = vInfo.y, nose = vInfo.z, kind = vInfo.w, f = p.z + half_, b = half_ - p.z;
     float sideways = smoothstep(.45, .6, abs(n.x)), flatTop = smoothstep(.6, .75, n.y);
-    bool suv = abs(kind - 1.) < .5, van = kind > 2.5;
+    bool suv = abs(kind - 1.) < .5, hatch = abs(kind - 2.) < .5, van = kind > 2.5;
+    float u = ax / W, front = step(f, .5) * step(n.z, .35), back = step(b, .5) * step(-.35, n.z), pw = max(w.y, w.x);
     float A = van ? -1.35 : -.82, B = van ? -.25 : suv ? .28 : .2, C = van ? 1.05 : suv ? 1.12 : 1.08;
-    float gap = max(span(p.z, A - .006, A + .006, w.z), max(span(p.z, B - .006, B + .006, w.z), span(p.z, C - .006, C + .006, w.z))) * step(.34, p.y);
-    float lid = max(span(ax, W * .8, W * .8 + .012, w.x) * step(f, half_ - 1.), 0.) * step(.06, f);
-    col *= 1. - .85 * max(gap * sideways, lid * flatTop);
-    // Door handles, a crease of shade below the shoulder, dark plastic at the bottom.
-    float hy = nose + .1, handle = max(span(p.z, B - .27, B - .09, w.z), van ? 0. : span(p.z, C - .27, C - .09, w.z)) * span(p.y, hy, hy + .03, w.y) * sideways;
-    col = mix(col, col * .35 + .02, handle);
-    float plastic = 1. - smoothstep(-w.y, w.y, p.y - (suv ? .42 : .3));
-    float ends = max(step(f, .3), step(b, .3));
-    plastic = max(plastic, ends * (1. - smoothstep(-w.y, w.y, p.y - .4)));
-    // Nose: grille between the lamps, intake below. Tail: number plate and lamps.
-    float front = step(f, .32) * step(n.z, .3), back = step(b, .3) * step(-.3, n.z);
-    float grille = front * span(ax, -1., W * .47, w.x) * span(p.y, nose - .21, nose - .06, w.y);
-    float intake = front * span(ax, -1., W * .62, w.x) * span(p.y, .36, .47, w.y);
-    float slat = mix(rep(p.y, .035, 0., .012, w.y), .33, smoothstep(.01, .04, w.y));
-    col = mix(col, vec3(.02) + .22 * slat * grille, max(grille, intake)); 
-    plastic = max(plastic, max(grille, intake));
-    float plate = max(front * step(p.y, .56) * step(.48, p.y), back * step(.52, p.y) * step(p.y, .65)) * step(ax, .24);
-    col = mix(col, vec3(.6, .6, .56) * (1. - .75 * step(ax, .19) * step(.35, fract(p.x * 17.)) * step(abs(p.y - (front > .5 ? .52 : .585)), .035)), plate);
-    col = mix(col, mix(vec3(.025), col, max(grille, plate)), plastic);
-    gRough = mix(gRough, .7, max(plastic, plate)); gMetal *= 1. - max(plastic, plate);
+    float gap = max(span(p.z, A - .005, A + .005, w.z), max(span(p.z, B - .005, B + .005, w.z), span(p.z, C - .005, C + .005, w.z))) * step(.34, p.y);
+    float lid = max(span(ax, W * .74 + .06 * f, W * .74 + .06 * f + .01, w.x) * step(f, half_ - .9), 0.) * step(.2, f);
+    // Tail: the lid closes down to the bumper, whose upper edge runs on to the wheels. A fuel flap on one side.
+    float hem = van ? .7 : .665, line = span(p.y, hem - .004, hem + .004, w.y);
+    float boot = span(ax, W * .69, W * .69 + .009, w.x) * step(hem, p.y) * step(b, kind < .5 ? 1. : .5);
+    float seam = max(back * line, boot * step(-.6, n.z));
+    seam = max(seam, span(p.y, nose - .099, nose - .091, w.y) * step(f, .6) * sideways);
+    float flap = abs(box2(vec2(p.z - half_ + .62, p.y - nose - .02), vec2(.075, .07), .025)) - .003;
+    seam = max(seam, clamp(.5 - flap / w.z, 0., 1.) * step(.5, n.x));
+    col *= 1. - .85 * max(max(gap * sideways, lid * flatTop), seam);
+    // The recess behind each handle, dark plastic along the sills.
+    float hy = nose + .118, hz = min(abs(p.z - B + .17), van ? 9. : abs(p.z - C + .17));
+    col *= 1. - .6 * smoothstep(.02, -.01, box2(vec2(hz, p.y - hy), vec2(.085, .012), .01)) * sideways;
+    float plastic = 1. - smoothstep(-w.y, w.y, p.y - (suv ? .42 : .285));
+    // Nose: grille between the lamps, air intake and fog lamps in the bumper.
+    float gh = suv ? .1 : hatch ? .045 : van ? .06 : .07, gy = nose - (suv ? .15 : hatch ? .095 : .125), gw = W * (suv ? .46 : hatch ? .5 : .43);
+    float g = box2(vec2(p.x, p.y - gy), vec2(gw - .25 * max(0., gy - p.y), gh), suv ? .035 : .025);
+    float grille = front * clamp(.5 - g / pw, 0., 1.), frame = front * clamp(.5 - (abs(g - .004) - .007) / pw, 0., 1.);
+    float bars = suv ? rep(p.x + .02, .09, 0., .026, w.x) : rep(p.y, .034, 0., .009, w.y);
+    float air = box2(vec2(p.x, p.y - .375), vec2(W * .55 - .5 * max(0., p.y - .375), .05), .02);
+    float pocket = box2(vec2(u * W - W * .76, p.y - .375), vec2(.075, .045), .02);
+    float intake = front * clamp(.5 - min(air, pocket) / pw, 0., 1.);
+    // Dark lower panel of the rear bumper.
+    float skirt = back * clamp(.5 - box2(vec2(p.x, p.y - .27), vec2(W * .7 - .5 * max(0., p.y - .27), .12), .03) / pw, 0., 1.);
+    float fog = front * smoothstep(.034, .028, length(vec2(ax - W * .76, p.y - .378)));
+    float mesh = max(rep(p.x, .03, 0., .006, w.x), rep(p.y, .03, 0., .006, w.y));
+    float plate = max(front * step(p.y, .565) * step(.475, p.y), back * step(hem + .018, p.y) * step(p.y, hem + .135)) * step(ax, .24);
+    // Made-up characters: strokes of a 3 by 5 grid, blurred away with distance.
+    vec2 cell = vec2(p.x * 17., (p.y - (front > .5 ? .52 : hem + .0765)) / .066 + .5), ink = floor(vec2(fract(cell.x) * 4.2, cell.y * 5.));
+    float glyph = step(ink.x, 2.5) * max(step(.5, ink.x) * step(ink.x, 1.5) * step(1., mod(ink.y + floor(cell.x), 2.)), step(.3, hash(vec2(floor(cell.x) * 4. + ink.x, floor(ink.y * .5) + kind)))) * (1. - step(.5, ink.x) * step(ink.x, 1.5) * step(.5, mod(ink.y, 2.)));
+    glyph = mix(glyph, .5, smoothstep(.004, .012, w.y)) * step(ax, .19) * step(abs(cell.y - .5), .5);
+    col = mix(col, vec3(.6, .6, .56) * (1. - .75 * glyph), plate);
+    vec3 dark = vec3(.016) + .1 * bars * grille + .05 * mesh * intake;
+    float open = max(grille, intake) * (1. - plate);
+    plastic = max(plastic, max(open, skirt));
+    col = mix(col, dark, plastic * (1. - plate));
+    gRough = mix(gRough, .62 + .3 * open, max(plastic, plate)); gMetal *= 1. - max(plastic, plate);
+    col = mix(col, vec3(.55), frame * (1. - plate)); gRough = mix(gRough, .2, frame); gMetal = mix(gMetal, .9, frame);
+    col = mix(col, vec3(.6, .63, .65), fog); gGlow += fog * .12;
     shiny = 1. - max(plastic, plate);
-    float lens = step(f, .42) * step(n.z, .4) * span(ax, W * .5, W * 1.1, w.x) * span(p.y, nose - .17 + .05 * (ax / W), nose - .055 + .05 * (ax / W), w.y);
-    float bulb = smoothstep(.055, .04, length(vec2(mod(ax - W * .52, .13) - .065, p.y - nose + .085)));
-    col = mix(col, mix(vec3(.05, .055, .06), vec3(.75, .8, .85), bulb), lens);
-    float strip = lens * span(p.y, nose - .165 + .05 * (ax / W), nose - .148 + .05 * (ax / W), w.y);
-    gGlow += strip * vec3(1.5, 1.55, 1.6) + lens * bulb * .25;
-    float ty = nose + (van ? .02 : .06), tall = van ? .26 : .1;
-    float tail = step(b, .3) * step(-.4, n.z) * span(ax, van ? W * .68 : W * (kind < .5 ? .42 : .55), W * 1.1, w.x) * span(p.y, ty, ty + tall, w.y);
-    float amber = tail * step(ty + tall * .72, p.y);
-    col = mix(col, mix(vec3(.28, .008, .008), vec3(.4, .13, .02), amber), tail);
-    gGlow += (tail - amber) * vec3(.32, .012, .01) * (1. + 2. * span(p.y, ty + .02, ty + .035, w.y));
-    gRough = mix(gRough, .08, max(lens, tail)); gMetal *= 1. - max(lens, tail);
+    // Headlamps sweep up and back around the corner: dark housing, two projectors, a bright line along the lower edge.
+    float sweep = smoothstep(.45, 1.05, u + f * .25), lo = nose - .165 + .075 * sweep, hi = nose - .06 + (hatch ? .07 : .05) * sweep;
+    float e = min(min(p.y - lo, hi - p.y), min(ax - W * .53 - .5 * (p.y - lo), (van ? .36 : .46) - f + (p.y - lo) * .8));
+    float lens = step(f, .7) * step(n.z, .45) * clamp(e / pw + .5, 0., 1.), rim = lens * (1. - clamp((e - .007) / pw + .5, 0., 1.));
+    vec2 eye = vec2(min(abs(ax - W * .655), abs(ax - W * .8)), p.y - mix(lo, hi, .56));
+    float r1 = length(eye), bulb = smoothstep(.031, .026, r1), ring = smoothstep(.038, .034, r1) - bulb;
+    vec3 lamp = vec3(.035, .038, .042) + .05 * rep(p.y, .012, 0., .004, w.y);
+    lamp = mix(lamp, vec3(.5), ring); lamp = mix(lamp, vec3(.2, .23, .27) + .5 * smoothstep(.02, .0, length(eye - vec2(.006, .008))), bulb);
+    col = mix(col, lamp * (1. - rim), lens);
+    gGlow += lens * (span(p.y - lo, .012, .024, w.y) * step(.012, e) * vec3(1.5, 1.55, 1.6) + bulb * .22);
+    // Tail lamps: a red shell with a lit outline, amber on top.
+    float tall = van ? .15 : suv ? .1 : hatch ? .085 : .055, ty = nose + (van ? .16 : suv ? .08 : hatch ? .06 : .06), inner = W * (van ? .8 : suv ? .66 : hatch ? .62 : .5);
+    float t = min(min(tall - abs(p.y - ty - .03 * smoothstep(.6, 1., u)), ax - inner - .3 * (ty + tall - p.y)), (van ? .12 : .34) - b - .5 * abs(p.y - ty));
+    float tail = step(b, .6) * step(-.45, n.z) * clamp(t / pw + .5, 0., 1.), shell = clamp((t - .006) / pw + .5, 0., 1.);
+    float amber = step(ty + tall * .35, p.y) * step(.02, t);
+    col = mix(col, mix(vec3(.2, .006, .006), vec3(.4, .13, .02), amber) * shell * (.8 + .4 * rep(p.y, .014, 0., .007, w.y)), tail);
+    gGlow += tail * shell * (1. - amber) * vec3(.24, .009, .008) * (1. + 4. * span(t, .012, .022, pw));
+    gRough = mix(gRough, .07, max(lens, tail)); gMetal *= 1. - max(lens, tail);
+    shiny = max(shiny, max(lens, tail));
   }
   if (shiny > .3 && gRough < .35) { gMirror = cityMirror(vW + gN * .2, r); gMirror.a *= step(0., r.y) * shiny; }
 }`);
@@ -689,25 +781,80 @@ void surface(inout vec3 col) {
   gGlow = col * vec3(1.1, 1.2, .5) * through * gSun * vTip;
 }`, { side: THREE.DoubleSide });
 
-/** Passers-by. aBody: part (0 shirt, 1 trousers, 2 skin, 3 hair, 4 shoes), swing, height of the joint it swings about. */
-export const createPeopleMaterial = () => patched(/* glsl */`
+/** Passers-by. aBody: part (0 clothes, 1 trousers, 2 skin, 3 hair, 4 shoes, 5 bag, 6 white, 7 eyes, 8 lips, 9 trimmings), swing,
+ *  height of the joint it swings about. Knees (at 0.5 m) and elbows (at 1.16 m) bend too. */
+export const createPeopleMaterial = (norse = false) => norse ? createNorseMaterial() : patched(/* glsl */`
 attribute vec3 aBody, aTint;
 attribute float aRun;
-varying vec3 vTint;`, `
+varying vec3 vTint;
+vec3 pitch(vec3 v, float a) { return vec3(v.x, v.y * cos(a) - v.z * sin(a), v.y * sin(a) + v.z * cos(a)); }`, `
   vec3 way = normalize(instanceMatrix[2].xyz);
   float phase = dot(instanceMatrix[3].xyz, way) * mix(4.4, 2.7, aRun) + aTint.x * 40., swing = sin(phase) * aBody.y * (1. + aRun * .9);
   // Some run with their arms in the air.
-  if (aRun > .5 && aBody.z > 1.2 && fract(aTint.y * 31.7) > .6) swing = 2.6 + sin(phase * 2.) * .25;
-  vec3 limb = vec3(position.x, position.y - aBody.z, position.z);
-  if (aBody.y != 0.) transformed = vec3(limb.x, limb.y * cos(swing) - limb.z * sin(swing) + aBody.z, limb.y * sin(swing) + limb.z * cos(swing));
+  bool arm = aBody.z > 1.2, up = aRun > .5 && arm && fract(aTint.y * 31.7) > .6;
+  if (up) swing = 2.6 + sin(phase * 2.) * .25;
+  if (aBody.y != 0.) {
+    // The knee folds back while its leg comes forward; the elbow stays bent.
+    vec3 hinge = vec3(0., arm ? 1.16 : .5, 0.), joint = vec3(0., aBody.z, 0.);
+    float fold = (1. - smoothstep(hinge.y - .05, hinge.y + .05, position.y)) * (arm ? up ? .4 : mix(.22, 1.45, aRun) : -max(0., -cos(phase) * sign(aBody.y)) * mix(.75, 1.5, aRun));
+    transformed = pitch(pitch(position - hinge, fold) + hinge - joint, swing) + joint;
+    vN = mat3(instanceMatrix) * pitch(normal, fold + swing);
+  }
   transformed.y += abs(cos(phase)) * mix(.025, .07, aRun);
   transformed.z -= aRun * transformed.y * transformed.y * .09; // leaning into the run
   vW = (instanceMatrix * vec4(transformed, 1.)).xyz;
   float a = fract(aTint.x * 13.7), b = fract(aTint.y * 17.3);
   vTint = aBody.x < .5 ? aTint : aBody.x < 1.5 ? (a < .5 ? vec3(.03, .045, .085) : a < .8 ? vec3(.03) : vec3(.24, .2, .14))
-    : aBody.x < 2.5 ? mix(vec3(.12, .06, .035), vec3(.6, .37, .26), b) : aBody.x < 3.5 ? (a < .6 ? vec3(.018, .013, .01) : a < .85 ? vec3(.1, .05, .025) : vec3(.3, .28, .26)) : vec3(.03);`, /* glsl */`
+    : aBody.x < 2.5 ? mix(vec3(.12, .06, .035), vec3(.6, .37, .26), b) : aBody.x < 3.5 ? (a < .6 ? vec3(.018, .013, .01) : a < .85 ? vec3(.1, .05, .025) : vec3(.3, .28, .26))
+    : aBody.x < 4.5 ? vec3(.03) : aBody.x < 5.5 ? (b < .3 ? vec3(.16, .06, .025) : b < .55 ? vec3(.035, .06, .1) : b < .8 ? vec3(.045) : vec3(.22, .15, .05)) : aBody.x < 6.5 ? vec3(.55, .53, .49)
+    : aBody.x < 7.5 ? vec3(.012) : aBody.x < 8.5 ? mix(vec3(.12, .045, .035), vec3(.46, .2, .16), b) : aTint * .5;`, /* glsl */`
 varying vec3 vTint;
 void surface(inout vec3 col) { col = vTint * (.85 + .3 * noise(vW.xy * 1.3 + vW.z).b); gRough = .85; }`);
+
+/** People of Asgard. aBody.x: part + 16 * who has it (0 everyone, 1 men, 2 women, 3 warriors, 4 the cloaked, 5 the bearded);
+ *  parts 0-4 as in the city, 5 cloak, 6 apron dress, 7 iron, 8 wood, 9 and 10 shield paint, 11 fur, 12 linen, 13 bronze.
+ *  aRun: 1 running, 0 walking, down to -1 standing. */
+const NORSE_HEAD = /* glsl */`
+attribute vec3 aBody, aTint;
+attribute float aRun;
+uniform float uTime;
+varying vec3 vTint;
+varying float vMetal;
+vec3 dye(float h) { return h < .2 ? vec3(.2, .035, .02) : h < .4 ? vec3(.045, .09, .19) : h < .6 ? vec3(.1, .13, .045) : h < .8 ? vec3(.1, .06, .03) : vec3(.4, .25, .05); }`, NORSE_BODY = /* glsl */`
+  float part = mod(aBody.x, 16.), who = floor(aBody.x / 16.), a = fract(aTint.x * 137.), b = fract(aTint.y * 173.), c = fract(aTint.z * 211.);
+  bool woman = a < .45, warrior = a > .8;
+  vec3 way = normalize(instanceMatrix[2].xyz);
+  float run = max(aRun, 0.), idle = max(-aRun, 0.), arm = step(1.2, aBody.z), phase = dot(instanceMatrix[3].xyz, way) * mix(4.4, 2.7, run) + aTint.x * 40.;
+  float swing = sin(phase) * aBody.y * (1. + run * .9) * (1. - idle) * (woman ? mix(.6, 1., arm) : warrior ? mix(1., .3, arm) : 1.);
+  swing += idle * arm * .12 * sin(uTime * 1.6 + b * 40. + aBody.y * 3.);
+  // Some run with their arms in the air, unless they carry arms.
+  if (run > .5 && arm > .5 && !warrior && b > .6) swing = 2.6 + sin(phase * 2.) * .25;
+  vec3 limb = vec3(position.x, position.y - aBody.z, position.z);
+  if (aBody.y != 0.) transformed = vec3(limb.x, limb.y * cos(swing) - limb.z * sin(swing) + aBody.z, limb.y * sin(swing) + limb.z * cos(swing));
+  if (part == 5.) transformed.z += (1.45 - position.y) * (.06 * sin(phase * 2.) * (1. - idle) + .3 * run);
+  transformed.y += abs(cos(phase)) * mix(.025, .07, run) * (1. - idle);
+  transformed.z -= run * transformed.y * transformed.y * .09; // leaning into the run
+  if ((who == 1. && woman) || (who == 2. && !woman) || (who == 3. && !warrior) || (who == 4. && b > .45) || (who == 5. && (woman || c > .8))) transformed = vec3(0., 1., 0.);
+  vW = (instanceMatrix * vec4(transformed, 1.)).xyz;
+  vec3 wool = vec3(.34, .29, .21);
+  vMetal = part == 7. || part == 13. ? 1. : 0.;
+  vTint = part < .5 ? (woman ? mix(aTint, wool, .7) : aTint) : part < 1.5 ? (c < .4 ? vec3(.09, .065, .045) : c < .7 ? vec3(.16, .15, .13) : vec3(.07, .08, .1))
+    : part < 2.5 ? mix(vec3(.38, .2, .13), vec3(.66, .43, .32), b) : part < 3.5 ? (c < .35 ? vec3(.45, .28, .1) : c < .6 ? vec3(.16, .075, .03) : c < .85 ? vec3(.26, .09, .03) : vec3(.4, .37, .33))
+    : part < 4.5 ? vec3(.075, .04, .02) : part < 5.5 ? dye(fract(b * 7.3)) * .8 : part < 6.5 ? aTint : part < 7.5 ? vec3(.42, .43, .45) : part < 8.5 ? vec3(.2, .12, .06)
+    : part < 9.5 ? dye(fract(c * 5.1)) * 1.3 : part < 10.5 ? vec3(.5, .42, .28) : part < 11.5 ? vec3(.13, .085, .05) : part < 12.5 ? wool : vec3(.55, .33, .1);`;
+const createNorseMaterial = () => patched(NORSE_HEAD, NORSE_BODY, /* glsl */`
+varying vec3 vTint;
+varying float vMetal;
+void surface(inout vec3 col) { col = vTint * (.8 + .4 * noise(vW.xy * 1.3 + vW.z).b); gRough = mix(.9, .4, vMetal); gMetal = vMetal * .7; }`, { side: THREE.DoubleSide });
+/** Their shadows, without what each one does not have. */
+export function createNorseDepthMaterial() {
+  const material = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uTime = shared.uTime;
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vW;\n${NORSE_HEAD}`).replace('#include <begin_vertex>', `#include <begin_vertex>\n${NORSE_BODY}`);
+  };
+  return material;
+}
 
 /** Lit advertising with invented names. aScreen: seed, width, height. */
 export const createScreenMaterial = () => new THREE.ShaderMaterial({
@@ -784,6 +931,10 @@ void main() {
   vec3 d = normalize(vDir), c = skyColor(d);
   float s = max(dot(d, SUN), 0.);
   c += vec3(1., .86, .62) * (smoothstep(.99985, .99996, s) * 14. + pow(s, 900.) * 1.5);
+  ${ASGARD ? /* glsl */`// Stars by day and a green veil of northern lights.
+  float high = smoothstep(.2, .85, d.y); vec2 sp = d.xz / (d.y + .4) * 70.;
+  c += high * step(.98, hash(floor(sp))) * smoothstep(.4, 0., length(fract(sp) - .5)) * 1.6;
+  c += high * vec3(.12, .5, .42) * smoothstep(.5, .72, noise(vec2(d.x * .13 + uTime * .002, d.z * .08)).r) * .55;` : ''}
   if (d.y > .015) {
     vec2 p = d.xz / (d.y + .13) * .1 + uTime * .0004;
     float n = noise(p).r * .72 + noise(p * 4.1 + .3).r * .28, thin = noise(p * vec2(.5, 1.7) + .6).r;

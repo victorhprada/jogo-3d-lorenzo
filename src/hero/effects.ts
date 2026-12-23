@@ -11,7 +11,8 @@ const additive = { transparent: true, depthWrite: false, blending: THREE.Additiv
 const rand = (n: number) => (Math.random() - 0.5) * 2 * n;
 
 /** One pool for dust (opaque = 1) and sparks (opaque = 0, additive) through premultiplied blending. */
-export function createParticles(scene: THREE.Scene, PARTICLES = 360) {
+/** shove: moves dust out of solid things; it gets the positions, the velocities and the particle's offset in both. */
+export function createParticles(scene: THREE.Scene, PARTICLES = 360, shove?: (pos: Float32Array, vel: Float32Array, i: number) => void) {
   const pos = new Float32Array(PARTICLES * 3), vel = new Float32Array(PARTICLES * 3), tint = new Float32Array(PARTICLES * 4);
   const look = new Float32Array(PARTICLES * 2); // size, alpha
   const life = new Float32Array(PARTICLES), span = new Float32Array(PARTICLES).fill(1), size = new Float32Array(PARTICLES);
@@ -59,6 +60,7 @@ export function createParticles(scene: THREE.Scene, PARTICLES = 360) {
         vel[i3] *= drag; vel[i3 + 2] *= drag;
         vel[i3 + 1] = vel[i3 + 1] * drag - (dust ? 0 : 14) * dt;
         for (let k = 0; k < 3; k++) pos[i3 + k] += vel[i3 + k] * dt;
+        if (dust) shove?.(pos, vel, i3);
         look[i * 2] = size[i] * (dust ? 1 + (1 - left) * 2 : 0.3 + 0.7 * left);
         look[i * 2 + 1] = dust ? left * 0.45 : left;
       }

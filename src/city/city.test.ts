@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { InstancedMesh, Mesh, Scene, Vector3 } from 'three';
 import { createCity } from './city.ts';
 import { BRIDGE, createLayout, random, SEA_LEVEL } from './layout.ts';
+import { RING, YGGDRASIL } from './asgard.ts';
 import { createScenery } from './scenery.ts';
 import { createPhysics, LIMITS } from './physics.ts';
 import { area, contains, bounds, intersect, planes, rect } from './polygon.ts';
@@ -254,4 +255,83 @@ test('people run from danger along the sidewalk, then calm down', () => {
   }
   crowd.scare(new Vector3(crowd.people[0].x, 80, crowd.people[0].z), 40);
   assert.equal(crowd.people.filter((p) => p.fear > 0).length, 0, 'too high to notice');
+});
+
+test('asgard is a walkable Norse ring fortress with places for every mission', () => {
+  const realm = createLayout(1889, true), physics = createPhysics(realm);
+  assert.deepEqual(createLayout(1889, true), realm);
+  assert.equal(realm.lanes.length + realm.cars.length + realm.taxis.length + realm.bridges.length + realm.lamps.length, 0);
+  assert.equal(physics.collide(physics.spawn.clone(), 0.5, 1.9), null);
+  // On foot from the spawn out of the south gate, and along the rainbow bridge to its terrace.
+  for (let z = 290; z < 600; z += 5) assert.ok(physics.groundHeight(0, z, 1) < 0.2 && !physics.collide(new Vector3(0, 0, z), 0.5, 1.9), `blocked at z=${z}`);
+  for (let x = 560; x < 720; x += 5) assert.ok(Math.abs(physics.groundHeight(x, 0, 1) - 0.15) < 1e-6, `gap at x=${x}`);
+  // Valhalla in the middle, the rampart round it and Yggdrasil above everything.
+  assert.ok(physics.groundHeight(0, 0, 400) > 40);
+  assert.ok(physics.groundHeight(RING.radius * Math.SQRT1_2, RING.radius * Math.SQRT1_2, 400) > 7);
+  assert.ok(physics.groundHeight(YGGDRASIL.x, YGGDRASIL.z, 400) > 120);
+  // Deliveries need flat decks between 8 and 60 m: the lookouts.
+  let decks = 0;
+  for (let x = -500; x <= 500; x += 5) for (let z = -500; z <= 500; z += 5) {
+    const y = physics.groundHeight(x, z, 500);
+    if (y >= 8 && y <= 60 && [[4, 0], [-4, 0], [0, 4], [0, -4]].every(([u, w]) => Math.abs(physics.groundHeight(x + u, z + w, 500) - y) <= 0.3)) decks++;
+  }
+  assert.ok(decks >= 20, `${decks} decks`);
+  assert.doesNotThrow(() => createScenery(realm));
+});
+
+test('asgard keeps its roads, gates, start, rainbow bridge and lookouts clear', () => {
+  const realm = createLayout(1889, true), physics = createPhysics(realm), { solids, shapes, streets, crafts } = realm;
+  assert.equal(createLayout().crafts, null);
+  for (const [kind, list] of Object.entries(crafts!)) assert.ok(list.length > 10, `${list.length} ${kind}`);
+  for (let i = 0; i < solids.length; i += 6) {
+    if (solids[i + 1] > 5 || solids[i + 4] < 0.21) continue;
+    const foot = shapes.get(i) ?? rect(solids[i], solids[i + 2], solids[i + 3], solids[i + 5]);
+    // Valhalla stands where the roads meet.
+    for (const { p, along } of streets) if (along !== 'crossing') { const both = intersect(foot, p); assert.ok(!both.length || area(both) < 0.01, `solid ${i / 6} on a road`); }
+  }
+  for (let t = 120; t < 545; t += 3) for (const [x, z] of [[t, 0], [-t, 0], [0, t], [0, -Math.min(t, 450)]]) assert.equal(physics.collide(at(x, 0.2, z), R, H), null, `blocked at ${x}, ${z}`);
+  for (let x = 560; x < 720; x += 3) for (const z of [-7, 0, 7]) assert.equal(physics.collide(at(x, 0.2, z), R, H), null, `bridge blocked at ${x}`);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) for (const [i, j] of [[110, 110], [110, 220], [220, 110], [110, 330], [330, 110]]) {
+    const y = physics.groundHeight(sx * i, sz * j, 500);
+    assert.ok(y >= 8 && !physics.collide(at(sx * i, y, sz * j), 4, H), 'free deck');
+  }
+});
+
+test('people of asgard keep out of walls, rest, run from danger and calm down', () => {
+  const realm = createLayout(1889, true), physics = createPhysics(realm), { crowd, update } = createScenery(realm), far = at(0, 0, 9999);
+  const spot = (p: (typeof crowd.people)[number]) => at(p.x + p.dx * p.way, p.y, p.z + p.dz * p.way), run = (seconds: number) => { for (let i = 0; i < seconds * 30; i++) update(1 / 30, far); };
+  for (const p of crowd.people) for (let t = 0; t <= p.length; t += p.stays ? 0.5 : 3) {
+    const x = p.x + p.dx * t, z = p.z + p.dz * t;
+    assert.equal(physics.collide(at(x, p.y + 0.1, z), 0.3, 1.6), null, `inside something at ${x}, ${z}`);
+  }
+  const locals = crowd.people.filter((p) => p.stays), within = (x0: number, z0: number, x1: number, z1: number) => locals.filter((p) => { const { x, z } = spot(p); return x > x0 && x < x1 && z > z0 && z < z1; }).length;
+  assert.ok(within(-112, -62, 112, 62) > 40, 'round Valhalla');
+  assert.ok(within(79, 79, 141, 141) > 8, 'in a yard');
+  run(20);
+  assert.ok(locals.some((p) => p.rest > 0) && locals.some((p) => p.pace > 1));
+  const p = locals.find((o) => o.length > 20 && Math.abs(o.way - o.length / 2) < 3)!, danger = spot(p).add(at(p.dx * 3, 0, p.dz * 3)), before = spot(p).distanceTo(danger);
+  crowd.scare(danger, 6);
+  assert.ok(p.fear > 0);
+  run(4);
+  assert.ok(spot(p).distanceTo(danger) > before + 4, 'ran away');
+  run(12);
+  assert.ok(p.fear === 0 && p.pace <= p.speed + 0.1 && p.way >= 0 && p.way <= p.length, 'calm again, on the same path');
+});
+
+test('asgard stays within the budget of the city', (t) => {
+  const realm = createLayout(1889, true), { group, update } = createScenery(realm);
+  let most = 0, draws = 0;
+  for (const [x, z] of [[0, 290], [0, 110], [110, 110], [0, 48], [0, -200], [-560, 0], [0, 1150]]) {
+    update(0.016, at(x, 0, z));
+    let triangles = 0;
+    draws = 0;
+    group.traverse((o) => {
+      if (!(o instanceof Mesh)) return;
+      draws++;
+      triangles += ((o.geometry.index ?? o.geometry.attributes.position).count / 3) * (o instanceof InstancedMesh ? o.count : 1);
+    });
+    most = Math.max(most, triangles);
+  }
+  t.diagnostic(`${draws} meshes, at most ${Math.round(most)} triangles, ${realm.prisms.length} prisms, ${realm.solids.length / 6} solids`);
+  assert.ok(draws < 150 && most < 1_200_000);
 });
