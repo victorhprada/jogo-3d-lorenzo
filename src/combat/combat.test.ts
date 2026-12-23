@@ -65,6 +65,15 @@ test('cannon rays hit drones and three shots destroy one', () => {
   assert.notEqual(combat.world.raycast(from, north, 300)?.target, drone);
 });
 
+test('finds living enemies around a point, whatever their height', () => {
+  const { combat } = setup(), [near, far, dead] = combat.drones;
+  near.position.set(6, 60, 6);
+  far.position.set(8, 5, 8);
+  dead.position.set(1, 5, 1);
+  dead.hurt(99);
+  assert.deepEqual(combat.world.within!(new Vector3(), 10), [near]);
+});
+
 test('fifty drones roam the real city without entering buildings', () => {
   const physics = createPhysics(createLayout());
   const hero = { position: physics.spawn.clone(), velocity: new Vector3(), shake: 0, pods: [new Object3D(), new Object3D()] } as unknown as Hero;

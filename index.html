@@ -19,14 +19,17 @@
   .bar #reload { background: #ff6a2b; }
   .bar #chest-charge { background: #4fb4ff; }
   .bar #hands-charge { background: #ff3b30; }
+  .bar #thunder-charge { background: #a866ff; }
   #minimap { left: 32px; top: 24px; width: 160px; height: 160px; border-radius: 50%; }
   #natal { left: 32px; top: 192px; width: 160px; text-align: center; font-size: 14px; font-weight: 700; }
   #arms { right: 32px; bottom: 28px; width: 230px; }
   @media (max-width: 560px) { #arms { right: auto; left: 32px; bottom: 150px; } }
+  #pad-log { right: 20px; top: 44px; z-index: 1; max-width: min(460px, 60vw); padding: 12px; background: #16143ae6; font-size: 13px; white-space: pre-wrap; }
   #fps { right: 20px; top: 16px; font-size: 13px; }
   #reticle { left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: var(--ivory); box-shadow: 0 0 0 1px #16143a99; }
   #mission { left: 50%; top: 24px; width: min(320px, 80vw); transform: translateX(-50%); text-align: center; }
   #mission-name { font-size: 20px; font-weight: 700; }
+  #boss { background: #ff3b30 !important; }
   #shield { background: #6fd3ff !important; }
   #notice { left: 50%; bottom: 22%; width: min(560px, 86vw); transform: translateX(-50%); text-align: center; font-size: 18px; }
   #notice:not(:empty) { padding: 10px 18px; background: #16143acc; }
@@ -64,6 +67,7 @@
 </div>
 <div class="hud" id="arms">
   <div class="row"><span>Missões</span><span id="missions-done">0</span></div>
+  <div class="row"><span>Vilões vencidos</span><span id="villains-done">0</span></div>
   <div class="row"><span>Drones destruídos</span><span id="drones">0</span></div>
   <div class="row" data-estrondo=""><span>Mísseis</span><span id="missiles">Prontos</span></div>
   <div class="bar" data-estrondo=""><div id="reload"></div></div>
@@ -71,6 +75,8 @@
   <div class="bar"><div id="chest-charge"></div></div>
   <div class="row"><span data-estrondo="2: supremo">2: lasers das mãos</span><span id="hands">Pronto</span></div>
   <div class="bar"><div id="hands-charge"></div></div>
+  <div class="row" data-so-estrondo hidden><span>3 ou L3: tempestade</span><span id="thunder">Pronto</span></div>
+  <div class="bar" data-so-estrondo hidden><div id="thunder-charge"></div></div>
 </div>
 <canvas class="hud" id="minimap" role="img" aria-label="Minimapa com as missões"></canvas>
 <div class="hud" id="natal" hidden>❄ Especial de Natal</div>
@@ -78,16 +84,18 @@
 <div class="hud" id="mission" hidden>
   <div id="mission-name"></div>
   <div id="objective"></div>
+  <div id="boss-row" hidden><div class="row"><span>Vilão</span></div><div class="bar"><div id="boss"></div></div></div>
   <div id="shield-row"><div class="row"><span>Escudo</span></div><div class="bar"><div id="shield"></div></div></div>
   <div>T ou seta para cima: sair</div>
 </div>
 <div class="hud" id="notice" role="status"></div>
 <div class="hud" id="marker" hidden><span id="marker-label"></span></div>
 <div class="hud" id="fps"></div>
+<div class="hud" id="pad-log" hidden></div>
 <div class="hud" id="reticle"></div>
 <main id="menu">
   <h1 data-estrondo="Estrondo">Carcará</h1>
-  <p>Sobrevoe <span id="place">Porto Áureo</span>. Os feixes de luz marcam missões opcionais.</p>
+  <p>Sobrevoe <span id="place">Porto Áureo</span>. Os feixes de luz marcam missões opcionais, e quatro vilões esperam por você na ilha.</p>
   <dl>
     <dt>W A S D</dt><dt>Analógico esquerdo</dt><dd>Mover</dd>
     <dt>Mouse</dt><dt>Analógico direito</dt><dd>Mirar</dd>
@@ -98,6 +106,7 @@
     <dt>R ou botão direito</dt><dt>R1</dt><dd data-estrondo="Lançar raio">Lançar mísseis</dd>
     <dt>1</dt><dt>Seta para a esquerda</dt><dd data-estrondo="Arremessar o Racha-Céu, que volta para a mão">Raio azul do peito</dd>
     <dt>2</dt><dt>Seta para a direita</dt><dd data-estrondo="Supremo: Racha-Céu e Trovoada juntos">Lasers vermelhos das mãos</dd>
+    <dt data-so-estrondo hidden>3</dt><dt data-so-estrondo hidden>L3</dt><dd data-so-estrondo hidden>Tempestade: segure 3 por 7 segundos e solte; no controle, aperte, espere encher e aperte de novo</dd>
     <dt>Q</dt><dt>Círculo</dt><dd>Esquivar</dd>
     <dt>F</dt><dt>Quadrado</dt><dd>Mergulho com impacto</dd>
     <dt>E</dt><dt>Triângulo</dt><dd>Ligar ou desligar o voo</dd>
@@ -121,6 +130,7 @@
 </main>
 <dialog id="settings" aria-labelledby="settings-title">
   <form>
+    <input type="hidden" name="log" value="1" id="keep-log" disabled>
     <h2 id="settings-title">Configurações</h2>
     <fieldset>
       <legend>Personagem</legend>

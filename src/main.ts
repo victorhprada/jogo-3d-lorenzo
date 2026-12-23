@@ -3,13 +3,17 @@ import type { BeamKind, Input } from './contracts.ts';
 import { createCombat } from './combat/combat.ts';
 import { createCity } from './city/city.ts';
 import { ASGARD, NATAL } from './city/layout.ts';
+import { SUN } from './city/materials.ts';
+import { CARCARA, ESTRONDO, loadArmour } from './hero/blender-armour.ts';
 import { createHero } from './hero/hero.ts';
 import { createStorm } from './hero/storm.ts';
 import { createMinimap } from './minimap.ts';
-import { createMissions, KINDS } from './missions/missions.ts';
+import { createMissions, isVillain, KINDS } from './missions/missions.ts';
+import { VILLAINS } from './missions/villain-body.ts';
 import { loadProgress, saveProgress } from './progress.ts';
+import { createPadLog } from './pad-log.ts';
 import { createPost } from './post.ts';
-import { stick } from './gamepad.ts';
+import { createLatch, stick } from './gamepad.ts';
 import { connectSensors, createSensors } from './sensors.ts';
 
 const $ = (id: string) => document.getElementById(id)!;
@@ -22,14 +26,17 @@ document.body.prepend(renderer.domElement);
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(62, 1, 0.1, 4000);
-const world = createCity(scene);
 // Changing hero reloads the page: missions and combat are built around one hero.
 const storm = new URLSearchParams(location.search).get('heroi') === 'estrondo';
-const hero = (storm ? createStorm : createHero)(scene);
+// The model downloads while the city is being built.
+const model = loadArmour(storm ? ESTRONDO : CARCARA);
+const world = createCity(scene);
+const hero = (storm ? createStorm : createHero)(scene, undefined, await model);
 if (storm) for (const el of document.querySelectorAll<HTMLElement>('[data-estrondo]')) {
   if (el.dataset.estrondo) el.textContent = el.dataset.estrondo;
   else el.hidden = true;
 }
+for (const el of document.querySelectorAll<HTMLElement>('[data-so-estrondo]')) el.hidden = !storm;
 if (ASGARD) $('place').textContent = 'Asgard';
 $('natal').hidden = !NATAL;
 hero.position.copy(world.spawn);
@@ -38,10 +45,12 @@ const missions = createMissions(scene, hero, world, combat);
 const saved = loadProgress();
 missions.done = saved.missions;
 combat.destroyed = saved.drones;
+for (const v of VILLAINS) if (saved.villains.includes(v)) missions.beaten.add(v);
 
 const minimap = createMinimap($('minimap') as HTMLCanvasElement);
 
-const post = createPost(renderer, scene, camera);
+// Porto Áureo is seen in late afternoon; Asgard keeps its own light.
+const post = ASGARD ? createPost(renderer, scene, camera) : createPost(renderer, scene, camera, 0.16, undefined, { sun: SUN, focus: hero.position });
 let pixelRatio = Math.min(devicePixelRatio, 1.25);
 function resize() {
   renderer.setPixelRatio(pixelRatio);
@@ -135,15 +144,28 @@ addEventListener('mousemove', (e) => {
 
 const input: Input = {
   strafe: 0, forward: 0, up: false, down: false, boost: false,
-  fire: false, dodge: false, slam: false, missiles: false, toggleFlight: false, chestBeam: false, handBeam: false, toggleSuit: false,
+  fire: false, dodge: false, slam: false, missiles: false, toggleFlight: false, chestBeam: false, handBeam: false, thunder: false, toggleSuit: false,
 };
 const held = (...codes: string[]) => codes.some((c) => keys.has(c));
 // Button indexes of the browser's "standard" gamepad layout, with PlayStation names.
-const PAD = { cross: 0, circle: 1, square: 2, triangle: 3, l1: 4, r1: 5, l2: 6, r2: 7, options: 9, r3: 11, up: 12, down: 13, left: 14, right: 15 };
+const PAD = { cross: 0, circle: 1, square: 2, triangle: 3, l1: 4, r1: 5, l2: 6, r2: 7, options: 9, l3: 10, r3: 11, up: 12, down: 13, left: 14, right: 15 };
 const PAD_TURN = 3; // rad/s with the stick fully tilted
 let padBefore: boolean[] = [];
 let stickBefore = [0, 0]; // left stick as arrows in the settings: right and down, -1 to 1
 let padUp = false;
+const latch = createLatch();
+let padThunder = false;
+// `?log` shows on screen what the gamepad sends; the console always gets it.
+const logging = new URLSearchParams(location.search).has('log');
+$('pad-log').hidden = !logging;
+($('keep-log') as HTMLInputElement).disabled = !logging;
+const padLog = createPadLog(logging ? $('pad-log') : null);
+function thunderStatus() {
+  if (!hero.thunder) return 'o Carcará não tem este ataque, escolha o Estrondo';
+  if (!playing) return 'jogo pausado';
+  const { charge, blocked } = hero.thunder;
+  return blocked ? `bloqueada: ${blocked}` : charge >= 1 ? 'cheia, esperando soltar' : charge > 0 ? 'carregando' : 'pronta';
+}
 let act = false; // start or quit a mission
 let guide = true; // marker to the nearest mission
 const findPad = () => navigator.getGamepads().find((p) => p?.mapping === 'standard');
@@ -217,9 +239,12 @@ function readInput(dt: number, now: number) {
   input.toggleFlight = pressed.has('KeyE') || hit(PAD.triangle);
   input.chestBeam = pressed.has('Digit1') || !!hit(PAD.left);
   input.handBeam = pressed.has('Digit2') || !!hit(PAD.right);
+  if (playing) padThunder = latch(storm && !!buttons[PAD.l3], hero.thunder?.charge === 1, dt);
+  input.thunder = held('Digit3') || padThunder;
   input.toggleSuit = pressed.has('KeyV') || !!hit(PAD.r3);
   act = pressed.has('KeyT') || !!hit(PAD.up);
   if (pressed.has('KeyM') || hit(PAD.down)) guide = !guide;
+  padLog.update(navigator.getGamepads(), pad, thunderStatus());
   padBefore = buttons;
   pressed.clear();
 }
@@ -299,6 +324,11 @@ function updateHud(rawDt: number) {
     $(kind).textContent = hero.beams.active === kind ? 'Disparando' : charge < 1 ? `${Math.ceil((1 - charge) * hero.beams.reload[kind])} s` : 'Pronto';
     $(`${kind}-charge`).style.transform = `scaleX(${charge})`;
   }
+  if (hero.thunder) {
+    const { charge } = hero.thunder;
+    $('thunder').textContent = charge >= 1 ? (padThunder ? 'Aperte de novo!' : 'Solte!') : charge > 0 ? `Carregando ${Math.floor(charge * 100)}%` : 'Pronto';
+    $('thunder-charge').style.transform = `scaleX(${charge})`;
+  }
 }
 
 const text = (id: string, value: string) => { if ($(id).textContent !== value) $(id).textContent = value; };
@@ -311,12 +341,16 @@ function updateMissionHud() {
     text('objective', missions.objective);
     $('shield-row').hidden = !KINDS[active].fight;
     $('shield').style.transform = `scaleX(${missions.shield})`;
+    $('boss-row').hidden = missions.boss === null;
+    $('boss').style.transform = `scaleX(${missions.boss ?? 0})`;
   }
-  text('notice', offer ? `${KINDS[offer.kind].name}: ${KINDS[offer.kind].brief}. Aperte T ou a seta para cima para começar.` : missions.notice);
+  text('notice', offer ? `${KINDS[offer.kind].name}: ${isVillain(offer.kind) ? 'aceita o duelo?' : `${KINDS[offer.kind].brief}.`} Aperte T ou a seta para cima para começar.` : missions.notice);
   text('missions-done', String(missions.done));
+  text('villains-done', `${missions.beaten.size} de ${VILLAINS.length}`);
   if (missions.done !== saved.missions || combat.destroyed !== saved.drones) {
     saved.missions = missions.done;
     saved.drones = combat.destroyed;
+    saved.villains = [...missions.beaten];
     saveProgress(saved);
   }
   $('hurt').style.opacity = String(missions.hit * 0.8);

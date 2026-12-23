@@ -1,0 +1,429 @@
+// The duels with the villains. Each one has a rule of its own, told in its brief.
+import * as THREE from 'three';
+import type { Foe, Hero, World } from '../contracts.ts';
+import type { createCombat } from '../combat/combat.ts';
+import { createShipMaterial } from '../combat/ships.ts';
+import { INNER } from '../city/layout.ts';
+import { contains } from '../city/polygon.ts';
+import { createBody, VILLAINS } from './villain-body.ts';
+import type { Act, Body, Villain } from './villain-body.ts';
+
+/** size: times the 2 m of the model. middle: from the feet to the point that is aimed at. */
+const LOOKS: Record<Villain, { size: number; middle: number; radius: number; health: number }> = {
+  ferrugem: { size: 2.6, middle: 2.7, radius: 2.4, health: 120 },
+  vespeira: { size: 2.2, middle: 2.6, radius: 2, health: 75 },
+  miragem: { size: 2.2, middle: 2.6, radius: 1.9, health: 64 },
+  eclipse: { size: 2.6, middle: 3.2, radius: 2.3, health: 90 },
+};
+export const WEAK_BACK = 2, CORE_HEALTH = 6, REFLECTIONS = 4, ROUNDS = 4;
+const CORES = 3, SHOWN = 260, FALL = 2.8;
+const WAVE_SPEED = 24, WAVE_END = 26, WAVE_TALL = 2.4, WAVE_DAMAGE = 0.3, STOMP = 14, LEAP_TIME = 1.2, TURN = 1.5, WALK = 7;
+const DASH = 58, DASH_DAMAGE = 0.2, HELPERS = 3, OPEN_TIME = 11;
+
+const rand = (n: number) => (Math.random() - 0.5) * 2 * n;
+const between = (a: number, b: number) => a + Math.random() * (b - a);
+const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+
+/** What a duel needs from the missions around it. */
+export interface Arena {
+  hero: Hero;
+  /** The middle of the hero, where attacks go. */
+  chest: THREE.Vector3;
+  city: World;
+  combat: ReturnType<typeof createCombat>;
+  around(centre: THREE.Vector3, out: THREE.Vector3, near: number, far: number, radius: number): boolean;
+  shoot(from: THREE.Vector3, dir: THREE.Vector3, damage: number, size?: number): void;
+  /** Takes shield from the hero. */
+  strike(damage: number): void;
+  /** Calls Ferrões. */
+  send(count: number): void;
+  helpers(): number;
+  say(text: string): void;
+}
+
+interface Figure extends Foe { health: number; body: Body | null; feet: THREE.Vector3; goal: THREE.Vector3; yaw: number; reload: number; flash: number }
+
+export function createVillains(scene: THREE.Scene, arena: Arena) {
+  const { hero, chest, city, combat, around, shoot, strike, send, helpers, say } = arena;
+  const to = new THREE.Vector3(), spot = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), side = new THREE.Vector3();
+  const painted = createShipMaterial(), ghostly = createShipMaterial();
+  ghostly.transparent = true;
+  const bodies = Object.fromEntries(VILLAINS.map((v) => [v, createBody(v, LOOKS[v].size, painted)])) as Record<Villain, Body>;
+  const ghosts = Array.from({ length: REFLECTIONS }, () => createBody('miragem', LOOKS.miragem.size, ghostly, false));
+  for (const { object } of [...Object.values(bodies), ...ghosts]) scene.add(object);
+
+  const glow = (hex: number, power: number, opacity = 1) => new THREE.MeshBasicMaterial({ color: new THREE.Color(hex).multiplyScalar(power), transparent: opacity < 1, opacity, depthWrite: opacity === 1, side: opacity < 1 ? THREE.DoubleSide : THREE.FrontSide });
+  const add = <T extends THREE.Object3D>(o: T) => { o.visible = false; scene.add(o); return o; };
+  const waveMesh = add(new THREE.Mesh(new THREE.CylinderGeometry(1, 1.03, 1, 48, 1, true).translate(0, 0.5, 0), glow(0xff8a2a, 2.2, 0.55)));
+  const dome = add(new THREE.Mesh(new THREE.IcosahedronGeometry(1, 3), glow(0xff3a2a, 1.2, 0.09)));
+  const coreMeshes = Array.from({ length: CORES }, () => {
+    const mesh = add(new THREE.Mesh(new THREE.OctahedronGeometry(0.75), glow(0xff4a34, 4)));
+    mesh.add(new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.09, 6, 24), new THREE.MeshStandardMaterial({ color: 0xd9a63a, roughness: 0.3, metalness: 0.9 })));
+    return mesh;
+  });
+
+  const figure = (onHurt: (f: Figure, damage: number) => void): Figure => {
+    const f: Figure = {
+      position: new THREE.Vector3(), feet: new THREE.Vector3(), goal: new THREE.Vector3(), yaw: 0, health: 0, radius: 1, reload: 0, flash: 0, body: null,
+      wait: Infinity, visible: false, hostile: true,
+      hurt(damage) { if (f.wait <= 0) onHurt(f, damage); },
+    };
+    return f;
+  };
+  const remove = (f: Figure) => {
+    f.wait = Infinity;
+    f.visible = false;
+    if (f.body) f.body.object.visible = false;
+  };
+  function puff(at: THREE.Vector3, hex: number, n = 26) {
+    combat.particles.emit(at.x, at.y, at.z, 0, 0, 0, 0.2, 7, hex, 0);
+    for (let i = 0; i < n; i++) combat.particles.emit(at.x + rand(1), at.y + rand(1.8), at.z + rand(1), rand(6), rand(6), rand(6), 0.4 + Math.random() * 0.5, 0.4, hex, 0);
+  }
+
+  let who: Villain | null = null, act: Act = 'idle', clock = 0, length = 1, cool = 0, stuck = 0, round = 0, calling = 0, open = 0, spin = 0, hint = 0, volley = 0;
+  const velocity = new THREE.Vector3(), from = new THREE.Vector3(), aimed = new THREE.Vector3();
+  const wave = { at: new THREE.Vector3(), radius: 0, live: false, struck: false };
+  const falling = { left: 0, body: null as Body | null, name: 'ferrugem' as Villain, feet: new THREE.Vector3(), ground: 0 };
+
+  const boss = figure((f, damage) => {
+    if (who === 'eclipse' && cores.some((c) => c.wait <= 0)) {
+      for (let i = 0; i < 4; i++) combat.particles.emit(f.position.x + rand(2), f.position.y + rand(2), f.position.z + rand(2), rand(5), rand(5), rand(5), 0.3, 0.3, 0xff4a34, 0);
+      if (hint <= 0) { say('O escudo do Barão aguenta tudo. Destrua os núcleos que giram em volta dele!'); hint = 8; }
+      return;
+    }
+    // Ferrugem carries his furnace on his back.
+    if (who === 'ferrugem' && to.subVectors(chest, f.position).setY(0).normalize().dot(side.set(Math.sin(f.yaw), 0, Math.cos(f.yaw))) < -0.2) {
+      damage *= WEAK_BACK;
+      puff(f.position, 0xff9a3c, 5);
+    }
+    f.health = Math.max(0, f.health - damage);
+    f.flash = 1;
+  });
+  const reflections = ghosts.map((body) => {
+    const f = figure((g) => { puff(g.position, 0x6ff5ee); remove(g); say('Era só um reflexo! O verdadeiro não pisca.'); });
+    f.body = body;
+    return f;
+  });
+  const cores = coreMeshes.map(() => figure((c, damage) => {
+    c.flash = 1;
+    if ((c.health -= damage) > 0) return;
+    combat.burst(c.position, 0.8);
+    remove(c);
+  }));
+  combat.foes.push(boss, ...reflections, ...cores);
+
+  /** The act changes, and its clock starts again. */
+  function go(next: Act, seconds = 1) { act = next; clock = 0; length = seconds; }
+  const middle = (f: Figure) => { f.position.copy(f.feet).y += LOOKS[who!].middle; };
+  const face = (f: Figure, dt: number, turn = 6) => {
+    const want = wrap(Math.atan2(chest.x - f.position.x, chest.z - f.position.z) - f.yaw);
+    f.yaw += THREE.MathUtils.clamp(want, -turn * dt, turn * dt);
+  };
+  const sees = (f: Figure) => {
+    const d = to.subVectors(chest, f.position).length();
+    return d < 110 && !city.raycast(f.position, to.divideScalar(d), d - 0.5);
+  };
+  /** Shots side by side; `spread` in radians. */
+  function fan(f: Figure, count: number, spread: number, damage: number, size = 1) {
+    const lead = f.position.distanceTo(chest) / 45 * 0.5;
+    for (let i = 0; i < count; i++) {
+      to.copy(chest).addScaledVector(hero.velocity, lead).sub(f.position).normalize().applyAxisAngle(UP, (i - (count - 1) / 2) * spread);
+      shoot(spot.copy(f.position).addScaledVector(to, LOOKS[who!].radius * 0.8), to, damage, size);
+    }
+  }
+  /** A place in the air to fly to, in sight of the hero when there is one. */
+  function perch(f: Figure, near: number, far: number) {
+    for (let i = 0; i < 6; i++) {
+      if (!around(chest, f.goal, near, far, 3)) return;
+      const d = to.subVectors(chest, f.goal).length();
+      if (!city.raycast(f.goal, to.divideScalar(d), d - 0.5)) return;
+    }
+  }
+  /** Flies to its goal and picks another when it arrives or is stopped. Moves `position`; the feet follow. */
+  function glide(f: Figure, dt: number, speed: number, near: number, far: number) {
+    if (f.position.distanceTo(chest) > 170) { if (around(chest, f.position, 40, 60, 3)) f.goal.copy(f.position); }
+    if (to.subVectors(f.goal, f.position).length() < 3 || f.goal.distanceTo(chest) > far + 20) perch(f, near, far);
+    to.subVectors(f.goal, f.position).setLength(speed);
+    spot.copy(f.position).addScaledVector(f === boss ? velocity.lerp(to, 1 - Math.exp(-2.5 * dt)) : to, dt);
+    if (combat.blocked(spot, 2)) { if (f === boss) velocity.set(0, 0, 0); perch(f, near, far); }
+    else f.position.copy(spot);
+    f.feet.copy(f.position).y -= LOOKS[who!].middle;
+  }
+
+  // --- Ferrugem: walks, leaps and hits the ground; the wave only reaches whoever is near the ground. ---
+  function quake(at: THREE.Vector3) {
+    Object.assign(wave, { radius: 1, live: true, struck: false }).at.copy(at);
+    city.scare?.(at, 45);
+    hero.shake = Math.max(hero.shake, 0.9 * (1 - Math.min(1, at.distanceTo(chest) / 70)));
+    for (let i = 0; i < 26; i++) { const a = Math.random() * 6.3; combat.particles.emit(at.x + Math.cos(a) * 2, at.y + 0.4, at.z + Math.sin(a) * 2, Math.cos(a) * 12, 3 + Math.random() * 5, Math.sin(a) * 12, 0.9, 1.8, 0x8a7a68, 1); }
+  }
+  function spread(dt: number) {
+    if (!wave.live) return;
+    const before = wave.radius;
+    wave.radius += WAVE_SPEED * dt;
+    const d = Math.hypot(chest.x - wave.at.x, chest.z - wave.at.z), up = hero.position.y - wave.at.y;
+    if (!wave.struck && d >= before - 1.5 && d < wave.radius && Math.abs(up) < WAVE_TALL) { wave.struck = true; strike(WAVE_DAMAGE); }
+    if (wave.radius > WAVE_END) wave.live = false;
+  }
+  /** A clear place on the ground, street or roof, next to the hero. */
+  function landing() {
+    for (let i = 0; i < 40; i++) {
+      const a = Math.random() * Math.PI * 2, d = between(7, 13 + i * 0.4), x = chest.x + Math.cos(a) * d, z = chest.z + Math.sin(a) * d;
+      if (!contains(INNER, x, z)) continue;
+      const y = city.groundHeight(x, z, hero.position.y + 1);
+      if (y >= 0 && !combat.blocked(spot.set(x, y + 2.4, z), 2.2)) return aimed.set(x, y, z);
+    }
+    return null;
+  }
+  function brute(f: Figure, dt: number) {
+    const flat = Math.hypot(chest.x - f.feet.x, chest.z - f.feet.z), up = hero.position.y - f.feet.y;
+    if (act === 'leap') {
+      const t = Math.min(1, clock / length);
+      f.feet.lerpVectors(from, aimed, t);
+      // Steep at both ends, so that the arc clears the walls beside it.
+      f.feet.y += (12 + Math.abs(aimed.y - from.y) * 0.4 + from.distanceTo(aimed) * 0.12) * (1 - (2 * t - 1) ** 4);
+      face(f, dt, 5);
+      if (t === 1) { quake(f.feet); go('stun', 1.3); }
+    } else if (act === 'aim') {
+      face(f, dt, TURN);
+      if (clock < length) return;
+      if (flat < STOMP + 4 && up < 9) quake(spot.copy(f.feet).addScaledVector(side.set(Math.sin(f.yaw), 0, Math.cos(f.yaw)), 3));
+      else fan(f, 3, 0.13, 0.12, 3.2); // scrap for whoever keeps away
+      go('strike', 0.5);
+    } else if (act === 'strike' || act === 'stun') {
+      if (clock >= length) { if (act === 'strike' && wave.live) go('stun', 1.5); else { go('walk'); cool = between(1.4, 2.4); } }
+    } else {
+      face(f, dt, TURN);
+      const y = city.groundHeight(f.feet.x, f.feet.z, f.feet.y + 1.2);
+      f.feet.y = Math.max(y, f.feet.y - 18 * dt);
+      const walking = flat > 8;
+      if (walking) {
+        spot.copy(f.feet);
+        f.feet.x += Math.sin(f.yaw) * WALK * dt;
+        f.feet.z += Math.cos(f.yaw) * WALK * dt;
+        city.collide(f.feet, 1.7, 4.6);
+        if (!contains(INNER, f.feet.x, f.feet.z)) f.feet.copy(spot);
+        stuck = f.feet.distanceTo(spot) < WALK * dt * 0.4 ? stuck + dt : 0;
+      }
+      act = walking ? 'walk' : 'idle';
+      if ((cool -= dt) > 0) return;
+      if ((flat > 42 || up > 14 || up < -4 || stuck > 0.8) && landing()) { from.copy(f.feet); stuck = 0; go('leap', LEAP_TIME); }
+      else if (flat < STOMP || sees(f)) go('aim', 0.95);
+      else cool = 0.5;
+    }
+  }
+
+  // --- Vespeira: stings from afar, calls Ferrões and dives; after a dive she is dizzy. ---
+  function queen(f: Figure, dt: number) {
+    if (act === 'aim') {
+      face(f, dt, 9);
+      if (clock < length) return;
+      aimed.subVectors(chest, f.position);
+      length = Math.min(1.4, (aimed.length() + 16) / DASH);
+      velocity.copy(aimed.normalize()).multiplyScalar(DASH);
+      go('dash', length);
+      cool = 0; // here: whether the dive has struck already
+    } else if (act === 'dash') {
+      spot.copy(f.position).addScaledVector(velocity, dt);
+      const wall = combat.blocked(spot, 1.2);
+      if (!wall) f.position.copy(spot);
+      combat.particles.emit(f.position.x, f.position.y, f.position.z, rand(1), rand(1), rand(1), 0.35, 1.1, 0xffc23a, 0);
+      if (!cool && f.position.distanceTo(chest) < 3) { cool = 1; strike(DASH_DAMAGE); }
+      if (wall || clock >= length) { velocity.set(0, 0, 0); go('stun', wall ? 2.6 : 1.7); if (wall) puff(f.position, 0xffc23a); }
+    } else if (act === 'stun') {
+      if (clock >= length) { go('fly'); cool = between(4, 6); }
+    } else {
+      act = 'fly';
+      face(f, dt);
+      glide(f, dt, 17, 16, 34);
+      if ((f.reload -= dt) <= 0 && sees(f)) { fan(f, 3, 0.1, 0.05); f.reload = between(1.3, 2); }
+      if ((calling -= dt) <= 0) { if (helpers() < HELPERS) { send(2); say('A Vespeira chamou reforços!'); } calling = 16; }
+      if ((cool -= dt) <= 0 && f.position.distanceTo(chest) < 60 && sees(f)) go('aim', 0.8);
+    }
+    f.feet.copy(f.position).y -= LOOKS.vespeira.middle;
+  }
+
+  // --- Miragem: one among reflections. Each quarter of its health, or some seconds, mixes them again. ---
+  function shuffle() {
+    for (const f of [boss, ...reflections]) {
+      if (f.wait <= 0) puff(f.position, 0x6ff5ee, 12);
+      if (!around(chest, f.position, 15, 28, 3)) f.position.copy(chest).add(to.set(rand(15), 14, rand(15)));
+      f.wait = 0;
+      f.goal.copy(f.position);
+      f.reload = between(1.2, 3.4);
+      middleToFeet(f);
+      puff(f.position, 0x6ff5ee, 12);
+    }
+    cool = 11;
+    velocity.set(0, 0, 0);
+  }
+  const middleToFeet = (f: Figure) => { f.feet.copy(f.position).y -= LOOKS[who!].middle; };
+  function trickster(f: Figure, dt: number) {
+    const quarter = Math.ceil((f.health / LOOKS.miragem.health) * ROUNDS);
+    if (quarter < round) { round = quarter; shuffle(); go('fly'); say('Ele se misturou de novo!'); }
+    if ((cool -= dt) <= 0) shuffle();
+    for (const g of [boss, ...reflections]) {
+      if (g.wait > 0) continue;
+      face(g, dt);
+      glide(g, dt, 5, 14, 28);
+      if ((g.reload -= dt) > 0 || !sees(g)) continue;
+      fan(g, 1, 0, g === f ? 0.08 : 0.04);
+      g.reload = between(2, 3.4);
+    }
+    act = f.reload < 0.6 ? 'aim' : f.reload > 1.7 ? 'strike' : 'fly';
+  }
+
+  // --- Barão Eclipse: nothing hurts him while a core turns around him. ---
+  function charge() {
+    for (const c of cores) { c.wait = 0; c.health = CORE_HEALTH; c.radius = 1.3; }
+    placeCores(0);
+    puff(boss.position, 0xff4a34);
+  }
+  function placeCores(dt: number) {
+    spin += dt * (boss.health < LOOKS.eclipse.health / 2 ? 1.7 : 1.1);
+    cores.forEach((c, i) => {
+      const a = spin + (i * Math.PI * 2) / CORES;
+      c.position.copy(boss.position).add(to.set(Math.cos(a) * 5, Math.sin(a * 2) * 1.2, Math.sin(a) * 5));
+    });
+  }
+  function tyrant(f: Figure, dt: number) {
+    const angry = f.health < LOOKS.eclipse.health / 2, shielded = cores.some((c) => c.wait <= 0);
+    if (shielded) open = OPEN_TIME;
+    else if (open === OPEN_TIME) { say('O escudo caiu! Ataque o Barão agora!'); go('stun', 3); open -= dt; }
+    else if ((open -= dt) <= 0) { charge(); say('Os núcleos voltaram!'); }
+    face(f, dt);
+    if (act === 'stun') { if (clock >= length) { go('fly'); cool = 1; } }
+    else if (act === 'aim') {
+      if (clock >= length) {
+        // A crown of shots all around, tilted towards the hero: go above or below it.
+        const n = 18;
+        aimed.subVectors(chest, f.position).normalize();
+        side.crossVectors(aimed, UP).normalize();
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * Math.PI * 2;
+          to.copy(aimed).multiplyScalar(Math.cos(a)).addScaledVector(side, Math.sin(a));
+          shoot(spot.copy(f.position).addScaledVector(to, 2), to, 0.1, 1.5);
+        }
+        go('strike', 0.6);
+      }
+    } else {
+      if (act === 'strike' && clock >= length) go('fly');
+      glide(f, dt, angry ? 12 : 8, 18, 34);
+      if ((cool -= dt) <= 0 && sees(f)) {
+        if (++volley % 3 === 0) go('aim', 1.1);
+        else { fan(f, angry ? 5 : 3, 0.09, 0.08, 1.2); go('strike', 0.5); }
+        cool = angry ? between(1.2, 1.8) : between(1.8, 2.6);
+      }
+    }
+    middleToFeet(f);
+    placeCores(dt);
+  }
+
+  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant };
+
+  function place(body: Body, feet: THREE.Vector3, yaw: number) {
+    body.object.visible = true;
+    body.object.position.copy(feet);
+    body.object.rotation.y = yaw;
+  }
+
+  const villains = {
+    boss, reflections, cores,
+    /** 0..1 during a duel, otherwise null. */
+    get health() { return who && boss.health / LOOKS[who].health; },
+    get act() { return act; },
+    begin(name: Villain, at: THREE.Vector3) {
+      falling.left = 0;
+      if (falling.body) falling.body.object.visible = false;
+      who = name;
+      boss.body = bodies[name];
+      boss.radius = LOOKS[name].radius;
+      boss.health = LOOKS[name].health;
+      boss.wait = 0;
+      boss.reload = 2;
+      boss.feet.copy(at);
+      if (name !== 'ferrugem') boss.feet.y += 9; // the others rise from the beacon
+      middle(boss);
+      boss.goal.copy(boss.position);
+      boss.yaw = bodies[name].object.rotation.y;
+      velocity.set(0, 0, 0);
+      wave.live = false;
+      stuck = spin = volley = hint = 0;
+      calling = 7;
+      cool = 2.5;
+      round = ROUNDS;
+      for (const g of reflections) g.radius = LOOKS.miragem.radius;
+      go(name === 'ferrugem' ? 'idle' : 'fly');
+      if (name === 'miragem') shuffle();
+      if (name === 'eclipse') { open = OPEN_TIME; charge(); }
+    },
+    /** True when the villain is beaten. */
+    update(dt: number) {
+      if (!who) return false;
+      if (boss.health <= 0) return true;
+      clock += dt;
+      hint -= dt;
+      MINDS[who](boss, dt);
+      if (who === 'ferrugem') middle(boss);
+      spread(dt);
+      return false;
+    },
+    end(won: boolean) {
+      if (!who) return;
+      if (won) {
+        Object.assign(falling, { left: FALL, body: bodies[who], name: who }).feet.copy(boss.feet);
+        falling.ground = Math.max(0, city.groundHeight(boss.feet.x, boss.feet.z, boss.feet.y + 1));
+        combat.burst(boss.position, 1);
+        for (const g of reflections) if (g.wait <= 0) puff(g.position, 0x6ff5ee);
+      }
+      for (const f of [boss, ...reflections, ...cores]) remove(f);
+      wave.live = false;
+      who = null;
+    },
+    /** Every frame, after update: villains wait at their beacons unless a mission runs. */
+    draw(dt: number, waiting: { kind: string; position: THREE.Vector3 }[]) {
+      if (falling.left > 0) {
+        falling.left -= dt;
+        falling.feet.y = Math.max(falling.ground, falling.feet.y - 14 * dt);
+        place(falling.body!, falling.feet, falling.body!.object.rotation.y);
+        falling.body!.pose('down', dt, 1 - falling.left / FALL);
+        if (falling.left <= 0) {
+          falling.body!.object.visible = false;
+          combat.burst(spot.copy(falling.feet).setY(falling.feet.y + 1.5), 1.6);
+        }
+      }
+      for (const name of VILLAINS) {
+        const body = bodies[name], post = waiting.find((b) => b.kind === name);
+        if (name === who || (falling.left > 0 && falling.name === name)) continue;
+        body.object.visible = !!post && post.position.distanceTo(chest) < SHOWN;
+        if (!body.object.visible) continue;
+        place(body, spot.copy(post!.position).setY(post!.position.y + (name === 'ferrugem' ? 0 : 0.5)), Math.atan2(chest.x - post!.position.x, chest.z - post!.position.z));
+        body.pose('idle', dt);
+      }
+      for (const f of [boss, ...reflections]) {
+        if (f.wait > 0 || !f.body) continue;
+        f.flash = Math.max(0, f.flash - 5 * dt);
+        place(f.body, f.feet, f.yaw);
+        f.body.object.scale.setScalar(LOOKS[who!].size * (1 + f.flash * 0.05));
+        f.body.pose(f === boss ? act : f.reload < 0.6 ? 'aim' : f.reload > 1.7 ? 'strike' : 'fly', dt, clock / length, act === 'walk' ? WALK : velocity.length());
+      }
+      // The reflections blink, which tells them from the real one.
+      ghostly.opacity = performance.now() % 1500 < 380 ? 0.22 : 1;
+      if (waveMesh.visible = wave.live) {
+        waveMesh.position.copy(wave.at);
+        waveMesh.scale.set(wave.radius, WAVE_TALL * (1 - (wave.radius / WAVE_END) * 0.6), wave.radius);
+        waveMesh.material.opacity = 0.6 * (1 - wave.radius / WAVE_END) + 0.08;
+      }
+      cores.forEach((c, i) => {
+        const mesh = coreMeshes[i];
+        c.flash = Math.max(0, c.flash - 5 * dt);
+        if (!(mesh.visible = c.wait <= 0)) return;
+        mesh.position.copy(c.position);
+        mesh.rotation.set(spin * 1.3, spin * 2 + i, 0);
+        mesh.scale.setScalar(1 + c.flash * 0.3);
+      });
+      if (dome.visible = cores.some((c) => c.wait <= 0)) { dome.position.copy(boss.position); dome.scale.setScalar(4 + Math.sin(spin * 4) * 0.08 + boss.flash * 0.2); }
+    },
+  };
+  return villains;
+}

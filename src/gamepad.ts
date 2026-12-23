@@ -7,3 +7,17 @@ export function stick(x: number, y: number): [number, number] {
   const scale = (Math.min(length, 1) - DEADZONE) / (1 - DEADZONE) / length;
   return [x * scale, y * scale];
 }
+
+const BOUNCE = 0.4;
+
+/** Turns a stick click, which is hard to keep down for seconds, into a held button: a press starts the charge,
+ *  and once it is full the next press, or letting go of a long one, ends it. Lost contact in between does not matter. */
+export function createLatch() {
+  let on = false, before = false, since = BOUNCE;
+  return (down: boolean, full: boolean, dt: number) => {
+    since += dt;
+    if (down !== before && (on ? full : down && since >= BOUNCE)) { on = !on; since = 0; }
+    before = down;
+    return on;
+  };
+}

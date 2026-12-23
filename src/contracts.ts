@@ -35,6 +35,8 @@ export interface World {
   update(dt: number, focus: Vector3): void;
   /** Something frightening happened: people within the radius run from it. */
   scare?(at: Vector3, radius: number): void;
+  /** Living enemies in the upright cylinder of this radius around a point, at any height. */
+  within?(at: Vector3, radius: number): Prey[];
   cars?: {
     /** The car closest to the line of sight, ignoring walls. */
     aim(origin: Vector3, dir: Vector3, maxDistance: number): Prey | null;
@@ -73,6 +75,8 @@ export interface Input {
   chestBeam: boolean;
   /** True for one frame on press: red lasers from the joined hands. */
   handBeam: boolean;
+  /** Held: gather the thunderstorm; it falls on release once it is full. Only the storm hero has it. */
+  thunder: boolean;
   /** True for one frame on press: take the armour off or put it back on. */
   toggleSuit: boolean;
 }
@@ -97,6 +101,8 @@ export interface Hero {
   beams: { readonly active: BeamKind | null; readonly charge: Readonly<Record<BeamKind, number>>;
     /** Seconds from empty to ready. */
     readonly reload: Readonly<Record<BeamKind, number>> };
+  /** Thunderstorm, for heroes that have it: charge 1 = full. */
+  thunder?: { readonly charge: number; /** Why it cannot start now, while its button is held. */ readonly blocked: string };
   /** Missile launch points on the right and left shoulder. */
   pods: Object3D[];
   /** False while the pilot goes without armour. */

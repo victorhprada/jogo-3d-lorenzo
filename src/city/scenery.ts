@@ -6,7 +6,12 @@ import { area, bounds, centre, clip, inset, outset, planes, rect, regular } from
 import type { Poly } from './polygon.ts';
 import { createCars } from './cars.ts';
 import { loadDragons } from './models.ts';
+import { LOOKS, loadPeople } from './people.ts';
+import type { People } from './people.ts';
+import { loadTrees } from './trees.ts';
+import { loadPortals } from './valhalla.ts';
 import { box, createModels, createNorseModels, merge } from './props.ts';
+import { TUFT_REACH, barkOver, loadYggdrasil } from './yggdrasil.ts';
 
 const color = new THREE.Color();
 const FLOAT = (list: number[], size: number) => new THREE.Float32BufferAttribute(list, size);
@@ -208,7 +213,7 @@ function createRing(geometry: THREE.BufferGeometry, material: THREE.Material, th
   return { mesh, refill };
 }
 
-const PERSON_NEAR = 45, PERSON_FAR = 190, CROWD = 700;
+const PERSON_CLOSE = 18, CLOSE_MOST = 10, PERSON_NEAR = 45, PERSON_FAR = 190, CROWD = 700;
 const RUN = 5.2, TURN_TIME = 0.25;
 interface Person {
   /** Start of the strip and direction along it. */
@@ -252,7 +257,17 @@ function createCrowd({ streets, solids: s, crafts, strolls }: Layout, models: Pi
     const length = Math.hypot(x1 - x0, z1 - z0), resting = rnd() < 0.5;
     people.push({ x: x0, z: z0, dx: (x1 - x0) / length, dz: (z1 - z0) / length, length, way: resting ? length : rnd() * length, y, stays: true, rest: resting ? rnd() * 15 : 0, ...looks() });
   }
-  const material = createPeopleMaterial(!!crafts), sets = [models.person, models.personFar].map((g, i) => instanced(g, material, CROWD, i === 0)), counts = [0, 0];
+  // In the city, one set for each look and distance: very near, near and far. In Asgard only near and far.
+  const material = createPeopleMaterial(!!crafts), kinds = crafts ? 1 : LOOKS.length, levels = crafts ? [models.person, models.personFar] : [models.person, models.person, models.personFar];
+  const sets = levels.flatMap((g) => Array.from({ length: kinds }, () => instanced(g, material, CROWD, g === models.person))), counts = sets.map(() => 0);
+  /** Changes the people of the city into the ones made in Blender. */
+  const wear = (made: People) => sets.forEach(({ mesh }, i) => {
+    const { index, attributes } = made[i % kinds][Math.floor(i / kinds)];
+    mesh.geometry.setIndex(index);
+    for (const k in attributes) mesh.geometry.setAttribute(k, attributes[k]);
+  });
+  let close = PERSON_CLOSE ** 2;
+  const closest: number[] = [];
   if (crafts) sets[0].mesh.customDepthMaterial = createNorseDepthMaterial();
   const running = sets.map(({ mesh }) => {
     const attribute = new THREE.InstancedBufferAttribute(new Float32Array(CROWD), 1).setUsage(THREE.DynamicDrawUsage);
@@ -292,6 +307,7 @@ function createCrowd({ streets, solids: s, crafts, strolls }: Layout, models: Pi
   };
   const update = (dt: number, focus: THREE.Vector3) => {
     counts.fill(0);
+    closest.length = 0;
     for (let i = 0; i < people.length; i++) {
       const person = people[i];
       move(person, dt);
@@ -300,7 +316,9 @@ function createCrowd({ streets, solids: s, crafts, strolls }: Layout, models: Pi
       const side = Math.sqrt(Math.max(0, 1 - heading * heading)), dx = person.dx * heading - person.dz * side, dz = person.dz * heading + person.dx * side;
       const d = (px - focus.x) ** 2 + focus.y ** 2 + (pz - focus.z) ** 2;
       if (d > PERSON_FAR ** 2) continue;
-      const set = d > PERSON_NEAR ** 2 ? 1 : 0, o = counts[set] * 16, k = size * (person.stays ? 1 : Math.min(1, way, length - way) + 1e-4);
+      if (d < PERSON_CLOSE ** 2) closest.push(d);
+      const level = d > PERSON_NEAR ** 2 ? levels.length - 1 : crafts || d >= close ? levels.length - 2 : 0;
+      const set = level * kinds + Math.floor(((i * 0.618) % 1) * kinds), o = counts[set] * 16, k = size * (person.stays ? 1 : Math.min(1, way, length - way) + 1e-4);
       if (counts[set] === CROWD) continue;
       const m = sets[set].mesh.instanceMatrix.array, c = sets[set].tint.array;
       m.fill(0, o, o + 16);
@@ -312,10 +330,12 @@ function createCrowd({ streets, solids: s, crafts, strolls }: Layout, models: Pi
       running[set].array[counts[set]] = run ? 1 : person.stays ? Math.min(0, person.pace / person.speed - 1) : 0;
       counts[set]++;
     }
-    sets[0].send(counts[0]); sets[1].send(counts[1]);
+    sets.forEach((x, i) => x.send(counts[i]));
+    // In a throng only the closest few get the detailed model.
+    close = closest.sort((a, b) => a - b)[CLOSE_MOST] ?? PERSON_CLOSE ** 2;
     for (const r of running) r.needsUpdate = true;
   };
-  return { meshes: sets.map((x) => x.mesh), people, update, scare };
+  return { meshes: sets.map((x) => x.mesh), people, update, scare, wear };
 }
 
 const TUFTS = 14000;
@@ -369,6 +389,7 @@ export function createScenery(layout: Layout) {
   if (ASGARD) add(merge([0xff3b30, 0xff9500, 0xffd60a, 0x34c759, 0x32ade6, 0x5856d6, 0xaf52de].map((hue, i) =>
     box(BIFROST.x1 - BIFROST.x0, 0.06, 2.4, hue, [0.25, 0, 1.6, 0], (BIFROST.x0 + BIFROST.x1) / 2, CURB + 0.03, (i - 3) * 2.4))), props);
   if (ASGARD) loadDragons().then((dragons) => add(dragons, props, true), (error) => console.error('Dragões de Valhalla:', error));
+  if (ASGARD) loadPortals().then((halves) => halves.forEach((half) => add(half, props, true)), (error) => console.error('Portal de Valhalla:', error));
   add(seaGeometry(), createWaterMaterial(1), false, false);
   const lake = mesher({});
   const outline = regular(0, 0, 1, 48);
@@ -379,8 +400,8 @@ export function createScenery(layout: Layout) {
 
   for (const t of layout.trees) t.tint = LEAF_TINTS[Math.floor(Math.abs(t.x * 7 + t.z * 3)) % LEAF_TINTS.length];
   const rings = [
-    createRing(models.crown, leaves, layout.trees, 0, 90, true), createRing(models.crownFar, leaves, layout.trees, 90, 2600),
-    createRing(models.trunk, props, layout.trees, 0, 240),
+    createRing(models.crown, leaves, layout.trees, 0, 90, true), createRing(models.crownFar, leaves, layout.trees, 90, 400), createRing(models.crownFar, leaves, layout.trees, 400, 2600),
+    createRing(models.trunk, props, layout.trees, 0, 90), createRing(models.trunk, props, layout.trees, 90, 240),
     createRing(models.lamp, props, layout.lamps, 0, 150, true), createRing(models.signal, props, layout.signals, 0, 220, true),
     createRing(models.hydrant, props, layout.hydrants, 0, 110), createRing(models.awning, props, layout.awnings, 0, 260, true),
     createRing(models.escape, props, layout.escapes, 0, 170), createRing(models.tank, props, layout.tanks, 0, 700, true),
@@ -391,6 +412,16 @@ export function createScenery(layout: Layout) {
   ];
   for (const { mesh } of rings) group.add(mesh);
   rings[rings.length - 1].mesh.renderOrder = 2;
+  // The trees of the city change to photographed ones, but for the trunks far away; without a DOM (tests) or the photos
+  // they keep the simple models.
+  if (!ASGARD && typeof document !== 'undefined') loadTrees().then(({ near, far, distant, wood, leaves: photo, bark }) => {
+    [near, far, distant, wood].forEach((geometry, i) => {
+      const { mesh } = rings[i];
+      mesh.geometry = geometry.setAttribute('aTint', mesh.geometry.attributes.aTint);
+      mesh.material = i < 3 ? photo : bark;
+    });
+    rings[3].mesh.castShadow = true;
+  }, (error) => console.error('Árvores:', error));
   const cars = createCars(layout.lanes, layout.cars, layout.taxis, instanced);
   const norse = layout.crafts && createNorseModels();
   if (norse) for (const kind of CRAFTS) {
@@ -401,6 +432,8 @@ export function createScenery(layout: Layout) {
     rings.push(ring);
   }
   const crowd = createCrowd(layout, norse ?? models), grass = createGrass(models.tuft);
+  // Without a DOM (tests) they keep the simple models.
+  if (!norse && typeof document !== 'undefined') loadPeople().then(crowd.wear, (error) => console.error('Pedestres:', error));
   group.add(...cars.meshes, ...crowd.meshes, grass);
 
   const sky = add(new THREE.SphereGeometry(100, 24, 16), createSkyMaterial(), false, false);
@@ -408,6 +441,12 @@ export function createScenery(layout: Layout) {
   sky.renderOrder = 1; // after the solids, so hidden sky costs nothing
 
   const filled = new THREE.Vector3(Infinity, 0, 0);
+  if (ASGARD) loadYggdrasil().then(({ wood, near, far, tufts }) => {
+    add(wood, barkOver(createPropMaterial()), true);
+    const [reach, end] = TUFT_REACH;
+    for (const ring of [createRing(near, leaves, tufts, 0, reach, true), createRing(far, leaves, tufts, reach, end)]) { group.add(ring.mesh); rings.push(ring); }
+    filled.setX(Infinity); // fills the new rings on the next update
+  }, (error) => console.error('Yggdrasil:', error));
   return {
     group, cars, crowd,
     update(dt: number, focus: THREE.Vector3) {

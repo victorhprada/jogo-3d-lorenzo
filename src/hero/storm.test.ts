@@ -6,7 +6,7 @@ import { createRig } from './model.ts';
 import { createStormArmour } from './storm-armour.ts';
 import { createStorm } from './storm.ts';
 
-const idle: Input = { strafe: 0, forward: 0, up: false, down: false, boost: false, fire: false, dodge: false, slam: false, missiles: false, toggleFlight: false, chestBeam: false, handBeam: false, toggleSuit: false };
+const idle: Input = { strafe: 0, forward: 0, up: false, down: false, boost: false, fire: false, dodge: false, slam: false, missiles: false, toggleFlight: false, chestBeam: false, handBeam: false, thunder: false, toggleSuit: false };
 const north = new Vector3(0, 0, -1);
 
 /** A target that fills the view, `distance` metres north of the origin. */
@@ -69,6 +69,41 @@ test('the last attack joins both weapons, gathers first and is the strongest', (
   run(4);
   assert.ok(damage() > 80, `${damage()}`);
   assert.ok(!hammer.visible);
+});
+
+test('the storm needs 7 s of holding, falls on release and hits every enemy within 10 m, at any height', () => {
+  for (const dt of [1 / 60, 1 / 20]) {
+    const prey = [[9.5, 0, 0], [0, 60, -9], [10.5, 0, 0]].map(([x, y, z]) => ({ position: new Vector3(x, y, z), wait: 0, damage: 0, hurt(n: number) { this.damage += n; } }));
+    const world: World = {
+      spawn: new Vector3(), groundHeight: () => 0, collide: () => null, update() {}, raycast: () => null,
+      within: (at, radius) => prey.filter((p) => Math.hypot(p.position.x - at.x, p.position.z - at.z) <= radius),
+    };
+    const hero = createStorm(new Scene(), 64), hits = () => prey.map((p) => p.damage > 0);
+    const run = (seconds: number, input: Partial<Input> = {}) => { for (let i = Math.round(seconds / dt); i > 0; i--) hero.update(dt, { ...idle, ...input }, north, world); };
+    run(6.8, { thunder: true });
+    run(2);
+    assert.deepEqual(hits(), [false, false, false], 'let go too early');
+    assert.equal(hero.thunder!.charge, 0);
+    run(7.1, { thunder: true, missiles: true, handBeam: true, slam: true });
+    assert.equal(hero.beams.active, null, 'no other attack meanwhile');
+    assert.equal(hero.thunder!.charge, 1);
+    assert.deepEqual(hits(), [false, false, false], 'waits for the release');
+    run(1.2);
+    assert.deepEqual(hits(), [true, true, false]);
+    const once = prey[0].damage;
+    run(2);
+    assert.equal(prey[0].damage, once);
+  }
+});
+
+test('a roof shelters from the storm', () => {
+  const target = { position: new Vector3(3, 0, 0), wait: 0, hurt() { assert.fail('hit through the roof'); } };
+  const world: World = {
+    spawn: new Vector3(), groundHeight: () => 0, collide: () => null, update() {}, within: () => [target],
+    raycast: (origin, dir, max) => (dir.y === -1 && origin.y > 8 && origin.y - 8 <= max ? { distance: origin.y - 8, point: origin.clone().setY(8), normal: new Vector3(0, 1, 0) } : null),
+  };
+  const hero = createStorm(new Scene(), 64);
+  for (let i = 0; i < 520; i++) hero.update(1 / 60, { ...idle, thunder: i < 430 }, north, world);
 });
 
 test('the thrown axe hits once, comes back, and blocks the other attacks meanwhile', () => {

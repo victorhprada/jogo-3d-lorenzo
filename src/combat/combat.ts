@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Foe, Hero, Hit, Prey, World } from '../contracts.ts';
 import { HALF, SHORE } from '../city/layout.ts';
 import { createParticles } from '../hero/effects.ts';
+import { createShipMaterial, dressShip } from './ships.ts';
 
 const DRONES = 50, DRONE_RADIUS = 1.3, DRONE_HEALTH = 3, RESPAWN = 10, NEAR = 45, SPEED = 9, ROAM = 40, SIGHTS = 5;
 const SALVO = 8, STAGGER = 0.07, RELOAD = 4, LOCKS = 80, LOCK_RANGE = 240, LOCK_CONE = Math.cos(0.42);
@@ -19,7 +20,8 @@ export interface Drone extends Foe {
 
 const rand = (n: number) => (Math.random() - 0.5) * 2 * n;
 
-function droneGeometry() {
+/** A simple shape, shown until the model made in Blender arrives; the model keeps its size and centre. */
+export function droneGeometry() {
   const paint = (geo: THREE.BufferGeometry, hex: number) => {
     const out = geo.index ? geo.toNonIndexed() : geo, c = new THREE.Color(hex), n = out.getAttribute('position').count;
     out.deleteAttribute('uv');
@@ -63,6 +65,7 @@ export function createCombat(scene: THREE.Scene, hero: Hero, city: World) {
   };
   const droneMesh = dynamic(new THREE.InstancedMesh(droneGeometry(), new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.4, roughness: 0.45, flatShading: true }), DRONES));
   droneMesh.castShadow = true;
+  void dressShip('drone', createShipMaterial(), droneMesh);
   const missileMesh = dynamic(new THREE.InstancedMesh(
     new THREE.CapsuleGeometry(0.06, 0.42, 3, 8).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xd9971a, metalness: 0.5, roughness: 0.4 }), SALVO * 2,
   ));
@@ -220,6 +223,9 @@ export function createCombat(scene: THREE.Scene, hero: Hero, city: World) {
     /** The city plus the drones, for the arm cannons. */
     world: {
       ...city,
+      within(at, radius): Prey[] {
+        return [...drones, ...combat.foes].filter((d) => d.wait <= 0 && Math.hypot(d.position.x - at.x, d.position.z - at.z) <= radius);
+      },
       raycast(origin, dir, max) {
         let best: Hit | null = city.raycast(origin, dir, max);
         for (const list of [drones, combat.foes]) for (const d of list) {

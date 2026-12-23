@@ -1,0 +1,158 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { Box3, MeshBasicMaterial, Object3D, Scene, Vector3 } from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import type { Hero } from '../contracts.ts';
+import { createCity } from '../city/city.ts';
+import { createCombat } from '../combat/combat.ts';
+import { createMissions } from './missions.ts';
+import { bodyParts, createBody, parentOf, VILLAINS } from './villain-body.ts';
+import type { Act, Part, Villain } from './villain-body.ts';
+import { CORE_HEALTH, REFLECTIONS, WEAK_BACK } from './villains.ts';
+
+const city = createCity(new Scene()), DT = 1 / 60;
+
+function duel(kind: Villain) {
+  const hero = { position: city.spawn.clone(), velocity: new Vector3(), shake: 0, state: 'hover', pods: [new Object3D(), new Object3D()] } as unknown as Hero;
+  const combat = createCombat(new Scene(), hero, city), missions = createMissions(new Scene(), hero, city, combat), { villains } = missions;
+  const run = (seconds: number, each: () => unknown = () => {}) => { for (let t = 0; t < seconds; t += DT) { combat.update(DT, false, new Vector3(0, 0, -1)); missions.update(DT, false); if (each() === true) return true; } return false; };
+  const beacon = missions.beacons.find((b) => b.kind === kind)!;
+  hero.position.copy(beacon.position).z += 4; // the ground is clear and flat up to here
+  missions.update(DT, true);
+  assert.equal(missions.active, kind);
+  return { hero, combat, missions, villains, run, beacon, boss: villains.boss };
+}
+
+const models: Record<string, { file: Buffer; parts: Part[] }> = Object.fromEntries(await Promise.all(VILLAINS.map(async (name) => {
+  const file = readFileSync(new URL(`../../public/modelos/${name}.glb`, import.meta.url));
+  return [name, { file, parts: bodyParts((await new GLTFLoader().parseAsync(new Uint8Array(file).buffer, '')).scene) }];
+})));
+
+for (const name of VILLAINS) test(`the ${name} model is light, stands on its feet and keeps together in every pose`, (t) => {
+  const { file, parts } = models[name], names = parts.map((p) => p.name);
+  const triangles = parts.reduce((n, p) => n + p.geometry.index!.count / 3, 0);
+  t.diagnostic(`${triangles} triangles, ${parts.length} parts, ${Math.round(file.length / 1024)} kB`);
+  assert.ok(triangles < 12_000 && file.length < 600_000);
+  for (const part of ['quadril', 'tronco', 'cabeca', 'braco-e', 'braco-d', 'antebraco-e', 'antebraco-d']) assert.ok(names.includes(part), part);
+  for (const p of names) if (p !== 'quadril') assert.ok(names.includes(parentOf(p)), `${p} hangs from ${parentOf(p)}`);
+  for (const { geometry, name: part } of parts) for (const key of ['position', 'normal', 'color', 'aMat']) assert.ok(geometry.attributes[key].array.every(Number.isFinite), `${part} ${key}`);
+  const body = createBody(name, 2, new MeshBasicMaterial());
+  body.dress(parts);
+  const box = new Box3().setFromObject(body.object, true);
+  assert.ok(box.min.y > -0.1 && box.min.y < 0.2 && box.max.y > 3.6 && box.max.y < 5.2, `${box.min.y} to ${box.max.y}`);
+  for (const act of ['idle', 'walk', 'fly', 'aim', 'strike', 'dash', 'leap', 'stun', 'down'] as Act[]) {
+    for (let k = 0; k <= 20; k++) body.pose(act, 0.05, k / 20, 7);
+    const size = new Box3().setFromObject(body.object, true).getSize(new Vector3());
+    assert.ok([size.x, size.y, size.z].every((v) => v > 0.5 && v < 8), `${act}: ${size.toArray()}`);
+  }
+});
+
+test('each villain waits in its own quarter of the island', () => {
+  const hero = { position: city.spawn.clone(), velocity: new Vector3(), shake: 0, pods: [] } as unknown as Hero;
+  for (let i = 0; i < 5; i++) {
+    const { beacons } = createMissions(new Scene(), hero, city, createCombat(new Scene(), hero, city));
+    const quarters = VILLAINS.map((v) => { const own = beacons.filter((b) => b.kind === v); assert.equal(own.length, 1); return `${Math.sign(own[0].position.x)} ${Math.sign(own[0].position.z)}`; });
+    assert.equal(new Set(quarters).size, 4);
+  }
+});
+
+for (const kind of VILLAINS) test(`${kind} hurts an idle hero but never gets lost or stuck in walls`, () => {
+  const { hero, missions, villains, run, boss, beacon } = duel(kind), before = beacon.position.clone();
+  let least = 1, far = 0;
+  const lost = run(100, () => {
+    if (!missions.active) return true;
+    least = Math.min(least, missions.shield);
+    far = Math.max(far, boss.position.distanceTo(hero.position));
+    if (kind !== 'ferrugem') assert.equal(city.collide(boss.position.clone().setY(boss.position.y - 1), 0.8, 2), null);
+    else if (villains.act !== 'leap') assert.ok(boss.position.y > 2.5);
+    return false;
+  });
+  assert.ok(least < 0.8, `shield never fell below ${least}`);
+  assert.ok(far < 175, `${far} m away`);
+  if (lost) assert.ok(missions.done === 0 && beacon.position.equals(before), 'the villain waits for another try');
+});
+
+test('the wave of Ferrugem passes under a flying hero, and his furnace takes double damage', () => {
+  const { hero, missions, villains, run, boss } = duel('ferrugem');
+  const health = () => Math.round(villains.health! * 120);
+  // He starts looking at the hero, so his back is on the other side.
+  boss.hurt(10);
+  assert.equal(health(), 110);
+  hero.position.addScaledVector(boss.position.clone().sub(hero.position).setY(0), 2);
+  missions.update(0, false);
+  boss.hurt(10);
+  assert.equal(health(), 110 - 10 * WEAK_BACK);
+  // Low flight keeps him stomping: nothing of it reaches the hero.
+  const ground = hero.position.y;
+  let stomps = 0, last = '';
+  run(12, () => { hero.position.y = ground + 5; if (last === 'strike' && villains.act === 'stun') stomps++; last = villains.act; });
+  assert.ok(stomps > 0);
+  assert.equal(missions.shield, 1);
+});
+
+test('Ferrugem follows the hero onto roofs', () => {
+  const { hero, run, boss, missions } = duel('ferrugem');
+  const roof = missions.beacons.map((b) => b.position).concat(Array.from({ length: 4000 }, () => { const x = (Math.random() - 0.5) * 900, z = (Math.random() - 0.5) * 1900; return new Vector3(x, city.groundHeight(x, z, 500), z); }))
+    .find((p) => p.y > 15 && p.y < 60 && [[14, 0], [-14, 0], [0, 14], [0, -14]].every(([x, z]) => Math.abs(city.groundHeight(p.x + x, p.z + z, 500) - p.y) < 0.3))!;
+  hero.position.copy(roof);
+  assert.ok(run(25, () => { missions.shield = 1; return boss.position.distanceTo(roof) < 25 && Math.abs(boss.position.y - 2.7 - roof.y) < 1; }), 'he never arrived');
+});
+
+test('Vespeira is dizzy after a dive and never keeps more than a few helpers', () => {
+  const { missions, villains, run, combat } = duel('vespeira');
+  let dizzy = 0, dives = 0, last = '', most = 0;
+  run(45, () => {
+    missions.shield = 1;
+    if (villains.act !== last) { if (villains.act === 'stun') { dizzy++; assert.equal(last, 'dash'); } if (villains.act === 'dash') dives++; }
+    last = villains.act;
+    most = Math.max(most, combat.foes.filter((f) => f.wait <= 0).length - 1);
+  });
+  assert.ok(dives >= 2 && dizzy >= dives - 1, `${dives} dives, ${dizzy} times dizzy`);
+  assert.ok(most > 0 && most <= 4, `${most} helpers`);
+});
+
+test('reflections of Miragem vanish at a touch, and he mixes them again as he weakens', () => {
+  const { missions, villains, boss, run } = duel('miragem'), standing = () => villains.reflections.filter((r) => r.wait <= 0).length;
+  assert.equal(standing(), REFLECTIONS);
+  assert.equal(missions.target, null, 'the marker keeps the secret');
+  for (const r of villains.reflections) r.hurt(1);
+  assert.equal(standing(), 0);
+  assert.equal(villains.health, 1);
+  const at = boss.position.clone();
+  boss.hurt(17);
+  run(0.05);
+  assert.equal(standing(), REFLECTIONS);
+  assert.ok(boss.position.distanceTo(at) > 1);
+});
+
+test('the shield of Barão Eclipse holds until the cores are gone, and comes back', () => {
+  const { missions, villains, boss, run } = duel('eclipse'), left = () => villains.cores.filter((c) => c.wait <= 0).length;
+  boss.hurt(50);
+  assert.equal(villains.health, 1);
+  assert.equal(left(), 3);
+  for (const c of villains.cores) c.hurt(CORE_HEALTH);
+  assert.equal(left(), 0);
+  run(0.1);
+  boss.hurt(45);
+  assert.equal(villains.health, 0.5);
+  run(12, () => { missions.shield = 1; });
+  assert.equal(left(), 3);
+  boss.hurt(45);
+  assert.equal(villains.health, 0.5);
+});
+
+test('beating a villain counts, clears the fight and moves the duel', () => {
+  for (const kind of VILLAINS) {
+    const { missions, villains, boss, combat, run, beacon } = duel(kind), before = beacon.position.clone();
+    for (const c of villains.cores) c.hurt(CORE_HEALTH);
+    for (let i = 0; i < 200 && missions.active; i++) { missions.shield = 1; boss.hurt(3); missions.update(DT, false); }
+    assert.equal(missions.active, null);
+    assert.equal(missions.done, 1);
+    assert.deepEqual([...missions.beaten], [kind]);
+    assert.equal(combat.foes.filter((f) => f.wait <= 0).length, 0);
+    assert.ok(beacon.position.distanceTo(before) > 60);
+    assert.equal(missions.boss, null);
+    run(3.5);
+  }
+});

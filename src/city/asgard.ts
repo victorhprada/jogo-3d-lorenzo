@@ -6,6 +6,7 @@ import { BIFROST, COAST, CURB, GROUND, INNER, LAKE, PARK, SEA_LEVEL, STYLE, path
 import type { Craft, Street, Stroll } from './layout.ts';
 import { bounds, clip, contains, crosses, inset, intersect, planes, rect, regular } from './polygon.ts';
 import type { Poly } from './polygon.ts';
+import { blockYggdrasil } from './yggdrasil.ts';
 
 export interface Kit {
   rnd(): number;
@@ -25,7 +26,7 @@ export interface Kit {
 const TAR = [0x3a2a1e, 0x45321f, 0x4f3a26, 0x2f241c];
 const SHINGLE = [0x5a4632, 0x6a5238, 0x4a3a2c];
 const TURF = [0x5f7a3a, 0x6c8440, 0x52703a];
-const GOLD = 0xd8a23a, BARK = 0x4e4034;
+const GOLD = 0xd8a23a;
 const CLOTH = [0x8a2f22, 0x2f4f73, 0xb58a34, 0x55663a, 0x6a4458];
 /** What each object keeps clear: width, depth and height. Doors, smoke and ships have no box of their own. */
 const SIZE = {
@@ -34,9 +35,29 @@ const SIZE = {
 } as const;
 /** The rampart: radius to its middle, half its thickness and its height. */
 export const RING = { radius: 430, half: 8, height: 8 };
-export const YGGDRASIL = { x: 0, z: -560, top: 125 };
+export const YGGDRASIL = { x: 0, z: -560 };
 /** East end of the ridge of Valhalla; the west one mirrors it. */
 export const RIDGE = { x: 78.3, y: 49 };
+/** Portal in the middle of both long walls of Valhalla, drawn by valhalla.ts: distance of the wall from the middle of the hall,
+ * columns (along the wall, off the wall, half their width), beam and gable (half the width, eaves, top, front). */
+export const PORTAL = { wall: 23, columns: [7, 12.5], out: 4.1, half: 1.15, beam: 14.55, gable: { half: 15.6, y0: 14.5, y1: 35.6, front: 6.5 } };
+/** Bays of carved wall round Valhalla: middle, outward direction, length, and whether a post stands there. */
+export function valhallaBays() {
+  const bays: { x: number; z: number; nx: number; nz: number; length: number; post: boolean }[] = [];
+  const side = (x0: number, z0: number, x1: number, z1: number, n: number, post: (i: number) => boolean) => {
+    const length = Math.hypot(x1 - x0, z1 - z0) / n, nx = (z0 - z1) / (length * n), nz = (x1 - x0) / (length * n);
+    for (let i = 0; i < n; i++) bays.push({ x: x0 + ((x1 - x0) * (i + 0.5)) / n, z: z0 + ((z1 - z0) * (i + 0.5)) / n, nx, nz, length, post: post(i) });
+  };
+  for (const s of [-1, 1]) {
+    // Going round with the hall on the left, seen from above; the door of each gable takes the place of a post.
+    side(s * -85, s * 13.8, s * -42.5, s * 23, 8, () => true);
+    side(s * -42.5, s * 23, s * -15, s * 23, 5, () => true);
+    side(s * 15, s * 23, s * 42.5, s * 23, 5, () => true);
+    side(s * 42.5, s * 23, s * 85, s * 13.8, 8, () => true);
+    side(s * 85, s * 13.8, s * 85, s * -13.8, 5, (i) => i !== 2);
+  }
+  return bays;
+}
 /** Half the width of a road; earth yards lie a little above the grass they cover, so the two never fight for the same pixels. */
 const ROAD = 7, OVERLAY = 0.05;
 
@@ -227,6 +248,23 @@ export function buildAsgard(k: Kit) {
     k.block(reach(RIDGE.x - 2, RIDGE.x + 6.5, 1.6), RIDGE.y - 2, RIDGE.y + 13);
     k.block(reach(RIDGE.x + 2, RIDGE.x + 14, 2), RIDGE.y + 13, RIDGE.y + 18.5);
   }
+  // The portals and the posts along the wall, also drawn by scenery.ts. They end before the ground where people walk (z = 30).
+  for (const s of [-1, 1]) {
+    const { wall, columns, out, half, beam, gable } = PORTAL;
+    const reach = (x0: number, x1: number, from: number, to: number) => rect(x0, Math.min(s * (wall + from), s * (wall + to)), x1, Math.max(s * (wall + from), s * (wall + to)));
+    for (let i = 0; i < 3; i++) k.block(reach(-15 + 0.45 * i, 15 - 0.45 * i, 0, 6.4 - 0.45 * i), CURB, CURB + 0.2 * (i + 1));
+    for (const x of columns) for (const side of [-x, x]) k.block(reach(side - half, side + half, out - half, out + half), CURB, beam);
+    for (const side of [-1, 1]) k.block(reach(Math.min(side * 3.9, side * 7), Math.max(side * 3.9, side * 7), 3.4, 4.9), CURB + 12.7, beam);
+    k.block(reach(-14.4, 14.4, 0, 5.2), beam, beam + 1.7);
+    // Layers under 1.9 m: the map of far shadows would take thicker ones for walls down to the ground and darken the front.
+    const steps = 12, rise = (gable.y1 - gable.y0) / steps;
+    for (let i = 0; i < steps; i++) {
+      const w = gable.half * (1 - (i + 0.5) / steps);
+      k.block(reach(-w, w, -13, gable.front), gable.y0 + rise * i, gable.y0 + rise * (i + 1));
+    }
+    for (let i = 0; i < 6; i++) k.block(reach(i < 4 ? -3.2 : -6.4, i < 4 ? 3.2 : 6.4, 6, 7.4), gable.y1 + 1.8 * i, gable.y1 + 1.8 * (i + 1));
+  }
+  for (const { x, z, nx, nz, post } of valhallaBays()) if (post) k.block(turned(x + nx * 0.4, z + nz * 0.4, 1.1, 0.8, nz, -nx), CURB, 13.6);
   for (const s of [-1, 1]) {
     doorAt(s * 85, 0, s, 0, 3.4);
     for (const x of [-26, 26]) doorAt(x, s * 23, 0, s, 2.4);
@@ -406,23 +444,15 @@ export function buildAsgard(k: Kit) {
 
   // --- The sacred grove with the well, and Yggdrasil, the ash that holds the worlds.
   k.ground(rect(PARK.x0, PARK.z0, PARK.x1, PARK.z1), GROUND.park);
-  const { x: tx, z: tz, top } = YGGDRASIL;
+  const { x: tx, z: tz } = YGGDRASIL;
   for (let i = 0; i < 2300; i++) {
     const x = range(PARK.x0 + 5, PARK.x1 - 5), z = range(PARK.z0 + 5, PARK.z1 - 5);
     if (Math.hypot(x - tx, z - tz) < 42 || pathDistance(x, z) < 3.4 || Math.hypot((x - LAKE.x) / LAKE.rx, (z - LAKE.z) / LAKE.rz) < 1.08 || rnd() < 0.3) continue;
     k.put('trees', x, z, CURB, undefined, range(0.75, 1.4));
   }
-  k.tapered(regular(tx, tz, 16, 10), CURB, 55, STYLE.timber, BARK, 0.6);
-  k.tapered(regular(tx, tz, 9.6, 10), 55, top, STYLE.timber, BARK, 0.45);
-  for (let i = 0; i < 3; i++) {
-    const a = i * 2.0944 + 0.5, ux = Math.cos(a), uz = Math.sin(a);
-    k.tapered(boat(tx + ux * 22, tz + uz * 22, 46, 13, ux, uz), CURB, 9, STYLE.timber, BARK, 0.25, [ux, uz, 0.9]);
-  }
-  // Its crown is made of whole trees, whose trunks read as boughs.
-  for (let i = 0; i < 150; i++) {
-    const a = rnd() * 6.2832, r = Math.sqrt(rnd()) * 105;
-    k.put('trees', tx + Math.cos(a) * r, tz + Math.sin(a) * r, top + 20 - r * 0.4 - range(0, 50), undefined, range(7, 12));
-  }
+  // Modelled in Blender: scenery.ts draws it, these are the solids of its trunk, roots and boughs.
+  blockYggdrasil(k.block);
+  for (let i = 0; i < 755; i++) rnd(); // the draws of the tree that stood here, so everything after it stays where it was
 
   // --- Bifröst runs out to sea, to Himinbjörg where the watchman of the gods lives.
   k.ground(rect(BIFROST.x0, -BIFROST.half, BIFROST.x1, BIFROST.half), GROUND.promenade);

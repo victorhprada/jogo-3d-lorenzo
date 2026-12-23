@@ -1,10 +1,10 @@
 import type { Vector3 } from 'three';
 import { BRIDGE, COAST, createLayout, GROUND, LAKE, NATAL } from './city/layout.ts';
 import type { Poly } from './city/polygon.ts';
-import { KINDS } from './missions/missions.ts';
+import { isVillain, KINDS } from './missions/missions.ts';
 import type { Beacon, Kind } from './missions/missions.ts';
 
-/** Metres from the hero to the edge of the map; missions up to NEARBY wait on the rim as small dots. */
+/** Metres from the hero to the edge of the map; missions up to NEARBY wait on the rim as small dots, villains from any distance as crosses. */
 const RADIUS = 275, NEARBY = 600;
 /** The city image: pixels per metre (about one per screen pixel at 160 px and density 2) and half its side in metres. */
 const DETAIL = 0.6, REACH = BRIDGE.end;
@@ -81,8 +81,17 @@ export function createMinimap(canvas: HTMLCanvasElement) {
 
       if (!active) for (const { kind, position } of beacons) {
         const away = Math.hypot(position.x - at.x, position.z - at.z);
-        if (away > NEARBY) continue;
+        const villain = isVillain(kind);
+        if (away > NEARBY && !villain) continue;
         const [x, y] = project(position.x - at.x, position.z - at.z, yaw, scale, rim);
+        if (villain) {
+          ctx.beginPath();
+          for (const s of [1, -1]) { ctx.moveTo(x - 4.5, y - 4.5 * s); ctx.lineTo(x + 4.5, y + 4.5 * s); }
+          for (const [width, color] of [[7, INK], [3.5, colors[kind]]] as const) { ctx.lineWidth = width; ctx.strokeStyle = color; ctx.stroke(); }
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = INK;
+          continue;
+        }
         ctx.beginPath();
         ctx.arc(x, y, away * scale > rim ? 3 : 4.5, 0, Math.PI * 2);
         paint(colors[kind]);

@@ -9,7 +9,7 @@ const SHADOW_SIZE = 200;
 const SHADOW_MAP = 2048;
 
 function createSun() {
-  const light = new THREE.DirectionalLight(ASGARD ? 0xffc98a : 0xffe0bc, 4.6);
+  const light = ASGARD ? new THREE.DirectionalLight(0xffc98a, 4.6) : new THREE.DirectionalLight(0xffb070, 9.5);
   light.castShadow = true;
   light.shadow.mapSize.set(SHADOW_MAP, SHADOW_MAP);
   light.shadow.normalBias = 0.12;
