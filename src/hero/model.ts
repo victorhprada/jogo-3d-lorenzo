@@ -29,12 +29,14 @@ export interface Rig {
   held: THREE.Group[];
 }
 
-interface Armour {
+export interface Armour {
   pieces: Record<'body' | 'chest' | 'head' | 'shoulder' | 'elbow' | 'hip' | 'knee' | 'ankle' | 'wing', Piece> & { shoulderLeft?: Piece; held?: Piece[] };
-  materials: ReturnType<typeof createArmour>['materials'];
+  materials: Partial<Record<Kind, THREE.Material>>;
 }
 
-export function createRig(textureSize?: number, build: (textureSize?: number) => Armour = createArmour): Rig {
+export type BuildArmour = (textureSize?: number) => Armour;
+
+export function createRig(textureSize?: number, build: BuildArmour = createArmour): Rig {
   const nano = createNano(), { pieces, materials } = build(textureSize);
   for (const material of Object.values(materials)) nano.patch(material);
 
@@ -42,7 +44,7 @@ export function createRig(textureSize?: number, build: (textureSize?: number) =>
     const g = new THREE.Group();
     g.position.set(x, y, z);
     for (const [kind, geo] of piece()) {
-      const mesh = new THREE.Mesh(geo, materials[kind as Kind]);
+      const mesh = new THREE.Mesh(geo, materials[kind]);
       mesh.castShadow = mesh.receiveShadow = kind !== 'glow';
       g.add(mesh);
     }
