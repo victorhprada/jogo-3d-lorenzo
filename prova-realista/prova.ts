@@ -2,9 +2,11 @@ import '../src/main.ts';
 import * as THREE from 'three';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { SUN } from '../src/city/materials.ts';
+import { plant } from './arvores.ts';
+import { drive } from './carros.ts';
 
 /** Swaps the drawn surfaces and sky of the running game for photographs. The game's own files stay as they are. */
-const { scene, renderer } = (window as unknown as { game: { scene: THREE.Scene; renderer: THREE.WebGLRenderer } }).game;
+const { scene } = (window as unknown as { game: { scene: THREE.Scene } }).game;
 const look = document.getElementById('look')!;
 
 const swap = (text: string, from: string, to: string) => {
@@ -25,6 +27,8 @@ const photo = (name: string, colour = false) => textures.loadAsync(`./tex/${name
   return { value: t };
 });
 
+/** Tints of an afternoon photo turned to evening: away from the sun and towards it. */
+const DUSK = [0.4, 0.42, 0.55], GOLD = [1.7, 0.92, 0.42];
 /** The photographed sky without its surroundings: the church is covered with clouds mirrored from both sides, the view
  *  starts above the trees, and the brightest clouds turn to the game's sun. Below the horizon: street colour. */
 function createSky(source: THREE.DataTexture) {
@@ -35,9 +39,11 @@ function createSky(source: THREE.DataTexture) {
     const o = (y * w + (x + turn + w) % w) * 4, up = ((y + 0.5) / h - 0.5) * 180;
     const row = Math.min(h - 1, Math.floor((0.5 - (TREES + up * (1 - TREES / 90)) / 180) * h)) * w;
     const k = THREE.MathUtils.smoothstep(x, CHURCH, w - 1), a = x < CHURCH ? x : 2 * CHURCH - x, b = x < CHURCH ? x : w - x - 1;
+    const lon = ((x + turn + w) % w + 0.5) / w * Math.PI * 2 - Math.PI, lat = up * Math.PI / 180;
+    const s = Math.max(0, Math.cos(lat) * (Math.cos(lon) * SUN.x + Math.sin(lon) * SUN.z) + Math.sin(lat) * SUN.y), gold = s ** 3;
     for (let c = 0; c < 3; c++) {
       const sky = Math.min(6, data[(row + a) * 4 + c]) * (1 - k) + Math.min(6, data[(row + b) * 4 + c]) * k;
-      out[o + c] = half(up > 0 ? sky : [0.3, 0.29, 0.28][c]);
+      out[o + c] = half(up > 0 ? sky * (DUSK[c] + (GOLD[c] - DUSK[c]) * gold) : [0.2, 0.16, 0.12][c]);
     }
     out[o + 3] = 15360;
   }
@@ -89,8 +95,7 @@ async function start() {
     uAsphalt: asphalt, uAsphaltN: asphaltN, uAsphaltR: asphaltR, uPaving: paving, uPavingN: pavingN, uPavingR: pavingR,
     uTile: tile, uTileN: tileN, uBrick: brick, uBrickN: brickN,
   };
-  const sky = createSky(hdr), drawnSky = scene.environment;
-  let real = true;
+  const sky = createSky(hdr);
 
   const patched = new Set<THREE.Material>();
   let dome: THREE.Mesh | undefined;
@@ -104,11 +109,10 @@ async function start() {
     const compile = material.onBeforeCompile;
     material.onBeforeCompile = (shader, r) => {
       compile.call(material, shader, r);
-      // Both looks need them: three keeps the uniforms of the last compile when it goes back to an earlier program.
       Object.assign(shader.uniforms, uniforms);
-      if (real) shader.fragmentShader = edit(shader.fragmentShader);
+      shader.fragmentShader = edit(shader.fragmentShader);
     };
-    material.customProgramCacheKey = () => key + real;
+    material.customProgramCacheKey = () => `${key} photo`;
   });
   if (!dome || patched.size !== 2) throw new Error('A cidade do jogo mudou: chão, fachadas ou céu não encontrados.');
 
@@ -123,16 +127,12 @@ async function start() {
   }
   `);
 
-  const show = () => {
-    scene.environment = real ? sky : drawnSky;
-    scene.environmentIntensity = real ? 0.36 : 1;
-    dome!.material = real ? clouds : drawn;
-    for (const material of patched) material.needsUpdate = true;
-    look.textContent = real ? 'G: visual realista' : 'G: visual original';
-  };
-  show();
-  const toggle = () => { real = !real; show(); };
-  addEventListener('keydown', (e) => { if (e.code === 'KeyG' && !e.repeat) toggle(); });
-  Object.assign(window, { prova: { toggle, renderer } });
+  dome.material = clouds;
+  scene.environment = sky;
+  scene.environmentIntensity = 0.55;
+  for (const material of patched) material.needsUpdate = true;
+  const [trees, cars] = await Promise.all([plant(scene, swap), drive(scene, swap)]);
+  console.info(`Triângulos: árvore ${trees.join(', ')}; carros ${cars.join(', ')}`);
+  look.textContent = '';
 }
-start().catch((e) => { look.textContent = 'Fotos não carregaram; visual original'; console.error(e); });
+start().catch((e) => { look.textContent = 'Fotos não carregaram; visual simples'; console.error(e); });
