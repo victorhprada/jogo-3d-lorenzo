@@ -26,6 +26,8 @@ const GOLD = 0xd8a23a, BARK = 0x4e4034;
 /** The rampart: radius to its middle, half its thickness and its height. */
 export const RING = { radius: 430, half: 8, height: 8 };
 export const YGGDRASIL = { x: 0, z: -560, top: 125 };
+/** East end of the ridge of Valhalla; the west one mirrors it. */
+export const RIDGE = { x: 78.3, y: 49 };
 /** Half the width of a road; earth yards lie a little above the grass they cover, so the two never fight for the same pixels. */
 const ROAD = 7, OVERLAY = 0.05;
 
@@ -88,7 +90,13 @@ export function buildAsgard(k: Kit) {
   k.ground(rect(-112, -62, 112, 62), GROUND.plaza, yard);
   k.solid(boat(0, 0, 170, 46, 1, 0), CURB, 15, STYLE.timber, 0x4a3320);
   k.tapered(boat(0, 0, 174, 50, 1, 0), 15, 49, STYLE.shield, GOLD, 0.05, [1, 0, 0.9]);
-  for (const s of [-1, 1]) k.tapered(regular(s * 79, 0, 2.4, 4), 40, 60, STYLE.metal, GOLD, 0.1);
+  // A dragon rears from each end of the ridge: scenery.ts draws it, these are the solids of its neck and head.
+  for (const s of [-1, 1]) {
+    rnd(); // the draw of the spike that stood here, so everything after it stays where it was
+    const reach = (from: number, to: number, half: number) => rect(Math.min(s * from, s * to), -half, Math.max(s * from, s * to), half);
+    k.block(reach(RIDGE.x - 2, RIDGE.x + 6.5, 1.6), RIDGE.y - 2, RIDGE.y + 13);
+    k.block(reach(RIDGE.x + 2, RIDGE.x + 14, 2), RIDGE.y + 13, RIDGE.y + 18.5);
+  }
 
   // --- The rampart of turf with its palisade, open at four gates between lookouts.
   const { radius, half, height } = RING;
