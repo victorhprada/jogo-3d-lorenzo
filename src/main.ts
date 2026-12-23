@@ -145,7 +145,7 @@ const input: Input = {
 };
 const held = (...codes: string[]) => codes.some((c) => keys.has(c));
 // Button indexes of the browser's "standard" gamepad layout, with PlayStation names.
-const PAD = { cross: 0, circle: 1, square: 2, triangle: 3, l1: 4, r1: 5, l2: 6, r2: 7, create: 8, options: 9, l3: 10, r3: 11, up: 12, down: 13, left: 14, right: 15, touchpad: 17 };
+const PAD = { cross: 0, circle: 1, square: 2, triangle: 3, l1: 4, r1: 5, l2: 6, r2: 7, options: 9, l3: 10, r3: 11, up: 12, down: 13, left: 14, right: 15 };
 const PAD_TURN = 3; // rad/s with the stick fully tilted
 let padBefore: boolean[] = [];
 let stickBefore = [0, 0]; // left stick as arrows in the settings: right and down, -1 to 1
@@ -236,11 +236,11 @@ function readInput(dt: number, now: number) {
   input.toggleFlight = pressed.has('KeyE') || hit(PAD.triangle);
   input.chestBeam = pressed.has('Digit1') || !!hit(PAD.left);
   input.handBeam = pressed.has('Digit2') || !!hit(PAD.right);
-  if (playing) padThunder = latch(storm && !!(buttons[PAD.down] || buttons[PAD.l3] || buttons[PAD.touchpad]), hero.thunder?.charge === 1, dt);
+  if (playing) padThunder = latch(storm && !!buttons[PAD.l3], hero.thunder?.charge === 1, dt);
   input.thunder = held('Digit3') || padThunder;
   input.toggleSuit = pressed.has('KeyV') || !!hit(PAD.r3);
   act = pressed.has('KeyT') || !!hit(PAD.up);
-  if (pressed.has('KeyM') || hit(storm ? PAD.create : PAD.down)) guide = !guide;
+  if (pressed.has('KeyM') || hit(PAD.down)) guide = !guide;
   padLog.update(navigator.getGamepads(), pad, thunderStatus());
   padBefore = buttons;
   pressed.clear();
