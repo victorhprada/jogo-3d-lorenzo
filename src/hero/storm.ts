@@ -6,6 +6,7 @@ import { createEffects, createParticles } from './effects.ts';
 import { createRig } from './model.ts';
 import { clamp, createMotion, damp, lerp, stepMotion, wrap } from './movement.ts';
 import { createStormArmour } from './storm-armour.ts';
+import { createThunder } from './thunder.ts';
 
 /** 'chest' is the lightning from the axe, 'hands' the last attack with both weapons joined. */
 const STYLE: Style = {
@@ -30,7 +31,7 @@ export const createStorm: CreateHero = (scene, textureSize) => {
     return (to: Vector3) => to.copy(head).applyMatrix4(weapon.matrixWorld);
   });
   const beams = createBeams(scene, rig, STYLE, (kind, from) => from.forEach((p, i) => heads[kind === 'hands' ? i : 0](p)));
-  const particles = createParticles(scene, 240);
+  const particles = createParticles(scene, 480), thunder = createThunder(scene, particles);
   rig.object.name = 'Estrondo';
   rig.chest.children.find((o): o is PointLight => o instanceof PointLight)?.color.setHex(0x8a3cff);
   // The weapon pulls this hero through the air, so there are no jets and the trails start at the axe.
@@ -150,7 +151,8 @@ export const createStorm: CreateHero = (scene, textureSize) => {
   function pose(dt: number, aim: Vector3, active: BeamKind | null) {
     const { shoulder, elbow, arm: inner, forearm } = rig.sides[0], pitch = rig.body.rotation.x + rig.chest.rotation.x;
     let goal: number[] | null = null, gripGoal = 0.4, turnGoal = 0;
-    if (active === 'hands') gripGoal = 1;
+    if (thunder.charge > 0) { goal = [3.05, 0.1, 0.05]; gripGoal = 1; } // the axe calls the sky
+    else if (active === 'hands') gripGoal = 1;
     else if (active === 'chest') {
       goal = [clamp(Math.PI / 2 + Math.asin(clamp(aim.y, -1, 1)) - pitch, -0.6, 3.6), clamp(-wrap(motion.aimYaw - motion.yaw), -0.5, 0.5), 0.1];
       gripGoal = 0.6;
@@ -184,6 +186,7 @@ export const createStorm: CreateHero = (scene, textureSize) => {
   return Object.assign(motion, {
     object: rig.object,
     beams,
+    thunder,
     pods: rig.sides.map((side) => side.pod),
     suitUp() {},
     update(rawDt, pressed, aim, world) {
@@ -191,10 +194,13 @@ export const createStorm: CreateHero = (scene, textureSize) => {
       if (!(dt > 0)) return;
       const free = motion.state !== 'slam' && motion.recover <= 0;
       // Every other attack needs the axe in the hand.
-      const armed = free && flight === 'held' && windup <= 0;
+      const ready = free && flight === 'held' && windup <= 0;
+      motion.fired = thunder.step(dt, ready && !beams.active && pressed.thunder, motion.position, world);
+      // Gathering the storm takes the axe: he can move and dodge, but not attack or dive.
+      const gathering = thunder.charge > 0, armed = ready && !gathering;
+      if (gathering) { blow = -1; pressed = { ...pressed, slam: false, fire: false }; }
       beams.step(dt, { ...pressed, chestBeam: armed && pressed.missiles, handBeam: armed && pressed.handBeam });
       const { active } = beams;
-      motion.fired = false;
       if (armed && !active && pressed.chestBeam) windup = THROW_TIME;
       else if (windup > 0 && !free) windup = 0;
       else if (windup > 0 && (windup -= dt) <= 0) release(aim, world);
@@ -212,8 +218,10 @@ export const createStorm: CreateHero = (scene, textureSize) => {
         heads[0](tip);
         particles.emit(tip.x + rand(0.12), tip.y + rand(0.12), tip.z + rand(0.12), rand(1.5), rand(1.5), rand(1.5), 0.22, 0.2, SPARK, 0);
       }
+      heads[0](tip);
+      if (thunder.draw(dt, motion.position, tip, world)) motion.shake = Math.max(motion.shake, 0.6);
       particles.update(dt);
       beams.draw(motion, dt, aim, world);
     },
-  } satisfies Pick<ReturnType<CreateHero>, 'object' | 'beams' | 'pods' | 'update' | 'suitUp'>);
+  } satisfies Pick<ReturnType<CreateHero>, 'object' | 'beams' | 'thunder' | 'pods' | 'update' | 'suitUp'>);
 };

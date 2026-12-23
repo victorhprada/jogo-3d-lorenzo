@@ -30,6 +30,7 @@ if (storm) for (const el of document.querySelectorAll<HTMLElement>('[data-estron
   if (el.dataset.estrondo) el.textContent = el.dataset.estrondo;
   else el.hidden = true;
 }
+for (const el of document.querySelectorAll<HTMLElement>('[data-so-estrondo]')) el.hidden = !storm;
 if (ASGARD) $('place').textContent = 'Asgard';
 hero.position.copy(world.spawn);
 const combat = createCombat(scene, hero, world);
@@ -121,11 +122,11 @@ addEventListener('mousemove', (e) => {
 
 const input: Input = {
   strafe: 0, forward: 0, up: false, down: false, boost: false,
-  fire: false, dodge: false, slam: false, missiles: false, toggleFlight: false, chestBeam: false, handBeam: false, toggleSuit: false,
+  fire: false, dodge: false, slam: false, missiles: false, toggleFlight: false, chestBeam: false, handBeam: false, thunder: false, toggleSuit: false,
 };
 const held = (...codes: string[]) => codes.some((c) => keys.has(c));
 // Button indexes of the browser's "standard" gamepad layout, with PlayStation names.
-const PAD = { cross: 0, circle: 1, square: 2, triangle: 3, l1: 4, r1: 5, l2: 6, r2: 7, options: 9, r3: 11, up: 12, down: 13, left: 14, right: 15 };
+const PAD = { cross: 0, circle: 1, square: 2, triangle: 3, l1: 4, r1: 5, l2: 6, r2: 7, options: 9, l3: 10, r3: 11, up: 12, down: 13, left: 14, right: 15 };
 const PAD_TURN = 3; // rad/s with the stick fully tilted
 let padBefore: boolean[] = [];
 let padUp = false;
@@ -200,6 +201,7 @@ function readInput(dt: number, now: number) {
   input.toggleFlight = pressed.has('KeyE') || hit(PAD.triangle);
   input.chestBeam = pressed.has('Digit1') || !!hit(PAD.left);
   input.handBeam = pressed.has('Digit2') || !!hit(PAD.right);
+  input.thunder = held('Digit3') || !!buttons[PAD.l3];
   input.toggleSuit = pressed.has('KeyV') || !!hit(PAD.r3);
   act = pressed.has('KeyT') || !!hit(PAD.up);
   if (pressed.has('KeyM') || hit(PAD.down)) guide = !guide;
@@ -278,6 +280,11 @@ function updateHud(rawDt: number) {
     const charge = hero.beams.charge[kind];
     $(kind).textContent = hero.beams.active === kind ? 'Disparando' : charge < 1 ? `${Math.ceil((1 - charge) * hero.beams.reload[kind])} s` : 'Pronto';
     $(`${kind}-charge`).style.transform = `scaleX(${charge})`;
+  }
+  if (hero.thunder) {
+    const { charge } = hero.thunder;
+    $('thunder').textContent = charge >= 1 ? 'Solte!' : charge > 0 ? `Carregando ${Math.floor(charge * 100)}%` : 'Segure';
+    $('thunder-charge').style.transform = `scaleX(${charge})`;
   }
 }
 
