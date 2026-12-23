@@ -1,9 +1,9 @@
-import { Group, PointLight, Vector3 } from 'three';
+import { Group, PointLight, Vector3, type Scene } from 'three';
 import type { BeamKind, CreateHero, Prey, Target, World } from '../contracts.ts';
 import { createAnimator } from './animate.ts';
 import { createBeams, type Style } from './beam.ts';
 import { createEffects, createParticles } from './effects.ts';
-import { createRig } from './model.ts';
+import { createRig, type BuildArmour } from './model.ts';
 import { clamp, createMotion, damp, lerp, stepMotion, wrap } from './movement.ts';
 import { createStormArmour } from './storm-armour.ts';
 import { createThunder } from './thunder.ts';
@@ -24,8 +24,8 @@ const THROW_TIME = 0.24, THROW_SPEED = 85, THROW_RANGE = 110, THROW_DAMAGE = 4, 
 const rand = (n: number) => (Math.random() - 0.5) * 2 * n;
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
-export const createStorm: CreateHero = (scene, textureSize) => {
-  const rig = createRig(textureSize, createStormArmour), animator = createAnimator(rig), effects = createEffects(scene, rig);
+export const createStorm = (scene: Scene, textureSize?: number, build: BuildArmour = createStormArmour): ReturnType<CreateHero> => {
+  const rig = createRig(textureSize, build), animator = createAnimator(rig), effects = createEffects(scene, rig);
   const [axe, hammer] = rig.held, heads = [axe, hammer].map((weapon, i) => {
     const head = new Vector3(0, 0, i ? -0.4 : -0.66);
     return (to: Vector3) => to.copy(head).applyMatrix4(weapon.matrixWorld);

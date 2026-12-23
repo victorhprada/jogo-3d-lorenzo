@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import type { HeroState, Input, World } from './contracts.ts';
-import { loadCarcara } from './hero/carcara.ts';
+import { CARCARA, ESTRONDO, loadArmour } from './hero/blender-armour.ts';
 import { createHero } from './hero/hero.ts';
 import { createStorm } from './hero/storm.ts';
 
@@ -46,7 +46,7 @@ const world: World = {
   update() {},
 };
 const storm = new URLSearchParams(location.search).get('heroi') === 'estrondo';
-const hero = storm ? createStorm(scene) : createHero(scene, undefined, await loadCarcara());
+const hero = (storm ? createStorm : createHero)(scene, undefined, await loadArmour(storm ? ESTRONDO : CARCARA));
 if (storm) document.title = document.querySelector('h1')!.textContent = 'Estrondo';
 const aim = new THREE.Vector3(0, 0, -1);
 const input: Input = {
