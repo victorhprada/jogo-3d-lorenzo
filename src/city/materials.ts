@@ -1,11 +1,12 @@
 import * as THREE from 'three';
-import { CURB, FLOORS, GROUND, LAKE, PARK, PATHS_X, PATHS_Z, SHOPS, TAXI, random } from './layout.ts';
+import { ASGARD, CURB, FLOORS, GROUND, LAKE, PARK, PATHS_X, PATHS_Z, SHOPS, TAXI, random } from './layout.ts';
 import type { Layout } from './layout.ts';
 import { contains } from './polygon.ts';
 
-export const SUN = new THREE.Vector3(-0.58, 0.5, 0.64).normalize();
+// Asgard sits under a low golden sun.
+export const SUN = (ASGARD ? new THREE.Vector3(-0.5, 0.34, 0.8) : new THREE.Vector3(-0.58, 0.5, 0.64)).normalize();
 /** Scene fog for the hero and effects, matching the haze of the city shaders. */
-export const FOG = { density: 0.00035, color: new THREE.Color().setRGB(0.58, 0.65, 0.71) };
+export const FOG = { density: 0.00035, color: ASGARD ? new THREE.Color().setRGB(0.84, 0.66, 0.5) : new THREE.Color().setRGB(0.58, 0.65, 0.71) };
 /** Shared by every city material. */
 export const shared = {
   uTime: { value: 0 }, uFocus: { value: new THREE.Vector3() },
@@ -82,7 +83,8 @@ export function createCityMap({ solids: s, shapes }: Layout) {
   return texture;
 }
 
-const SKY = { zenith: [0.1, 0.21, 0.45], middle: [0.3, 0.46, 0.7], haze: [0.62, 0.69, 0.76], warm: [1.05, 0.78, 0.52] };
+const SKY = ASGARD ? { zenith: [0.05, 0.06, 0.24], middle: [0.34, 0.31, 0.58], haze: [0.88, 0.67, 0.5], warm: [1.3, 0.85, 0.45] }
+  : { zenith: [0.1, 0.21, 0.45], middle: [0.3, 0.46, 0.7], haze: [0.62, 0.69, 0.76], warm: [1.05, 0.78, 0.52] };
 
 /** The sky gradient of the shaders with clouds, a hint of skyline and street below, for reflections and ambient light. */
 export function createEnvironment() {
@@ -299,6 +301,7 @@ void surface(inout vec3 col) {
 
   if (style > 7.5) { // roofs
     uv = vW.xz; mid = noise(uv * .06 + seed);
+    ${ASGARD ? 'col = vec3(.62, .45, .17) * (.7 + .5 * noise(uv * .7).b) * (1. - .3 * rep(uv.x, .9, 0., .07, max(fwidth(uv.x), .001))); gRough = .34; gMetal = .85; return;' : ''}
     vec3 tar = mix(vec3(.11, .11, .115), vec3(.34, .335, .32), step(.45, fract(seed * 17.)) * (.6 + .4 * fract(seed * 5.)));
     float puddle = smoothstep(.56, .66, mid.r);
     col = tar * (.72 + .5 * noise(uv * .7).b) * mix(1., .7, puddle) * (1. - .25 * rep(uv.x + uv.y * .02, 1.1, 0., .06, max(fwidth(uv.x), .001)));
@@ -310,7 +313,7 @@ void surface(inout vec3 col) {
     float metal = step(6.5, style);
     float joint = metal > 0. ? rep(uv.x, .45, 0., .09, w.x) : max(rep(uv.y, .8, 0., .02, w.y), 0.);
     col *= (1. - .28 * joint) * (.72 + .5 * mid.b) * (.8 + .3 * grime);
-    gRough = metal > 0. ? .5 : .88; gMetal = metal * .35;
+    gRough = metal > 0. ? ${ASGARD ? '.3' : '.5'} : .88; gMetal = metal * ${ASGARD ? '.9' : '.35'};
     return;
   }
 
@@ -318,8 +321,8 @@ void surface(inout vec3 col) {
   float fl = style < .5 ? ${f(FLOORS[0])} : style < 1.5 ? ${f(FLOORS[1])} : style < 2.5 ? ${f(FLOORS[2])} : style < 3.5 ? ${f(FLOORS[3])} : style < 4.5 ? ${f(FLOORS[4])} : ${f(FLOORS[5])};
   bool brown = style < .5, walk = abs(style - 1.) < .5, prewar = abs(style - 2.) < .5, deco = abs(style - 3.) < .5, glass = abs(style - 4.) < .5, modern = style > 4.5;
   bool ribbon = modern && fract(seed * 9.) < .5, grid = modern && !ribbon;
-  float bay = brown ? 2.1 : walk ? 2.5 : prewar ? 2.3 + fract(seed * 3.) : deco ? 2.6 : glass ? 1.5 + step(.6, fract(seed * 11.)) * 1.5 : ribbon ? 1.6 : 3.3;
-  vec4 o = brown ? vec4(.24, .76, .2, .78) : walk ? vec4(.29, .71, .25, .76) : prewar ? vec4(.25, .75, .24, .76) : deco ? vec4(.24, .76, .27, .84)
+  float bay = brown ? 2.1 : walk ? 2.5 : prewar ? 2.3 + fract(seed * 3.) : deco ? ${ASGARD ? '3.4' : '2.6'} : glass ? 1.5 + step(.6, fract(seed * 11.)) * 1.5 : ribbon ? 1.6 : 3.3;
+  vec4 o = brown ? vec4(.24, .76, .2, .78) : walk ? vec4(.29, .71, .25, .76) : prewar ? vec4(.25, .75, .24, .76) : deco ? ${ASGARD ? 'vec4(.36, .64, .1, .93)' : 'vec4(.24, .76, .27, .84)'}
     : glass ? vec4(.02, .98, .16, .985) : ribbon ? vec4(.0, 1., .3, .82) : vec4(.11, .89, .13, .9);
   float depth = glass ? .05 : grid ? .45 : deco ? .34 : .2;
   float row = floor(uv.y / fl), shop = vFx.z * step(row, .5) * (brown ? 0. : 1.);
@@ -462,7 +465,7 @@ void surface(inout vec3 col) {
   vec4 big = noise(p * .011), fine = noise(p * .31);
   vec2 wp = max(fwidth(p), vec2(.001)); float wm = max(wp.x, wp.y);
   if (gN.y < .5) { col = vec3(.32, .31, .295) * (.7 + .5 * big.b); return; }
-  if (vStyle < .5) {
+  if (vStyle < ${ASGARD ? '-1.' : '.5'}) { // Asgard paves its streets like its squares
     asphalt(col, p);
     vec2 m = fract(p / vec2(13., 32.)) * vec2(13., 32.) - vec2(4.6, 11.);
     float lid = length(m);
@@ -513,6 +516,10 @@ void surface(inout vec3 col) {
   col *= 1. - .14 * smoothstep(.5, .75, noise(p * .05 + .2).r) - .15 * noise(p * .03).a;
   col *= 1. - .35 * step(.86, noise(p * .16).g) * step(wm, .1);
   gRough = .85;
+  ${ASGARD ? /* glsl */`col *= vec3(1.9, 1.62, 1.22);
+  // A golden inlay runs along both edges of every street.
+  float inlay = vStyle < .5 && vRoad.z > 1. ? span(abs(vRoad.x), vRoad.z * .5 - 1.3, vRoad.z * .5 - 1., max(fwidth(vRoad.x), .001)) : 0.;
+  col = mix(col, vec3(.8, .58, .2), inlay); gMetal = inlay * .85; gRough = mix(.85, .35, inlay);` : ''}
 }`);
 
 /** Merged street furniture, cars and trunks. color per vertex; aMat: roughness, metalness, glow, share of the instance tint. */
@@ -784,6 +791,10 @@ void main() {
   vec3 d = normalize(vDir), c = skyColor(d);
   float s = max(dot(d, SUN), 0.);
   c += vec3(1., .86, .62) * (smoothstep(.99985, .99996, s) * 14. + pow(s, 900.) * 1.5);
+  ${ASGARD ? /* glsl */`// Stars by day and a green veil of northern lights.
+  float high = smoothstep(.2, .85, d.y); vec2 sp = d.xz / (d.y + .4) * 70.;
+  c += high * step(.98, hash(floor(sp))) * smoothstep(.4, 0., length(fract(sp) - .5)) * 1.6;
+  c += high * vec3(.12, .5, .42) * smoothstep(.5, .72, noise(vec2(d.x * .13 + uTime * .002, d.z * .08)).r) * .55;` : ''}
   if (d.y > .015) {
     vec2 p = d.xz / (d.y + .13) * .1 + uTime * .0004;
     float n = noise(p).r * .72 + noise(p * 4.1 + .3).r * .28, thin = noise(p * vec2(.5, 1.7) + .6).r;

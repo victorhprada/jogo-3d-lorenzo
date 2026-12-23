@@ -255,3 +255,18 @@ test('people run from danger along the sidewalk, then calm down', () => {
   crowd.scare(new Vector3(crowd.people[0].x, 80, crowd.people[0].z), 40);
   assert.equal(crowd.people.filter((p) => p.fear > 0).length, 0, 'too high to notice');
 });
+
+test('asgard keeps the island playable: clear spawn, walkable palace stairs and bridge, no cars', () => {
+  const realm = createLayout(1889, true), physics = createPhysics(realm);
+  assert.equal(realm.lanes.length + realm.cars.length + realm.taxis.length + realm.bridges.length, 0);
+  const at = physics.spawn.clone();
+  assert.equal(physics.collide(at, 0.5, 1.9), null);
+  // Up the palace stairs on foot, one step at a time.
+  let y = physics.groundHeight(0, -455, 1);
+  for (let z = -455; z > -480; z -= 0.3) { const next = physics.groundHeight(0, z, y); assert.ok(next - y <= 0.4); y = next; }
+  assert.ok(y > 7);
+  // Along the rainbow bridge to the terrace, with the palace tower standing above everything else.
+  for (let x = 560; x < 770; x += 5) assert.ok(Math.abs(physics.groundHeight(x, 0, 1) - 0.15) < 1e-6, `gap at x=${x}`);
+  assert.ok(physics.groundHeight(0, -555, 400) > 350);
+  assert.doesNotThrow(() => createScenery(realm));
+});
