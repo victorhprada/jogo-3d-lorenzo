@@ -40,10 +40,20 @@
   button { padding: 14px 36px; border: 0; background: var(--amber); color: var(--ink); font: inherit; font-size: 18px; font-weight: 700; cursor: pointer; }
   select { display: block; max-width: 100%; margin-top: 4px; padding: 8px; font: inherit; }
   button:hover { background: var(--ivory); }
-  #heroes { display: flex; gap: 12px; }
-  #heroes a { padding: 10px 24px; border: 2px solid var(--amber); color: var(--ivory); text-decoration: none; font-weight: 700; }
-  #heroes a[aria-current] { background: var(--amber); color: var(--ink); }
-  button:focus-visible, select:focus-visible, #heroes a:focus-visible { outline: 3px solid var(--ivory); outline-offset: 3px; }
+  #settings { margin: auto; padding: 32px; border: 0; max-width: min(520px, 92vw); background: var(--ink); color: var(--ivory); }
+  #settings::backdrop { background: #16143a99; }
+  #settings form { display: grid; gap: 24px; }
+  fieldset { display: flex; flex-wrap: wrap; gap: 12px; padding: 0; border: 0; }
+  legend { padding: 0 0 8px; color: var(--amber); }
+  fieldset label { position: relative; padding: 12px 24px; border: 2px solid var(--amber); font-size: 18px; font-weight: 700; cursor: pointer; }
+  fieldset input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+  fieldset label:has(:checked) { background: var(--amber); color: var(--ink); }
+  /* Plain :focus, because browsers may not show :focus-visible for a gamepad. */
+  fieldset label:has(:focus), #settings button:focus { outline: 3px solid var(--ivory); outline-offset: 3px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  button.quiet { background: none; box-shadow: inset 0 0 0 2px var(--amber); color: var(--ivory); }
+  button.quiet:hover { background: var(--ivory); color: var(--ink); }
+  button:focus-visible, select:focus-visible { outline: 3px solid var(--ivory); outline-offset: 3px; }
 </style>
 </head>
 <body>
@@ -75,8 +85,7 @@
 <div class="hud" id="reticle"></div>
 <main id="menu">
   <h1 data-estrondo="Estrondo">Carcará</h1>
-  <nav id="heroes" aria-label="Escolha o herói"><a id="pick-suit" href="?">Carcará</a><a id="pick-storm" href="?heroi=estrondo">Estrondo</a></nav>
-  <p>Sobrevoe Porto Áureo. Os feixes de luz marcam missões opcionais.</p>
+  <p>Sobrevoe <span id="place">Porto Áureo</span>. Os feixes de luz marcam missões opcionais.</p>
   <dl>
     <dt>W A S D</dt><dt>Analógico esquerdo</dt><dd>Mover</dd>
     <dt>Mouse</dt><dt>Analógico direito</dt><dd>Mirar</dd>
@@ -93,7 +102,7 @@
     <dt data-estrondo="">V</dt><dt data-estrondo="">R3</dt><dd data-estrondo="">Retirar ou vestir a armadura</dd>
     <dt>T</dt><dt>Seta para cima</dt><dd>Começar ou sair de uma missão</dd>
     <dt>M</dt><dt>Seta para baixo</dt><dd>Mostrar ou esconder o marcador de missões</dd>
-    <dt>Esc</dt><dt>Options</dt><dd>Pausar</dd>
+    <dt>Esc</dt><dt>Options</dt><dd>Pausar; no controle, abre as configurações</dd>
   </dl>
   <div>
     <label for="motion">Movimento do controle (teste)</label>
@@ -105,9 +114,27 @@
     </select>
     <p id="motion-status" role="status"></p>
   </div>
-  <button id="play">Jogar</button>
+  <div class="actions"><button id="play">Jogar</button><button id="open-settings" class="quiet">Configurações</button></div>
   <p>No controle do PS5, aperte X para jogar.</p>
 </main>
+<dialog id="settings" aria-labelledby="settings-title">
+  <form>
+    <h2 id="settings-title">Configurações</h2>
+    <fieldset>
+      <legend>Personagem</legend>
+      <label><input type="radio" name="heroi" value="carcara" checked>Carcará</label>
+      <label><input type="radio" name="heroi" value="estrondo">Estrondo</label>
+    </fieldset>
+    <fieldset>
+      <legend>Mundo</legend>
+      <label><input type="radio" name="mundo" value="porto" checked>Porto Áureo</label>
+      <label><input type="radio" name="mundo" value="asgard">Asgard</label>
+    </fieldset>
+    <p>Trocar recomeça a partida. Missões concluídas e drones destruídos continuam salvos.</p>
+    <div class="actions"><button>Jogar</button><button type="button" id="close-settings" class="quiet">Voltar</button></div>
+    <p>No controle: setas escolhem, X confirma, Círculo volta.</p>
+  </form>
+</dialog>
 <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

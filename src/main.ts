@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { BeamKind, Input } from './contracts.ts';
 import { createCombat } from './combat/combat.ts';
 import { createCity } from './city/city.ts';
+import { ASGARD } from './city/layout.ts';
 import { createHero } from './hero/hero.ts';
 import { createStorm } from './hero/storm.ts';
 import { createMinimap } from './minimap.ts';
@@ -29,7 +30,7 @@ if (storm) for (const el of document.querySelectorAll<HTMLElement>('[data-estron
   if (el.dataset.estrondo) el.textContent = el.dataset.estrondo;
   else el.hidden = true;
 }
-$(storm ? 'pick-storm' : 'pick-suit').setAttribute('aria-current', 'true');
+if (ASGARD) $('place').textContent = 'Asgard';
 hero.position.copy(world.spawn);
 const combat = createCombat(scene, hero, world);
 const missions = createMissions(scene, hero, world, combat);
@@ -64,7 +65,30 @@ function setPlaying(on: boolean) {
   $('menu').hidden = on;
   if (!on) { keys.clear(); pressed.clear(); firing = false; }
 }
+const settings = $('settings') as HTMLDialogElement, choices = settings.querySelector('form')!;
+const current = { heroi: storm ? 'estrondo' : 'carcara', mundo: ASGARD ? 'asgard' : 'porto' };
+function openSettings() {
+  for (const [name, value] of Object.entries(current)) (choices.elements.namedItem(name) as RadioNodeList).value = value;
+  settings.showModal();
+  choices.querySelector<HTMLElement>(':checked')!.focus();
+}
+$('open-settings').addEventListener('click', openSettings);
+$('close-settings').addEventListener('click', () => settings.close());
+// A new choice submits the form, which reloads the page with it in the address.
+choices.addEventListener('submit', (e) => {
+  const picked = new FormData(choices);
+  if (Object.entries(current).some(([name, value]) => picked.get(name) !== value)) return;
+  e.preventDefault();
+  start();
+});
+/** Moves between the options and buttons of the settings with the gamepad. */
+function moveFocus(by: number) {
+  const all = [...choices.querySelectorAll<HTMLElement>('input, button')], at = all.indexOf(document.activeElement as HTMLElement);
+  all[(at + by + all.length) % all.length].focus();
+}
+
 function start() {
+  settings.close();
   setPlaying(true);
   if (!suited) hero.suitUp();
   suited = true;
@@ -132,7 +156,15 @@ function readInput(dt: number, now: number) {
   if (playing && hit(PAD.options)) {
     setPlaying(false);
     document.exitPointerLock();
-  } else if (!playing && (hit(PAD.options) || hit(PAD.cross))) start();
+    openSettings();
+  } else if (settings.open) {
+    if (hit(PAD.down) || hit(PAD.right)) moveFocus(1);
+    if (hit(PAD.up) || hit(PAD.left)) moveFocus(-1);
+    if (hit(PAD.cross)) (document.activeElement as HTMLElement).click();
+    else if (hit(PAD.circle)) settings.close();
+    else if (hit(PAD.options)) start();
+  } else if (!playing && hit(PAD.options)) openSettings();
+  else if (!playing && hit(PAD.cross)) start();
   const [moveX, moveY] = stick(pad?.axes[0] ?? 0, pad?.axes[1] ?? 0);
   const [lookX, lookY] = stick(pad?.axes[2] ?? 0, pad?.axes[3] ?? 0);
   if (playing) {
