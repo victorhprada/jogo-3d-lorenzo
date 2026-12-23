@@ -38,6 +38,26 @@ export const RING = { radius: 430, half: 8, height: 8 };
 export const YGGDRASIL = { x: 0, z: -560 };
 /** East end of the ridge of Valhalla; the west one mirrors it. */
 export const RIDGE = { x: 78.3, y: 49 };
+/** Portal in the middle of both long walls of Valhalla, drawn by valhalla.ts: distance of the wall from the middle of the hall,
+ * columns (along the wall, off the wall, half their width), beam and gable (half the width, eaves, top, front). */
+export const PORTAL = { wall: 23, columns: [7, 12.5], out: 4.1, half: 1.15, beam: 14.55, gable: { half: 15.6, y0: 14.5, y1: 35.6, front: 6.5 } };
+/** Bays of carved wall round Valhalla: middle, outward direction, length, and whether a post stands there. */
+export function valhallaBays() {
+  const bays: { x: number; z: number; nx: number; nz: number; length: number; post: boolean }[] = [];
+  const side = (x0: number, z0: number, x1: number, z1: number, n: number, post: (i: number) => boolean) => {
+    const length = Math.hypot(x1 - x0, z1 - z0) / n, nx = (z0 - z1) / (length * n), nz = (x1 - x0) / (length * n);
+    for (let i = 0; i < n; i++) bays.push({ x: x0 + ((x1 - x0) * (i + 0.5)) / n, z: z0 + ((z1 - z0) * (i + 0.5)) / n, nx, nz, length, post: post(i) });
+  };
+  for (const s of [-1, 1]) {
+    // Going round with the hall on the left, seen from above; the door of each gable takes the place of a post.
+    side(s * -85, s * 13.8, s * -42.5, s * 23, 8, () => true);
+    side(s * -42.5, s * 23, s * -15, s * 23, 5, () => true);
+    side(s * 15, s * 23, s * 42.5, s * 23, 5, () => true);
+    side(s * 42.5, s * 23, s * 85, s * 13.8, 8, () => true);
+    side(s * 85, s * 13.8, s * 85, s * -13.8, 5, (i) => i !== 2);
+  }
+  return bays;
+}
 /** Half the width of a road; earth yards lie a little above the grass they cover, so the two never fight for the same pixels. */
 const ROAD = 7, OVERLAY = 0.05;
 
@@ -228,6 +248,23 @@ export function buildAsgard(k: Kit) {
     k.block(reach(RIDGE.x - 2, RIDGE.x + 6.5, 1.6), RIDGE.y - 2, RIDGE.y + 13);
     k.block(reach(RIDGE.x + 2, RIDGE.x + 14, 2), RIDGE.y + 13, RIDGE.y + 18.5);
   }
+  // The portals and the posts along the wall, also drawn by scenery.ts. They end before the ground where people walk (z = 30).
+  for (const s of [-1, 1]) {
+    const { wall, columns, out, half, beam, gable } = PORTAL;
+    const reach = (x0: number, x1: number, from: number, to: number) => rect(x0, Math.min(s * (wall + from), s * (wall + to)), x1, Math.max(s * (wall + from), s * (wall + to)));
+    for (let i = 0; i < 3; i++) k.block(reach(-15 + 0.45 * i, 15 - 0.45 * i, 0, 6.4 - 0.45 * i), CURB, CURB + 0.2 * (i + 1));
+    for (const x of columns) for (const side of [-x, x]) k.block(reach(side - half, side + half, out - half, out + half), CURB, beam);
+    for (const side of [-1, 1]) k.block(reach(Math.min(side * 3.9, side * 7), Math.max(side * 3.9, side * 7), 3.4, 4.9), CURB + 12.7, beam);
+    k.block(reach(-14.4, 14.4, 0, 5.2), beam, beam + 1.7);
+    // Layers under 1.9 m: the map of far shadows would take thicker ones for walls down to the ground and darken the front.
+    const steps = 12, rise = (gable.y1 - gable.y0) / steps;
+    for (let i = 0; i < steps; i++) {
+      const w = gable.half * (1 - (i + 0.5) / steps);
+      k.block(reach(-w, w, -13, gable.front), gable.y0 + rise * i, gable.y0 + rise * (i + 1));
+    }
+    for (let i = 0; i < 6; i++) k.block(reach(i < 4 ? -3.2 : -6.4, i < 4 ? 3.2 : 6.4, 6, 7.4), gable.y1 + 1.8 * i, gable.y1 + 1.8 * (i + 1));
+  }
+  for (const { x, z, nx, nz, post } of valhallaBays()) if (post) k.block(turned(x + nx * 0.4, z + nz * 0.4, 1.1, 0.8, nz, -nx), CURB, 13.6);
   for (const s of [-1, 1]) {
     doorAt(s * 85, 0, s, 0, 3.4);
     for (const x of [-26, 26]) doorAt(x, s * 23, 0, s, 2.4);

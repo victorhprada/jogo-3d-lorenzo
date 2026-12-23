@@ -223,6 +223,9 @@ export function createCombat(scene: THREE.Scene, hero: Hero, city: World) {
     /** The city plus the drones, for the arm cannons. */
     world: {
       ...city,
+      within(at, radius): Prey[] {
+        return [...drones, ...combat.foes].filter((d) => d.wait <= 0 && Math.hypot(d.position.x - at.x, d.position.z - at.z) <= radius);
+      },
       raycast(origin, dir, max) {
         let best: Hit | null = city.raycast(origin, dir, max);
         for (const list of [drones, combat.foes]) for (const d of list) {

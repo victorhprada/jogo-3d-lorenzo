@@ -8,6 +8,7 @@ import { createCars } from './cars.ts';
 import { loadDragons } from './models.ts';
 import { LOOKS, loadPeople } from './people.ts';
 import type { People } from './people.ts';
+import { loadPortals } from './valhalla.ts';
 import { box, createModels, createNorseModels, merge } from './props.ts';
 import { TUFT_REACH, barkOver, loadYggdrasil } from './yggdrasil.ts';
 
@@ -387,6 +388,7 @@ export function createScenery(layout: Layout) {
   if (ASGARD) add(merge([0xff3b30, 0xff9500, 0xffd60a, 0x34c759, 0x32ade6, 0x5856d6, 0xaf52de].map((hue, i) =>
     box(BIFROST.x1 - BIFROST.x0, 0.06, 2.4, hue, [0.25, 0, 1.6, 0], (BIFROST.x0 + BIFROST.x1) / 2, CURB + 0.03, (i - 3) * 2.4))), props);
   if (ASGARD) loadDragons().then((dragons) => add(dragons, props, true), (error) => console.error('Dragões de Valhalla:', error));
+  if (ASGARD) loadPortals().then((halves) => halves.forEach((half) => add(half, props, true)), (error) => console.error('Portal de Valhalla:', error));
   add(seaGeometry(), createWaterMaterial(1), false, false);
   const lake = mesher({});
   const outline = regular(0, 0, 1, 48);

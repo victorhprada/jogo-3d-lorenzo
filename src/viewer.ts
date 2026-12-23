@@ -51,11 +51,11 @@ if (storm) document.title = document.querySelector('h1')!.textContent = 'Estrond
 const aim = new THREE.Vector3(0, 0, -1);
 const input: Input = {
   strafe: 0, forward: 0, up: false, down: false, boost: false,
-  fire: false, dodge: false, slam: false, missiles: false, toggleFlight: false, chestBeam: false, handBeam: false, toggleSuit: false,
+  fire: false, dodge: false, slam: false, missiles: false, toggleFlight: false, chestBeam: false, handBeam: false, thunder: false, toggleSuit: false,
 };
 const idle = { ...input };
 
-interface Action { label: string; state: HeroState; height: number; hold?: Partial<Input>; sheet?: boolean; repeat?: { key: 'dodge' | 'slam' | 'suit' | 'chestBeam' | 'handBeam' | 'missiles'; every: number } }
+interface Action { label: string; state: HeroState; height: number; hold?: Partial<Input>; sheet?: boolean; repeat?: { key: 'dodge' | 'slam' | 'suit' | 'chestBeam' | 'handBeam' | 'missiles' | 'thunder'; every: number } }
 const actions: Record<string, Action> = {
   ficha: { label: 'Frente e costas', state: 'ground', height: 0, sheet: true },
   vestir: { label: 'Vestir', state: 'ground', height: 0, repeat: { key: 'suit', every: 5 } },
@@ -69,6 +69,7 @@ const actions: Record<string, Action> = {
     raio: { label: 'Raio', state: 'ground', height: 0, repeat: { key: 'missiles', every: 2.2 } },
     arremessar: { label: 'Arremessar', state: 'ground', height: 0, repeat: { key: 'chestBeam', every: 4 } },
     supremo: { label: 'Supremo', state: 'hover', height: 2, repeat: { key: 'handBeam', every: 30 } },
+    tempestade: { label: 'Tempestade', state: 'ground', height: 0, repeat: { key: 'thunder', every: 10 } },
   }),
   mergulhar: { label: 'Mergulhar', state: 'hover', height: 16, repeat: { key: 'slam', every: 3 } },
 };
@@ -129,6 +130,7 @@ renderer.setAnimationLoop((now: number) => {
     const before = clock;
     clock += dt;
     if (action.repeat.key !== 'suit' && before < 0.5 && clock >= 0.5) input[action.repeat.key] = true;
+    if (action.repeat.key === 'thunder') input.thunder = clock >= 0.5 && clock < 7.8;
     if (clock > action.repeat.every) restart();
   }
   hero.update(dt, input, aim, world);
