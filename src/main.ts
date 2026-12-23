@@ -10,7 +10,7 @@ import { createMinimap } from './minimap.ts';
 import { createMissions, KINDS } from './missions/missions.ts';
 import { loadProgress, saveProgress } from './progress.ts';
 import { createPost } from './post.ts';
-import { stick } from './gamepad.ts';
+import { createLatch, stick } from './gamepad.ts';
 import { connectSensors, createSensors } from './sensors.ts';
 
 const $ = (id: string) => document.getElementById(id)!;
@@ -142,11 +142,13 @@ const input: Input = {
 };
 const held = (...codes: string[]) => codes.some((c) => keys.has(c));
 // Button indexes of the browser's "standard" gamepad layout, with PlayStation names.
-const PAD = { cross: 0, circle: 1, square: 2, triangle: 3, l1: 4, r1: 5, l2: 6, r2: 7, options: 9, l3: 10, r3: 11, up: 12, down: 13, left: 14, right: 15 };
+const PAD = { cross: 0, circle: 1, square: 2, triangle: 3, l1: 4, r1: 5, l2: 6, r2: 7, options: 9, l3: 10, r3: 11, up: 12, down: 13, left: 14, right: 15, touchpad: 17 };
 const PAD_TURN = 3; // rad/s with the stick fully tilted
 let padBefore: boolean[] = [];
 let stickBefore = [0, 0]; // left stick as arrows in the settings: right and down, -1 to 1
 let padUp = false;
+const latch = createLatch();
+let padThunder = false;
 let act = false; // start or quit a mission
 let guide = true; // marker to the nearest mission
 const findPad = () => navigator.getGamepads().find((p) => p?.mapping === 'standard');
@@ -220,7 +222,8 @@ function readInput(dt: number, now: number) {
   input.toggleFlight = pressed.has('KeyE') || hit(PAD.triangle);
   input.chestBeam = pressed.has('Digit1') || !!hit(PAD.left);
   input.handBeam = pressed.has('Digit2') || !!hit(PAD.right);
-  input.thunder = held('Digit3') || !!buttons[PAD.l3];
+  if (playing) padThunder = latch(!!(buttons[PAD.l3] || buttons[PAD.touchpad]), hero.thunder?.charge === 1, dt);
+  input.thunder = held('Digit3') || padThunder;
   input.toggleSuit = pressed.has('KeyV') || !!hit(PAD.r3);
   act = pressed.has('KeyT') || !!hit(PAD.up);
   if (pressed.has('KeyM') || hit(PAD.down)) guide = !guide;
@@ -302,7 +305,7 @@ function updateHud(rawDt: number) {
   }
   if (hero.thunder) {
     const { charge } = hero.thunder;
-    $('thunder').textContent = charge >= 1 ? 'Solte!' : charge > 0 ? `Carregando ${Math.floor(charge * 100)}%` : 'Segure';
+    $('thunder').textContent = charge >= 1 ? (padThunder ? 'Aperte L3!' : 'Solte!') : charge > 0 ? `Carregando ${Math.floor(charge * 100)}%` : 'Pronto';
     $('thunder-charge').style.transform = `scaleX(${charge})`;
   }
 }
