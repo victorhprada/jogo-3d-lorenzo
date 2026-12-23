@@ -3,7 +3,7 @@ import type { BeamKind, Input } from './contracts.ts';
 import { createCombat } from './combat/combat.ts';
 import { createCity } from './city/city.ts';
 import { ASGARD } from './city/layout.ts';
-import { loadCarcara } from './hero/carcara.ts';
+import { CARCARA, ESTRONDO, loadArmour } from './hero/blender-armour.ts';
 import { createHero } from './hero/hero.ts';
 import { createStorm } from './hero/storm.ts';
 import { createMinimap } from './minimap.ts';
@@ -26,9 +26,9 @@ const camera = new THREE.PerspectiveCamera(62, 1, 0.1, 4000);
 // Changing hero reloads the page: missions and combat are built around one hero.
 const storm = new URLSearchParams(location.search).get('heroi') === 'estrondo';
 // The model downloads while the city is being built.
-const model = storm ? undefined : loadCarcara();
+const model = loadArmour(storm ? ESTRONDO : CARCARA);
 const world = createCity(scene);
-const hero = storm ? createStorm(scene) : createHero(scene, undefined, await model);
+const hero = (storm ? createStorm : createHero)(scene, undefined, await model);
 if (storm) for (const el of document.querySelectorAll<HTMLElement>('[data-estrondo]')) {
   if (el.dataset.estrondo) el.textContent = el.dataset.estrondo;
   else el.hidden = true;
