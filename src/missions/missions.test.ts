@@ -41,15 +41,43 @@ test('beacons stand on open, flat ground', () => {
   }
 });
 
-test('missions are spread over the island', () => {
-  let north = 0, south = 0;
-  for (let i = 0; i < 10; i++) {
-    const { beacons } = setup().missions;
-    for (const a of beacons) for (const b of beacons) if (a !== b) assert.ok(a.position.distanceTo(b.position) > 300, `${a.kind} and ${b.kind} are ${a.position.distanceTo(b.position)} m apart`);
-    north = Math.min(north, ...beacons.map((b) => b.position.z));
-    south = Math.max(south, ...beacons.map((b) => b.position.z));
+test('every part of the island has missions, also after many wins', () => {
+  for (let i = 0; i < 5; i++) {
+    const { hero, missions } = setup(), { beacons } = missions;
+    const check = () => {
+      for (const a of beacons) for (const b of beacons) if (a !== b) assert.ok(a.position.distanceTo(b.position) > 100, `${a.kind} and ${b.kind} are ${a.position.distanceTo(b.position)} m apart`);
+      for (let x = -400; x <= 400; x += 200) for (let z = -1000; z <= 1000; z += 200) {
+        const nearest = Math.min(...beacons.map((b) => Math.hypot(b.position.x - x, b.position.z - z)));
+        assert.ok(nearest < 500, `nothing within ${nearest} m of ${x}, ${z}`);
+      }
+    };
+    check();
+    for (let k = 0; k < 20; k++) {
+      const b = beacons.filter((o) => o.kind === 'tour')[k % 3];
+      hero.position.copy(b.position);
+      missions.update(1 / 60, true);
+      while (missions.active) { missions.update(1 / 60, false); if (missions.target) hero.position.copy(missions.target); }
+      assert.equal(missions.done, k + 1);
+    }
+    check();
   }
-  assert.ok(north < -700 && south > 700);
+});
+
+test('the tour crosses the whole island and leaves time to fly it', () => {
+  for (let i = 0; i < 5; i++) {
+    const { hero, missions, run, start } = setup(), seen: Vector3[] = [];
+    start('tour');
+    run(400, () => {
+      if (!missions.target) return;
+      if (!seen.includes(missions.target)) seen.push(missions.target);
+      const step = missions.target.clone().setY(80).sub(hero.position), d = step.length();
+      hero.position.addScaledVector(step, Math.min(1, 55 / 60 / d));
+    });
+    assert.equal(missions.done, 1);
+    assert.equal(seen.length, 8);
+    assert.ok(Math.min(...seen.map((p) => p.z)) < -650 && Math.max(...seen.map((p) => p.z)) > 650);
+    assert.ok(Math.min(...seen.map((p) => p.x)) < -100 && Math.max(...seen.map((p) => p.x)) > 100);
+  }
 });
 
 test('three waves win the swarm and its beacon moves on', () => {

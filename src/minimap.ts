@@ -4,8 +4,8 @@ import type { Poly } from './city/polygon.ts';
 import { KINDS } from './missions/missions.ts';
 import type { Beacon, Kind } from './missions/missions.ts';
 
-/** Metres from the hero to the edge of the map. */
-const RADIUS = 275;
+/** Metres from the hero to the edge of the map; missions up to NEARBY wait on the rim as small dots. */
+const RADIUS = 275, NEARBY = 600;
 /** The city image: pixels per metre (about one per screen pixel at 160 px and density 2) and half its side in metres. */
 const DETAIL = 0.6, REACH = BRIDGE.end;
 const INK = '#16143a', IVORY = '#f6ead4', AMBER = '#ffb547';
@@ -80,9 +80,11 @@ export function createMinimap(canvas: HTMLCanvasElement) {
       ctx.fillText('N', nx, ny);
 
       if (!active) for (const { kind, position } of beacons) {
+        const away = Math.hypot(position.x - at.x, position.z - at.z);
+        if (away > NEARBY) continue;
         const [x, y] = project(position.x - at.x, position.z - at.z, yaw, scale, rim);
         ctx.beginPath();
-        ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+        ctx.arc(x, y, away * scale > rim ? 3 : 4.5, 0, Math.PI * 2);
         paint(colors[kind]);
       } else if (target) {
         const [x, y] = project(target.x - at.x, target.z - at.z, yaw, scale, rim);

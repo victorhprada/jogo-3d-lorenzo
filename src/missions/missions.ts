@@ -12,6 +12,7 @@ export const KINDS = {
   chase: { name: 'Perseguição', brief: 'Derrube o mensageiro antes que ele escape', color: 0x8dff4a, fight: true },
   delivery: { name: 'Entrega Expressa', brief: 'Pouse nos telhados marcados antes do tempo acabar', color: 0xffe45c, fight: false },
   guard: { name: 'Vigília', brief: 'Proteja a antena até o sinal ser enviado', color: 0x6a7dff, fight: true },
+  tour: { name: 'Volta à Ilha', brief: 'Voe pelos feixes brancos, de uma ponta da cidade à outra', color: 0xf2f4ff, fight: false },
 } as const;
 export type Kind = keyof typeof KINDS;
 
@@ -19,7 +20,8 @@ const FOES = 10, WAVES = [3, 4, 6], STING_HEALTH = 3, HEAVY_HEALTH = 60, HEAVY_S
 const BOLTS = 48, BOLT_SPEED = 45, BOLT_LIFE = 3, FIRE_RANGE = 95, REST = 4, REGEN = 0.12;
 const RINGS = 10, RING_RADIUS = 7, PACE = 24, HEAD_START = 8, REACH = 7;
 const RUNNER_HEALTH = 45, RUNNER_SPEED = 27, RUNNER_ROUTE = 18;
-const SPREAD = 550; // metres between missions, as long as the island has room
+const COPIES = 3; // beacons of each kind
+const TOUR_ROWS = 4, TOUR_REACH = 14, TOUR_PACE = 42;
 const DROPS = 5, DROP_PACE = 11, GUARD_TIME = 75, CORE_HEIGHT = 7, CORE_DAMAGE = 0.035;
 
 interface Enemy extends Foe { velocity: THREE.Vector3; goal: THREE.Vector3; health: number; size: number; reload: number; hidden: number; flash: number; /** What it shoots at. */ prey: THREE.Vector3 }
@@ -228,7 +230,7 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
   }
 
   const beaconGeo = new THREE.CylinderGeometry(4, 4, 170, 28, 1, true).translate(0, 85, 0);
-  const beacons: Beacon[] = (Object.keys(KINDS) as Kind[]).map((kind) => {
+  const beacons: Beacon[] = Array.from({ length: COPIES }, () => Object.keys(KINDS) as Kind[]).flat().map((kind) => {
     const mesh = new THREE.Mesh(beaconGeo, new THREE.ShaderMaterial({
       uniforms: { color: { value: new THREE.Color(KINDS[kind].color) } },
       vertexShader: 'varying float vUp; void main() { vUp = position.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
@@ -251,8 +253,8 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
   function plotDrops(from: THREE.Vector3) {
     const drops: THREE.Vector3[] = [];
     let last = from;
-    for (let i = 0; i < 3000 && drops.length < DROPS; i++) {
-      const a = Math.random() * Math.PI * 2, d = between(90, 190 + i * 0.2), p = flat(last.x + Math.cos(a) * d, last.z + Math.sin(a) * d, 8);
+    for (let i = 0; i < 60000 && drops.length < DROPS; i++) {
+      const a = Math.random() * Math.PI * 2, d = between(90, Math.min(190 + i * 0.2, 1200)), p = flat(last.x + Math.cos(a) * d, last.z + Math.sin(a) * d, 8);
       if (!p || drops.some((o) => o.distanceTo(p) < 60)) continue;
       drops.push(p);
       last = p;
@@ -260,17 +262,31 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
     return drops;
   }
   const lengthOf = (points: THREE.Vector3[], from: THREE.Vector3) => points.reduce((sum, p, i) => sum + p.distanceTo(i ? points[i - 1] : from), 0);
-  /** Moves a beacon to a new spot, far from the others and from where it was. */
+  /** Moves a beacon to the emptiest of some random spots, also away from where it was; its own kind counts as twice as near. */
   function settle(b: Beacon) {
-    for (let i = 0; i < 2000; i++) {
-      const x = rand(575), z = rand(1180), gap = SPREAD - i * 0.25; // asks for less room as tries run out
-      if (Math.hypot(hero.position.x - x, hero.position.z - z) < 100 || beacons.some((o) => Math.hypot(o.position.x - x, o.position.z - z) < gap)) continue;
-      const p = flat(x, z, 0);
-      if (!p) continue;
-      b.position.copy(p);
-      break;
+    let best: THREE.Vector3 | null = null, room = 0;
+    for (let i = 0, found = 0; i < 2000 && found < 30; i++) {
+      const p = flat(rand(575), rand(1180), 0);
+      if (!p || Math.hypot(hero.position.x - p.x, hero.position.z - p.z) < 100) continue;
+      found++;
+      const gap = Math.min(...beacons.map((o) => Math.hypot(o.position.x - p.x, o.position.z - p.z) / (o.kind === b.kind ? 2 : 1)));
+      if (gap > room) { best = p; room = gap; }
     }
+    if (best) b.position.copy(best);
     b.mesh.position.copy(b.position);
+  }
+  /** One stop in every part of the island: up one side and down the other, from the part nearest to the start. */
+  function plotTour(from: THREE.Vector3) {
+    const stops: THREE.Vector3[] = [];
+    for (let i = 0; i < TOUR_ROWS * 2; i++) {
+      const side = i < TOUR_ROWS ? -1 : 1, row = i < TOUR_ROWS ? i : TOUR_ROWS * 2 - 1 - i;
+      for (let tries = 0; tries < 300; tries++) {
+        const p = flat(side * between(120, 520), -1100 + ((row + between(0.2, 0.8)) * 2200) / TOUR_ROWS, 0);
+        if (p) { stops.push(p); break; }
+      }
+    }
+    const first = stops.reduce((a, p, i) => (p.distanceTo(from) < stops[a].distanceTo(from) ? i : a), 0);
+    return [...stops.slice(first), ...stops.slice(0, first)];
   }
 
   /** Points in open air, each in sight of the one before. */
@@ -323,6 +339,11 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
       route = plotDrops(b.position);
       next = 0;
       left = HEAD_START + lengthOf(route, b.position) / DROP_PACE;
+    }
+    if (b.kind === 'tour') {
+      route = plotTour(b.position);
+      next = 0;
+      left = HEAD_START + lengthOf(route, b.position) / TOUR_PACE;
     }
     if (b.kind === 'guard') {
       antenna.position.copy(b.position);
@@ -381,6 +402,16 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
       if (left <= 0) return end(false, 'O tempo acabou. O feixe continua lá se quiser repetir.');
       here!.mesh.position.copy(route[next]);
       missions.objective = `Entrega ${next + 1} de ${route.length}: ${Math.ceil(left)} s`;
+    } else if (missions.active === 'tour') {
+      const p = route[next];
+      left -= dt;
+      if (Math.hypot(p.x - chest.x, p.z - chest.z) < TOUR_REACH && chest.y < p.y + 170) {
+        for (let k = 0; k < 24; k++) combat.particles.emit(chest.x + rand(4), chest.y + rand(4), chest.z + rand(4), rand(8), rand(8), rand(8), 0.7, 0.5, 0xf2f4ff, 0);
+        if (++next === route.length) return end(true, `Volta completa, com ${left.toFixed(1)} s de sobra!`);
+      }
+      if (left <= 0) return end(false, 'O tempo acabou. O feixe continua lá se quiser repetir.');
+      here!.mesh.position.copy(route[next]);
+      missions.objective = `Parada ${next + 1} de ${route.length}: ${Math.ceil(left)} s`;
     } else if (missions.active === 'guard') {
       if (power <= 0) return end(false, 'A antena caiu. O feixe continua lá se quiser repetir.');
       if ((left -= dt) <= 0) return end(true, 'Sinal enviado, antena salva!');
@@ -406,7 +437,7 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
       missions.objective = `Anel ${next + 1} de ${route.length}: ${Math.ceil(left)} s`;
     }
     if (missions.shield <= 0) return end(false, 'Escudo esgotado. O feixe continua lá se quiser repetir.');
-    missions.target = missions.active === 'race' || missions.active === 'delivery' ? route[next]
+    missions.target = missions.active === 'race' || missions.active === 'delivery' || missions.active === 'tour' ? route[next]
       : heavy?.position ?? runner?.position ?? foes.reduce<Enemy | null>((a, b) => (a && a.position.distanceTo(chest) < b.position.distanceTo(chest) ? a : b), null)?.position ?? (missions.active === 'guard' ? core : null);
   }
 
@@ -444,7 +475,7 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
       const busy = missions.active !== null;
       const fighting = shots.visible = missions.active !== null && KINDS[missions.active].fight;
       for (const mesh of looks.flat()) mesh.visible = fighting;
-      for (const b of beacons) b.mesh.visible = !busy || (b === here && missions.active === 'delivery');
+      for (const b of beacons) b.mesh.visible = !busy || (b === here && (missions.active === 'delivery' || missions.active === 'tour'));
       antenna.visible = missions.active === 'guard';
       if (!fighting) return;
       looks.forEach(([hull, lamps], big) => {
