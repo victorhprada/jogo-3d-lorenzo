@@ -6,6 +6,7 @@ import { BEAM_RELOAD } from './hero/beam.ts';
 import { createHero } from './hero/hero.ts';
 import { createMinimap } from './minimap.ts';
 import { createMissions, KINDS } from './missions/missions.ts';
+import { loadProgress, saveProgress } from './progress.ts';
 import { createPost } from './post.ts';
 import { stick } from './gamepad.ts';
 import { connectSensors, createSensors } from './sensors.ts';
@@ -25,6 +26,9 @@ const hero = createHero(scene);
 hero.position.copy(world.spawn);
 const combat = createCombat(scene, hero, world);
 const missions = createMissions(scene, hero, world, combat);
+const saved = loadProgress();
+missions.done = saved.missions;
+combat.destroyed = saved.drones;
 
 const minimap = createMinimap($('minimap') as HTMLCanvasElement);
 
@@ -174,7 +178,7 @@ function frighten() {
 }
 
 let rumbleUntil = 0;
-let killsFelt = 0;
+let killsFelt = combat.destroyed;
 function rumble(now: number) {
   // A new effect replaces the current one, so shots wait for a landing or kill to finish.
   const kills = combat.destroyed + missions.kills, killed = kills > killsFelt;
@@ -251,6 +255,11 @@ function updateMissionHud() {
   }
   text('notice', offer ? `${KINDS[offer.kind].name}: ${KINDS[offer.kind].brief}. Aperte T ou a seta para cima para começar.` : missions.notice);
   text('missions-done', String(missions.done));
+  if (missions.done !== saved.missions || combat.destroyed !== saved.drones) {
+    saved.missions = missions.done;
+    saved.drones = combat.destroyed;
+    saveProgress(saved);
+  }
   $('hurt').style.opacity = String(missions.hit * 0.8);
 
   let to = missions.target, label = '';
