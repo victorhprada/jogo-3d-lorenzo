@@ -36,11 +36,12 @@ const EDITS: Record<string, [string, string][]> = {
     ['col * vec3(1.2, 1.25, .5) * (.12 + 1.1 * through)', 'col * vec3(1.35, .95, .3) * (.05 + .4 * through)'],
     ['shop > 0. ? .15 : .84', 'shop > 0. ? .1 : .62'],
     ['step(.86, fract(id * 41.)) * .4', 'step(.68, fract(id * 41.)) * .7'],
-    ['density: 0.00035, color: new THREE.Color().setRGB(0.58, 0.65, 0.71)', 'density: 0.0009, color: new THREE.Color().setRGB(0.85, 0.62, 0.4)'],
+    ['density: 0.00035', 'density: 0.0009'],
+    ['setRGB(0.58, 0.65, 0.71)', 'setRGB(0.85, 0.62, 0.4)'],
   ],
   // Far cars and collisions follow the sizes of the models in carros.ts.
   '/src/city/cars.ts': [['const SHAPES = [SEDAN, SUV, HATCH, VAN];', 'const SHAPES = [SEDAN, { ...SEDAN, roof: 1.33 }, HATCH, { ...VAN, roof: 1.93 }];']],
-  '/src/city/city.ts': [['new THREE.DirectionalLight(0xffe0bc, 4.6)', 'new THREE.DirectionalLight(0xffb070, 9.5)']],
+  '/src/city/city.ts': [['0xffe0bc, 4.6)', '0xffb070, 9.5)']],
   '/src/post.ts': [
     ["import * as THREE from 'three';", "import * as THREE from 'three';\nimport { shared as city, SUN } from './city/materials.ts';"],
     ['bloom = 0.1,', 'bloom = 0.16,'],
