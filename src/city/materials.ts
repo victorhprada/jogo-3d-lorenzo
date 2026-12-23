@@ -726,7 +726,7 @@ void surface(inout vec3 col) {
 }`, { side: THREE.DoubleSide });
 
 /** Passers-by. aBody: part (0 shirt, 1 trousers, 2 skin, 3 hair, 4 shoes), swing, height of the joint it swings about. */
-export const createPeopleMaterial = () => patched(/* glsl */`
+export const createPeopleMaterial = (norse = false) => norse ? createNorseMaterial() : patched(/* glsl */`
 attribute vec3 aBody, aTint;
 attribute float aRun;
 varying vec3 vTint;`, `
@@ -744,6 +744,51 @@ varying vec3 vTint;`, `
     : aBody.x < 2.5 ? mix(vec3(.12, .06, .035), vec3(.6, .37, .26), b) : aBody.x < 3.5 ? (a < .6 ? vec3(.018, .013, .01) : a < .85 ? vec3(.1, .05, .025) : vec3(.3, .28, .26)) : vec3(.03);`, /* glsl */`
 varying vec3 vTint;
 void surface(inout vec3 col) { col = vTint * (.85 + .3 * noise(vW.xy * 1.3 + vW.z).b); gRough = .85; }`);
+
+/** People of Asgard. aBody.x: part + 16 * who has it (0 everyone, 1 men, 2 women, 3 warriors, 4 the cloaked, 5 the bearded);
+ *  parts 0-4 as in the city, 5 cloak, 6 apron dress, 7 iron, 8 wood, 9 and 10 shield paint, 11 fur, 12 linen, 13 bronze.
+ *  aRun: 1 running, 0 walking, down to -1 standing. */
+const NORSE_HEAD = /* glsl */`
+attribute vec3 aBody, aTint;
+attribute float aRun;
+uniform float uTime;
+varying vec3 vTint;
+varying float vMetal;
+vec3 dye(float h) { return h < .2 ? vec3(.2, .035, .02) : h < .4 ? vec3(.045, .09, .19) : h < .6 ? vec3(.1, .13, .045) : h < .8 ? vec3(.1, .06, .03) : vec3(.4, .25, .05); }`, NORSE_BODY = /* glsl */`
+  float part = mod(aBody.x, 16.), who = floor(aBody.x / 16.), a = fract(aTint.x * 137.), b = fract(aTint.y * 173.), c = fract(aTint.z * 211.);
+  bool woman = a < .45, warrior = a > .8;
+  vec3 way = normalize(instanceMatrix[2].xyz);
+  float run = max(aRun, 0.), idle = max(-aRun, 0.), arm = step(1.2, aBody.z), phase = dot(instanceMatrix[3].xyz, way) * mix(4.4, 2.7, run) + aTint.x * 40.;
+  float swing = sin(phase) * aBody.y * (1. + run * .9) * (1. - idle) * (woman ? mix(.6, 1., arm) : warrior ? mix(1., .3, arm) : 1.);
+  swing += idle * arm * .12 * sin(uTime * 1.6 + b * 40. + aBody.y * 3.);
+  // Some run with their arms in the air, unless they carry arms.
+  if (run > .5 && arm > .5 && !warrior && b > .6) swing = 2.6 + sin(phase * 2.) * .25;
+  vec3 limb = vec3(position.x, position.y - aBody.z, position.z);
+  if (aBody.y != 0.) transformed = vec3(limb.x, limb.y * cos(swing) - limb.z * sin(swing) + aBody.z, limb.y * sin(swing) + limb.z * cos(swing));
+  if (part == 5.) transformed.z += (1.45 - position.y) * (.06 * sin(phase * 2.) * (1. - idle) + .3 * run);
+  transformed.y += abs(cos(phase)) * mix(.025, .07, run) * (1. - idle);
+  transformed.z -= run * transformed.y * transformed.y * .09; // leaning into the run
+  if ((who == 1. && woman) || (who == 2. && !woman) || (who == 3. && !warrior) || (who == 4. && b > .45) || (who == 5. && (woman || c > .8))) transformed = vec3(0., 1., 0.);
+  vW = (instanceMatrix * vec4(transformed, 1.)).xyz;
+  vec3 wool = vec3(.34, .29, .21);
+  vMetal = part == 7. || part == 13. ? 1. : 0.;
+  vTint = part < .5 ? (woman ? mix(aTint, wool, .7) : aTint) : part < 1.5 ? (c < .4 ? vec3(.09, .065, .045) : c < .7 ? vec3(.16, .15, .13) : vec3(.07, .08, .1))
+    : part < 2.5 ? mix(vec3(.38, .2, .13), vec3(.66, .43, .32), b) : part < 3.5 ? (c < .35 ? vec3(.45, .28, .1) : c < .6 ? vec3(.16, .075, .03) : c < .85 ? vec3(.26, .09, .03) : vec3(.4, .37, .33))
+    : part < 4.5 ? vec3(.075, .04, .02) : part < 5.5 ? dye(fract(b * 7.3)) * .8 : part < 6.5 ? aTint : part < 7.5 ? vec3(.42, .43, .45) : part < 8.5 ? vec3(.2, .12, .06)
+    : part < 9.5 ? dye(fract(c * 5.1)) * 1.3 : part < 10.5 ? vec3(.5, .42, .28) : part < 11.5 ? vec3(.13, .085, .05) : part < 12.5 ? wool : vec3(.55, .33, .1);`;
+const createNorseMaterial = () => patched(NORSE_HEAD, NORSE_BODY, /* glsl */`
+varying vec3 vTint;
+varying float vMetal;
+void surface(inout vec3 col) { col = vTint * (.8 + .4 * noise(vW.xy * 1.3 + vW.z).b); gRough = mix(.9, .4, vMetal); gMetal = vMetal * .7; }`, { side: THREE.DoubleSide });
+/** Their shadows, without what each one does not have. */
+export function createNorseDepthMaterial() {
+  const material = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uTime = shared.uTime;
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vW;\n${NORSE_HEAD}`).replace('#include <begin_vertex>', `#include <begin_vertex>\n${NORSE_BODY}`);
+  };
+  return material;
+}
 
 /** Lit advertising with invented names. aScreen: seed, width, height. */
 export const createScreenMaterial = () => new THREE.ShaderMaterial({
