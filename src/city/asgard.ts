@@ -253,15 +253,15 @@ export function buildAsgard(k: Kit) {
     const reach = (x0: number, x1: number, from: number, to: number) => rect(x0, Math.min(s * (wall + from), s * (wall + to)), x1, Math.max(s * (wall + from), s * (wall + to)));
     for (let i = 0; i < 3; i++) k.block(reach(-15 + 0.45 * i, 15 - 0.45 * i, 0, 6.4 - 0.45 * i), CURB, CURB + 0.2 * (i + 1));
     for (const x of columns) for (const side of [-x, x]) k.block(reach(side - half, side + half, out - half, out + half), CURB, beam);
-    for (const side of [-1, 1]) k.block(reach(Math.min(side * 3.9, side * 7), Math.max(side * 3.9, side * 7), 3.4, 4.9), CURB + 11.8, beam);
+    for (const side of [-1, 1]) k.block(reach(Math.min(side * 3.9, side * 7), Math.max(side * 3.9, side * 7), 3.4, 4.9), CURB + 12.7, beam);
     k.block(reach(-14.4, 14.4, 0, 5.2), beam, beam + 1.7);
-    const steps = 11, rise = (gable.y1 - gable.y0) / steps;
+    // Layers under 1.9 m: the map of far shadows would take thicker ones for walls down to the ground and darken the front.
+    const steps = 12, rise = (gable.y1 - gable.y0) / steps;
     for (let i = 0; i < steps; i++) {
       const w = gable.half * (1 - (i + 0.5) / steps);
       k.block(reach(-w, w, -13, gable.front), gable.y0 + rise * i, gable.y0 + rise * (i + 1));
     }
-    k.block(reach(-3.2, 3.2, 6, 7.4), gable.y1, gable.y1 + 8);
-    k.block(reach(-6.4, 6.4, 6, 7.4), gable.y1 + 8, gable.y1 + 10.5);
+    for (let i = 0; i < 6; i++) k.block(reach(i < 4 ? -3.2 : -6.4, i < 4 ? 3.2 : 6.4, 6, 7.4), gable.y1 + 1.8 * i, gable.y1 + 1.8 * (i + 1));
   }
   for (const { x, z, nx, nz, post } of valhallaBays()) if (post) k.block(turned(x + nx * 0.4, z + nz * 0.4, 1.1, 0.8, nz, -nx), CURB, 13.6);
   for (const s of [-1, 1]) {
