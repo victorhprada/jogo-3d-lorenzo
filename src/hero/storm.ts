@@ -195,6 +195,7 @@ export const createStorm = (scene: Scene, textureSize?: number, build: BuildArmo
       const free = motion.state !== 'slam' && motion.recover <= 0;
       // Every other attack needs the axe in the hand.
       const ready = free && flight === 'held' && windup <= 0;
+      thunder.blocked = !pressed.thunder || thunder.charge > 0 ? '' : !free ? 'mergulho em andamento' : !ready ? 'o machado não está na mão' : beams.active ? 'outro raio em andamento' : '';
       motion.fired = thunder.step(dt, ready && !beams.active && pressed.thunder, motion.position, world);
       // Gathering the storm takes the axe: he can move and dodge, but not attack or dive.
       const gathering = thunder.charge > 0, armed = ready && !gathering;

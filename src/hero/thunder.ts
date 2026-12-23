@@ -103,6 +103,7 @@ export function createThunder(scene: THREE.Scene, particles: ReturnType<typeof c
   const thunder = {
     /** 0..1, 1 = ready to be let go. */
     charge: 0,
+    blocked: '',
     /** Gathers while held; returns true on the frame the lightning is let go. Letting go early loses the charge. */
     step(dt: number, held: boolean, at: THREE.Vector3, world: World) {
       if (held) { thunder.charge = Math.min(1, thunder.charge + dt / THUNDER_TIME); return false; }

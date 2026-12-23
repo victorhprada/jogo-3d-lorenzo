@@ -102,7 +102,7 @@ export interface Hero {
     /** Seconds from empty to ready. */
     readonly reload: Readonly<Record<BeamKind, number>> };
   /** Thunderstorm, for heroes that have it: charge 1 = full. */
-  thunder?: { readonly charge: number };
+  thunder?: { readonly charge: number; /** Why it cannot start now, while its button is held. */ readonly blocked: string };
   /** Missile launch points on the right and left shoulder. */
   pods: Object3D[];
   /** False while the pilot goes without armour. */
