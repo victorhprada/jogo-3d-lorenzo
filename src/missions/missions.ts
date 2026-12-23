@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Foe, Hero, World } from '../contracts.ts';
 import type { createCombat } from '../combat/combat.ts';
+import { createShipMaterial, dressShip } from '../combat/ships.ts';
 import { INNER } from '../city/layout.ts';
 import { contains, inset } from '../city/polygon.ts';
 
@@ -47,8 +48,9 @@ const mirrored = (outline: [number, number][], side: number) => outline.map(([x,
 const box = (w: number, h: number, d: number, x: number, y: number, z: number) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
 const tube = (r: number, back: number, length: number, x: number, y: number, z: number) => new THREE.CylinderGeometry(r, back, length, 10).rotateX(Math.PI / 2).translate(x, y, z);
 
+// The ships below are simple shapes, shown until the models made in Blender arrive. The models keep their size and centre.
 /** Ferrão: a slim body between two drooping wings, with a long tail and a gun under the nose. */
-const stingGeometry = () => weld([
+export const stingGeometry = () => weld([
   [plate([[-0.2, 1.15], [0.2, 1.15], [0.42, 0.35], [0.34, -0.7], [0.12, -1], [-0.12, -1], [-0.34, -0.7], [-0.42, 0.35]], 0.3), DARK],
   [plate([[-0.12, 0.8], [0.12, 0.8], [0.26, 0.2], [0.18, -0.75], [-0.18, -0.75], [-0.26, 0.2]], 0.16).translate(0, 0.24, 0), STEEL],
   [box(0.06, 0.1, 1, 0, 0.36, -0.15), TRIM],
@@ -61,7 +63,7 @@ const stingGeometry = () => weld([
   ]),
 ]);
 /** Couraçado: a wide barge in layered armour, with a turret, side guns and four engines. Drawn HEAVY_SIZE times larger. */
-const heavyGeometry = () => weld([
+export const heavyGeometry = () => weld([
   [plate([[-0.45, 1.05], [0.45, 1.05], [0.95, 0.5], [0.95, -0.65], [0.6, -1], [-0.6, -1], [-0.95, -0.65], [-0.95, 0.5]], 0.36), DARK],
   [plate([[-0.38, 0.85], [0.38, 0.85], [0.72, 0.4], [0.72, -0.5], [-0.72, -0.5], [-0.72, 0.4]], 0.14).translate(0, 0.27, 0), STEEL],
   [plate([[-0.3, 0.6], [0.3, 0.6], [0.5, 0.2], [0.5, -0.4], [-0.5, -0.4], [-0.5, 0.2]], 0.14).translate(0, -0.27, 0), STEEL],
@@ -79,8 +81,8 @@ const antennaGeometry = () => weld([
   ...[1, -1].map((s): Piece => [new THREE.CylinderGeometry(0.75, 0.2, 0.35, 12).rotateX(s * 1.2).translate(0, 4.7, s * 0.45), TRIM]),
 ]);
 /** What glows: narrow eyes in front, engines behind. */
-const stingGlow = () => mergeGeometries([box(0.24, 0.045, 0.04, 0, 0.02, 1.19), ...[1, -1].flatMap((s) => [box(0.05, 0.05, 0.3, s * 0.36, 0.09, 0.72), tube(0.11, 0.11, 0.03, s * 0.36, 0.04, -0.92)])].map((g) => g.toNonIndexed()));
-const heavyGlow = () => mergeGeometries([box(0.6, 0.05, 0.05, 0, 0.05, 1.08), box(0.3, 0.04, 0.05, 0, -0.07, 1.08), ...[1, -1].flatMap((s) => [tube(0.16, 0.16, 0.03, s * 0.4, 0.06, -1.29), tube(0.05, 0.05, 0.03, s * 1.12, -0.08, 1.06), tube(0.12, 0.12, 0.03, s * 1.12, 0, -0.84)])].map((g) => g.toNonIndexed()));
+export const stingGlow = () => mergeGeometries([box(0.24, 0.045, 0.04, 0, 0.02, 1.19), ...[1, -1].flatMap((s) => [box(0.05, 0.05, 0.3, s * 0.36, 0.09, 0.72), tube(0.11, 0.11, 0.03, s * 0.36, 0.04, -0.92)])].map((g) => g.toNonIndexed()));
+export const heavyGlow = () => mergeGeometries([box(0.6, 0.05, 0.05, 0, 0.05, 1.08), box(0.3, 0.04, 0.05, 0, -0.07, 1.08), ...[1, -1].flatMap((s) => [tube(0.16, 0.16, 0.03, s * 0.4, 0.06, -1.29), tube(0.05, 0.05, 0.03, s * 1.12, -0.08, 1.06), tube(0.12, 0.12, 0.03, s * 1.12, 0, -0.84)])].map((g) => g.toNonIndexed()));
 
 export function createMissions(scene: THREE.Scene, hero: Hero, city: World, combat: ReturnType<typeof createCombat>) {
   const chest = new THREE.Vector3(), to = new THREE.Vector3(), spot = new THREE.Vector3(), matrix = new THREE.Matrix4();
@@ -101,6 +103,8 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
     pair[0].castShadow = true;
     return pair;
   });
+  const painted = createShipMaterial();
+  (['ferrao', 'couracado'] as const).forEach((name, i) => void dressShip(name, painted, looks[i][0], looks[i][1]));
   const shots = instanced(new THREE.CapsuleGeometry(0.13, 0.9, 3, 6).rotateX(Math.PI / 2), glow(5, 0.7, 3), BOLTS);
   const rings = [glow(0.6, 3.4, 4.5), glow(0.12, 0.6, 0.8)].map((m) => {
     const mesh = new THREE.Mesh(new THREE.TorusGeometry(RING_RADIUS, 0.3, 8, 40), m);
