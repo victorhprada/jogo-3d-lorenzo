@@ -7,6 +7,7 @@ import type { Poly } from './polygon.ts';
 import { createCars } from './cars.ts';
 import { loadDragons } from './models.ts';
 import { box, createModels, createNorseModels, merge } from './props.ts';
+import { TUFT_REACH, barkOver, loadYggdrasil } from './yggdrasil.ts';
 
 const color = new THREE.Color();
 const FLOAT = (list: number[], size: number) => new THREE.Float32BufferAttribute(list, size);
@@ -408,6 +409,12 @@ export function createScenery(layout: Layout) {
   sky.renderOrder = 1; // after the solids, so hidden sky costs nothing
 
   const filled = new THREE.Vector3(Infinity, 0, 0);
+  if (ASGARD) loadYggdrasil().then(({ wood, near, far, tufts }) => {
+    add(wood, barkOver(createPropMaterial()), true);
+    const [reach, end] = TUFT_REACH;
+    for (const ring of [createRing(near, leaves, tufts, 0, reach, true), createRing(far, leaves, tufts, reach, end)]) { group.add(ring.mesh); rings.push(ring); }
+    filled.setX(Infinity); // fills the new rings on the next update
+  }, (error) => console.error('Yggdrasil:', error));
   return {
     group, cars, crowd,
     update(dt: number, focus: THREE.Vector3) {
