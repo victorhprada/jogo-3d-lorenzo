@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carcará em 3D</title>
+<style>
+  body { margin: 0; overflow: hidden; background: #24262a; color: #f0ece2; font: 500 15px/1.4 "Avenir Next", "Segoe UI", system-ui, sans-serif; }
+  canvas { display: block; }
+  header { position: fixed; left: 28px; top: 22px; pointer-events: none; }
+  h1 { margin: 0; font-size: 40px; line-height: 1; letter-spacing: -.02em; }
+  p { margin: 6px 0 0; }
+  nav { position: fixed; left: 0; right: 0; bottom: 22px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 0 16px; }
+  button { padding: 11px 18px; border: 0; background: #3a3e45; color: #f0ece2; font: inherit; cursor: pointer; }
+  button:hover { background: #50555e; }
+  button[aria-pressed=true] { background: #e0a021; color: #1a1b1e; }
+  button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<header><h1>Carcará</h1><p>Arraste para girar, role para aproximar.</p></header>
+<nav id="actions" aria-label="Ações"></nav>
+<script type="module" src="/src/viewer.ts"></script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+import * as THREE from 'three';
+import type { CreateCity } from '../contracts.ts';
+import { createLayout } from './layout.ts';
+import { createCityMap, createEnvironment, createNoise, createSigns, FOG, shared, SUN } from './materials.ts';
+import { createPhysics } from './physics.ts';
+import { createScenery } from './scenery.ts';
+
+const SHADOW_SIZE = 200;
+const SHADOW_MAP = 2048;
+
+function createSun() {
+  const light = new THREE.DirectionalLight(0xffe0bc, 4.6);
+  light.castShadow = true;
+  light.shadow.mapSize.set(SHADOW_MAP, SHADOW_MAP);
+  light.shadow.normalBias = 0.12;
+  light.shadow.bias = -0.0004;
+  const camera = light.shadow.camera;
+  camera.left = camera.bottom = -SHADOW_SIZE / 2;
+  camera.right = camera.top = SHADOW_SIZE / 2;
+  camera.near = 1;
+  camera.far = 900;
+  const right = new THREE.Vector3(0, 1, 0).cross(SUN).normalize();
+  const up = new THREE.Vector3().crossVectors(SUN, right);
+  const texel = SHADOW_SIZE / SHADOW_MAP;
+  const snap = (v: number) => Math.round(v / texel) * texel;
+  /** Moves the shadow box in whole texels so edges do not shimmer. */
+  const follow = (focus: THREE.Vector3) => {
+    light.target.position.copy(right).multiplyScalar(snap(focus.dot(right)))
+      .addScaledVector(up, snap(focus.dot(up))).addScaledVector(SUN, focus.dot(SUN));
+    light.position.copy(light.target.position).addScaledVector(SUN, 600);
+  };
+  return { light, follow };
+}
+
+export const createCity: CreateCity = (scene) => {
+  const layout = createLayout();
+  const physics = createPhysics(layout);
+  shared.uNoise.value = createNoise();
+  shared.uCity.value = createCityMap(layout);
+  // Without a DOM (tests) signs stay blank.
+  shared.uSigns.value = typeof document === 'undefined' ? null : createSigns();
+  const scenery = createScenery(layout);
+  const sun = createSun();
+  const update = (dt: number, focus: THREE.Vector3) => {
+    shared.uTime.value += dt;
+    shared.uFocus.value.copy(focus);
+    scenery.update(dt, focus);
+    sun.follow(focus);
+  };
+  update(0, physics.spawn);
+  scene.add(scenery.group, sun.light, sun.light.target);
+  scene.fog = new THREE.FogExp2(0, FOG.density);
+  scene.fog.color.copy(FOG.color);
+  scene.environment = createEnvironment();
+  const { cars } = scenery;
+  return {
+    ...physics, update, cars, scare: scenery.crowd.scare,
+    raycast(origin, dir, max) {
+      const hit = physics.raycast(origin, dir, max);
+      return cars.raycast(origin, dir, hit ? hit.distance : max) ?? hit;
+    },
+    groundHeight: (x, z, fromY) => cars.groundHeight(x, z, fromY, physics.groundHeight(x, z, fromY)),
+    // Buildings go last, so a car never leaves the hero inside a wall.
+    collide(pos, radius, height) {
+      const car = cars.collide(pos, radius, height);
+      return physics.collide(pos, radius, height) ?? car;
+    },
+  };
+};

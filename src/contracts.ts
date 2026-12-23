@@ -1,0 +1,108 @@
+import type { Object3D, Scene, Vector3 } from 'three';
+
+// Units: metres, seconds. Y is up. The hero model faces -Z at yaw 0.
+
+export interface Target { hurt(damage: number): void }
+
+/** Something missiles can chase. */
+export interface Prey extends Target {
+  position: Vector3;
+  /** Above 0 while destroyed: seconds until it comes back. */
+  wait: number;
+}
+
+/** Prey in the air, which missiles lock on to by themselves. */
+export interface Foe extends Prey {
+  radius: number;
+  /** The hero can see it. */
+  visible: boolean;
+  /** Shoots back, so missiles go for it first. */
+  hostile?: boolean;
+}
+
+export interface Hit { distance: number; point: Vector3; normal: Vector3; /** Set when something destructible was hit. */ target?: Target }
+
+export interface World {
+  /** Feet position where the hero starts, on a clear surface. */
+  spawn: Vector3;
+  /** Height of the highest walkable surface at (x, z) that is at or below fromY. */
+  groundHeight(x: number, z: number, fromY: number): number;
+  /** Pushes a vertical capsule (feet at pos) out of buildings and world limits, mutating pos.
+   *  Returns the push normal (valid until the next call) or null when nothing was touched. */
+  collide(pos: Vector3, radius: number, height: number): Vector3 | null;
+  /** dir must be normalised. Hits buildings, ground and cars. */
+  raycast(origin: Vector3, dir: Vector3, maxDistance: number): Hit | null;
+  update(dt: number, focus: Vector3): void;
+  /** Something frightening happened: people within the radius run from it. */
+  scare?(at: Vector3, radius: number): void;
+  cars?: {
+    /** The car closest to the line of sight, ignoring walls. */
+    aim(origin: Vector3, dir: Vector3, maxDistance: number): Prey | null;
+    blast(at: Vector3, radius: number, damage: number): void;
+    /** Destroyed cars, still burning. */
+    wrecks: Prey[];
+    /** Cars destroyed since the reader last emptied the list. */
+    blown: Prey[];
+  };
+}
+
+export interface Input {
+  /** -1..1, right positive. */
+  strafe: number;
+  /** -1..1, forward positive. */
+  forward: number;
+  /** Held: jump, then take off and climb. */
+  up: boolean;
+  /** Held: descend. */
+  down: boolean;
+  /** Held: sprint on the ground, supersonic flight in the air. */
+  boost: boolean;
+  /** Held: pulse shots. */
+  fire: boolean;
+  /** True for one frame on press. */
+  dodge: boolean;
+  /** True for one frame on press: dive and hit the ground. */
+  slam: boolean;
+  /** True for one frame on press: shoulder missile salvo. */
+  missiles: boolean;
+  /** True for one frame on press: turn flight off/on. */
+  toggleFlight: boolean;
+  /** True for one frame on press: blue beam from the chest. */
+  chestBeam: boolean;
+  /** True for one frame on press: red lasers from the joined hands. */
+  handBeam: boolean;
+  /** True for one frame on press: take the armour off or put it back on. */
+  toggleSuit: boolean;
+}
+
+export type HeroState = 'ground' | 'jump' | 'hover' | 'flight' | 'slam';
+
+export type BeamKind = 'chest' | 'hands';
+
+export interface Hero {
+  /** Feet position. */
+  position: Vector3;
+  velocity: Vector3;
+  state: HeroState;
+  /** 0..1, decays by itself; the camera shakes with it. */
+  shake: number;
+  /** Impact speed on the frame of a landing, otherwise 0. */
+  landed: number;
+  /** True on the frame a shot leaves. */
+  fired: boolean;
+  object: Object3D;
+  /** charge: 1 = ready; drains to 0 while the beam burns, then refills. */
+  beams: { readonly active: BeamKind | null; readonly charge: Readonly<Record<BeamKind, number>> };
+  /** Missile launch points on the right and left shoulder. */
+  pods: Object3D[];
+  /** False while the pilot goes without armour. */
+  suited: boolean;
+  /** Plays the nanotech armour closing over the pilot. */
+  suitUp(): void;
+  /** aim is the normalised camera forward vector. */
+  update(dt: number, input: Input, aim: Vector3, world: World): void;
+}
+
+export type CreateHero = (scene: Scene, textureSize?: number) => Hero;
+/** Adds everything it needs to the scene, including sky, fog and lights. */
+export type CreateCity = (scene: Scene) => World;

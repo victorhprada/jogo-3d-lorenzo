@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soldado: modelo gerado</title>
+<style>body { margin: 0; overflow: hidden; background: #4a4d53; } canvas { display: block; }</style>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+document.body.append(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x4a4d53);
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+const key = new THREE.DirectionalLight(0xffffff, 2);
+key.position.set(2, 3, 4);
+scene.add(key);
+const { scene: model } = await new GLTFLoader().loadAsync(new URLSearchParams(location.search).has('antigo') ? '/modelos/soldado-bruto.glb' : '/modelos/soldado-3-vistas.glb');
+model.traverse((o) => {
+  if (!o.isMesh) return;
+  // The file has no normals and no metalness, so both are set here.
+  o.geometry = toCreasedNormals(o.geometry, 0.9);
+  o.material.flatShading = false;
+  Object.assign(o.material, { metalness: 0.35, roughness: 0.55 });
+});
+const angles = new URLSearchParams(location.search).get('zoom') ? [0, 180] : [0, 90, 180];
+const zoom = angles.length === 2;
+angles.forEach((degrees, i) => {
+  const copy = model.clone();
+  copy.rotation.y = THREE.MathUtils.degToRad(degrees + Number(new URLSearchParams(location.search).get('giro') ?? -90));
+  copy.position.x = (i - (angles.length - 1) / 2) * 0.68;
+  scene.add(copy);
+});
+const camera = new THREE.PerspectiveCamera(25, 1, 0.1, 20);
+camera.position.set(0, zoom ? 0.27 : 0, zoom ? 1.9 : 2.9);
+function draw() {
+  renderer.setSize(innerWidth, innerHeight);
+  camera.aspect = innerWidth / innerHeight;
+  camera.zoom = Math.min(1, camera.aspect / (zoom ? 1.45 : 1.6));
+  camera.updateProjectionMatrix();
+  renderer.render(scene, camera);
+}
+addEventListener('resize', draw);
+draw();
+</script>
+</body>
+</html>

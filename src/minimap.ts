@@ -1,0 +1,107 @@
+import type { Vector3 } from 'three';
+import { BRIDGE, COAST, createLayout, GROUND, LAKE } from './city/layout.ts';
+import type { Poly } from './city/polygon.ts';
+import { KINDS } from './missions/missions.ts';
+import type { Beacon, Kind } from './missions/missions.ts';
+
+/** Metres from the hero to the edge of the map. */
+const RADIUS = 275;
+/** The city image: pixels per metre (about one per screen pixel at 160 px and density 2) and half its side in metres. */
+const DETAIL = 0.6, REACH = BRIDGE.end;
+const INK = '#16143a', IVORY = '#f6ead4', AMBER = '#ffb547';
+const WATER = '#1f5078', STREET = '#a9a3b4', BLOCK = '#3d3c62', GREEN = '#3f7d56', PROMENADE = '#75708a';
+
+/** Offset from the hero in metres -> offset from the map centre (y down, camera direction up), kept within rim. */
+export function project(dx: number, dz: number, yaw: number, scale: number, rim: number): [number, number] {
+  const k = Math.min(scale, rim / Math.hypot(dx, dz)), c = Math.cos(yaw) * k, s = Math.sin(yaw) * k;
+  return [dx * c - dz * s, dx * s + dz * c];
+}
+
+function drawCity() {
+  const { grounds, bridges } = createLayout(), city = document.createElement('canvas'), ctx = city.getContext('2d')!;
+  city.width = city.height = 2 * REACH * DETAIL;
+  ctx.setTransform(DETAIL, 0, 0, DETAIL, REACH * DETAIL, REACH * DETAIL);
+  const fill = (p: Poly, color: string) => {
+    ctx.beginPath();
+    for (let i = 0; i < p.length; i += 2) ctx.lineTo(p[i], p[i + 1]);
+    ctx.fillStyle = color;
+    ctx.fill();
+  };
+  fill(COAST, STREET); // the streets are what the grounds leave uncovered
+  for (const { p, style } of grounds) fill(p, style === GROUND.park || style === GROUND.lawn ? GREEN : style === GROUND.promenade ? PROMENADE : BLOCK);
+  ctx.beginPath();
+  ctx.ellipse(LAKE.x, LAKE.z, LAKE.rx, LAKE.rz, 0, 0, Math.PI * 2);
+  ctx.fillStyle = WATER;
+  ctx.fill();
+  ctx.fillStyle = STREET;
+  for (const { side, z } of bridges) ctx.fillRect(side > 0 ? BRIDGE.start : -BRIDGE.end, z - BRIDGE.half, BRIDGE.end - BRIDGE.start, BRIDGE.half * 2);
+  return city;
+}
+
+export function createMinimap(canvas: HTMLCanvasElement) {
+  const ctx = canvas.getContext('2d')!, city = drawCity();
+  const colors = Object.fromEntries(Object.entries(KINDS).map(([kind, { color }]) => [kind, `#${color.toString(16).padStart(6, '0')}`])) as Record<Kind, string>;
+
+  /** Fills and outlines the current path. */
+  const paint = (color: string) => { ctx.fillStyle = color; ctx.stroke(); ctx.fill(); };
+
+  return {
+    update(at: Vector3, yaw: number, beacons: Beacon[], active: Kind | null, target: Vector3 | null) {
+      const size = canvas.clientWidth, density = Math.min(devicePixelRatio, 2), pixels = Math.round(size * density);
+      if (!pixels) return;
+      if (canvas.width !== pixels) canvas.width = canvas.height = pixels;
+      const half = size / 2, scale = half / RADIUS, rim = half - 9;
+
+      // The round clip is the canvas's own border-radius.
+      ctx.setTransform(density, 0, 0, density, pixels / 2, pixels / 2);
+      ctx.fillStyle = WATER;
+      ctx.fillRect(-half, -half, size, size);
+      ctx.save();
+      ctx.rotate(yaw);
+      ctx.scale(scale, scale);
+      ctx.drawImage(city, -REACH - at.x, -REACH - at.z, REACH * 2, REACH * 2);
+      ctx.restore();
+
+      ctx.beginPath();
+      ctx.arc(0, 0, half - 1, 0, Math.PI * 2);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = `${IVORY}99`;
+      ctx.stroke();
+
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 3;
+      ctx.lineJoin = 'round';
+      ctx.font = '700 12px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const [nx, ny] = project(0, -RADIUS * 2, yaw, scale, rim);
+      ctx.strokeText('N', nx, ny);
+      ctx.fillStyle = IVORY;
+      ctx.fillText('N', nx, ny);
+
+      if (!active) for (const { kind, position } of beacons) {
+        const [x, y] = project(position.x - at.x, position.z - at.z, yaw, scale, rim);
+        ctx.beginPath();
+        ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+        paint(colors[kind]);
+      } else if (target) {
+        const [x, y] = project(target.x - at.x, target.z - at.z, yaw, scale, rim);
+        ctx.beginPath();
+        ctx.moveTo(x, y - 7);
+        ctx.lineTo(x + 6, y);
+        ctx.lineTo(x, y + 7);
+        ctx.lineTo(x - 6, y);
+        ctx.closePath();
+        paint(AMBER);
+      }
+
+      ctx.beginPath();
+      ctx.moveTo(0, -8);
+      ctx.lineTo(6, 6);
+      ctx.lineTo(0, 3);
+      ctx.lineTo(-6, 6);
+      ctx.closePath();
+      paint(IVORY);
+    },
+  };
+}

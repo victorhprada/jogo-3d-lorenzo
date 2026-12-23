@@ -1,0 +1,384 @@
+import * as THREE from 'three';
+import { BRIDGE, COAST, CURB, DIAGONAL, GROUND, LAKE, PARK, SEA_LEVEL, STYLE, random } from './layout.ts';
+import type { Layout, Prism, Thing } from './layout.ts';
+import { createFacadeMaterial, createGrassMaterial, createGroundMaterial, createLeafMaterial, createLeaves, createPeopleMaterial, createPropMaterial, GRASS_REACH, createScreenMaterial, createSkyMaterial, createSteamMaterial, createWaterMaterial } from './materials.ts';
+import { area, bounds, centre, clip, inset, outset, planes, rect, regular } from './polygon.ts';
+import type { Poly } from './polygon.ts';
+import { createCars } from './cars.ts';
+import { box, createModels, merge } from './props.ts';
+
+const color = new THREE.Color();
+const FLOAT = (list: number[], size: number) => new THREE.Float32BufferAttribute(list, size);
+
+/** Collects polygons with any set of per-vertex attributes. */
+function mesher(sizes: Record<string, number>) {
+  const data: Record<string, number[]> = { position: [], normal: [] }, index: number[] = [];
+  for (const k in sizes) data[k] = [];
+  const names = Object.keys(sizes);
+  return {
+    vertex(x: number, y: number, z: number, nx: number, ny: number, nz: number, ...rest: number[][]) {
+      data.position.push(x, y, z); data.normal.push(nx, ny, nz);
+      for (let i = 0; i < names.length; i++) for (const v of rest[i]) data[names[i]].push(v);
+    },
+    /** Closes the last n vertices as a convex polygon. */
+    face(n: number) {
+      const o = data.position.length / 3 - n;
+      for (let i = 1; i < n - 1; i++) index.push(o, o + i, o + i + 1);
+    },
+    build() {
+      const g = new THREE.BufferGeometry().setIndex(index);
+      g.setAttribute('position', FLOAT(data.position, 3));
+      g.setAttribute('normal', FLOAT(data.normal, 3));
+      for (const k of names) g.setAttribute(k, FLOAT(data[k], sizes[k]));
+      return g;
+    },
+  };
+}
+
+function facadeGeometry(prisms: Prism[], detailed = true) {
+  const m = mesher({ aUv: 2, aDim: 2, aFx: 3, aTint: 3 });
+  for (const { p, y0, y1, style, color: hex, seed, taper } of prisms) {
+    const tint = color.set(hex).toArray(), n = p.length / 2, [cx, cz] = centre(p), height = y1 - y0;
+    const fx = [style, seed, y0 < 1 ? 1 : 0], roof = [STYLE.roof, seed, 0], none = [0, 0];
+    const at = (q: Poly, i: number) => [q[(i % n) * 2], q[(i % n) * 2 + 1]] as const;
+    const up = taper === 1 ? p : p.map((v, i) => (i % 2 ? cz + (v - cz) * taper : cx + (v - cx) * taper));
+    const walls = (low: Poly, high: Poly, a: number, b: number, look: number[], tone: number[], flip = 1) => {
+      for (let i = 0; i < n; i++) {
+        const [ax, az] = at(low, i), [bx, bz] = at(low, i + 1), [cx1, cz1] = at(high, i), [dx, dz] = at(high, i + 1);
+        const w = Math.hypot(bx - ax, bz - az), h = b - a;
+        let nx = ((bz - az) / w) * flip, nz = (-(bx - ax) / w) * flip;
+        const lean = h ? ((ax - cx1) * nx + (az - cz1) * nz) / h : 0, l = Math.hypot(1, lean), ny = lean / l;
+        nx /= l; nz /= l;
+        const dim = [w, height];
+        const v = [[ax, a, az, 0], [cx1, b, cz1, 0], [dx, b, dz, w], [bx, a, bz, w]];
+        if (flip < 0) v.reverse();
+        for (const [x, y, z, u] of v) m.vertex(x, y, z, nx, ny, nz, [u, y - y0], dim, look, tone);
+        m.face(4);
+      }
+    };
+    const cap = (q: Poly, y: number, look: number[], down = false) => {
+      for (let i = 0; i < n; i++) { const [x, z] = at(q, down ? i : n - 1 - i); m.vertex(x, y, z, 0, down ? -1 : 1, 0, [x, z], none, look, tint); }
+      m.face(n);
+    };
+    const roofed = detailed && style <= STYLE.modern && area(p) > 50, lip = roofed ? 0.45 : 0;
+    const strip = (q: Poly, r: Poly, y: number, ny: number, look: number[]) => {
+      for (let i = 0; i < n; i++) {
+        const v = [at(q, i), at(r, i), at(r, i + 1), at(q, i + 1)];
+        if (ny < 0) v.reverse();
+        for (const [x, z] of v) m.vertex(x, y, z, 0, ny, 0, [x, z], none, look, tint);
+        m.face(4);
+      }
+    };
+    walls(p, up, y0, y1 + lip, fx, tint);
+    if (y0 > 2.5 && !roofed) cap(p, y0, [STYLE.plain, seed, 0], true);
+    cap(up, y1, roofed ? roof : [style > STYLE.modern ? style : STYLE.plain, seed, 0]);
+    if (!roofed) continue;
+    const stone = [STYLE.plain, seed, 0], inner = inset(p, 0.35);
+    if (inner.length === p.length) { strip(p, inner, y1 + lip, 1, stone); walls(inner, inner, y1, y1 + lip, stone, tint, -1); }
+    if (style > STYLE.deco) continue;
+    // Projecting cornice.
+    const reach = style === STYLE.deco ? 0.15 : 0.45, out = outset(p, reach), trim = tint.map((v) => Math.min(1, v * 1.15));
+    if (out.length !== p.length) continue;
+    walls(out, out, y1 - 0.45, y1 + 0.1, stone, trim);
+    strip(out, p, y1 + 0.1, 1, stone);
+    strip(out, p, y1 - 0.45, -1, stone);
+  }
+  return m.build();
+}
+
+function groundGeometry({ grounds, streets }: Layout) {
+  const m = mesher({ aRoad: 4, aStyle: 1 }), none = [0, 0, 0, 0];
+  const top = (p: Poly, y: number, style: number, road: (x: number, z: number) => number[]) => {
+    for (let i = p.length - 2; i >= 0; i -= 2) m.vertex(p[i], y, p[i + 1], 0, 1, 0, road(p[i], p[i + 1]), [style]);
+    m.face(p.length / 2);
+  };
+  for (const { p, along, mid, width, from, to } of streets) {
+    top(p, 0, GROUND.street, along === 'x' ? (x, z) => [z - mid, x - from, width, to - from] : along === 'z' ? (x, z) => [x - mid, z - from, width, to - from]
+      : along === 'diagonal' ? (x, z) => [(x - DIAGONAL.x) * DIAGONAL.uz - (z - DIAGONAL.z) * DIAGONAL.ux, (x - DIAGONAL.x) * DIAGONAL.ux + (z - DIAGONAL.z) * DIAGONAL.uz - from, width, to - from] : () => none);
+  }
+  for (const { p, y, style } of grounds) {
+    top(p, y, style, () => none);
+    planes(p).forEach(([nx, nz], i) => {
+      const j = (i * 2 + 2) % p.length, low = style === GROUND.promenade ? -4 : 0;
+      for (const [x, h, z] of [[p[i * 2], low, p[i * 2 + 1]], [p[i * 2], y, p[i * 2 + 1]], [p[j], y, p[j + 1]], [p[j], low, p[j + 1]]]) m.vertex(x, h, z, nx, 0, nz, none, [style]);
+      m.face(4);
+    });
+  }
+  return m.build();
+}
+
+/** River surface with a hole where the island stands, so distant depth values never fight. */
+function seaGeometry() {
+  const m = mesher({});
+  let rest = rect(-1180, -5000, 1180, 5000);
+  const add = (p: Poly) => { for (let i = p.length - 2; i >= 0; i -= 2) m.vertex(p[i], SEA_LEVEL, p[i + 1], 0, 1, 0); m.face(p.length / 2); };
+  for (const [nx, nz, d] of planes(COAST)) {
+    const piece = clip(rest, -nx, -nz, -d);
+    if (piece.length) add(piece);
+    rest = clip(rest, nx, nz, d);
+  }
+  return m.build();
+}
+
+/** Low skyline on the opposite banks. */
+function farShore() {
+  const rnd = random(77), prisms: Prism[] = [], tones = [0x8a5a48, 0xa8a296, 0xb0927a, 0x7d8890, 0xc0b8a8];
+  for (const side of [-1, 1]) {
+    prisms.push({ p: side < 0 ? rect(-5200, -5000, -1180, 5000) : rect(1180, -5000, 5200, 5000), y0: -4, y1: 1.5, style: STYLE.plain, color: 0x4d5340, seed: 0.5, taper: 1 });
+    for (let i = 0; i < 1500; i++) {
+      const x = side * (1195 + rnd() ** 1.6 * 900), z = (rnd() - 0.5) * 5000, w = 14 + rnd() * 26, d = 12 + rnd() * 22;
+      const hub = Math.max(0, 1 - Math.hypot(Math.abs(x) - 1320, z - side * 420) / 330), tall = hub > 0.15 && rnd() < 0.4;
+      const y1 = 1.5 + (tall ? 40 + 130 * hub * rnd() : 8 + rnd() * 16);
+      prisms.push({ p: rect(x - w / 2, z - d / 2, x + w / 2, z + d / 2), y0: 1.5, y1, style: tall ? (rnd() < 0.5 ? STYLE.glass : STYLE.modern) : STYLE.walkup, color: tones[Math.floor(rnd() * 5)], seed: rnd(), taper: 1 });
+    }
+  }
+  return facadeGeometry(prisms, false);
+}
+
+function bridgeGeometry(bridges: Layout['bridges']) {
+  const { start, shore, end, top, half, towers, tower } = BRIDGE, parts: THREE.BufferGeometry[] = [];
+  const steelLook = [0.6, 0.4, 0, 0] as [number, number, number, number], stone = [0.9, 0, 0, 0] as [number, number, number, number];
+  for (const { side, z, steel } of bridges) {
+    const paint = steel ? 0x6f8088 : 0x6b6257;
+    const bar = (x0: number, y0: number, x1: number, y1: number, o: number, t: number, w = t, hex = paint, mat = steelLook) => {
+      const l = Math.hypot(x1 - x0, y1 - y0);
+      parts.push(box(l, t, w, hex, mat, (side * (x0 + x1)) / 2, (y0 + y1) / 2, z + o, 0, Math.atan2((y1 - y0) * side, x1 - x0)));
+    };
+    const length = Math.hypot(shore - start, top - CURB), drop = 0.8 * (length / (shore - start));
+    bar(start, CURB - drop, shore, top - drop, 0, 1.6, half * 2, 0x55534f, stone);
+    for (const o of [-half + 0.2, half - 0.2]) {
+      bar(start, CURB + 0.5, shore, top + 0.5, o, 1, 0.3, 0x8d857a, stone);
+      bar(shore, top + 0.5, end, top + 0.5, o, 1, 0.3, 0x8d857a, stone);
+      bar(shore, top - 2.6, end, top - 2.6, o, 1.6, 0.5);
+    }
+    const anchors: [number, number][] = [[shore + 6, top + 1], [towers[0], tower], [towers[1], tower], [end, top + 1]];
+    for (const o of [-half - 1.2, half + 1.2]) for (let s = 0; s < 3; s++) {
+      const [ax, ay] = anchors[s], [bx, by] = anchors[s + 1], n = Math.round((bx - ax) / 10), sag = s === 1 ? 46 : 9;
+      const height = (t: number) => ay + (by - ay) * t - 4 * sag * t * (1 - t);
+      for (let i = 0; i < n; i++) {
+        const t = i / n, u = (i + 1) / n, x = ax + (bx - ax) * t;
+        bar(x, height(t), ax + (bx - ax) * u, height(u), o, 0.55);
+        if (i && height(t) > top + 1.5) bar(x, top - 1, x + 0.001, height(t), o, 0.12);
+      }
+    }
+  }
+  return merge(parts);
+}
+
+const matrix = new THREE.Matrix4();
+const place = (t: Thing) => matrix.makeRotationY(t.turn).scale(new THREE.Vector3(t.scale, t.scale, t.scale)).setPosition(t.x, t.y, t.z);
+
+function instanced(geometry: THREE.BufferGeometry, material: THREE.Material, capacity: number, shadow: boolean) {
+  const g = new THREE.BufferGeometry().setIndex(geometry.index);
+  for (const k in geometry.attributes) g.setAttribute(k, geometry.attributes[k]);
+  const tint = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 3).fill(1), 3);
+  g.setAttribute('aTint', tint);
+  const mesh = new THREE.InstancedMesh(g, material, capacity);
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  tint.setUsage(THREE.DynamicDrawUsage);
+  mesh.frustumCulled = false;
+  mesh.castShadow = shadow;
+  mesh.receiveShadow = true;
+  const send = (count: number) => {
+    mesh.count = count;
+    mesh.visible = count > 0;
+    for (const [a, size] of [[mesh.instanceMatrix, 16], [tint, 3]] as const) { a.clearUpdateRanges(); a.addUpdateRange(0, count * size); a.needsUpdate = true; }
+  };
+  return { mesh, tint, send };
+}
+
+/** Copies of a model, only those between near and far metres from the focus; one draw call however many there are. */
+function createRing(geometry: THREE.BufferGeometry, material: THREE.Material, things: Thing[], near: number, far: number, shadow = false) {
+  const n = things.length, { mesh, tint, send } = instanced(geometry, material, Math.max(1, n), shadow);
+  const matrices = new Float32Array(n * 16), tints = new Float32Array(n * 3);
+  things.forEach((t, i) => { place(t).toArray(matrices, i * 16); color.set(t.tint).toArray(tints, i * 3); });
+  const m = mesh.instanceMatrix.array, c = tint.array;
+  const refill = (focus: THREE.Vector3) => {
+    let count = 0;
+    for (let i = 0; i < n; i++) {
+      const o = i * 16, d = (matrices[o + 12] - focus.x) ** 2 + (matrices[o + 13] - focus.y) ** 2 + (matrices[o + 14] - focus.z) ** 2;
+      if (d < near * near || d >= far * far) continue;
+      for (let k = 0; k < 16; k++) m[count * 16 + k] = matrices[o + k];
+      for (let k = 0; k < 3; k++) c[count * 3 + k] = tints[i * 3 + k];
+      count++;
+    }
+    send(count);
+  };
+  return { mesh, refill };
+}
+
+const PERSON_NEAR = 45, PERSON_FAR = 190, CROWD = 700;
+const RUN = 5.2, TURN_TIME = 0.25;
+interface Person {
+  /** Start of the strip and direction along it. */
+  x: number; z: number; dx: number; dz: number; length: number;
+  way: number; speed: number; size: number; tint: number[];
+  /** 1 walks towards the end of the strip, -1 back; heading follows it smoothly. */
+  turn: number; heading: number;
+  /** Seconds of running left, and until a frightened person reacts. */
+  fear: number; delay: number; pace: number;
+}
+/** People strolling up and down the clear strip of every sidewalk, who run from danger along it. */
+function createCrowd({ streets, solids: s }: Layout, models: ReturnType<typeof createModels>) {
+  const rnd = random(55), people: Person[] = [];
+  const clothes = [0x22252b, 0x3d4654, 0x7a7f86, 0xb9b4a8, 0x5a2f2a, 0x2f4a5e, 0x6b6a4a, 0x8a6a4c, 0x394a3a, 0xa8a39c];
+  const low: number[] = [];
+  for (let i = 0; i < s.length; i += 6) if (s[i + 1] < 2 && s[i + 4] > 0.6) low.push(i);
+  for (const { along, mid, width, from, to } of streets) {
+    if ((along !== 'x' && along !== 'z') || to - from < 20) continue;
+    for (const side of [-1, 1]) {
+      const c = mid + side * (width / 2 + 2.3), [x0, x1, z0, z1] = along === 'x' ? [from, to, c - 0.7, c + 0.7] : [c - 0.7, c + 0.7, from, to];
+      if (low.some((i) => s[i] < x1 && s[i + 3] > x0 && s[i + 2] < z1 && s[i + 5] > z0)) continue;
+      for (let n = Math.round((to - from) / (along === 'x' ? 17 : 9)); n > 0; n--) {
+        const way = rnd() < 0.5 ? 1 : -1, lane = c + (rnd() - 0.5) * 1.3, start = way > 0 ? from : to;
+        people.push({
+          x: along === 'x' ? start : lane, z: along === 'x' ? lane : start, dx: along === 'x' ? way : 0, dz: along === 'x' ? 0 : way,
+          length: to - from, way: rnd() * (to - from), turn: 1, heading: 1, fear: 0, delay: 0, pace: 0, speed: 1.1 + rnd() * 0.6, size: 0.93 + rnd() * 0.13,
+          tint: color.set(clothes[Math.floor(rnd() * clothes.length)]).toArray().map((v) => v * (0.85 + rnd() * 0.3)),
+        });
+      }
+    }
+  }
+  const material = createPeopleMaterial(), sets = [models.person, models.personFar].map((g, i) => instanced(g, material, CROWD, i === 0)), counts = [0, 0];
+  const running = sets.map(({ mesh }) => {
+    const attribute = new THREE.InstancedBufferAttribute(new Float32Array(CROWD), 1).setUsage(THREE.DynamicDrawUsage);
+    mesh.geometry.setAttribute('aRun', attribute);
+    return attribute;
+  });
+  const move = (p: Person, dt: number) => {
+    if (p.delay > 0) p.delay -= dt;
+    else p.fear = Math.max(0, p.fear - dt);
+    const run = p.fear > 0 && p.delay <= 0;
+    p.pace += ((run ? RUN * (0.8 + p.speed * 0.2) : p.speed) - p.pace) * (1 - Math.exp(-5 * dt));
+    p.heading += THREE.MathUtils.clamp(p.turn - p.heading, (-2 * dt) / TURN_TIME, (2 * dt) / TURN_TIME);
+    p.way += p.pace * p.heading * dt;
+    if (p.way >= 0 && p.way < p.length) return;
+    // Out of the strip: a calm walker enters at the other end, far from what scared this one.
+    p.way = THREE.MathUtils.euclideanModulo(p.way, p.length);
+    p.fear = 0;
+    p.pace = p.speed;
+  };
+  const scare = (at: THREE.Vector3, radius: number) => {
+    for (const p of people) {
+      const px = p.x + p.dx * p.way - at.x, pz = p.z + p.dz * p.way - at.z, d = px * px + pz * pz + at.y * at.y;
+      if (d > radius * radius) continue;
+      p.turn = px * p.dx + pz * p.dz >= 0 ? 1 : -1;
+      if (p.fear <= 0) p.delay = 0.1 + rnd() * 0.4 + Math.sqrt(d) * 0.006;
+      p.fear = 6 + rnd() * 5;
+    }
+  };
+  const update = (dt: number, focus: THREE.Vector3) => {
+    counts.fill(0);
+    for (let i = 0; i < people.length; i++) {
+      const person = people[i];
+      move(person, dt);
+      const { x, z, length, way, size, tint, heading } = person, px = x + person.dx * way, pz = z + person.dz * way;
+      // Turns on the spot from one direction to the other.
+      const side = Math.sqrt(Math.max(0, 1 - heading * heading)), dx = person.dx * heading - person.dz * side, dz = person.dz * heading + person.dx * side;
+      const d = (px - focus.x) ** 2 + focus.y ** 2 + (pz - focus.z) ** 2;
+      if (d > PERSON_FAR ** 2) continue;
+      const set = d > PERSON_NEAR ** 2 ? 1 : 0, o = counts[set] * 16, k = size * (Math.min(1, way, length - way) + 1e-4);
+      if (counts[set] === CROWD) continue;
+      const m = sets[set].mesh.instanceMatrix.array, c = sets[set].tint.array;
+      m.fill(0, o, o + 16);
+      m[o] = -dz * k; m[o + 2] = dx * k; m[o + 5] = k; m[o + 8] = -dx * k; m[o + 10] = -dz * k;
+      m[o + 12] = px; m[o + 13] = CURB; m[o + 14] = pz; m[o + 15] = 1;
+      for (let j = 0; j < 3; j++) c[counts[set] * 3 + j] = tint[j];
+      running[set].array[counts[set]] = person.fear > 0 && person.delay <= 0 ? 1 : 0;
+      counts[set]++;
+    }
+    sets[0].send(counts[0]); sets[1].send(counts[1]);
+    for (const r of running) r.needsUpdate = true;
+  };
+  return { meshes: sets.map((x) => x.mesh), people, update, scare };
+}
+
+const TUFTS = 14000;
+function createGrass(tuft: THREE.BufferGeometry) {
+  const g = new THREE.InstancedBufferGeometry(), rnd = random(12);
+  for (const k in tuft.attributes) g.setAttribute(k, tuft.attributes[k]);
+  g.setAttribute('aAt', new THREE.InstancedBufferAttribute(Float32Array.from({ length: TUFTS * 3 }, (_, i) => rnd() * (i % 3 === 2 ? 1 : GRASS_REACH * 2)), 3));
+  g.instanceCount = TUFTS;
+  const mesh = new THREE.Mesh(g, createGrassMaterial());
+  mesh.frustumCulled = false;
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
+function screenGeometry(screens: Layout['screens']) {
+  const m = mesher({ uv: 2, aScreen: 3 });
+  for (const { x, y, z, nx, nz, w, h, seed } of screens) {
+    for (const [a, b] of [[-1, -1], [-1, 1], [1, 1], [1, -1]]) m.vertex(x - (nz * a * w) / 2, y + (b * h) / 2, z + (nx * a * w) / 2, nx, 0, nz, [(1 - a) / 2, (b + 1) / 2], [seed, w, h]);
+    m.face(4);
+  }
+  return m.build();
+}
+
+const REFILL = 24;
+const LEAF_TINTS = [0x6f8a3a, 0x5f7d36, 0x77893c, 0x557234, 0x858a3e, 0x728c44];
+
+export function createScenery(layout: Layout) {
+  const group = new THREE.Group(), models = createModels();
+  const facade = createFacadeMaterial(), props = createPropMaterial(), leaves = createLeafMaterial(createLeaves());
+  const add = (geometry: THREE.BufferGeometry, material: THREE.Material, cast = false, receive = true) => {
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.castShadow = cast; mesh.receiveShadow = receive;
+    group.add(mesh);
+    return mesh;
+  };
+
+  const chunks = new Map<string, Prism[]>();
+  for (const prism of layout.prisms) {
+    const [x, z] = centre(prism.p), [x0, , x1] = bounds(prism.p);
+    // Long bridge parts would stretch a chunk's bounds, so they get their own.
+    const key = x1 - x0 > 200 ? 'long' : `${Math.floor(x / 260)},${Math.floor(z / 256)}`;
+    const list = chunks.get(key);
+    if (list) list.push(prism); else chunks.set(key, [prism]);
+  }
+  for (const list of chunks.values()) add(facadeGeometry(list), facade, true);
+  add(farShore(), facade, false, false);
+  add(groundGeometry(layout), createGroundMaterial());
+  add(bridgeGeometry(layout.bridges), props, true);
+  add(seaGeometry(), createWaterMaterial(1), false, false);
+  const lake = mesher({});
+  const outline = regular(0, 0, 1, 48);
+  for (let i = outline.length - 2; i >= 0; i -= 2) lake.vertex(LAKE.x + outline[i] * LAKE.rx, CURB + 0.03, LAKE.z + outline[i + 1] * LAKE.rz, 0, 1, 0);
+  lake.face(48);
+  add(lake.build(), createWaterMaterial(0.3), false, false);
+  if (layout.screens.length) add(screenGeometry(layout.screens), createScreenMaterial(), false, false);
+
+  for (const t of layout.trees) t.tint = LEAF_TINTS[Math.floor(Math.abs(t.x * 7 + t.z * 3)) % LEAF_TINTS.length];
+  const rings = [
+    createRing(models.crown, leaves, layout.trees, 0, 90, true), createRing(models.crownFar, leaves, layout.trees, 90, 2600),
+    createRing(models.trunk, props, layout.trees, 0, 240),
+    createRing(models.lamp, props, layout.lamps, 0, 150, true), createRing(models.signal, props, layout.signals, 0, 220, true),
+    createRing(models.hydrant, props, layout.hydrants, 0, 110), createRing(models.awning, props, layout.awnings, 0, 260, true),
+    createRing(models.escape, props, layout.escapes, 0, 170), createRing(models.tank, props, layout.tanks, 0, 700, true),
+    createRing(models.unit, props, layout.units, 0, 320), createRing(models.rock, props, layout.rocks, 0, 420, true),
+    createRing(models.rail, props, layout.rails, 0, 260), createRing(models.bench, props, layout.benches, 0, 180),
+    createRing(models.manhole, props, layout.steam, 0, 130),
+    createRing(new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0), createSteamMaterial(), layout.steam, 0, 300),
+  ];
+  for (const { mesh } of rings) group.add(mesh);
+  rings[rings.length - 1].mesh.renderOrder = 2;
+  const cars = createCars(layout.lanes, layout.cars, layout.taxis, instanced);
+  const crowd = createCrowd(layout, models), grass = createGrass(models.tuft);
+  group.add(...cars.meshes, ...crowd.meshes, grass);
+
+  const sky = add(new THREE.SphereGeometry(100, 24, 16), createSkyMaterial(), false, false);
+  sky.frustumCulled = false;
+  sky.renderOrder = 1; // after the solids, so hidden sky costs nothing
+
+  const filled = new THREE.Vector3(Infinity, 0, 0);
+  return {
+    group, cars, crowd,
+    update(dt: number, focus: THREE.Vector3) {
+      cars.update(Math.min(dt, 0.1), focus);
+      crowd.update(Math.min(dt, 0.1), focus);
+      grass.visible = focus.y < 40 && focus.x > PARK.x0 - GRASS_REACH && focus.x < PARK.x1 + GRASS_REACH && focus.z > PARK.z0 - GRASS_REACH && focus.z < PARK.z1 + GRASS_REACH;
+      if (filled.distanceToSquared(focus) < REFILL ** 2) return;
+      filled.copy(focus);
+      for (const ring of rings) ring.refill(focus);
+    },
+  };
+}

@@ -1,0 +1,319 @@
+import * as THREE from 'three';
+import type { BeamKind, Input } from './contracts.ts';
+import { createCombat } from './combat/combat.ts';
+import { createCity } from './city/city.ts';
+import { BEAM_RELOAD } from './hero/beam.ts';
+import { createHero } from './hero/hero.ts';
+import { createMinimap } from './minimap.ts';
+import { createMissions, KINDS } from './missions/missions.ts';
+import { createPost } from './post.ts';
+import { stick } from './gamepad.ts';
+import { connectSensors, createSensors } from './sensors.ts';
+
+const $ = (id: string) => document.getElementById(id)!;
+
+const renderer = new THREE.WebGLRenderer({ powerPreference: 'high-performance' });
+renderer.shadowMap.enabled = true;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.25;
+document.body.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(62, 1, 0.1, 4000);
+const world = createCity(scene);
+const hero = createHero(scene);
+hero.position.copy(world.spawn);
+const combat = createCombat(scene, hero, world);
+const missions = createMissions(scene, hero, world, combat);
+
+const minimap = createMinimap($('minimap') as HTMLCanvasElement);
+
+const post = createPost(renderer, scene, camera);
+let pixelRatio = Math.min(devicePixelRatio, 1.25);
+function resize() {
+  renderer.setPixelRatio(pixelRatio);
+  renderer.setSize(innerWidth, innerHeight);
+  post.resize();
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize);
+resize();
+
+const keys = new Set<string>();
+const pressed = new Set<string>();
+let firing = false;
+let playing = false;
+let suited = false;
+let yaw = 0;
+let pitch = -0.08;
+
+function setPlaying(on: boolean) {
+  playing = on;
+  $('menu').hidden = on;
+  if (!on) { keys.clear(); pressed.clear(); firing = false; }
+}
+function start() {
+  setPlaying(true);
+  if (!suited) hero.suitUp();
+  suited = true;
+  // Without pointer lock (embedded browsers) the camera still turns by dragging.
+  renderer.domElement.requestPointerLock()?.catch?.(() => {});
+}
+$('play').addEventListener('click', start);
+document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement) setPlaying(false); });
+addEventListener('blur', () => setPlaying(false));
+addEventListener('keydown', (e) => {
+  if (!playing) return;
+  if (e.code === 'Escape') return setPlaying(false);
+  if (['Space', 'Tab'].includes(e.code)) e.preventDefault();
+  if (!e.repeat) pressed.add(e.code);
+  keys.add(e.code);
+});
+addEventListener('keyup', (e) => keys.delete(e.code));
+renderer.domElement.addEventListener('mousedown', (e) => { 
+  if (!playing) return;
+  if (e.button === 0) firing = true;
+  if (e.button === 2) pressed.add('KeyR');
+});
+addEventListener('contextmenu', (e) => e.preventDefault());
+addEventListener('mouseup', (e) => { if (e.button === 0) firing = false; });
+addEventListener('mousemove', (e) => {
+  if (!playing || (!document.pointerLockElement && !e.buttons)) return;
+  yaw -= e.movementX * 0.0023;
+  pitch = THREE.MathUtils.clamp(pitch - e.movementY * 0.0023, -1.4, 1.3);
+});
+
+const input: Input = {
+  strafe: 0, forward: 0, up: false, down: false, boost: false,
+  fire: false, dodge: false, slam: false, missiles: false, toggleFlight: false, chestBeam: false, handBeam: false, toggleSuit: false,
+};
+const held = (...codes: string[]) => codes.some((c) => keys.has(c));
+// Button indexes of the browser's "standard" gamepad layout, with PlayStation names.
+const PAD = { cross: 0, circle: 1, square: 2, triangle: 3, l1: 4, r1: 5, l2: 6, r2: 7, options: 9, r3: 11, up: 12, down: 13, left: 14, right: 15 };
+const PAD_TURN = 3; // rad/s with the stick fully tilted
+let padBefore: boolean[] = [];
+let padUp = false;
+let act = false; // start or quit a mission
+let guide = true; // marker to the nearest mission
+const findPad = () => navigator.getGamepads().find((p) => p?.mapping === 'standard');
+
+const sensors = createSensors();
+const GYRO_GAIN = 1.5; // camera turn per controller turn
+const FULL_TILT = 0.6; // rad of tilt that equals a fully tilted stick
+const TILT_TURN = 1.5; // rad/s at full tilt
+const motionMode = $('motion') as HTMLSelectElement;
+let neutral: ReturnType<typeof sensors.tilt> = null;
+motionMode.addEventListener('change', async () => {
+  if (motionMode.value === 'off') return;
+  $('motion-status').textContent = 'Escolha o controle na janela do navegador.';
+  const ok = await connectSensors(sensors);
+  if (!ok) motionMode.value = 'off';
+  $('motion-status').textContent = ok ? 'Sensor conectado.' : 'Sensor não encontrado. Use o Chrome, com o controle no cabo USB.';
+});
+
+function readInput(dt: number, now: number) {
+  const pad = findPad();
+  const buttons = pad?.buttons.map((b) => b.pressed) ?? [];
+  const hit = (i: number) => buttons[i] && !padBefore[i];
+  // The press that starts the game must not also make the hero jump.
+  padUp = !!buttons[PAD.cross] && (padUp || (playing && hit(PAD.cross)));
+  if (playing && hit(PAD.options)) {
+    setPlaying(false);
+    document.exitPointerLock();
+  } else if (!playing && (hit(PAD.options) || hit(PAD.cross))) start();
+  const [moveX, moveY] = stick(pad?.axes[0] ?? 0, pad?.axes[1] ?? 0);
+  const [lookX, lookY] = stick(pad?.axes[2] ?? 0, pad?.axes[3] ?? 0);
+  if (playing) {
+    const turn = PAD_TURN * Math.hypot(lookX, lookY) * dt; // finer aim near the centre
+    yaw -= lookX * turn;
+    pitch = THREE.MathUtils.clamp(pitch - lookY * turn, -1.4, 1.3);
+  }
+
+  const moved = sensors.take();
+  const tilt = motionMode.value === 'tilt' && hero.state === 'flight' ? sensors.tilt() : null;
+  // However the controller is held when fast flight starts counts as level.
+  neutral = tilt && (neutral ?? tilt);
+  if (playing && motionMode.value === 'aim' && buttons[PAD.r2]) {
+    yaw += moved.yaw * GYRO_GAIN;
+    pitch = THREE.MathUtils.clamp(pitch + moved.pitch * GYRO_GAIN, -1.4, 1.3);
+  } else if (playing && tilt && neutral) {
+    const [roll, climb] = stick((tilt.roll - neutral.roll) / FULL_TILT, (tilt.pitch - neutral.pitch) / FULL_TILT);
+    yaw -= roll * TILT_TURN * dt;
+    pitch = THREE.MathUtils.clamp(pitch + climb * TILT_TURN * dt, -1.4, 1.3);
+  }
+  // Landing and kill rumbles shake the sensor too.
+  const shake = motionMode.value === 'shake' && now > rumbleUntil + 200 ? moved.shake : null;
+
+  input.strafe = THREE.MathUtils.clamp(Number(held('KeyD', 'ArrowRight')) - Number(held('KeyA', 'ArrowLeft')) + moveX, -1, 1);
+  input.forward = THREE.MathUtils.clamp(Number(held('KeyW', 'ArrowUp')) - Number(held('KeyS', 'ArrowDown')) - moveY, -1, 1);
+  input.up = held('Space') || padUp;
+  input.down = held('KeyC') || !!buttons[PAD.l1];
+  input.boost = held('ShiftLeft', 'ShiftRight') || !!buttons[PAD.l2];
+  input.fire = firing || !!buttons[PAD.r2];
+  input.dodge = pressed.has('KeyQ') || hit(PAD.circle) || shake === 'dodge';
+  input.slam = pressed.has('KeyF') || hit(PAD.square) || shake === 'slam';
+  input.missiles = pressed.has('KeyR') || !!hit(PAD.r1);
+  input.toggleFlight = pressed.has('KeyE') || hit(PAD.triangle);
+  input.chestBeam = pressed.has('Digit1') || !!hit(PAD.left);
+  input.handBeam = pressed.has('Digit2') || !!hit(PAD.right);
+  input.toggleSuit = pressed.has('KeyV') || !!hit(PAD.r3);
+  act = pressed.has('KeyT') || !!hit(PAD.up);
+  if (pressed.has('KeyM') || hit(PAD.down)) guide = !guide;
+  padBefore = buttons;
+  pressed.clear();
+}
+
+/** Shots and hard landings send people running; explosions do it by themselves. */
+function frighten() {
+  if (hero.landed > 14) world.scare?.(hero.position, 22);
+  if (!hero.fired) return;
+  world.scare?.(hero.position, 20);
+  const hit = world.raycast(shoulder, aim, 320);
+  if (hit) world.scare?.(hit.point, 14);
+}
+
+let rumbleUntil = 0;
+let killsFelt = 0;
+function rumble(now: number) {
+  // A new effect replaces the current one, so shots wait for a landing or kill to finish.
+  const kills = combat.destroyed + missions.kills, killed = kills > killsFelt;
+  killsFelt = kills;
+  if (!hero.landed && !killed && (!hero.fired || now < rumbleUntil)) return;
+  const strength = Math.min(1, 0.2 + hero.landed / 40);
+  const effect = hero.landed
+    ? { duration: 120 + 230 * strength, strongMagnitude: strength, weakMagnitude: strength * 0.5 }
+    : killed ? { duration: 250, strongMagnitude: 0.8, weakMagnitude: 0.6 }
+    : { duration: 60, strongMagnitude: 0.15, weakMagnitude: 0.5 };
+  if (hero.landed || killed) rumbleUntil = now + effect.duration;
+  findPad()?.vibrationActuator?.playEffect('dual-rumble', effect).catch(() => {});
+}
+
+const aim = new THREE.Vector3();
+const pivot = new THREE.Vector3().copy(hero.position);
+const back = new THREE.Vector3();
+const shoulder = new THREE.Vector3();
+let distance = 7;
+function updateCamera(dt: number) {
+  const speed = hero.velocity.length();
+  const fast = THREE.MathUtils.clamp((speed - 15) / 60, 0, 1);
+  pivot.x = hero.position.x;
+  pivot.z = hero.position.z;
+  // Only height is smoothed, so steps and landings do not jolt the view.
+  pivot.y += (hero.position.y - pivot.y) * (1 - Math.exp(-(18 + speed) * dt));
+  back.copy(aim).negate();
+  shoulder.set(Math.cos(yaw) * 0.7, 1.9, -Math.sin(yaw) * 0.7).add(pivot);
+  const hit = world.raycast(shoulder, back, 11);
+  const target = Math.min(6.5 + fast * 3.5, hit ? Math.max(hit.distance - 0.4, 0.8) : Infinity);
+  distance = target < distance ? target : distance + (target - distance) * (1 - Math.exp(-4 * dt));
+  camera.position.copy(shoulder).addScaledVector(back, distance);
+  const shake = hero.shake * hero.shake * 0.35;
+  camera.position.x += (Math.random() - 0.5) * shake;
+  camera.position.y += (Math.random() - 0.5) * shake;
+  camera.rotation.set(pitch, yaw, 0, 'YXZ');
+  const fov = 62 + fast * 20;
+  if (Math.abs(fov - camera.fov) > 0.05) {
+    camera.fov += (fov - camera.fov) * (1 - Math.exp(-5 * dt));
+    camera.updateProjectionMatrix();
+  }
+}
+
+const stateNames = { ground: 'Solo', jump: 'No ar', hover: 'Pairando', flight: 'Voo', slam: 'Mergulho' };
+let frames = 0;
+let elapsed = 0;
+function updateHud(rawDt: number) {
+  frames++;
+  elapsed += rawDt;
+  if (elapsed < 0.1) return;
+  $('speed').textContent = String(Math.round(hero.velocity.length() * 3.6));
+  $('altitude').textContent = `${Math.max(0, Math.round(hero.position.y))} m`;
+  $('state').textContent = hero.suited ? stateNames[hero.state] : 'Sem armadura';
+  $('missiles').textContent = combat.ready < 1 ? 'Recarregando' : combat.locked.length ? `${combat.locked.length} na mira` : 'Prontos';
+  $('reload').style.transform = `scaleX(${combat.ready})`;
+  $('drones').textContent = String(combat.destroyed);
+  for (const kind of ['chest', 'hands'] as BeamKind[]) {
+    const charge = hero.beams.charge[kind];
+    $(kind).textContent = hero.beams.active === kind ? 'Disparando' : charge < 1 ? `${Math.ceil((1 - charge) * BEAM_RELOAD)} s` : 'Pronto';
+    $(`${kind}-charge`).style.transform = `scaleX(${charge})`;
+  }
+}
+
+const text = (id: string, value: string) => { if ($(id).textContent !== value) $(id).textContent = value; };
+const mark = new THREE.Vector3();
+function updateMissionHud() {
+  const { active, offer } = missions;
+  $('mission').hidden = !active;
+  if (active) {
+    text('mission-name', KINDS[active].name);
+    text('objective', missions.objective);
+    $('shield-row').hidden = !KINDS[active].fight;
+    $('shield').style.transform = `scaleX(${missions.shield})`;
+  }
+  text('notice', offer ? `${KINDS[offer.kind].name}: ${KINDS[offer.kind].brief}. Aperte T ou a seta para cima para começar.` : missions.notice);
+  text('missions-done', String(missions.done));
+  $('hurt').style.opacity = String(missions.hit * 0.8);
+
+  let to = missions.target, label = '';
+  if (!active && guide && !offer) {
+    const near = missions.beacons.reduce((a, b) => (a.position.distanceTo(hero.position) < b.position.distanceTo(hero.position) ? a : b));
+    to = near.position;
+    label = KINDS[near.kind].name;
+  }
+  $('marker').hidden = !to || !playing;
+  if (!to) return;
+  mark.copy(to);
+  if (!active) mark.y += 4;
+  mark.applyMatrix4(camera.matrixWorldInverse);
+  const behind = mark.z > 0;
+  mark.applyMatrix4(camera.projectionMatrix);
+  let x = behind ? -mark.x : mark.x, y = behind ? -mark.y : mark.y;
+  // Off screen, the marker waits at the edge on the side to turn to.
+  const out = Math.max(Math.abs(x) / 0.88, Math.abs(y) / 0.8);
+  if (behind || out > 1) { x /= out || 1; y /= out || 1; }
+  $('marker').style.transform = `translate(${(x * 0.5 + 0.5) * innerWidth}px, ${(0.5 - y * 0.5) * innerHeight}px) translate(-50%, -50%)`;
+  text('marker-label', `${label} ${Math.round(to.distanceTo(hero.position))} m`.trim());
+}
+
+let slowSeconds = 0;
+let fpsTime = 0;
+let fpsFrames = 0;
+/** Lowers resolution when the machine cannot keep up. */
+function adaptResolution(rawDt: number) {
+  fpsTime += rawDt;
+  fpsFrames++;
+  if (fpsTime < 1) return;
+  const fps = fpsFrames / fpsTime;
+  $('fps').textContent = `${Math.round(fps)} fps`;
+  slowSeconds = fps < 55 ? slowSeconds + 1 : 0;
+  if (slowSeconds >= 3 && pixelRatio > 0.75) {
+    pixelRatio = Math.max(0.75, pixelRatio - 0.25);
+    slowSeconds = 0;
+    resize();
+  }
+  fpsTime = fpsFrames = 0;
+}
+
+let last = performance.now();
+renderer.setAnimationLoop((now: number) => {
+  const rawDt = Math.max(0, (now - last) / 1000);
+  last = now;
+  const dt = Math.min(rawDt, 0.05);
+  readInput(dt, now);
+  aim.set(-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
+  if (playing) {
+    hero.update(dt, input, aim, combat.world);
+    combat.update(dt, input.missiles && hero.suited, aim);
+    missions.update(dt, act);
+    frighten();
+    rumble(now);
+  }
+  world.update(dt, hero.position);
+  updateCamera(dt);
+  updateHud(rawDt);
+  updateMissionHud();
+  minimap.update(hero.position, yaw, missions.beacons, missions.active, missions.target);
+  if (rawDt < 0.5) adaptResolution(rawDt);
+  post.render(now);
+});
+
+if (import.meta.env.DEV) Object.assign(window, { game: { post, sensors, hero, world, combat, missions, renderer, camera, scene } });

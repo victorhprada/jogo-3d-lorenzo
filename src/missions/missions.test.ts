@@ -1,0 +1,169 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { Object3D, Scene, Vector3 } from 'three';
+import type { Hero } from '../contracts.ts';
+import { createCity } from '../city/city.ts';
+import { createCombat } from '../combat/combat.ts';
+import { createMissions } from './missions.ts';
+import type { Kind } from './missions.ts';
+
+const city = createCity(new Scene()), north = new Vector3(0, 0, -1);
+
+function setup() {
+  const hero = { position: city.spawn.clone(), velocity: new Vector3(), shake: 0, state: 'hover', pods: [new Object3D(), new Object3D()] } as unknown as Hero;
+  const combat = createCombat(new Scene(), hero, city), missions = createMissions(new Scene(), hero, city, combat);
+  const run = (seconds: number, each = () => {}) => { for (let t = 0; t < seconds; t += 1 / 60) { combat.update(1 / 60, false, north); missions.update(1 / 60, false); each(); } };
+  const foes = () => combat.foes.filter((f) => f.wait <= 0);
+  const start = (kind: Kind) => {
+    const b = missions.beacons.find((x) => x.kind === kind)!;
+    hero.position.copy(b.position);
+    missions.update(1 / 60, true);
+    assert.equal(missions.active, kind);
+    return b;
+  };
+  return { hero, combat, missions, run, foes, start };
+}
+
+test('missions are optional: standing in a beacon does nothing until asked', () => {
+  const { hero, missions, run, foes } = setup();
+  missions.update(1 / 60, true); // the button does nothing away from a beacon
+  hero.position.copy(missions.beacons[0].position);
+  run(20);
+  assert.equal(missions.offer, missions.beacons[0]);
+  assert.equal(missions.active, null);
+  assert.equal(foes().length, 0);
+});
+
+test('beacons stand on open, flat ground', () => {
+  for (let i = 0; i < 5; i++) for (const { position: p } of setup().missions.beacons) {
+    assert.ok(Number.isFinite(p.x) && p.y >= 0 && p.y <= 60);
+    assert.ok(Math.abs(city.groundHeight(p.x, p.z, 500) - p.y) < 0.01);
+  }
+});
+
+test('missions are spread over the island', () => {
+  let north = 0, south = 0;
+  for (let i = 0; i < 10; i++) {
+    const { beacons } = setup().missions;
+    for (const a of beacons) for (const b of beacons) if (a !== b) assert.ok(a.position.distanceTo(b.position) > 300, `${a.kind} and ${b.kind} are ${a.position.distanceTo(b.position)} m apart`);
+    north = Math.min(north, ...beacons.map((b) => b.position.z));
+    south = Math.max(south, ...beacons.map((b) => b.position.z));
+  }
+  assert.ok(north < -700 && south > 700);
+});
+
+test('three waves win the swarm and its beacon moves on', () => {
+  const { missions, run, foes, start } = setup(), b = start('swarm'), before = b.position.clone();
+  for (const size of [3, 4, 6]) {
+    assert.equal(foes().length, size);
+    foes().forEach((f) => f.hurt(3));
+    run(2.2);
+  }
+  assert.equal(missions.active, null);
+  assert.equal(missions.done, 1);
+  assert.ok(b.position.distanceTo(before) > 60);
+});
+
+test('foes stay out of buildings and shoot an idle hero down, without any penalty', () => {
+  const { hero, missions, run, foes, start } = setup(), b = start('swarm'), before = b.position.clone();
+  hero.position.y += 25;
+  let least = 1;
+  run(180, () => {
+    least = Math.min(least, missions.shield);
+    for (const f of foes()) assert.equal(city.collide(f.position.clone().setY(f.position.y - 2), 1, 4), null);
+  });
+  assert.ok(least < 0.7, `shield never fell below ${least}`);
+  assert.equal(missions.active, null);
+  assert.equal(missions.done, 0);
+  assert.equal(foes().length, 0);
+  assert.ok(b.position.equals(before), 'the beacon waits for another try');
+});
+
+test('the heavy falls with its escort, and the button quits any time', () => {
+  const { missions, run, foes, start } = setup();
+  start('heavy');
+  missions.update(1 / 60, true);
+  assert.equal(missions.active, null);
+  assert.equal(foes().length, 0);
+  start('heavy');
+  const heavy = foes().find((f) => f.radius > 3)!;
+  heavy.hurt(59);
+  run(0.1);
+  assert.equal(missions.active, 'heavy');
+  heavy.hurt(1);
+  run(0.1);
+  assert.equal(missions.done, 1);
+  assert.equal(foes().length, 0);
+});
+
+test('the race can be flown in time in a straight line from ring to ring', () => {
+  for (let i = 0; i < 4; i++) {
+    const { hero, missions, run, start } = setup();
+    start('race');
+    let blocked = 0, goal: Vector3 | null = null;
+    run(70, () => {
+      if (!missions.target) return;
+      // A ring counts before its centre is reached; only centre to centre is known to be clear.
+      if (!goal || hero.position.distanceTo(goal) < 0.01) goal = missions.target;
+      const step = goal.clone().sub(hero.position), d = step.length();
+      if (d < 0.01) return;
+      step.divideScalar(d);
+      if (missions.objective && !missions.objective.startsWith('Anel 1 ') && city.raycast(hero.position, step, Math.min(d, 1))) blocked++;
+      hero.position.addScaledVector(step, Math.min(d, 40 / 60));
+    });
+    assert.equal(missions.done, 1);
+    assert.equal(blocked, 0);
+  }
+});
+
+test('the messenger falls to the hero or escapes', () => {
+  const { missions, run, foes, start } = setup(), b = start('chase');
+  const runner = foes().find((f) => f.position.equals(missions.target!))!, others = foes().filter((f) => f !== runner);
+  assert.equal(others.length, 2);
+  others.forEach((f) => f.hurt(3));
+  const from = runner.position.clone();
+  run(2, () => assert.equal(city.collide(runner.position.clone().setY(runner.position.y - 0.5), 0.5, 1), null));
+  assert.ok(runner.position.distanceTo(from) > 20);
+  run(120);
+  assert.equal(missions.active, null);
+  assert.equal(missions.done, 0, 'escaped');
+  assert.ok(b.mesh.position.equals(b.position));
+  start('chase');
+  foes().forEach((f) => f.hurt(45));
+  run(0.1);
+  assert.equal(missions.done, 1);
+});
+
+test('deliveries count only when landing on each roof', () => {
+  for (let i = 0; i < 4; i++) {
+    const { hero, missions, run, start } = setup();
+    if (i === 0) missions.beacons.find((b) => b.kind === 'delivery')!.position.set(80, 0, 1099); // the southern tip has few low roofs
+    start('delivery');
+    for (let k = 0; k < 5; k++) {
+      run(0.05);
+      const roof = missions.target!.clone();
+      assert.ok(roof.y >= 8 && Math.abs(city.groundHeight(roof.x, roof.z, roof.y + 1) - roof.y) < 0.01);
+      hero.position.copy(roof);
+      hero.state = 'hover';
+      run(0.1);
+      assert.ok(missions.target!.equals(roof), 'hovering is not a delivery');
+      hero.state = 'ground';
+      run(0.05);
+    }
+    assert.equal(missions.done, 1);
+  }
+});
+
+test('the antenna suffers when ignored and survives when defended', () => {
+  const idle = setup();
+  idle.start('guard');
+  idle.hero.position.y += 300; // far from the fight, so only the antenna is at stake
+  let least = 100;
+  idle.run(80, () => { idle.missions.shield = 1; least = Math.min(least, Number(/\d+/.exec(idle.missions.objective) ?? 100)); });
+  assert.ok(least < 60, `the antenna kept ${least}%`);
+  const { missions, run, foes, start } = setup();
+  start('guard');
+  let t = 0;
+  run(76, () => { missions.shield = 1; if (++t % 90 === 0) foes()[0]?.hurt(3); });
+  assert.equal(missions.done, 1);
+});
