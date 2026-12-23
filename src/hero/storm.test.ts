@@ -20,12 +20,12 @@ function setup(distance: number, dt = 1 / 60) {
       return d >= 0 && d <= max ? { distance: d, point: origin.clone().addScaledVector(dir, d), normal: new Vector3(0, 0, 1), target } : null;
     },
   };
-  const hero = createStorm(new Scene(), 64);
+  const scene = new Scene(), hero = createStorm(scene, 64);
   const run = (seconds: number, input: Partial<Input> = {}) => {
     for (let i = Math.round(seconds / dt); i > 0; i--) hero.update(dt, { ...idle, ...input }, north, world);
     assert.ok([...hero.position, ...hero.velocity].every(Number.isFinite));
   };
-  return { hero, run, press: (input: Partial<Input>) => run(dt, input), damage: () => damage };
+  return { hero, scene, run, press: (input: Partial<Input>) => run(dt, input), damage: () => damage };
 }
 
 test('three blows hit once each and stop out of reach', () => {
@@ -69,6 +69,55 @@ test('the last attack joins both weapons, gathers first and is the strongest', (
   run(4);
   assert.ok(damage() > 80, `${damage()}`);
   assert.ok(!hammer.visible);
+});
+
+test('the thrown axe hits once, comes back, and blocks the other attacks meanwhile', () => {
+  for (const dt of [1 / 60, 1 / 20]) {
+    const { hero, scene, run, press, damage } = setup(50, dt);
+    const held = hero.object.getObjectByName('weapon 0')!, thrown = scene.getObjectByName('thrown axe')!;
+    press({ chestBeam: true });
+    run(0.4);
+    assert.ok(!held.visible && thrown.visible);
+    press({ missiles: true, handBeam: true });
+    assert.equal(hero.beams.active, null);
+    run(0.5);
+    assert.equal(damage(), 4);
+    run(1);
+    assert.ok(held.visible && !thrown.visible);
+    assert.equal(damage(), 4);
+  }
+});
+
+test('the thrown axe follows a drone that flies away sideways', () => {
+  const scene = new Scene(), hero = createStorm(scene, 64), position = new Vector3(0.7, 1.9, -45);
+  let damage = 0;
+  const drone = { position, wait: 0, hurt(n: number) { damage += n; } };
+  const world: World = {
+    spawn: new Vector3(), groundHeight: () => 0, collide: () => null, update() {},
+    raycast(origin, dir, max) {
+      const along = position.clone().sub(origin).dot(dir), point = origin.clone().addScaledVector(dir, along);
+      return along >= 0 && along <= max && point.distanceTo(position) < 1.5 ? { distance: along, point, normal: north.clone().negate(), target: drone } : null;
+    },
+  };
+  for (let i = 0; i < 120; i++) {
+    hero.update(1 / 60, { ...idle, chestBeam: i === 0 }, north, world);
+    if (scene.getObjectByName('thrown axe')!.visible) position.x += 20 / 60;
+  }
+  assert.ok(position.x > 5);
+  assert.equal(damage, 4);
+  assert.ok(hero.object.getObjectByName('weapon 0')!.visible);
+});
+
+test('the axe turns back when it hits nothing and catches up with a hero in fast flight', () => {
+  const { hero, run, press } = setup(1e5);
+  run(0.5, { up: true });
+  run(3, { boost: true });
+  press({ chestBeam: true, boost: true });
+  run(0.6, { boost: true });
+  const held = hero.object.getObjectByName('weapon 0')!;
+  assert.ok(!held.visible);
+  run(3, { boost: true });
+  assert.ok(held.visible);
 });
 
 test('flies, and holds the axe ahead', () => {

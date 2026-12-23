@@ -54,7 +54,7 @@ const input: Input = {
 };
 const idle = { ...input };
 
-interface Action { label: string; state: HeroState; height: number; hold?: Partial<Input>; sheet?: boolean; repeat?: { key: 'dodge' | 'slam' | 'suit' | 'chestBeam' | 'handBeam'; every: number } }
+interface Action { label: string; state: HeroState; height: number; hold?: Partial<Input>; sheet?: boolean; repeat?: { key: 'dodge' | 'slam' | 'suit' | 'chestBeam' | 'handBeam' | 'missiles'; every: number } }
 const actions: Record<string, Action> = {
   ficha: { label: 'Frente e costas', state: 'ground', height: 0, sheet: true },
   vestir: { label: 'Vestir', state: 'ground', height: 0, repeat: { key: 'suit', every: 5 } },
@@ -65,7 +65,8 @@ const actions: Record<string, Action> = {
   disparar: { label: storm ? 'Golpear' : 'Disparar', state: 'hover', height: 2, hold: { fire: true } },
   esquivar: { label: 'Esquivar', state: 'hover', height: 4, repeat: { key: 'dodge', every: 1.8 } },
   ...(storm && {
-    raio: { label: 'Raio', state: 'ground', height: 0, repeat: { key: 'chestBeam', every: 2.2 } },
+    raio: { label: 'Raio', state: 'ground', height: 0, repeat: { key: 'missiles', every: 2.2 } },
+    arremessar: { label: 'Arremessar', state: 'ground', height: 0, repeat: { key: 'chestBeam', every: 4 } },
     supremo: { label: 'Supremo', state: 'hover', height: 2, repeat: { key: 'handBeam', every: 30 } },
   }),
   mergulhar: { label: 'Mergulhar', state: 'hover', height: 16, repeat: { key: 'slam', every: 3 } },
