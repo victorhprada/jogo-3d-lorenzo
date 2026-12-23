@@ -37,7 +37,7 @@ function droneGeometry() {
 }
 
 export function createCombat(scene: THREE.Scene, hero: Hero, city: World) {
-  const particles = createParticles(scene, 1600);
+  const particles = createParticles(scene, 1600, city.cars?.shove);
   const drones: Drone[] = Array.from({ length: DRONES }, () => {
     const drone: Drone = {
       position: new THREE.Vector3(), home: new THREE.Vector3(), goal: new THREE.Vector3(), velocity: new THREE.Vector3(), health: 0, wait: 0.01, radius: DRONE_RADIUS, visible: false, flash: 0,

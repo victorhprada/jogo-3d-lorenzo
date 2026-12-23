@@ -86,7 +86,7 @@ test('fifty drones roam the real city without entering buildings', () => {
   for (const d of combat.drones) assert.equal(physics.collide(d.position.clone().setY(d.position.y - 2), 2, 4), null);
 });
 
-test('a salvo wrecks the car in the sight, traffic waits and a new car takes its place', () => {
+test('a salvo wrecks the car in the sight, the wreck goes after 5 s and a new car drives in from the end of a road', () => {
   const city = createCity(new Scene()), cars = city.cars!, layout = createLayout();
   const lane = layout.lanes.find((l) => !l.ramp && l.length > 400)!;
   const hero = { position: new Vector3(lane.x + lane.dx * 200, 12, lane.z + lane.dz * 200), velocity: new Vector3(), shake: 0, pods: [new Object3D(), new Object3D()] } as unknown as Hero;
@@ -105,11 +105,22 @@ test('a salvo wrecks the car in the sight, traffic waits and a new car takes its
   assert.ok(car.wait > 0, 'destroyed');
   assert.ok(cars.wrecks.includes(car));
   const stopped = car.position.clone();
-  for (let i = 0; i < 300; i++) step();
-  assert.ok(car.position.equals(stopped), 'the wreck stays where it burns');
-  for (let i = 0; i < 480; i++) step();
-  assert.ok(car.wait <= 0 && !cars.wrecks.includes(car), 'back');
-  assert.ok(car.position.distanceTo(stopped) > 3, 'and driving again');
+  for (let i = 0; i < 240; i++) step();
+  assert.ok(car.wait > 0 && car.position.equals(stopped), 'the wreck stays where it burns');
+  for (let i = 0; i < 120; i++) step();
+  assert.ok(car.wait <= 0 && !cars.wrecks.includes(car), 'gone after 5 s');
+  assert.ok(car.position.distanceTo(stopped) > 100, 'and the new car comes in far away');
+  const ends = layout.lanes.map((l) => Math.hypot(car.position.x - l.x, car.position.z - l.z));
+  assert.ok(Math.min(...ends) < 15, 'at the start of a lane');
+  // Smoke inside a car is pushed out of it.
+  const smoke = new Float32Array([car.position.x, car.position.y - 0.3, car.position.z]), speed = new Float32Array(3);
+  city.update(0, car.position);
+  cars.shove(smoke, speed, 0);
+  assert.ok(smoke[0] !== car.position.x || smoke[1] !== car.position.y - 0.3 || smoke[2] !== car.position.z);
+  assert.ok(speed[1] > 0, 'and rises');
+  const before = [...smoke];
+  cars.shove(smoke, speed, 0);
+  assert.deepEqual([...smoke], before, 'once out, it is left alone');
   // Three cannon shots do the same.
   for (let i = 0; i < 3; i++) { assert.ok(car.wait <= 0); car.hurt(1); }
   assert.ok(car.wait > 0);

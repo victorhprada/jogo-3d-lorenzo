@@ -43,6 +43,8 @@ export interface World {
     wrecks: Prey[];
     /** Cars destroyed since the reader last emptied the list. */
     blown: Prey[];
+    /** Moves the smoke particle at offset i of pos and vel out of any car. */
+    shove(pos: Float32Array, vel: Float32Array, i: number): void;
   };
 }
 
