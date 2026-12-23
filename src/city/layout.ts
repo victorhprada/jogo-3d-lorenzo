@@ -35,6 +35,11 @@ export interface Street { p: Poly; along: 'x' | 'z' | 'diagonal' | 'crossing'; m
 export interface Lane { x: number; z: number; dx: number; dz: number; length: number; ramp: number }
 /** Upright rectangle facing (nx, nz). */
 export interface Screen { x: number; y: number; z: number; nx: number; nz: number; w: number; h: number; seed: number }
+/** A line someone paces up and down at height y, resting at both ends. */
+export interface Stroll { x0: number; z0: number; x1: number; z1: number; y: number }
+/** Everyday objects of Asgard. */
+export const CRAFTS = ['doors', 'fires', 'barrels', 'crates', 'wood', 'carts', 'wells', 'stalls', 'shields', 'spears', 'anvils', 'banners', 'runes', 'fish', 'fences', 'hay', 'ships', 'boats', 'smoke'] as const;
+export type Craft = typeof CRAFTS[number];
 export interface Bridge { side: number; z: number; steel: boolean }
 
 export const CURB = 0.15;
@@ -98,6 +103,8 @@ export function createLayout(seed = 1889, asgard = ASGARD) {
     awnings: [] as Thing[], escapes: [] as Thing[], tanks: [] as Thing[], units: [] as Thing[], rocks: [] as Thing[], rails: [] as Thing[],
     benches: [] as Thing[], steam: [] as Thing[],
   };
+  /** Only Asgard has these. */
+  const crafts = asgard ? Object.fromEntries(CRAFTS.map((kind) => [kind, [] as Thing[]])) as Record<Craft, Thing[]> : null, strolls: Stroll[] = [];
   /** Collision solids, six numbers each: x0 y0 z0 x1 y1 z1. Those that are not boxes also have a footprint in shapes. */
   const solids: number[] = [];
   const shapes = new Map<number, Poly>();
@@ -127,15 +134,15 @@ export function createLayout(seed = 1889, asgard = ASGARD) {
     grounds.push({ p, y, style });
     block(p, y - 1, y);
   };
-  const put = (kind: keyof typeof things, x: number, z: number, y = CURB, turn = rnd() * 6.283, scale = 1, tint = 0xffffff) => {
-    things[kind].push({ x, y, z, turn, scale, tint });
+  const put = (kind: keyof typeof things | Craft, x: number, z: number, y = CURB, turn = rnd() * 6.283, scale = 1, tint = 0xffffff) => {
+    (kind in things ? things[kind as keyof typeof things] : crafts![kind as Craft]).push({ x, y, z, turn, scale, tint });
   };
   const box = (x: number, z: number, w: number, d: number) => rect(x - w / 2, z - d / 2, x + w / 2, z + d / 2);
   const facing = (nx: number, nz: number) => Math.atan2(-nx, -nz);
   const storeys = (h: number, style: number) => Math.max(1, Math.round(h / FLOORS[style])) * FLOORS[style];
   if (asgard) {
-    buildAsgard({ rnd, range, pick, solid, tapered, ground, put, block, streets });
-    return { prisms, grounds, streets, lanes, screens, bridges: [] as Bridge[], solids, shapes, ...things, spawn: { x: 0, y: 0, z: 290 } };
+    buildAsgard({ rnd, range, pick, solid, tapered, ground, put, block, streets, strolls, solids, shapes });
+    return { prisms, grounds, streets, lanes, screens, bridges: [] as Bridge[], solids, shapes, ...things, crafts, strolls, spawn: { x: 0, y: 0, z: 290 } };
   }
 
   // --- Roofs and buildings.
@@ -511,7 +518,7 @@ export function createLayout(seed = 1889, asgard = ASGARD) {
     if (contains(p, x, z) && !underBridge(x, z)) put('steam', x, z, 0, undefined, range(0.85, 1.1));
   }
 
-  return { prisms, grounds, streets, lanes, screens, bridges, solids, shapes, ...things, spawn: { x: 0, y: 0, z: 290 } };
+  return { prisms, grounds, streets, lanes, screens, bridges, solids, shapes, ...things, crafts, strolls, spawn: { x: 0, y: 0, z: 290 } };
 }
 
 export type Layout = ReturnType<typeof createLayout>;
