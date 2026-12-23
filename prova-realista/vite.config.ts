@@ -1,5 +1,6 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
+import type { Plugin } from 'vite';
 
 const swap = (text: string, from: string, to: string) => {
   if (!text.includes(from)) throw new Error(`O jogo mudou: falta ${from.slice(0, 80)}`);
@@ -99,11 +100,39 @@ const relight = (code: string, id: string) => {
   return file && EDITS[file].reduce((text, [from, to]) => swap(text, from, to), code);
 };
 
+/** The game's models made in Blender, from ../public/modelos. Left out: its cars, which would take the place of those
+ *  in carros.ts, and the soldiers that only modelo.html and prova.html show. */
+const FOLDER = new URL('../public/modelos/', import.meta.url);
+const models = () => existsSync(FOLDER) ? readdirSync(FOLDER).filter((name) => name.endsWith('.glb') && name !== 'carros.glb' && !name.startsWith('soldado-')) : [];
+const modelos: Plugin = {
+  name: 'game-models',
+  transform: {
+    order: 'pre',
+    handler(code, id) {
+      if (!/\/src\/.*\.ts$/.test(id.split('?')[0])) return;
+      // The proof may live in a subfolder, so paths start at the page.
+      const text = code.replace(/(['"`])\/modelos\//g, '$1./modelos/').replace("if (typeof document !== 'undefined' && cars.length) new GLTFLoader()", 'if (false) new GLTFLoader()');
+      return text === code ? undefined : text;
+    },
+  },
+  configureServer(server) {
+    server.middlewares.use((request, response, next) => {
+      const name = models().find((file) => request.url?.split('?')[0].endsWith(`/modelos/${file}`));
+      if (!name) return next();
+      response.setHeader('Content-Type', 'model/gltf-binary');
+      response.end(readFileSync(new URL(name, FOLDER)));
+    });
+  },
+  generateBundle() {
+    for (const name of models()) this.emitFile({ type: 'asset', fileName: `modelos/${name}`, source: readFileSync(new URL(name, FOLDER)) });
+  },
+};
+
 export default defineConfig({
   base: './',
   // main.ts only hands out its scene in development.
   define: { 'import.meta.env.DEV': 'true' },
   server: { fs: { allow: ['..'] } },
   build: { chunkSizeWarningLimit: 2000 },
-  plugins: [{ name: 'game-page', transformIndexHtml: { order: 'pre', handler: page }, transform: { order: 'pre', handler: relight } }],
+  plugins: [{ name: 'game-page', transformIndexHtml: { order: 'pre', handler: page }, transform: { order: 'pre', handler: relight } }, modelos],
 });
