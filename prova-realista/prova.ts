@@ -1,6 +1,7 @@
 import '../src/main.ts';
 import * as THREE from 'three';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
+import { ASGARD } from '../src/city/layout.ts';
 import { SUN } from '../src/city/materials.ts';
 import { plant } from './arvores.ts';
 import { drive } from './carros.ts';
@@ -135,4 +136,6 @@ async function start() {
   console.info(`Triângulos: árvore ${trees.join(', ')}; carros ${cars.join(', ')}`);
   look.textContent = '';
 }
-start().catch((e) => { look.textContent = 'Fotos não carregaram; visual simples'; console.error(e); });
+// The photographs are of a city: Asgard keeps the game's own surfaces.
+if (ASGARD) look.textContent = '';
+else start().catch((e) => { look.textContent = 'Fotos não carregaram; visual simples'; console.error(e); });
