@@ -6,6 +6,7 @@ import { BIFROST, COAST, CURB, GROUND, INNER, LAKE, PARK, SEA_LEVEL, STYLE, path
 import type { Craft, Street, Stroll } from './layout.ts';
 import { bounds, clip, contains, crosses, inset, intersect, planes, rect, regular } from './polygon.ts';
 import type { Poly } from './polygon.ts';
+import { blockYggdrasil } from './yggdrasil.ts';
 
 export interface Kit {
   rnd(): number;
@@ -25,7 +26,7 @@ export interface Kit {
 const TAR = [0x3a2a1e, 0x45321f, 0x4f3a26, 0x2f241c];
 const SHINGLE = [0x5a4632, 0x6a5238, 0x4a3a2c];
 const TURF = [0x5f7a3a, 0x6c8440, 0x52703a];
-const GOLD = 0xd8a23a, BARK = 0x4e4034;
+const GOLD = 0xd8a23a;
 const CLOTH = [0x8a2f22, 0x2f4f73, 0xb58a34, 0x55663a, 0x6a4458];
 /** What each object keeps clear: width, depth and height. Doors, smoke and ships have no box of their own. */
 const SIZE = {
@@ -34,7 +35,7 @@ const SIZE = {
 } as const;
 /** The rampart: radius to its middle, half its thickness and its height. */
 export const RING = { radius: 430, half: 8, height: 8 };
-export const YGGDRASIL = { x: 0, z: -560, top: 125 };
+export const YGGDRASIL = { x: 0, z: -560 };
 /** East end of the ridge of Valhalla; the west one mirrors it. */
 export const RIDGE = { x: 78.3, y: 49 };
 /** Half the width of a road; earth yards lie a little above the grass they cover, so the two never fight for the same pixels. */
@@ -406,23 +407,15 @@ export function buildAsgard(k: Kit) {
 
   // --- The sacred grove with the well, and Yggdrasil, the ash that holds the worlds.
   k.ground(rect(PARK.x0, PARK.z0, PARK.x1, PARK.z1), GROUND.park);
-  const { x: tx, z: tz, top } = YGGDRASIL;
+  const { x: tx, z: tz } = YGGDRASIL;
   for (let i = 0; i < 2300; i++) {
     const x = range(PARK.x0 + 5, PARK.x1 - 5), z = range(PARK.z0 + 5, PARK.z1 - 5);
     if (Math.hypot(x - tx, z - tz) < 42 || pathDistance(x, z) < 3.4 || Math.hypot((x - LAKE.x) / LAKE.rx, (z - LAKE.z) / LAKE.rz) < 1.08 || rnd() < 0.3) continue;
     k.put('trees', x, z, CURB, undefined, range(0.75, 1.4));
   }
-  k.tapered(regular(tx, tz, 16, 10), CURB, 55, STYLE.timber, BARK, 0.6);
-  k.tapered(regular(tx, tz, 9.6, 10), 55, top, STYLE.timber, BARK, 0.45);
-  for (let i = 0; i < 3; i++) {
-    const a = i * 2.0944 + 0.5, ux = Math.cos(a), uz = Math.sin(a);
-    k.tapered(boat(tx + ux * 22, tz + uz * 22, 46, 13, ux, uz), CURB, 9, STYLE.timber, BARK, 0.25, [ux, uz, 0.9]);
-  }
-  // Its crown is made of whole trees, whose trunks read as boughs.
-  for (let i = 0; i < 150; i++) {
-    const a = rnd() * 6.2832, r = Math.sqrt(rnd()) * 105;
-    k.put('trees', tx + Math.cos(a) * r, tz + Math.sin(a) * r, top + 20 - r * 0.4 - range(0, 50), undefined, range(7, 12));
-  }
+  // Modelled in Blender: scenery.ts draws it, these are the solids of its trunk, roots and boughs.
+  blockYggdrasil(k.block);
+  for (let i = 0; i < 755; i++) rnd(); // the draws of the tree that stood here, so everything after it stays where it was
 
   // --- Bifröst runs out to sea, to Himinbjörg where the watchman of the gods lives.
   k.ground(rect(BIFROST.x0, -BIFROST.half, BIFROST.x1, BIFROST.half), GROUND.promenade);
