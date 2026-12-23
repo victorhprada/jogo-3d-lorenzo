@@ -3,3 +3,7 @@ dist
 .DS_Store
 .env*
 .claude/settings.local.json
+# Vídeo de apresentação: cenas brutas, áudio e vídeos prontos ficam fora do repositório
+video/cenas/
+video/voz/
+video/*.mp4
