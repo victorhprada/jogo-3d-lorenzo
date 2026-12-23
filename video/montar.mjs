@@ -1,4 +1,5 @@
-// Junta as cenas de video/cenas/ num vídeo por formato, com legendas. Uso: node video/montar.mjs [--rascunho]
+// Junta as cenas de video/cenas/ num vídeo por formato, com legendas. Uso: node video/montar.mjs [--cameras] [--rascunho]
+// --cameras monta o segundo corte: primeira pessoa e outras câmeras.
 // O ffmpeg daqui não escreve texto, então cada legenda é uma imagem transparente tirada pelo Chrome.
 import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
@@ -9,7 +10,22 @@ import { CENAS } from './cenas.mjs';
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const FIM = 4; // segundos do cartão final
-const ROTEIRO = [
+// `dura` numa legenda corta a cena antes do fim dela.
+const CAMERAS = [
+  ['orbita', { titulo: 'Carcará', linha: 'O jogo por outras câmeras' }],
+  ['p1voo', { acima: 'Primeira pessoa', linha: 'De dentro do capacete, a 270 km/h', dura: 5 }],
+  ['rasante', { linha: 'Voo rasante entre os prédios' }],
+  ['p1combate', { acima: 'Primeira pessoa', linha: 'Mísseis, raio do peito e lasers' }],
+  ['impacto', { linha: 'Mergulho com impacto, em câmera lenta' }],
+  ['p1rota', { acima: 'Missão: Rota Veloz', linha: 'Atravesse os anéis contra o relógio', dura: 6.5 }],
+  ['p1couracado', { acima: 'Missão: Couraçado', linha: 'Destrua a máquina blindada', dura: 5.5 }],
+  ['drone', { linha: 'Uma ilha inteira para sobrevoar', dura: 4 }],
+  ['p1enxame', { acima: 'Missão: Enxame · Estrondo', linha: 'Raio, arremesso e golpe supremo', dura: 6 }],
+  ['asgardOrbita', { acima: 'Segundo mundo', linha: 'Asgard', dura: 4.5 }],
+  [null, { titulo: 'Carcará', linha: '2 heróis · 2 mundos · 7 missões', fundo: true, dura: 3.5 }],
+];
+const cameras = process.argv.includes('--cameras');
+const ROTEIRO = cameras ? CAMERAS : [
   ['abertura', { titulo: 'Carcará', linha: 'Sobrevoe Porto Áureo' }],
   ['voo', { linha: 'Voe a 270 km/h entre os prédios' }],
   ['mergulho', { linha: 'Mergulho com impacto' }],
@@ -42,7 +58,7 @@ try {
     const entradas = [], filtros = [];
     for (const [i, [nome, legenda]] of ROTEIRO.entries()) {
       await chrome.roda(`document.open(); document.write(${JSON.stringify(pagina(legenda, f === 'v'))}); document.close(); document.fonts.ready.then(() => 1)`);
-      const png = join(AQUI, 'cenas', `legenda-${i}-${f}.png`), dura = nome ? CENAS[nome].dura : FIM;
+      const png = join(AQUI, 'cenas', `legenda-${i}-${f}.png`), dura = legenda.dura ?? (nome ? CENAS[nome].dura : FIM);
       writeFileSync(png, Buffer.from((await chrome.cdp('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
       const some = `fade=in:st=0.3:d=0.4:alpha=1${nome ? `,fade=out:st=${Math.min(dura, 4.6) - 0.6}:d=0.4:alpha=1` : ''}`;
       if (nome) {
@@ -54,9 +70,9 @@ try {
         filtros.push(`[${i * 2}]format=yuv420p,scale=trunc(iw/2)*2:trunc(ih/2)*2,setsar=1,fade=in:st=0:d=0.4,fade=out:st=${dura - 0.6}:d=0.6[c${i}]`);
       }
     }
-    const total = ROTEIRO.reduce((s, [nome]) => s + (nome ? CENAS[nome].dura : FIM), 0);
+    const total = ROTEIRO.reduce((s, [nome, l]) => s + (l.dura ?? (nome ? CENAS[nome].dura : FIM)), 0);
     filtros.push(`${ROTEIRO.map((_, i) => `[c${i}]`).join('')}concat=n=${ROTEIRO.length},fade=in:st=0:d=0.5,format=yuv420p[v]`);
-    const saida = join(AQUI, `carcara-${f === 'h' ? 'horizontal' : 'vertical'}${rascunho ? '-rascunho' : ''}.mp4`);
+    const saida = join(AQUI, `carcara${cameras ? '-cameras' : ''}-${f === 'h' ? 'horizontal' : 'vertical'}${rascunho ? '-rascunho' : ''}.mp4`);
     // Trilha de silêncio: alguns aplicativos recusam vídeo sem áudio.
     execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...entradas, '-f', 'lavfi', '-t', String(total), '-i', 'anullsrc=r=44100:cl=stereo',
       '-filter_complex', filtros.join(';'), '-map', '[v]', '-map', `${ROTEIRO.length * 2}:a`, '-r', '30', '-c:v', 'libx264', '-crf', '24', '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', saida], { stdio: 'inherit' });

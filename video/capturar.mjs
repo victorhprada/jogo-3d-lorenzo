@@ -19,7 +19,23 @@ function injetar() {
   let agora = 0, tempo = 0, atirando = false;
   const fila = [], apertadas = new Set();
   let quer = new Set(), querTiro = false, querOlhar = null;
+  // Câmeras próprias: o jogo segue mirando com a câmera dele (rumo), e a cena filma de onde quiser (tomada).
+  let tomada = null, rumo = [0, 0], antes = 0, rola = 0;
+  const olho = { x: 0, y: 0, z: 0 };
+  const dirige = (cam, yaw, pitch) => {
+    rola += (limite(volta(yaw - antes) * 12, 0.18) - rola) * 0.08;
+    rumo = [yaw, pitch]; antes = yaw;
+    olho.x = cam.position.x; olho.y = cam.position.y; olho.z = cam.position.z;
+    game.hero.object.visible = !tomada?.olhos;
+    if (!tomada) return;
+    const h = game.hero.position;
+    if (tomada.olhos) { cam.position.set(h.x, h.y + 1.7, h.z); cam.rotation.z = rola; }
+    else { cam.position.set(...tomada.de); cam.lookAt(tomada.para?.x ?? h.x, (tomada.para?.y ?? h.y + 1.1), tomada.para?.z ?? h.z); }
+    if (cam.fov !== tomada.fov) { cam.fov = tomada.fov; cam.updateProjectionMatrix(); }
+  };
   performance.now = () => agora;
+  // Um controle ligado ao computador (alguém jogando ao lado) não pode pilotar a gravação.
+  navigator.getGamepads = () => [];
   // Acaso com semente: a gravação final repete o rascunho que foi conferido.
   let semente = 1889;
   Math.random = () => { semente = (semente + 0x6d2b79f5) | 0; let r = Math.imul(semente ^ (semente >>> 15), 1 | semente); r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r; return ((r ^ (r >>> 14)) >>> 0) / 4294967296; };
@@ -27,8 +43,12 @@ function injetar() {
   const volta = (a) => Math.atan2(Math.sin(a), Math.cos(a));
   const limite = (v, m) => Math.max(-m, Math.min(m, v));
   const c = window.c = {
-    get yaw() { return game.camera.rotation.y; },
-    get pitch() { return game.camera.rotation.x; },
+    get yaw() { return rumo[0]; },
+    get pitch() { return rumo[1]; },
+    /** Filma este quadro do ponto `de` ([x, y, z]), olhando para `para` (sem ele, o herói). */
+    filma(de, para, fov = 55) { tomada = { de, para, fov }; },
+    /** Filma este quadro em primeira pessoa, de dentro do capacete. */
+    olhos(fov = 78) { tomada = { olhos: true, fov }; },
     segura: (...teclas) => teclas.forEach((k) => quer.add(k)),
     /** Aperta a tecla só no instante dado. */
     toca: (quando, tecla) => { if (tempo >= quando && tempo - PASSO < quando) quer.add(tecla); },
@@ -37,7 +57,7 @@ function injetar() {
     olha(yaw, pitch, giro = 999) { querOlhar = [limite(volta(yaw - c.yaw), giro * PASSO), limite(pitch - c.pitch, giro * PASSO)]; },
     /** Vira a câmera para um ponto; devolve o erro em radianos. */
     mira(p, giro = 3) {
-      const de = game.camera.position, x = p.x - de.x, y = p.y - de.y, z = p.z - de.z;
+      const de = olho, x = p.x - de.x, y = p.y - de.y, z = p.z - de.z;
       const yaw = Math.atan2(-x, -z), pitch = Math.asin(y / Math.hypot(x, y, z));
       c.olha(yaw, pitch, giro);
       return Math.hypot(volta(yaw - c.yaw), pitch - c.pitch);
@@ -59,7 +79,8 @@ function injetar() {
   };
   window.__cena = (cena, desde) => { window.__roda = cena; tempo = desde; };
   window.__passo = () => {
-    quer = new Set(); querTiro = false; querOlhar = null;
+    quer = new Set(); querTiro = false; querOlhar = null; tomada = null;
+    game.director.shot = dirige;
     window.__roda?.(tempo, game, c);
     for (const k of quer) if (!apertadas.has(k)) { apertadas.add(k); dispatchEvent(new KeyboardEvent('keydown', { code: k })); }
     for (const k of [...apertadas]) if (!quer.has(k)) { apertadas.delete(k); dispatchEvent(new KeyboardEvent('keyup', { code: k })); }
@@ -126,7 +147,7 @@ async function gravar({ cdp, roda }, nome, formato, rascunho) {
     '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', '-c:v', 'libx264', '-crf', '15', '-pix_fmt', 'yuv420p', arquivo], { stdio: ['pipe', 'inherit', 'inherit'] });
   const fim = new Promise((ok) => ffmpeg.on('close', ok));
   for (let q = 0; q < cena.dura * FPS; q++) {
-    await roda('__passo(); __passo()');
+    await roda(cena.lento ? '__passo()' : '__passo(); __passo()');
     const { data } = await cdp('Page.captureScreenshot', { format: 'jpeg', quality: 93 });
     if (!ffmpeg.stdin.write(Buffer.from(data, 'base64'))) await new Promise((ok) => ffmpeg.stdin.once('drain', ok));
   }

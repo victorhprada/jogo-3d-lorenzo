@@ -253,6 +253,8 @@ const pivot = new THREE.Vector3().copy(hero.position);
 const back = new THREE.Vector3();
 const shoulder = new THREE.Vector3();
 let distance = 7;
+/** The presentation video (video/capturar.mjs) places its own cameras through this; the game never sets it. */
+const director: { shot?: (camera: THREE.PerspectiveCamera, yaw: number, pitch: number) => void } = {};
 function updateCamera(dt: number) {
   const speed = hero.velocity.length();
   const fast = THREE.MathUtils.clamp((speed - 15) / 60, 0, 1);
@@ -275,6 +277,7 @@ function updateCamera(dt: number) {
     camera.fov += (fov - camera.fov) * (1 - Math.exp(-5 * dt));
     camera.updateProjectionMatrix();
   }
+  director.shot?.(camera, yaw, pitch);
 }
 
 const stateNames = { ground: 'Solo', jump: 'No ar', hover: 'Pairando', flight: 'Voo', slam: 'Mergulho' };
@@ -380,4 +383,4 @@ renderer.setAnimationLoop((now: number) => {
   post.render(now);
 });
 
-if (import.meta.env.DEV) Object.assign(window, { game: { post, sensors, hero, world, combat, missions, renderer, camera, scene } });
+if (import.meta.env.DEV) Object.assign(window, { game: { post, sensors, hero, world, combat, missions, renderer, camera, scene, director } });
