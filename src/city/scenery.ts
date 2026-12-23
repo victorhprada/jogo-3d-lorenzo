@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ASGARD, BIFROST, BRIDGE, COAST, CURB, DIAGONAL, GROUND, LAKE, PARK, SEA_LEVEL, STYLE, random } from './layout.ts';
+import { ASGARD, BIFROST, BRIDGE, COAST, CURB, DIAGONAL, GROUND, LAKE, PARK, SEA_LEVEL, STYLE, lifted, random } from './layout.ts';
 import type { Layout, Prism, Thing } from './layout.ts';
 import { createFacadeMaterial, createGrassMaterial, createGroundMaterial, createLeafMaterial, createLeaves, createPeopleMaterial, createPropMaterial, GRASS_REACH, createScreenMaterial, createSkyMaterial, createSteamMaterial, createWaterMaterial } from './materials.ts';
 import { area, bounds, centre, clip, inset, outset, planes, rect, regular } from './polygon.ts';
@@ -37,11 +37,11 @@ function mesher(sizes: Record<string, number>) {
 
 function facadeGeometry(prisms: Prism[], detailed = true) {
   const m = mesher({ aUv: 2, aDim: 2, aFx: 3, aTint: 3 });
-  for (const { p, y0, y1, style, color: hex, seed, taper } of prisms) {
-    const tint = color.set(hex).toArray(), n = p.length / 2, [cx, cz] = centre(p), height = y1 - y0;
+  for (const { p, y0, y1, style, color: hex, seed, taper, ridge } of prisms) {
+    const tint = color.set(hex).toArray(), n = p.length / 2, height = y1 - y0;
     const fx = [style, seed, y0 < 1 ? 1 : 0], roof = [STYLE.roof, seed, 0], none = [0, 0];
     const at = (q: Poly, i: number) => [q[(i % n) * 2], q[(i % n) * 2 + 1]] as const;
-    const up = taper === 1 ? p : p.map((v, i) => (i % 2 ? cz + (v - cz) * taper : cx + (v - cx) * taper));
+    const up = lifted(p, taper, ridge);
     const walls = (low: Poly, high: Poly, a: number, b: number, look: number[], tone: number[], flip = 1) => {
       for (let i = 0; i < n; i++) {
         const [ax, az] = at(low, i), [bx, bz] = at(low, i + 1), [cx1, cz1] = at(high, i), [dx, dz] = at(high, i + 1);

@@ -3,10 +3,10 @@ import { ASGARD, CURB, FLOORS, GROUND, LAKE, PARK, PATHS_X, PATHS_Z, SHOPS, TAXI
 import type { Layout } from './layout.ts';
 import { contains } from './polygon.ts';
 
-// Asgard sits under a low golden sun.
+// Asgard sits under a low northern sun.
 export const SUN = (ASGARD ? new THREE.Vector3(-0.5, 0.34, 0.8) : new THREE.Vector3(-0.58, 0.5, 0.64)).normalize();
 /** Scene fog for the hero and effects, matching the haze of the city shaders. */
-export const FOG = { density: 0.00035, color: ASGARD ? new THREE.Color().setRGB(0.84, 0.66, 0.5) : new THREE.Color().setRGB(0.58, 0.65, 0.71) };
+export const FOG = { density: 0.00035, color: ASGARD ? new THREE.Color().setRGB(0.74, 0.7, 0.66) : new THREE.Color().setRGB(0.58, 0.65, 0.71) };
 /** Shared by every city material. */
 export const shared = {
   uTime: { value: 0 }, uFocus: { value: new THREE.Vector3() },
@@ -83,7 +83,7 @@ export function createCityMap({ solids: s, shapes }: Layout) {
   return texture;
 }
 
-const SKY = ASGARD ? { zenith: [0.05, 0.06, 0.24], middle: [0.34, 0.31, 0.58], haze: [0.88, 0.67, 0.5], warm: [1.3, 0.85, 0.45] }
+const SKY = ASGARD ? { zenith: [0.05, 0.1, 0.32], middle: [0.28, 0.4, 0.66], haze: [0.78, 0.73, 0.68], warm: [1.3, 0.85, 0.45] }
   : { zenith: [0.1, 0.21, 0.45], middle: [0.3, 0.46, 0.7], haze: [0.62, 0.69, 0.76], warm: [1.05, 0.78, 0.52] };
 
 /** The sky gradient of the shaders with clouds, a hint of skyline and street below, for reflections and ambient light. */
@@ -298,10 +298,32 @@ void surface(inout vec3 col) {
   vec2 uv = vUv2, w = max(fwidth(uv), vec2(.0015));
   vec4 big = noise(vW.xz * .009 + vW.y * .013 + seed), mid = noise(uv * vec2(.11, .09) + seed * 3.);
   col = vTint * (.86 + .28 * big.r);
+  if (style > 8.5) { // Norse building: upright staves, shingles, turf, a roof of round shields
+    float sharp = 1. - smoothstep(.15, .5, max(w.x, w.y) / .34);
+    if (style < 9.5) {
+      col *= mix(1., .7 + .55 * hash(vec2(floor(uv.x / .34), seed * 91.)), sharp) * (1. - .5 * rep(uv.x, .34, 0., .035, w.x)) * (.75 + .4 * mid.b) * (.6 + .4 * smoothstep(0., 2.5, uv.y));
+      // Firelight through small openings in the walls of a house.
+      float slit = rep(uv.x, 5.2, 2.2, 2.9, w.x) * span(uv.y, 1.5, 2.3, w.y) * vFx.z * step(vDim.y, 20.) * step(6., vDim.x);
+      col = mix(col, vec3(.02), slit);
+      gGlow = slit * vec3(1., .5, .18) * (.5 + .7 * hash(vec2(floor(uv.x / 5.2), seed)));
+    } else if (style < 10.5) {
+      float row = floor(uv.y / .34), x = uv.x + mod(row, 2.) * .21;
+      col *= mix(.85, (.62 + .55 * hash(vec2(floor(x / .42), row + seed * 53.))) * (.6 + .5 * fract(uv.y / .34)), sharp) * (1. - .4 * rep(x, .42, 0., .03, w.x));
+      gRough = .8;
+    } else if (style < 11.5) {
+      col *= .5 + .55 * noise(vW.xz * .9 + vW.y * .7).b + .35 * noise(vW.xz * .11 + vW.y * .05).r;
+      gRough = 1.;
+    } else {
+      vec2 g = vec2(uv.x + mod(floor(uv.y / 1.5), 2.) * .8, uv.y) / vec2(1.6, 1.5), c = (fract(g) - .5) * vec2(1.067, 1.);
+      float d = length(c), e = max(w.x, w.y) * .7, disc = 1. - smoothstep(.43 - e, .43 + e, d);
+      col *= mix(.4, (.78 + .35 * hash(floor(g) + seed)) * (1. - .3 * smoothstep(.3, .43, d)) + .35 * (1. - smoothstep(.08, .11, d)), disc);
+      gRough = mix(.6, .28, disc); gMetal = .9 * disc;
+    }
+    return;
+  }
 
   if (style > 7.5) { // roofs
     uv = vW.xz; mid = noise(uv * .06 + seed);
-    ${ASGARD ? 'col = vec3(.62, .45, .17) * (.7 + .5 * noise(uv * .7).b) * (1. - .3 * rep(uv.x, .9, 0., .07, max(fwidth(uv.x), .001))); gRough = .34; gMetal = .85; return;' : ''}
     vec3 tar = mix(vec3(.11, .11, .115), vec3(.34, .335, .32), step(.45, fract(seed * 17.)) * (.6 + .4 * fract(seed * 5.)));
     float puddle = smoothstep(.56, .66, mid.r);
     col = tar * (.72 + .5 * noise(uv * .7).b) * mix(1., .7, puddle) * (1. - .25 * rep(uv.x + uv.y * .02, 1.1, 0., .06, max(fwidth(uv.x), .001)));
@@ -321,8 +343,8 @@ void surface(inout vec3 col) {
   float fl = style < .5 ? ${f(FLOORS[0])} : style < 1.5 ? ${f(FLOORS[1])} : style < 2.5 ? ${f(FLOORS[2])} : style < 3.5 ? ${f(FLOORS[3])} : style < 4.5 ? ${f(FLOORS[4])} : ${f(FLOORS[5])};
   bool brown = style < .5, walk = abs(style - 1.) < .5, prewar = abs(style - 2.) < .5, deco = abs(style - 3.) < .5, glass = abs(style - 4.) < .5, modern = style > 4.5;
   bool ribbon = modern && fract(seed * 9.) < .5, grid = modern && !ribbon;
-  float bay = brown ? 2.1 : walk ? 2.5 : prewar ? 2.3 + fract(seed * 3.) : deco ? ${ASGARD ? '3.4' : '2.6'} : glass ? 1.5 + step(.6, fract(seed * 11.)) * 1.5 : ribbon ? 1.6 : 3.3;
-  vec4 o = brown ? vec4(.24, .76, .2, .78) : walk ? vec4(.29, .71, .25, .76) : prewar ? vec4(.25, .75, .24, .76) : deco ? ${ASGARD ? 'vec4(.36, .64, .1, .93)' : 'vec4(.24, .76, .27, .84)'}
+  float bay = brown ? 2.1 : walk ? 2.5 : prewar ? 2.3 + fract(seed * 3.) : deco ? 2.6 : glass ? 1.5 + step(.6, fract(seed * 11.)) * 1.5 : ribbon ? 1.6 : 3.3;
+  vec4 o = brown ? vec4(.24, .76, .2, .78) : walk ? vec4(.29, .71, .25, .76) : prewar ? vec4(.25, .75, .24, .76) : deco ? vec4(.24, .76, .27, .84)
     : glass ? vec4(.02, .98, .16, .985) : ribbon ? vec4(.0, 1., .3, .82) : vec4(.11, .89, .13, .9);
   float depth = glass ? .05 : grid ? .45 : deco ? .34 : .2;
   float row = floor(uv.y / fl), shop = vFx.z * step(row, .5) * (brown ? 0. : 1.);
@@ -465,7 +487,7 @@ void surface(inout vec3 col) {
   vec4 big = noise(p * .011), fine = noise(p * .31);
   vec2 wp = max(fwidth(p), vec2(.001)); float wm = max(wp.x, wp.y);
   if (gN.y < .5) { col = vec3(.32, .31, .295) * (.7 + .5 * big.b); return; }
-  if (vStyle < ${ASGARD ? '-1.' : '.5'}) { // Asgard paves its streets like its squares
+  if (vStyle < ${ASGARD ? '-1.' : '.5'}) { // Asgard lays planks instead, further down
     asphalt(col, p);
     vec2 m = fract(p / vec2(13., 32.)) * vec2(13., 32.) - vec2(4.6, 11.);
     float lid = length(m);
@@ -506,6 +528,17 @@ void surface(inout vec3 col) {
     gRough = .95;
     return;
   }
+  ${ASGARD ? /* glsl */`if (vStyle < .5) { // plank road, boards laid across the way
+    bool road = vRoad.z > 1.; float v = road ? vRoad.y : p.y, board = floor(v / .38);
+    col = vec3(.3, .21, .13) * (.65 + .5 * hash(vec2(board, 3.))) * (.7 + .45 * noise(vec2((road ? vRoad.x : p.x) * .2 + board * .37, v * 2.)).b) * (1. - .55 * rep(v, .38, 0., .03, max(fwidth(v), .001)));
+    gRough = .9;
+    return;
+  }
+  if (vStyle == ${f(GROUND.plaza)}) { // trodden earth of a yard
+    col = vec3(.25, .2, .14) * (.6 + .5 * big.b + .4 * fine.r) * (1. - .25 * noise(p * .05).a);
+    gRough = .95;
+    return;
+  }` : ''}
   // Paving: scored concrete on sidewalks, granite setts elsewhere.
   float size = vStyle == ${f(GROUND.sidewalk)} ? 1.5 : vStyle == ${f(GROUND.plaza)} ? .9 : 1.1;
   float shift = vStyle == ${f(GROUND.sidewalk)} ? 0. : mod(floor(p.y / size), 2.) * size * .5;
@@ -516,10 +549,6 @@ void surface(inout vec3 col) {
   col *= 1. - .14 * smoothstep(.5, .75, noise(p * .05 + .2).r) - .15 * noise(p * .03).a;
   col *= 1. - .35 * step(.86, noise(p * .16).g) * step(wm, .1);
   gRough = .85;
-  ${ASGARD ? /* glsl */`col *= vec3(1.9, 1.62, 1.22);
-  // A golden inlay runs along both edges of every street.
-  float inlay = vStyle < .5 && vRoad.z > 1. ? span(abs(vRoad.x), vRoad.z * .5 - 1.3, vRoad.z * .5 - 1., max(fwidth(vRoad.x), .001)) : 0.;
-  col = mix(col, vec3(.8, .58, .2), inlay); gMetal = inlay * .85; gRough = mix(.85, .35, inlay);` : ''}
 }`);
 
 /** Merged street furniture, cars and trunks. color per vertex; aMat: roughness, metalness, glow, share of the instance tint. */

@@ -2,19 +2,30 @@
 // (rivers, long avenues, a diagonal, a central park). No three.js or DOM, so it runs in Node. North is -Z.
 import { area, bounds, centre, chamfer, clip, contains, inset, intersect, isBox, planes, rect, regular } from './polygon.ts';
 import type { Poly } from './polygon.ts';
+import { buildAsgard } from './asgard.ts'; // circular: asgard.ts reads this module's constants only inside its function
 
-/** The second world, picked by the address: ?mundo=asgard. Same island, streets and park; its own buildings, light and bridge. */
+/** The second world, picked by the address: ?mundo=asgard. Same island, park and physics; everything on it is Norse. */
 export const ASGARD = typeof location !== 'undefined' && /[?&]mundo=asgard\b/.test(location.search);
 
 /** Wall and roof looks of the facade shader. */
-export const STYLE = { brownstone: 0, walkup: 1, prewar: 2, deco: 3, glass: 4, modern: 5, plain: 6, metal: 7, roof: 8 } as const;
+export const STYLE = { brownstone: 0, walkup: 1, prewar: 2, deco: 3, glass: 4, modern: 5, plain: 6, metal: 7, roof: 8, timber: 9, shingle: 10, turf: 11, shield: 12 } as const;
 /** Looks of the ground shader; streets use 0. */
 export const GROUND = { street: 0, sidewalk: 1, park: 2, plaza: 3, promenade: 4, lawn: 5 } as const;
 /** Storey height by style. */
 export const FLOORS = [3.5, 3.2, 3.4, 3.7, 4, 3.8, 4, 4];
 
-/** Extruded convex polygon. taper: scale of the top around the centre. */
-export interface Prism { p: Poly; y0: number; y1: number; style: number; color: number; seed: number; taper: number }
+/** Extruded convex polygon. taper: scale of the top around the centre. ridge: direction (x, z) along which the top keeps
+ *  the given share of its length instead, so a low taper makes a gabled roof. */
+export interface Prism { p: Poly; y0: number; y1: number; style: number; color: number; seed: number; taper: number; ridge?: number[] }
+/** The top outline of a prism. */
+export function lifted(p: Poly, taper: number, ridge?: number[]): Poly {
+  if (taper === 1 && !ridge) return p;
+  const [cx, cz] = centre(p), [ux, uz, keep] = ridge ?? [1, 0, taper];
+  return p.map((_, i) => {
+    const j = i - (i % 2), dx = p[j] - cx, dz = p[j + 1] - cz, a = (dx * ux + dz * uz) * keep, b = (dz * ux - dx * uz) * taper;
+    return i % 2 ? cz + a * uz + b * ux : cx + a * ux - b * uz;
+  });
+}
 /** turn: rotation around Y; the object's front (-Z) faces (-sin, -cos). */
 export interface Thing { x: number; y: number; z: number; turn: number; scale: number; tint: number }
 export interface Ground { p: Poly; y: number; style: number }
@@ -42,10 +53,7 @@ export const DIAGONAL = { x: -195, z: -448, ux: 0.3307, uz: 0.9437, half: 8, z0:
 export const BRIDGE = { start: 279, shore: 575, end: 1180, top: 24, half: 10, towers: [690, 1010], tower: 78 };
 /** The rainbow bridge of Asgard: deck from x0 to x1 along z = 0, then a round terrace centred on x. */
 export const BIFROST = { x0: 575, x1: 712, half: 9, x: 748, radius: 38 };
-export const SHOPS = ASGARD ? [
-  'SALÃO DO HIDROMEL', 'FORJA DE BROKK', 'PADARIA IDUNA', 'ESCUDOS DE SIF', 'RUNAS & CIA', 'TEAR DE FRIGGA', 'ELMOS DO NORTE', 'MAÇÃS DOURADAS',
-  'TAVERNA BIFROST', 'FERREIRO EITRI', 'PEIXARIA NJORD', 'CORREIO DOS CORVOS', 'HARPA DE BRAGI', 'BOTAS DE VIDAR', 'MEL DE KVASIR', 'ARCOS DE ULLR',
-] : [
+export const SHOPS = [
   'AURORA DELI', 'BIDU COFFEE', 'LOLA & FILHOS', 'PIZZA DO TITO', 'KIOSK 21', 'LIVRARIA CAIS', 'VERDE MARKET', 'NINA FLORES',
   'OTTO SHOES', 'LAVANDERIA SOL', 'BAR MIRANTE', 'TACO LUNAR', 'PADARIA LEVE', 'RITMO DISCOS', 'FARMÁCIA IPÊ', 'NOODLE NORTE',
 ];
@@ -74,11 +82,6 @@ const CONCRETE = [0xa8a59d, 0xbab4a8, 0x8f8f8c, 0xcfcac0, 0x6e6a66];
 const PAINT = [0xd9dadb, 0x1d1f22, 0x8c9094, 0x3a3e44, 0x6a1e1e, 0x1f3450, 0xb8b2a4, 0x2c3a33, 0xe6e6e4, 0x55585c];
 export const TAXI = 0xe2a312;
 const AWNING = [0x6e1f22, 0x1f3f33, 0x22304f, 0x8a7a5a, 0x2a2a2c, 0x9a4a20];
-const GOLD = [0xd8a23a, 0xc9912e, 0xe2b653];
-const MARBLE = [0xe9e2d0, 0xd9cfb8, 0xf1ead9, 0xcfc4ad];
-const SANDSTONE = [0xd8c08a, 0xcdb27a, 0xe3cf9e, 0xc9b48c];
-/** Footprint of the palace podium, at the end of the park that faces the central avenue. */
-const PALACE = { x0: -95, x1: 95, z0: -635, z1: -475, base: 7 };
 
 export function createLayout(seed = 1889, asgard = ASGARD) {
   const rnd = random(seed);
@@ -105,17 +108,18 @@ export function createLayout(seed = 1889, asgard = ASGARD) {
     solids.push(x0, y0, z0, x1, y1, z1);
   };
   /** Decoration: drawn, not collided with. */
-  const prop = (p: Poly, y0: number, y1: number, style: number, color: number, taper = 1) => {
-    prisms.push({ p, y0, y1, style, color, seed: rnd(), taper });
+  const prop = (p: Poly, y0: number, y1: number, style: number, color: number, taper = 1, ridge?: number[]) => {
+    prisms.push({ p, y0, y1, style, color, seed: rnd(), taper, ridge });
   };
   const solid = (p: Poly, y0: number, y1: number, style: number, color: number) => { prop(p, y0, y1, style, color); block(p, y0, y1); };
   /** Sloped sides; collision climbs in steps of at most 2 m. */
-  const tapered = (p: Poly, y0: number, y1: number, style: number, color: number, taper: number) => {
-    prop(p, y0, y1, style, color, taper);
+  const tapered = (p: Poly, y0: number, y1: number, style: number, color: number, taper: number, ridge?: number[]) => {
+    prop(p, y0, y1, style, color, taper, ridge);
     const n = Math.ceil((y1 - y0) / 2), [cx, cz] = centre(p);
     for (let i = 0; i < n; i++) {
-      const k = 1 + (taper - 1) * ((i + 0.5) / n);
-      block(p.map((v, j) => (j % 2 ? cz + (v - cz) * k : cx + (v - cx) * k)), y0 + ((y1 - y0) * i) / n, y0 + ((y1 - y0) * (i + 1)) / n);
+      const t = (i + 0.5) / n, k = 1 + (taper - 1) * t;
+      const q = ridge ? lifted(p, k, [ridge[0], ridge[1], 1 + (ridge[2] - 1) * t]) : p.map((v, j) => (j % 2 ? cz + (v - cz) * k : cx + (v - cx) * k));
+      block(q, y0 + ((y1 - y0) * i) / n, y0 + ((y1 - y0) * (i + 1)) / n);
     }
   };
   const ground = (p: Poly, style: number, y = CURB) => {
@@ -129,6 +133,10 @@ export function createLayout(seed = 1889, asgard = ASGARD) {
   const box = (x: number, z: number, w: number, d: number) => rect(x - w / 2, z - d / 2, x + w / 2, z + d / 2);
   const facing = (nx: number, nz: number) => Math.atan2(-nx, -nz);
   const storeys = (h: number, style: number) => Math.max(1, Math.round(h / FLOORS[style])) * FLOORS[style];
+  if (asgard) {
+    buildAsgard({ rnd, range, pick, solid, tapered, ground, put, block, streets });
+    return { prisms, grounds, streets, lanes, screens, bridges: [] as Bridge[], solids, shapes, ...things, spawn: { x: 0, y: 0, z: 290 } };
+  }
 
   // --- Roofs and buildings.
   function roofscape(p: Poly, y: number, tank: number, color: number) {
@@ -301,81 +309,6 @@ export function createLayout(seed = 1889, asgard = ASGARD) {
     }
   }
 
-  // --- Asgard: stone halls under golden roofs, spires, gardens and the palace.
-  /** Stepped hall with shops at street level and a hipped golden roof. */
-  function hall(lot: Poly, height: number) {
-    const stone = pick(SANDSTONE), gold = pick(GOLD), shares = height > 50 ? [0.55, 0.28, 0.17] : height > 26 ? [0.65, 0.35] : [1];
-    let p = lot, y = CURB;
-    for (const share of shares) {
-      const h = storeys(height * share, STYLE.deco);
-      solid(p, y, y + h, STYLE.deco, stone);
-      y += h;
-      const next = inset(p, range(3, 6));
-      if (area(next) < 120) break;
-      p = next;
-    }
-    const [x0, z0, x1, z1] = bounds(p);
-    tapered(inset(p, 0.8), y, y + Math.min(x1 - x0, z1 - z0) * range(0.22, 0.4), STYLE.metal, gold, range(0.15, 0.45));
-  }
-  /** Eight-sided tower: two stone drums with golden rings, then a needle. */
-  function spire(cx: number, cz: number, radius: number, y: number, top: number, stone = pick(SANDSTONE), gold = pick(GOLD)) {
-    let p = regular(cx, cz, radius, 8, Math.PI / 8);
-    for (const share of [0.36, 0.24]) {
-      const h = storeys((top - y) * share, STYLE.deco);
-      solid(p, y, y + h, STYLE.deco, stone);
-      solid(p, y + h, y + h + 1.6, STYLE.metal, gold);
-      y += h + 1.6;
-      p = inset(p, radius * 0.14);
-    }
-    tapered(p, y, top, STYLE.metal, gold, 0.07);
-  }
-  function realm(piece: Poly, inner: Poly, cx: number, cz: number) {
-    // Halls grow towards the avenue that leads to the palace; quiet blocks may be gardens.
-    const grand = Math.max(0, 1 - Math.hypot(cx * 1.1, (cz + 160) * 0.6) / 400);
-    if (grand < 0.45 && rnd() < 0.2) {
-      ground(piece, GROUND.lawn);
-      furnish(piece, 0.9, false);
-      const [x0, z0, x1, z1] = bounds(inner);
-      for (let i = area(inner) / 40; i > 0; i--) {
-        const x = range(x0, x1), z = range(z0, z1);
-        if (contains(inner, x, z)) put('trees', x, z, CURB, undefined, range(0.7, 1.25));
-      }
-      return;
-    }
-    ground(piece, GROUND.plaza);
-    furnish(piece, 0.5, false);
-    const [x0, , x1] = bounds(inner), w = x1 - x0, n = Math.max(1, Math.round(w / range(34, 60)));
-    for (let i = 0; i < n; i++) {
-      const lot = inset(clip(clip(inner, -1, 0, -(x0 + (w * i) / n)), 1, 0, x0 + (w * (i + 1)) / n), range(1.5, 4.5));
-      if (area(lot) < 150) continue;
-      const height = 16 + range(0, 14) + 150 * grand ** 1.4 * range(0.5, 1.2), [a, b, c, d] = bounds(lot);
-      if (height > 60 && isBox(lot) && rnd() < 0.5) spire((a + c) / 2, (b + d) / 2, Math.min(c - a, d - b) / 2, CURB, height * 1.5);
-      else hall(lot, height);
-    }
-  }
-  function palace() {
-    const { x0, x1, z0, z1, base } = PALACE, cz = (z0 + z1) / 2, marble = MARBLE[0], stone = SANDSTONE[0], gold = GOLD[0];
-    solid(rect(x0, z0, x1, z1), CURB, CURB + base, STYLE.plain, marble);
-    // Stairs from the avenue, each step low enough to walk up.
-    for (let i = 0; i < 19; i++) solid(rect(-32, z1 + i * 0.9, 32, z1 + (i + 1) * 0.9), CURB, CURB + base - (i + 1) * 0.35, STYLE.plain, marble);
-    let p = rect(x0 + 14, z0 + 14, x1 - 14, z1 - 14), y = CURB + base;
-    for (const [height, step] of [[44, 12], [33, 10], [26, 0]]) {
-      const h = storeys(height, STYLE.deco);
-      solid(p, y, y + h, STYLE.deco, stone);
-      solid(p, y + h, y + h + 2, STYLE.metal, gold);
-      y += h + 2;
-      p = inset(p, step);
-    }
-    tapered(p, y, y + 30, STYLE.metal, gold, 0.35);
-    spire(0, cz, 14, y + 30, 330, stone, gold);
-    solid(regular(0, cz, 0.8, 6), 330, 356, STYLE.metal, gold);
-    for (const sx of [-1, 1]) {
-      for (const sz of [-1, 1]) spire(sx * (x1 - 14), cz + sz * (z1 - cz - 14), 13, CURB + base, sz > 0 ? 120 : 165, stone, gold);
-      spire(sx * 46, z1 - 9, 8, CURB + base, 78, stone, gold);
-    }
-  }
-  const inPalace = (x: number, z: number) => asgard && x > PALACE.x0 - 5 && x < PALACE.x1 + 5 && z > PALACE.z0 - 5 && z < PALACE.z1 + 22;
-
   // --- Streets: strips and the gaps between them tile the island without overlap.
   const line = (road: typeof AVENUE, i: number) => road.first + road.pitch * i;
   const crossWidth = (k: number) => (k % 6 === 2 ? 15 : CROSS.width);
@@ -401,7 +334,7 @@ export function createLayout(seed = 1889, asgard = ASGARD) {
   }
 
   // Avenues are one-way, alternating; the riverside roads carry both directions.
-  for (let i = 0; i < AVENUE.count && !asgard; i++) {
+  for (let i = 0; i < AVENUE.count; i++) {
     const x = line(AVENUE, i), edge = i === 0 || i === AVENUE.count - 1;
     let from = CROSS.first, to = line(CROSS, CROSS.count - 1);
     while (!contains(INNER, x + Math.sign(x) * 9, from)) from += 8;
@@ -425,7 +358,7 @@ export function createLayout(seed = 1889, asgard = ASGARD) {
         if (k % 3 === 1) put('lamps', ...at(t, -0.7), CURB, turn);
         else if (rnd() < leafy) put('trees', ...at(t, -1.2), CURB, undefined, range(0.5, 0.85));
       }
-      if (!asgard) put('hydrants', ...at(length * range(0.3, 0.7), -0.8), CURB, turn);
+      put('hydrants', ...at(length * range(0.3, 0.7), -0.8), CURB, turn);
       if (!parking) return;
       for (let t = 10; t < length - 9; t += range(5.6, 7)) {
         const [x, z] = at(t, 1.25), taxi = rnd() < 0.12;
@@ -435,7 +368,7 @@ export function createLayout(seed = 1889, asgard = ASGARD) {
   }
 
   // --- Blocks.
-  const bridges: Bridge[] = asgard ? [] : [{ side: 1, z: 480, steel: false }, { side: -1, z: -736, steel: true }];
+  const bridges: Bridge[] = [{ side: 1, z: 480, steel: false }, { side: -1, z: -736, steel: true }];
   const underBridge = (x: number, z: number) => bridges.some((b) => x * b.side > 260 && Math.abs(z - b.z) < 32);
   const isSquare = (x: number, z: number) => x > 0 && x < 130 && z > 256 && z < 320;
   function fill(piece: Poly) {
@@ -446,7 +379,7 @@ export function createLayout(seed = 1889, asgard = ASGARD) {
     if (thin || isSquare(cx, cz) || underBridge(cx, cz)) {
       ground(piece, GROUND.plaza);
       if (thin) { if (area(inner) > 20) put('trees', ...centre(inner), CURB, undefined, 0.7); return; }
-      furnish(piece, 0.5, !asgard);
+      furnish(piece, 0.5, true);
       if (!isSquare(cx, cz)) return;
       for (let x = x0 + 16; x < x1 - 8; x += 11) for (const z of [z0 + 12, z1 - 12]) {
         put('trees', x, z, CURB, undefined, range(0.75, 1.05));
@@ -457,7 +390,6 @@ export function createLayout(seed = 1889, asgard = ASGARD) {
       tapered(regular(cx, cz, 0.9, 8), CURB + 3.4, CURB + 13, STYLE.metal, 0x5f7f72, 0.5);
       return;
     }
-    if (asgard) return realm(piece, inner, cx, cz);
     ground(piece, GROUND.sidewalk);
     const midtown = cz > PARK.z1 && cz < 130, downtown = cz > 640;
     const core = midtown ? 1 - Math.hypot(cx * 0.85, cz + 215) / 430 : downtown ? 1 - Math.hypot(cx, (cz - 880) * 0.8) / 340 : 0;
@@ -497,13 +429,12 @@ export function createLayout(seed = 1889, asgard = ASGARD) {
     const length = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = -nz, uz = nx, m = d - 0.5;
     for (let t = 2; t < length - 2; t += 4) {
       const s = ux * a[0] + uz * a[1] + t, x = nx * m + ux * s, z = nz * m + uz * s;
-      if (asgard && x > 560 && Math.abs(z) < BIFROST.half + 2) continue; // the mouth of the rainbow bridge
       put('rails', x, z, CURB, facing(nx, nz));
       if (Math.round(t / 4) % 7 === 2) put('lamps', x - nx * 5, z - nz * 5, CURB, facing(nx, nz));
       if (Math.round(t / 4) % 5 === 1) put('benches', x - nx * 4, z - nz * 4, CURB, facing(nx, nz));
     }
   });
-  for (const [side, z, length, shed] of asgard ? [] : [[-1, -330, 110, 1], [-1, -190, 125, 0], [-1, -50, 110, 1], [-1, 100, 120, 1], [-1, 260, 100, 0], [1, 180, 90, 0], [1, -420, 85, 1]]) {
+  for (const [side, z, length, shed] of [[-1, -330, 110, 1], [-1, -190, 125, 0], [-1, -50, 110, 1], [-1, 100, 120, 1], [-1, 260, 100, 0], [1, 180, 90, 0], [1, -420, 85, 1]]) {
     const deck = side < 0 ? rect(-575 - length, z - 15, -575, z + 15) : rect(575, z - 15, 575 + length, z + 15);
     ground(deck, GROUND.promenade);
     for (let x = 8; x < length; x += 14) for (const o of [-13, 13]) prop(regular(side * (575 + x), z + o, 0.6, 6), -4, -0.8, STYLE.plain, 0x4a4036);
@@ -515,11 +446,11 @@ export function createLayout(seed = 1889, asgard = ASGARD) {
 
   // --- Central park.
   ground(rect(PARK.x0, PARK.z0, PARK.x1, PARK.z1), GROUND.park);
-  furnish(rect(PARK.x0, PARK.z0, PARK.x1, PARK.z1), 0.9, !asgard);
+  furnish(rect(PARK.x0, PARK.z0, PARK.x1, PARK.z1), 0.9, true);
   for (let i = 0; i < 2300; i++) {
     const x = range(PARK.x0 + 5, PARK.x1 - 5), z = range(PARK.z0 + 5, PARK.z1 - 5);
     const lawn = Math.hypot((x - 40) / 46, (z + 585) / 34) < 1 || Math.hypot((x + 55) / 28, (z + 800) / 60) < 1 || Math.hypot(x / 16, (z + 500) / 16) < 1;
-    if (inPalace(x, z) || lawn || pathDistance(x, z) < 3.4 || lakeDistance(x, z) < 1.08) continue;
+    if (lawn || pathDistance(x, z) < 3.4 || lakeDistance(x, z) < 1.08) continue;
     if (rnd() < 0.045) {
       const scale = range(0.6, 2.2);
       put('rocks', x, z, CURB - 0.2, undefined, scale);
@@ -528,24 +459,13 @@ export function createLayout(seed = 1889, asgard = ASGARD) {
   }
   for (const [c, a, k, s] of PATHS_Z) for (let z = PARK.z0 + 12; z < PARK.z1; z += 26) {
     const x = c + a * Math.sin(z * k + s) + 2.6;
-    if (lakeDistance(x, z) < 1.05 || inPalace(x, z)) continue;
+    if (lakeDistance(x, z) < 1.05) continue;
     put('lamps', x, z, CURB, Math.PI / 2, 0.62);
     put('benches', x + 0.3, z + 9, CURB, Math.PI / 2);
   }
-  if (asgard) {
-    palace();
-    // Rainbow bridge: the deck runs out to sea and ends in a terrace under a golden dome.
-    const { x0, x1, half, x, radius } = BIFROST;
-    ground(rect(x0, -half, x1, half), GROUND.promenade);
-    ground(regular(x, 0, radius, 16), GROUND.promenade);
-    for (let i = 0; i < 8; i++) solid(regular(x + 29 * Math.cos(i * 0.7854 + 0.3927), 29 * Math.sin(i * 0.7854 + 0.3927), 1.6, 8), CURB, 16, STYLE.plain, MARBLE[0]);
-    solid(regular(x, 0, 33, 16), 16, 18, STYLE.metal, GOLD[0]);
-    tapered(regular(x, 0, 32, 16), 18, 40, STYLE.metal, GOLD[0], 0.1);
-  } else {
-    solid(box(0, -500, 8, 8), CURB, 0.55, STYLE.plain, 0xa9a292);
-    solid(box(0, -500, 4.4, 4.4), 0.55, 2.4, STYLE.plain, 0x9b9484);
-    tapered(box(0, -500, 2.4, 2.4), 2.4, 22, STYLE.plain, 0xb09c86, 0.7);
-  }
+  solid(box(0, -500, 8, 8), CURB, 0.55, STYLE.plain, 0xa9a292);
+  solid(box(0, -500, 4.4, 4.4), 0.55, 2.4, STYLE.plain, 0x9b9484);
+  tapered(box(0, -500, 2.4, 2.4), 2.4, 22, STYLE.plain, 0xb09c86, 0.7);
   // Lakeside pavilion.
   solid(rect(-62, -704, -42, -690), CURB, 0.55, STYLE.plain, 0xb5ab98);
   for (const x of [-60.5, -52, -43.5]) for (const z of [-702.5, -691.5]) solid(regular(x, z, 0.45, 8), 0.55, 5, STYLE.plain, 0xb5ab98);
@@ -576,7 +496,7 @@ export function createLayout(seed = 1889, asgard = ASGARD) {
   }
 
   // --- Traffic lights at crossings.
-  for (let i = 1; i < AVENUE.count - 1 && !asgard; i++) for (let k = 0; k < CROSS.count; k++) {
+  for (let i = 1; i < AVENUE.count - 1; i++) for (let k = 0; k < CROSS.count; k++) {
     const x = line(AVENUE, i), z = line(CROSS, k);
     if (!contains(INNER, x, z) || inPark(x, z) || (inPark(x, z + 40) || inPark(x, z - 40)) && x === 0) continue;
     const south = i % 2 === 0 ? 1 : -1, hz = crossWidth(k) / 2;
@@ -585,7 +505,7 @@ export function createLayout(seed = 1889, asgard = ASGARD) {
 
   // --- Steaming manholes in the traffic lanes, clear of parked cars and of the lids the ground shader paints at x + 4.6.
   for (const { p, along, mid, width, from, to } of streets) {
-    if (asgard || along === 'crossing' || to - from < 20 || rnd() > 0.34) continue;
+    if (along === 'crossing' || to - from < 20 || rnd() > 0.34) continue;
     const t = range(from + 7, to - 7), o = pick(width > 17 ? [-5.1, -1.7, 1.7] : [-1.7, 1.7]);
     const [x, z] = along === 'z' ? [mid + o, t] : along === 'x' ? [t, mid + o] : [DIAGONAL.x + DIAGONAL.ux * t + dnx * o, DIAGONAL.z + DIAGONAL.uz * t + dnz * o];
     if (contains(p, x, z) && !underBridge(x, z)) put('steam', x, z, 0, undefined, range(0.85, 1.1));

@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { InstancedMesh, Mesh, Scene, Vector3 } from 'three';
 import { createCity } from './city.ts';
 import { BRIDGE, createLayout, random, SEA_LEVEL } from './layout.ts';
+import { RING, YGGDRASIL } from './asgard.ts';
 import { createScenery } from './scenery.ts';
 import { createPhysics, LIMITS } from './physics.ts';
 import { area, contains, bounds, intersect, planes, rect } from './polygon.ts';
@@ -256,17 +257,24 @@ test('people run from danger along the sidewalk, then calm down', () => {
   assert.equal(crowd.people.filter((p) => p.fear > 0).length, 0, 'too high to notice');
 });
 
-test('asgard keeps the island playable: clear spawn, walkable palace stairs and bridge, no cars', () => {
+test('asgard is a walkable Norse ring fortress with places for every mission', () => {
   const realm = createLayout(1889, true), physics = createPhysics(realm);
-  assert.equal(realm.lanes.length + realm.cars.length + realm.taxis.length + realm.bridges.length, 0);
-  const at = physics.spawn.clone();
-  assert.equal(physics.collide(at, 0.5, 1.9), null);
-  // Up the palace stairs on foot, one step at a time.
-  let y = physics.groundHeight(0, -455, 1);
-  for (let z = -455; z > -480; z -= 0.3) { const next = physics.groundHeight(0, z, y); assert.ok(next - y <= 0.4); y = next; }
-  assert.ok(y > 7);
-  // Along the rainbow bridge to the terrace, with the palace tower standing above everything else.
-  for (let x = 560; x < 770; x += 5) assert.ok(Math.abs(physics.groundHeight(x, 0, 1) - 0.15) < 1e-6, `gap at x=${x}`);
-  assert.ok(physics.groundHeight(0, -555, 400) > 350);
+  assert.deepEqual(createLayout(1889, true), realm);
+  assert.equal(realm.lanes.length + realm.cars.length + realm.taxis.length + realm.bridges.length + realm.lamps.length, 0);
+  assert.equal(physics.collide(physics.spawn.clone(), 0.5, 1.9), null);
+  // On foot from the spawn out of the south gate, and along the rainbow bridge to its terrace.
+  for (let z = 290; z < 600; z += 5) assert.ok(physics.groundHeight(0, z, 1) < 0.2 && !physics.collide(new Vector3(0, 0, z), 0.5, 1.9), `blocked at z=${z}`);
+  for (let x = 560; x < 720; x += 5) assert.ok(Math.abs(physics.groundHeight(x, 0, 1) - 0.15) < 1e-6, `gap at x=${x}`);
+  // Valhalla in the middle, the rampart round it and Yggdrasil above everything.
+  assert.ok(physics.groundHeight(0, 0, 400) > 40);
+  assert.ok(physics.groundHeight(RING.radius * Math.SQRT1_2, RING.radius * Math.SQRT1_2, 400) > 7);
+  assert.ok(physics.groundHeight(YGGDRASIL.x, YGGDRASIL.z, 400) > 120);
+  // Deliveries need flat decks between 8 and 60 m: the lookouts.
+  let decks = 0;
+  for (let x = -500; x <= 500; x += 5) for (let z = -500; z <= 500; z += 5) {
+    const y = physics.groundHeight(x, z, 500);
+    if (y >= 8 && y <= 60 && [[4, 0], [-4, 0], [0, 4], [0, -4]].every(([u, w]) => Math.abs(physics.groundHeight(x + u, z + w, 500) - y) <= 0.3)) decks++;
+  }
+  assert.ok(decks >= 20, `${decks} decks`);
   assert.doesNotThrow(() => createScenery(realm));
 });
