@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { BeamKind, Input } from './contracts.ts';
 import { createCombat } from './combat/combat.ts';
 import { createCity } from './city/city.ts';
-import { ASGARD } from './city/layout.ts';
+import { ASGARD, NATAL } from './city/layout.ts';
 import { createHero } from './hero/hero.ts';
 import { createStorm } from './hero/storm.ts';
 import { createMinimap } from './minimap.ts';
@@ -31,6 +31,7 @@ if (storm) for (const el of document.querySelectorAll<HTMLElement>('[data-estron
   else el.hidden = true;
 }
 if (ASGARD) $('place').textContent = 'Asgard';
+$('natal').hidden = !NATAL;
 hero.position.copy(world.spawn);
 const combat = createCombat(scene, hero, world);
 const missions = createMissions(scene, hero, world, combat);

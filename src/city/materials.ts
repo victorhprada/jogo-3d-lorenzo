@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ASGARD, CURB, FLOORS, GROUND, LAKE, PARK, PATHS_X, PATHS_Z, SHOPS, TAXI, random } from './layout.ts';
+import { ASGARD, CURB, NATAL, FLOORS, GROUND, LAKE, PARK, PATHS_X, PATHS_Z, SHOPS, TAXI, random } from './layout.ts';
 import type { Layout } from './layout.ts';
 import { contains } from './polygon.ts';
 
@@ -215,8 +215,13 @@ float rep(float x, float c, float a, float b, float w) {
   return (r.y - r.x) / w;
 }`;
 
+/** Snow settles on whatever faces up, in drifts that leave some of the surface showing. */
+const SNOW = /* glsl */`
+{ float s = smoothstep(.5, .8, gN.y) * smoothstep(.5, .75, noise(vW.xz * .02).r + noise(vW.xz * .17).b * .35);
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.84, .88, .95), s); gRough = mix(gRough, .92, s); gMetal *= 1. - s; gMirror.a *= 1. - s; gGlow *= 1. - s; }`;
+
 /** Standard material whose look comes from GLSL: void surface(inout vec3 col), which may also set the g* globals. */
-function patched(vertexHead: string, vertexBody: string, fragment: string, options: THREE.MeshStandardMaterialParameters = {}) {
+function patched(vertexHead: string, vertexBody: string, fragment: string, options: THREE.MeshStandardMaterialParameters = {}, snow = NATAL) {
   const material = new THREE.MeshStandardMaterial({ fog: false, ...options });
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, shared);
@@ -238,7 +243,7 @@ vec3 gN, gGlow = vec3(0.);
 vec4 gMirror = vec4(0.);
 float gRough = .9, gMetal = 0., gOpen = 1., gSun = 1., gAlpha = 1.;
 ${fragment}`)
-      .replace('#include <color_fragment>', '#include <color_fragment>\ngN = normalize(vN); gSun = citySun(vW, gN); gOpen = cityOpen(vW, gN);\nsurface(diffuseColor.rgb);\ndiffuseColor.a *= gAlpha;\ntotalEmissiveRadiance += gGlow;')
+      .replace('#include <color_fragment>', '#include <color_fragment>\ngN = normalize(vN); gSun = citySun(vW, gN); gOpen = cityOpen(vW, gN);\nsurface(diffuseColor.rgb);' + (snow ? SNOW : '') + '\ndiffuseColor.a *= gAlpha;\ntotalEmissiveRadiance += gGlow;')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = gRough;')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = gMetal;')
       .replace('#include <normal_fragment_maps>', 'normal = normalize((viewMatrix * vec4(gN, 0.)).xyz);')
@@ -250,7 +255,7 @@ irradiance = mix(vec3(1.02, .97, .9), vec3(1.), gOpen) * mix(vec3(grey), irradia
 radiance = mix(radiance * mix(1., gOpen, gRough), gMirror.rgb, gMirror.a);`)
       .replace('#include <tonemapping_fragment>', 'gl_FragColor.rgb = aerial(gl_FragColor.rgb, vW);\n#include <tonemapping_fragment>');
   };
-  material.customProgramCacheKey = () => fragment + vertexBody;
+  material.customProgramCacheKey = () => fragment + vertexBody + snow;
   return material;
 }
 
@@ -743,7 +748,7 @@ varying vec3 vTint;`, `
   vTint = aBody.x < .5 ? aTint : aBody.x < 1.5 ? (a < .5 ? vec3(.03, .045, .085) : a < .8 ? vec3(.03) : vec3(.24, .2, .14))
     : aBody.x < 2.5 ? mix(vec3(.12, .06, .035), vec3(.6, .37, .26), b) : aBody.x < 3.5 ? (a < .6 ? vec3(.018, .013, .01) : a < .85 ? vec3(.1, .05, .025) : vec3(.3, .28, .26)) : vec3(.03);`, /* glsl */`
 varying vec3 vTint;
-void surface(inout vec3 col) { col = vTint * (.85 + .3 * noise(vW.xy * 1.3 + vW.z).b); gRough = .85; }`);
+void surface(inout vec3 col) { col = vTint * (.85 + .3 * noise(vW.xy * 1.3 + vW.z).b); gRough = .85; }`, {}, false);
 
 /** People of Asgard. aBody.x: part + 16 * who has it (0 everyone, 1 men, 2 women, 3 warriors, 4 the cloaked, 5 the bearded);
  *  parts 0-4 as in the city, 5 cloak, 6 apron dress, 7 iron, 8 wood, 9 and 10 shield paint, 11 fur, 12 linen, 13 bronze.
@@ -779,7 +784,7 @@ vec3 dye(float h) { return h < .2 ? vec3(.2, .035, .02) : h < .4 ? vec3(.045, .0
 const createNorseMaterial = () => patched(NORSE_HEAD, NORSE_BODY, /* glsl */`
 varying vec3 vTint;
 varying float vMetal;
-void surface(inout vec3 col) { col = vTint * (.8 + .4 * noise(vW.xy * 1.3 + vW.z).b); gRough = mix(.9, .4, vMetal); gMetal = vMetal * .7; }`, { side: THREE.DoubleSide });
+void surface(inout vec3 col) { col = vTint * (.8 + .4 * noise(vW.xy * 1.3 + vW.z).b); gRough = mix(.9, .4, vMetal); gMetal = vMetal * .7; }`, { side: THREE.DoubleSide }, false);
 /** Their shadows, without what each one does not have. */
 export function createNorseDepthMaterial() {
   const material = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
