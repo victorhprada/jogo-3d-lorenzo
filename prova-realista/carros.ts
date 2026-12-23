@@ -37,19 +37,26 @@ export async function drive(scene: THREE.Scene, swap: (text: string, from: strin
   const loader = new GLTFLoader(), models = await Promise.all(MODELS.map((name) => loader.loadAsync(`./carros/${name}.glb`)));
   const near: THREE.InstancedMesh[] = [];
   scene.traverse((o) => { if (o instanceof THREE.InstancedMesh && o.castShadow && o.material.customProgramCacheKey().includes('flat varying float vSpin')) near.push(o); });
-  if (near.length !== MODELS.length) throw new Error('Os carros do jogo mudaram.');
-  near.forEach((mesh, i) => {
-    const car = join(models[i].scene), old = mesh.geometry.attributes;
+  // One set of shapes for each level of detail that casts shadows: the game has had one (4 meshes) and now two (8).
+  if (!near.length || near.length % MODELS.length) throw new Error('Os carros do jogo mudaram.');
+  const cars = models.map((m) => join(m.scene)).map((car, i) => {
+    const old = near[i].geometry.attributes;
     // The sedan keeps the game's roof sign, which its shader shows on taxis only.
     for (let k = 0; k < old.aPart.count; k++) if (old.aPart.getX(k) === 4) {
-      if (mesh.geometry.index) throw new Error('Os carros do jogo mudaram.');
+      if (near[i].geometry.index) throw new Error('Os carros do jogo mudaram.');
       car.index.push(car.position.length / 3);
       car.position.push(old.position.getX(k), old.position.getY(k) - 0.05, old.position.getZ(k)); car.normal.push(old.normal.getX(k), old.normal.getY(k), old.normal.getZ(k));
       car.part.push(4); car.info.push(0, 0, 0, 0); car.hub.push(0, 0);
     }
-    const g = new THREE.BufferGeometry().setIndex(car.index).setAttribute('aTint', old.aTint);
+    const g = new THREE.BufferGeometry().setIndex(car.index);
     for (const [name, list, size] of [['position', car.position, 3], ['normal', car.normal, 3], ['aPart', car.part, 1], ['aInfo', car.info, 4], ['aHub', car.hub, 2]] as const) g.setAttribute(name, new THREE.Float32BufferAttribute(list, size));
-    mesh.geometry = g;
+    return g;
+  });
+  near.forEach((mesh, i) => {
+    // Levels share the model's data; each keeps its own colours.
+    const model = cars[i % MODELS.length], g = new THREE.BufferGeometry().setIndex(model.index);
+    for (const name in model.attributes) g.setAttribute(name, model.attributes[name]);
+    mesh.geometry = g.setAttribute('aTint', mesh.geometry.attributes.aTint);
   });
 
   const drawn = near[0].material as THREE.MeshStandardMaterial, material = drawn.clone(), key = drawn.customProgramCacheKey();
@@ -62,7 +69,10 @@ export async function drive(scene: THREE.Scene, swap: (text: string, from: strin
     transformed.yz = m * (position.yz - aHub) + aHub;
     vL.yz = m * vL.yz; vN = mat3(instanceMatrix) * vL;
   }
+  if (aPart > 3.5 && aPart < 4.5) vP.y += .05; // lettering follows the lowered roof sign
   if (aPart > 3.5 && aPart < 4.5 &&`);
+    // The game's own rolling wheels, where it has them, are parts 8 and 9.
+    shader.vertexShader = shader.vertexShader.replace('if (aPart > 7.5) {', 'if (aPart > 7.5 && aPart < 9.5) {');
     shader.fragmentShader = swap(shader.fragmentShader, 'rust * step(vPart, 1.5)', 'rust * step(abs(vPart - 10.), .1)');
     shader.fragmentShader = swap(shader.fragmentShader, 'if (vPart > 3.5) {', `if (vPart > 9.5) {
     float part = floor(vPart + .5);
@@ -79,5 +89,5 @@ export async function drive(scene: THREE.Scene, swap: (text: string, from: strin
   };
   material.customProgramCacheKey = () => `${key} models`;
   for (const mesh of near) mesh.material = material;
-  return near.map((m) => m.geometry.index!.count / 3);
+  return cars.map((g) => g.index!.count / 3);
 }
