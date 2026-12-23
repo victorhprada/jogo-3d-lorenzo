@@ -6,7 +6,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 export type ShipName = 'couracado' | 'ferrao' | 'drone';
 
 /** One geometry out of the parts of a model: vertex colours as painted in Blender, and aMat with roughness, metalness and glow. Lamps have aCentre, the middle of each. */
-function join(models: THREE.Object3D[], painted: boolean) {
+export function join(models: THREE.Object3D[], painted: boolean) {
   const parts: THREE.BufferGeometry[] = [];
   for (const model of models) model.traverse((o) => {
     if (!(o instanceof THREE.Mesh)) return;
