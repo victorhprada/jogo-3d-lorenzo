@@ -21,13 +21,15 @@ export function createPost(renderer: THREE.WebGLRenderer, scene: THREE.Scene, ca
 
   const occlusion = pass(shared, /* glsl */`${DEPTH}
 uniform vec2 uPixel; varying vec2 vUv;
-vec3 at(vec2 uv) { return vec3((uv * 2. - 1.) * uTan, -1.) * depthAt(uv); }
+vec3 at(vec2 uv) { uv = (floor(uv / uPixel) + .5) * uPixel; return vec3((uv * 2. - 1.) * uTan, -1.) * depthAt(uv); }
 void main() {
-  vec3 p = at(vUv); float d = -p.z;
+  // This half-size pass falls between two pixels of the depth; without picking one, rounding stripes flat ground.
+  vec2 mid = (floor(vUv / uPixel + .25) + .5) * uPixel;
+  vec3 p = at(mid); float d = -p.z;
   if (d > ${f(FADE)}) { gl_FragColor = vec4(1., d, 0., 1.); return; }
   // Normal from the nearer neighbour on each axis, so edges keep the surface they belong to.
   vec2 e = uPixel;
-  vec3 l = p - at(vUv - vec2(e.x, 0.)), r = at(vUv + vec2(e.x, 0.)) - p, b = p - at(vUv - vec2(0., e.y)), t = at(vUv + vec2(0., e.y)) - p;
+  vec3 l = p - at(mid - vec2(e.x, 0.)), r = at(mid + vec2(e.x, 0.)) - p, b = p - at(mid - vec2(0., e.y)), t = at(mid + vec2(0., e.y)) - p;
   vec3 n = normalize(cross(vUv.x > e.x * 2. && (abs(l.z) < abs(r.z) || vUv.x > 1. - e.x * 2.) ? l : r, vUv.y > e.y * 2. && (abs(b.z) < abs(t.z) || vUv.y > 1. - e.y * 2.) ? b : t));
   vec2 cell = mod(floor(gl_FragCoord.xy), 4.);
   float turn = mod(cell.x * 5. + cell.y * 7. + cell.x * cell.y * 3., 16.) / 16., sum = 0.;
