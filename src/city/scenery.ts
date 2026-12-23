@@ -6,6 +6,8 @@ import { area, bounds, centre, clip, inset, outset, planes, rect, regular } from
 import type { Poly } from './polygon.ts';
 import { createCars } from './cars.ts';
 import { loadDragons } from './models.ts';
+import { LOOKS, loadPeople } from './people.ts';
+import type { People } from './people.ts';
 import { box, createModels, createNorseModels, merge } from './props.ts';
 
 const color = new THREE.Color();
@@ -208,7 +210,7 @@ function createRing(geometry: THREE.BufferGeometry, material: THREE.Material, th
   return { mesh, refill };
 }
 
-const PERSON_NEAR = 45, PERSON_FAR = 190, CROWD = 700;
+const PERSON_CLOSE = 18, CLOSE_MOST = 10, PERSON_NEAR = 45, PERSON_FAR = 190, CROWD = 700;
 const RUN = 5.2, TURN_TIME = 0.25;
 interface Person {
   /** Start of the strip and direction along it. */
@@ -252,7 +254,17 @@ function createCrowd({ streets, solids: s, crafts, strolls }: Layout, models: Pi
     const length = Math.hypot(x1 - x0, z1 - z0), resting = rnd() < 0.5;
     people.push({ x: x0, z: z0, dx: (x1 - x0) / length, dz: (z1 - z0) / length, length, way: resting ? length : rnd() * length, y, stays: true, rest: resting ? rnd() * 15 : 0, ...looks() });
   }
-  const material = createPeopleMaterial(!!crafts), sets = [models.person, models.personFar].map((g, i) => instanced(g, material, CROWD, i === 0)), counts = [0, 0];
+  // In the city, one set for each look and distance: very near, near and far. In Asgard only near and far.
+  const material = createPeopleMaterial(!!crafts), kinds = crafts ? 1 : LOOKS.length, levels = crafts ? [models.person, models.personFar] : [models.person, models.person, models.personFar];
+  const sets = levels.flatMap((g) => Array.from({ length: kinds }, () => instanced(g, material, CROWD, g === models.person))), counts = sets.map(() => 0);
+  /** Changes the people of the city into the ones made in Blender. */
+  const wear = (made: People) => sets.forEach(({ mesh }, i) => {
+    const { index, attributes } = made[i % kinds][Math.floor(i / kinds)];
+    mesh.geometry.setIndex(index);
+    for (const k in attributes) mesh.geometry.setAttribute(k, attributes[k]);
+  });
+  let close = PERSON_CLOSE ** 2;
+  const closest: number[] = [];
   if (crafts) sets[0].mesh.customDepthMaterial = createNorseDepthMaterial();
   const running = sets.map(({ mesh }) => {
     const attribute = new THREE.InstancedBufferAttribute(new Float32Array(CROWD), 1).setUsage(THREE.DynamicDrawUsage);
@@ -292,6 +304,7 @@ function createCrowd({ streets, solids: s, crafts, strolls }: Layout, models: Pi
   };
   const update = (dt: number, focus: THREE.Vector3) => {
     counts.fill(0);
+    closest.length = 0;
     for (let i = 0; i < people.length; i++) {
       const person = people[i];
       move(person, dt);
@@ -300,7 +313,9 @@ function createCrowd({ streets, solids: s, crafts, strolls }: Layout, models: Pi
       const side = Math.sqrt(Math.max(0, 1 - heading * heading)), dx = person.dx * heading - person.dz * side, dz = person.dz * heading + person.dx * side;
       const d = (px - focus.x) ** 2 + focus.y ** 2 + (pz - focus.z) ** 2;
       if (d > PERSON_FAR ** 2) continue;
-      const set = d > PERSON_NEAR ** 2 ? 1 : 0, o = counts[set] * 16, k = size * (person.stays ? 1 : Math.min(1, way, length - way) + 1e-4);
+      if (d < PERSON_CLOSE ** 2) closest.push(d);
+      const level = d > PERSON_NEAR ** 2 ? levels.length - 1 : crafts || d >= close ? levels.length - 2 : 0;
+      const set = level * kinds + Math.floor(((i * 0.618) % 1) * kinds), o = counts[set] * 16, k = size * (person.stays ? 1 : Math.min(1, way, length - way) + 1e-4);
       if (counts[set] === CROWD) continue;
       const m = sets[set].mesh.instanceMatrix.array, c = sets[set].tint.array;
       m.fill(0, o, o + 16);
@@ -312,10 +327,12 @@ function createCrowd({ streets, solids: s, crafts, strolls }: Layout, models: Pi
       running[set].array[counts[set]] = run ? 1 : person.stays ? Math.min(0, person.pace / person.speed - 1) : 0;
       counts[set]++;
     }
-    sets[0].send(counts[0]); sets[1].send(counts[1]);
+    sets.forEach((x, i) => x.send(counts[i]));
+    // In a throng only the closest few get the detailed model.
+    close = closest.sort((a, b) => a - b)[CLOSE_MOST] ?? PERSON_CLOSE ** 2;
     for (const r of running) r.needsUpdate = true;
   };
-  return { meshes: sets.map((x) => x.mesh), people, update, scare };
+  return { meshes: sets.map((x) => x.mesh), people, update, scare, wear };
 }
 
 const TUFTS = 14000;
@@ -401,6 +418,8 @@ export function createScenery(layout: Layout) {
     rings.push(ring);
   }
   const crowd = createCrowd(layout, norse ?? models), grass = createGrass(models.tuft);
+  // Without a DOM (tests) they keep the simple models.
+  if (!norse && typeof document !== 'undefined') loadPeople().then(crowd.wear, (error) => console.error('Pedestres:', error));
   group.add(...cars.meshes, ...crowd.meshes, grass);
 
   const sky = add(new THREE.SphereGeometry(100, 24, 16), createSkyMaterial(), false, false);

@@ -725,23 +725,33 @@ void surface(inout vec3 col) {
   gGlow = col * vec3(1.1, 1.2, .5) * through * gSun * vTip;
 }`, { side: THREE.DoubleSide });
 
-/** Passers-by. aBody: part (0 shirt, 1 trousers, 2 skin, 3 hair, 4 shoes), swing, height of the joint it swings about. */
+/** Passers-by. aBody: part (0 clothes, 1 trousers, 2 skin, 3 hair, 4 shoes, 5 bag, 6 white, 7 eyes, 8 lips, 9 trimmings), swing,
+ *  height of the joint it swings about. Knees (at 0.5 m) and elbows (at 1.16 m) bend too. */
 export const createPeopleMaterial = (norse = false) => norse ? createNorseMaterial() : patched(/* glsl */`
 attribute vec3 aBody, aTint;
 attribute float aRun;
-varying vec3 vTint;`, `
+varying vec3 vTint;
+vec3 pitch(vec3 v, float a) { return vec3(v.x, v.y * cos(a) - v.z * sin(a), v.y * sin(a) + v.z * cos(a)); }`, `
   vec3 way = normalize(instanceMatrix[2].xyz);
   float phase = dot(instanceMatrix[3].xyz, way) * mix(4.4, 2.7, aRun) + aTint.x * 40., swing = sin(phase) * aBody.y * (1. + aRun * .9);
   // Some run with their arms in the air.
-  if (aRun > .5 && aBody.z > 1.2 && fract(aTint.y * 31.7) > .6) swing = 2.6 + sin(phase * 2.) * .25;
-  vec3 limb = vec3(position.x, position.y - aBody.z, position.z);
-  if (aBody.y != 0.) transformed = vec3(limb.x, limb.y * cos(swing) - limb.z * sin(swing) + aBody.z, limb.y * sin(swing) + limb.z * cos(swing));
+  bool arm = aBody.z > 1.2, up = aRun > .5 && arm && fract(aTint.y * 31.7) > .6;
+  if (up) swing = 2.6 + sin(phase * 2.) * .25;
+  if (aBody.y != 0.) {
+    // The knee folds back while its leg comes forward; the elbow stays bent.
+    vec3 hinge = vec3(0., arm ? 1.16 : .5, 0.), joint = vec3(0., aBody.z, 0.);
+    float fold = (1. - smoothstep(hinge.y - .05, hinge.y + .05, position.y)) * (arm ? up ? .4 : mix(.22, 1.45, aRun) : -max(0., -cos(phase) * sign(aBody.y)) * mix(.75, 1.5, aRun));
+    transformed = pitch(pitch(position - hinge, fold) + hinge - joint, swing) + joint;
+    vN = mat3(instanceMatrix) * pitch(normal, fold + swing);
+  }
   transformed.y += abs(cos(phase)) * mix(.025, .07, aRun);
   transformed.z -= aRun * transformed.y * transformed.y * .09; // leaning into the run
   vW = (instanceMatrix * vec4(transformed, 1.)).xyz;
   float a = fract(aTint.x * 13.7), b = fract(aTint.y * 17.3);
   vTint = aBody.x < .5 ? aTint : aBody.x < 1.5 ? (a < .5 ? vec3(.03, .045, .085) : a < .8 ? vec3(.03) : vec3(.24, .2, .14))
-    : aBody.x < 2.5 ? mix(vec3(.12, .06, .035), vec3(.6, .37, .26), b) : aBody.x < 3.5 ? (a < .6 ? vec3(.018, .013, .01) : a < .85 ? vec3(.1, .05, .025) : vec3(.3, .28, .26)) : vec3(.03);`, /* glsl */`
+    : aBody.x < 2.5 ? mix(vec3(.12, .06, .035), vec3(.6, .37, .26), b) : aBody.x < 3.5 ? (a < .6 ? vec3(.018, .013, .01) : a < .85 ? vec3(.1, .05, .025) : vec3(.3, .28, .26))
+    : aBody.x < 4.5 ? vec3(.03) : aBody.x < 5.5 ? (b < .3 ? vec3(.16, .06, .025) : b < .55 ? vec3(.035, .06, .1) : b < .8 ? vec3(.045) : vec3(.22, .15, .05)) : aBody.x < 6.5 ? vec3(.55, .53, .49)
+    : aBody.x < 7.5 ? vec3(.012) : aBody.x < 8.5 ? mix(vec3(.12, .045, .035), vec3(.46, .2, .16), b) : aTint * .5;`, /* glsl */`
 varying vec3 vTint;
 void surface(inout vec3 col) { col = vTint * (.85 + .3 * noise(vW.xy * 1.3 + vW.z).b); gRough = .85; }`);
 
