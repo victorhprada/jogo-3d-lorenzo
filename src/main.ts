@@ -81,10 +81,23 @@ choices.addEventListener('submit', (e) => {
   e.preventDefault();
   start();
 });
-/** Moves between the options and buttons of the settings with the gamepad. */
-function moveFocus(by: number) {
-  const all = [...choices.querySelectorAll<HTMLElement>('input, button')], at = all.indexOf(document.activeElement as HTMLElement);
-  all[(at + by + all.length) % all.length].focus();
+const rows = [...choices.querySelectorAll('fieldset, .actions')].map((row) => [...row.querySelectorAll<HTMLElement>('input, button')]);
+/** Gamepad in the settings: down and up change row, right and left pick an option or a button of it. */
+function moveChoice(right: number, down: number) {
+  const at = Math.max(0, rows.findIndex((row) => row.includes(document.activeElement as HTMLElement)));
+  if (down) {
+    const row = rows[THREE.MathUtils.clamp(at + down, 0, rows.length - 1)];
+    (row.find((e) => e.matches(':checked')) ?? row[0]).focus();
+  } else if (right) {
+    const row = rows[at], next = row[THREE.MathUtils.clamp(row.indexOf(document.activeElement as HTMLElement) + right, 0, row.length - 1)];
+    next.focus();
+    if (next instanceof HTMLInputElement) next.checked = true;
+  }
+}
+/** X goes from an option to the next row, and presses a button. */
+function confirmChoice() {
+  if (document.activeElement instanceof HTMLButtonElement) document.activeElement.click();
+  else moveChoice(0, 1);
 }
 
 function start() {
@@ -128,6 +141,7 @@ const held = (...codes: string[]) => codes.some((c) => keys.has(c));
 const PAD = { cross: 0, circle: 1, square: 2, triangle: 3, l1: 4, r1: 5, l2: 6, r2: 7, options: 9, r3: 11, up: 12, down: 13, left: 14, right: 15 };
 const PAD_TURN = 3; // rad/s with the stick fully tilted
 let padBefore: boolean[] = [];
+let stickBefore = [0, 0]; // left stick as arrows in the settings: right and down, -1 to 1
 let padUp = false;
 let act = false; // start or quit a mission
 let guide = true; // marker to the nearest mission
@@ -151,6 +165,10 @@ function readInput(dt: number, now: number) {
   const pad = findPad();
   const buttons = pad?.buttons.map((b) => b.pressed) ?? [];
   const hit = (i: number) => buttons[i] && !padBefore[i];
+  const [moveX, moveY] = stick(pad?.axes[0] ?? 0, pad?.axes[1] ?? 0);
+  const push = [moveX, moveY].map((v) => (Math.abs(v) > 0.5 ? Math.sign(v) : 0));
+  const [pushX, pushY] = push.map((v, i) => (v === stickBefore[i] ? 0 : v));
+  stickBefore = push;
   // The press that starts the game must not also make the hero jump.
   padUp = !!buttons[PAD.cross] && (padUp || (playing && hit(PAD.cross)));
   if (playing && hit(PAD.options)) {
@@ -158,14 +176,12 @@ function readInput(dt: number, now: number) {
     document.exitPointerLock();
     openSettings();
   } else if (settings.open) {
-    if (hit(PAD.down) || hit(PAD.right)) moveFocus(1);
-    if (hit(PAD.up) || hit(PAD.left)) moveFocus(-1);
-    if (hit(PAD.cross)) (document.activeElement as HTMLElement).click();
+    moveChoice(Number(!!hit(PAD.right)) - Number(!!hit(PAD.left)) || pushX, Number(!!hit(PAD.down)) - Number(!!hit(PAD.up)) || pushY);
+    if (hit(PAD.cross)) confirmChoice();
     else if (hit(PAD.circle)) settings.close();
     else if (hit(PAD.options)) start();
   } else if (!playing && hit(PAD.options)) openSettings();
   else if (!playing && hit(PAD.cross)) start();
-  const [moveX, moveY] = stick(pad?.axes[0] ?? 0, pad?.axes[1] ?? 0);
   const [lookX, lookY] = stick(pad?.axes[2] ?? 0, pad?.axes[3] ?? 0);
   if (playing) {
     const turn = PAD_TURN * Math.hypot(lookX, lookY) * dt; // finer aim near the centre
