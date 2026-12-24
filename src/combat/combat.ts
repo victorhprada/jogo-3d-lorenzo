@@ -39,6 +39,8 @@ export function droneGeometry() {
   ]);
 }
 
+export interface Solid { object: THREE.Object3D; radius: number; height: number }
+
 export function createCombat(scene: THREE.Scene, hero: Hero, city: World) {
   const particles = createParticles(scene, 1600, city.cars?.shove);
   const drones: Drone[] = Array.from({ length: DRONES }, () => {
@@ -214,18 +216,44 @@ export function createCombat(scene: THREE.Scene, hero: Hero, city: World) {
     d.visible = distance < LOCK_RANGE && !city.raycast(eye, to.divideScalar(distance), distance - d.radius);
   }
 
+  const push = new THREE.Vector3();
   const combat = {
     drones, particles, burst, blocked,
     /** Enemies added by missions; they move themselves. */
     foes: [] as Foe[],
+    /** Bodies the hero cannot walk or fly through: upright cylinders from the feet up, solid while they are shown. */
+    solids: [] as Solid[],
     /** What the next missiles will chase: the car in the sight, or the drones ahead, nearest first. */
     locked: [] as Prey[],
     destroyed: 0,
     /** 0..1, 1 = ready to fire. */
     ready: 1,
-    /** The city plus the drones, for the arm cannons. */
+    /** The city plus the drones and solid bodies, for the hero. */
     world: {
       ...city,
+      groundHeight(x, z, fromY) {
+        let floor = city.groundHeight(x, z, fromY);
+        for (const { object: { visible, position: p }, radius, height } of combat.solids) {
+          const top = p.y + height;
+          if (visible && top <= fromY && top > floor && Math.hypot(x - p.x, z - p.z) < radius) floor = top;
+        }
+        return floor;
+      },
+      collide(pos, radius, height) {
+        let touched: THREE.Vector3 | null = null;
+        for (const s of combat.solids) {
+          const p = s.object.position, reach = s.radius + radius;
+          const dx = pos.x - p.x, dz = pos.z - p.z, d = Math.hypot(dx, dz), drop = pos.y + height - p.y;
+          if (!s.object.visible || d >= reach || drop <= 0 || pos.y >= p.y + s.height) continue;
+          touched = push;
+          // Whoever rises under a hovering body bumps the head; anyone else goes out by the side.
+          if (drop < reach - d && pos.y - drop >= city.groundHeight(pos.x, pos.z, pos.y)) { push.set(0, -1, 0); pos.y -= drop; continue; }
+          if (d > 1e-6) push.set(dx / d, 0, dz / d); else push.set(1, 0, 0);
+          pos.addScaledVector(push, reach - d);
+        }
+        // The city has the last word, so that no body pushes the hero into a wall.
+        return city.collide(pos, radius, height) ?? touched;
+      },
       within(at, radius): Prey[] {
         return [...drones, ...combat.foes].filter((d) => d.wait <= 0 && Math.hypot(d.position.x - at.x, d.position.z - at.z) <= radius);
       },

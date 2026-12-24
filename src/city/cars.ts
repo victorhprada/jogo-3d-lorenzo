@@ -1,5 +1,6 @@
 // Invented car bodies, in metres with their nose towards -Z, and everything that moves or stops them.
 import * as THREE from 'three';
+import { detail } from './detail.ts';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { Hit, Prey } from '../contracts.ts';
 import { BRIDGE, CURB, TAXI, random } from './layout.ts';
@@ -269,14 +270,16 @@ export function createCars(lanes: Lane[], parked: Thing[], taxis: Thing[], insta
       if (car.wait > -FADE) car.wait = Math.max(-FADE, car.wait - dt);
       if (lane) drive(car, lane, dt, focus);
       const d = (car.x - focus.x) ** 2 + (car.y - focus.y) ** 2 + (car.z - focus.z) ** 2;
-      if (d > FAR * FAR) continue;
+      // Only what is drawn follows the graphics level: cars are solid at the same distances in all of them.
+      const seen = d / detail.reach ** 2;
+      if (seen > FAR * FAR) continue;
       if (d < SOLID * SOLID) solid.push(car);
       if (d < NEAR * NEAR) close.push(car);
       // Grows in and out at lane ends and when a new car replaces a wreck.
       const k = Math.min(1, Math.abs(car.wait) / FADE, lane ? Math.min(car.s, lane.length - car.s) / 6 : 1) + 1e-4;
       const t = RESPAWN - car.wait, hop = car.wait > 0 ? Math.max(0, HOP * t - 4.9 * t * t) : 0; // thrown up by the blast
       const climb = lane?.ramp && car.y < BRIDGE.top ? slope * lane.ramp : 0;
-      const set = car.shape + REACH.findIndex((r) => d <= r * r) * SHAPES.length, m = sets[set].mesh.instanceMatrix.array, o = counts[set] * 16;
+      const set = car.shape + REACH.findIndex((r) => seen <= r * r) * SHAPES.length, m = sets[set].mesh.instanceMatrix.array, o = counts[set] * 16;
       m[o] = -dz * k; m[o + 1] = 0; m[o + 2] = dx * k; m[o + 3] = 0;
       m[o + 4] = -dx * climb * k; m[o + 5] = k; m[o + 6] = -dz * climb * k; m[o + 7] = 0;
       m[o + 8] = -dx * k; m[o + 9] = -climb * k; m[o + 10] = -dz * k; m[o + 11] = 0;

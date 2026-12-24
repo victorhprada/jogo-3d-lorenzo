@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { CreateCity } from '../contracts.ts';
+import { detail } from './detail.ts';
 import { ASGARD, createLayout, NATAL } from './layout.ts';
 import { createCityMap, createEnvironment, createNoise, createSigns, FOG, shared, SUN } from './materials.ts';
 import { createPhysics } from './physics.ts';
@@ -9,13 +10,10 @@ import { createSplashes } from './splash.ts';
 import { waterLevel } from './water.ts';
 
 const SHADOW_SIZE = 200;
-const SHADOW_MAP = 2048;
 const CROWN = 4.2; // metres from the trunk to the outermost leaves of a tree of scale 1
 
 function createSun() {
   const light = ASGARD ? new THREE.DirectionalLight(0xffc98a, 4.6) : new THREE.DirectionalLight(0xffb070, 9.5);
-  light.castShadow = true;
-  light.shadow.mapSize.set(SHADOW_MAP, SHADOW_MAP);
   light.shadow.normalBias = 0.12;
   light.shadow.bias = -0.0004;
   const camera = light.shadow.camera;
@@ -25,15 +23,25 @@ function createSun() {
   camera.far = 900;
   const right = new THREE.Vector3(0, 1, 0).cross(SUN).normalize();
   const up = new THREE.Vector3().crossVectors(SUN, right);
-  const texel = SHADOW_SIZE / SHADOW_MAP;
+  let texel = 1;
   const snap = (v: number) => Math.round(v / texel) * texel;
+  /** Side of the shadow map in pixels; 0 turns it off and leaves the shadows painted on the city. */
+  const resize = (side: number) => {
+    light.castShadow = side > 0;
+    if (!side || light.shadow.mapSize.x === side) return;
+    texel = SHADOW_SIZE / side;
+    light.shadow.mapSize.set(side, side);
+    light.shadow.map?.dispose();
+    light.shadow.map = null;
+  };
+  resize(2048);
   /** Moves the shadow box in whole texels so edges do not shimmer. */
   const follow = (focus: THREE.Vector3) => {
     light.target.position.copy(right).multiplyScalar(snap(focus.dot(right)))
       .addScaledVector(up, snap(focus.dot(up))).addScaledVector(SUN, focus.dot(SUN));
     light.position.copy(light.target.position).addScaledVector(SUN, 600);
   };
-  return { light, follow };
+  return { light, follow, resize };
 }
 
 /** Falling flakes in a box that wraps around the camera, so a few thousand fill the whole sky. */
@@ -101,6 +109,11 @@ export const createCity: CreateCity = (scene) => {
       return least;
     },
     nearRoad,
+    detail(shadows, reach) {
+      sun.resize(shadows);
+      detail.reach = reach;
+      scenery.refill();
+    },
     // Buildings go last, so a car never leaves the hero inside a wall.
     collide(pos, radius, height) {
       const car = cars.collide(pos, radius, height);

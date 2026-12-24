@@ -114,7 +114,8 @@ void main() {
 }`);
 
   const size = new THREE.Vector2(), view = new THREE.Matrix4(), before = new THREE.Matrix4(), spot = new THREE.Vector3();
-  let last = 0;
+  let last = 0, mode: 'full' | 'light' | 'none' = 'full';
+  const white = new THREE.Color(1, 1, 1);
   const follow = ({ sun, focus }: Evening, now: number) => {
     camera.updateMatrixWorld();
     view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
@@ -135,10 +136,27 @@ void main() {
   return {
     /** 0..1: the camera is under water. */
     under,
+    /** 'light' leaves out edge smoothing, contact shadows, motion blur and sun shafts. 'none' draws straight to the screen,
+     *  except under water, which only this pass can show. Call resize afterwards. */
+    quality(to: typeof mode) {
+      mode = to;
+      const samples = to === 'full' ? 4 : 0;
+      if (frame.samples !== samples) { frame.samples = samples; frame.dispose(); }
+    },
     resize() {
       renderer.getDrawingBufferSize(size);
       frame.setSize(size.x, size.y);
-      shade.setSize(size.x >> 1 || 1, size.y >> 1 || 1);
+      if (mode === 'full') shade.setSize(size.x >> 1 || 1, size.y >> 1 || 1);
+      else {
+        // One open pixel stands for the whole contact-shadow pass.
+        shade.setSize(1, 1);
+        const before = renderer.getClearColor(new THREE.Color()), alpha = renderer.getClearAlpha();
+        renderer.setRenderTarget(shade);
+        renderer.setClearColor(white, 1);
+        renderer.clear();
+        renderer.setClearColor(before, alpha);
+        renderer.setRenderTarget(null);
+      }
       bright.setSize(size.x >> 2 || 1, size.y >> 2 || 1);
       pixel.value.set(1 / size.x, 1 / size.y);
     },
@@ -146,11 +164,20 @@ void main() {
       time.value = now / 1000;
       clip.value.set(camera.near, camera.far);
       tan.value.set(1 / camera.projectionMatrix.elements[0], 1 / camera.projectionMatrix.elements[5]);
+      if (mode === 'none' && under.value < 0.01) {
+        last = 0;
+        renderer.setRenderTarget(null);
+        renderer.render(scene, camera);
+        return;
+      }
       if (evening) follow(evening, now);
+      if (mode !== 'full') { motion.uSpeed.value = 0; motion.uSun.value.z = 0; }
       renderer.setRenderTarget(frame);
       renderer.render(scene, camera);
-      renderer.setRenderTarget(shade);
-      occlusion.render(renderer);
+      if (mode === 'full') {
+        renderer.setRenderTarget(shade);
+        occlusion.render(renderer);
+      }
       renderer.setRenderTarget(bright);
       brightPass.render(renderer);
       renderer.setRenderTarget(null);

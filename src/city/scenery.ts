@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { detail } from './detail.ts';
 import { ASGARD, BIFROST, BRIDGE, COAST, CRAFTS, CURB, DIAGONAL, GROUND, LAKE, PARK, SEA_BED, SEA_LEVEL, STYLE, lifted, random } from './layout.ts';
 import type { Craft, Layout, Prism, Thing } from './layout.ts';
 import { LAKE_LEVEL } from './water.ts';
@@ -219,7 +220,7 @@ function createRing(geometry: THREE.BufferGeometry, material: THREE.Material, th
     let count = 0;
     for (let i = 0; i < n; i++) {
       const o = i * 16, d = (matrices[o + 12] - focus.x) ** 2 + (matrices[o + 13] - focus.y) ** 2 + (matrices[o + 14] - focus.z) ** 2;
-      if (d < near * near || d >= far * far) continue;
+      if (d < (near * detail.reach) ** 2 || d >= (far * detail.reach) ** 2) continue;
       for (let k = 0; k < 16; k++) m[count * 16 + k] = matrices[o + k];
       for (let k = 0; k < 3; k++) c[count * 3 + k] = tints[i * 3 + k];
       count++;
@@ -331,9 +332,9 @@ function createCrowd({ streets, solids: s, crafts, strolls }: Layout, models: Pi
       // Turns on the spot from one direction to the other.
       const side = Math.sqrt(Math.max(0, 1 - heading * heading)), dx = person.dx * heading - person.dz * side, dz = person.dz * heading + person.dx * side;
       const d = (px - focus.x) ** 2 + focus.y ** 2 + (pz - focus.z) ** 2;
-      if (d > PERSON_FAR ** 2) continue;
+      if (d > (PERSON_FAR * detail.reach) ** 2) continue;
       if (d < PERSON_CLOSE ** 2) closest.push(d);
-      const level = d > PERSON_NEAR ** 2 ? levels.length - 1 : crafts || d >= close ? levels.length - 2 : 0;
+      const level = d > (PERSON_NEAR * detail.reach) ** 2 ? levels.length - 1 : crafts || d >= close ? levels.length - 2 : 0;
       const set = level * kinds + Math.floor(((i * 0.618) % 1) * kinds), o = counts[set] * 16, k = size * (person.stays ? 1 : Math.min(1, way, length - way) + 1e-4);
       if (counts[set] === CROWD) continue;
       const m = sets[set].mesh.instanceMatrix.array, c = sets[set].tint.array;
@@ -467,6 +468,8 @@ export function createScenery(layout: Layout) {
   }, (error) => console.error('Yggdrasil:', error));
   return {
     group, cars, crowd,
+    /** Fills the rings again on the next update, after detail.reach changed. */
+    refill() { filled.setX(Infinity); },
     update(dt: number, focus: THREE.Vector3) {
       cars.update(Math.min(dt, 0.1), focus);
       crowd.update(Math.min(dt, 0.1), focus);

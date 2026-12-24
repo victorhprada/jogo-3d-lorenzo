@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { InstancedMesh, Mesh, Scene, Vector3 } from 'three';
+import { DirectionalLight, InstancedMesh, Mesh, Scene, Vector3 } from 'three';
 import { createCity } from './city.ts';
 import { BRIDGE, createLayout, CURB, LAKE, random, SEA_BED, SEA_LEVEL } from './layout.ts';
 import { RING, YGGDRASIL } from './asgard.ts';
@@ -369,4 +369,23 @@ test('asgard stays within the budget of the city', (t) => {
   }
   t.diagnostic(`${draws} meshes, at most ${Math.round(most)} triangles, ${realm.prisms.length} prisms, ${realm.solids.length / 6} solids`);
   assert.ok(draws < 150 && most < 1_200_000);
+});
+
+test('a lower graphics level draws less of the city and drops the shadow map', () => {
+  const scene = new Scene(), city = createCity(scene), sun = scene.children.find((o) => o instanceof DirectionalLight)!;
+  const drawn = () => {
+    city.update(0.016, city.spawn);
+    let triangles = 0;
+    scene.traverse((o) => { if (o instanceof InstancedMesh) triangles += ((o.geometry.index ?? o.geometry.attributes.position).count / 3) * o.count; });
+    return triangles;
+  };
+  const full = drawn();
+  city.detail!(0, 0.45);
+  const light = drawn();
+  assert.ok(light < full * 0.6, `${light} of ${full}`);
+  assert.equal(sun.castShadow, false);
+  city.detail!(1024, 1);
+  // People and cars moved meanwhile, so the count comes back close, not equal.
+  assert.ok(Math.abs(drawn() - full) < full * 0.02);
+  assert.ok(sun.castShadow && sun.shadow.mapSize.x === 1024);
 });
