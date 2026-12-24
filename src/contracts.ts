@@ -41,6 +41,8 @@ export interface World {
   scare?(at: Vector3, radius: number): void;
   /** Metres from (x, z) to the nearest tree crown, negative under it. Crowns are not solid, so collide does not feel them. */
   crownGap?(x: number, z: number): number;
+  /** Whether a road, where cars drive and park, comes within room metres of (x, z). */
+  nearRoad?(x: number, z: number, room: number): boolean;
   /** Living enemies in the upright cylinder of this radius around a point, at any height. */
   within?(at: Vector3, radius: number): Prey[];
   cars?: {
@@ -98,6 +100,8 @@ export interface Hero {
   state: HeroState;
   /** 0..1, decays by itself; the camera shakes with it. */
   shake: number;
+  /** Above 0 during a dodge: seconds left of it. */
+  dodge: number;
   /** Impact speed on the frame of a landing, otherwise 0. */
   landed: number;
   /** True on the frame a shot leaves. */

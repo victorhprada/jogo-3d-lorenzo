@@ -1,5 +1,6 @@
 import { Vector3 } from 'three';
 import type { HeroState, Input, World } from '../contracts.ts';
+import { level } from '../difficulty.ts';
 
 const RADIUS = 0.5, HEIGHT = 1.9, STEP_UP = 0.5, MAX_STEP = 0.8;
 const RUN = 9, SPRINT = 18, HOVER = 16, CLIMB = 11, FLIGHT = 75, DIVE = 60;
@@ -77,7 +78,7 @@ function land(m: Motion, impact: number) {
   if (m.state === 'slam') {
     m.slammed = true;
     m.shake = 1;
-    m.recover = 0.55;
+    m.recover = 0.55 * level.recover;
     m.velocity.set(0, 0, 0);
   } else m.shake = Math.max(m.shake, clamp((impact - 14) / 50, 0, 0.6));
   m.state = 'ground';
@@ -127,7 +128,7 @@ function choose(m: Motion, input: Input, boost: boolean, upPressed: boolean, boo
 
 function steer(m: Motion, dt: number, input: Input, aim: Vector3, boost: boolean, deep: boolean) {
   const v = m.velocity, speed = v.length(), moving = wish.lengthSq() > 0;
-  const grip = m.dodge > 0 ? 0.25 : 1;
+  const grip = m.dodge > 0 ? 0.25 : level.grip;
   // Water holds back legs that wade and thrusters that push through it.
   const wade = 1 - 0.55 * clamp(m.wet / FLOAT, 0, 1), under = m.wet > 1 ? THICK : 1;
   const planar = (max: number, rate: number) => {
@@ -161,7 +162,7 @@ function steer(m: Motion, dt: number, input: Input, aim: Vector3, boost: boolean
       const rate = lerp(3.5, 1.5, clamp((speed - HOVER) / 40, 0, 1));
       const climb = Number(input.up) - Number(input.down);
       planar(HOVER * (under < 1 ? 0.6 : 1), rate);
-      v.y = damp(v.y, climb * CLIMB, rate + 1, dt);
+      v.y = damp(v.y, climb * CLIMB, (rate + 1) * level.grip, dt);
       thrust = 0.4 + 0.25 * climb;
       break;
     }
@@ -243,11 +244,12 @@ export function stepMotion(m: Motion, dt: number, input: Input, aim: Vector3, wo
 
   if (input.dodge && m.dodgeWait <= 0 && m.recover <= 0 && m.state !== 'slam') {
     m.dodge = DODGE_TIME;
-    m.dodgeWait = DODGE_COOLDOWN;
+    m.dodgeWait = DODGE_COOLDOWN * level.dodgeWait;
+    const burst = DODGE_SPEED * level.dodgeSpeed;
     m.dodgeSide = input.strafe < 0 ? -1 : 1;
     // Flight already moves forward, so there the burst is always sideways.
-    if (m.state === 'flight' || wish.lengthSq() === 0) m.velocity.addScaledVector(right, m.dodgeSide * DODGE_SPEED);
-    else m.velocity.set(wish.x * DODGE_SPEED, m.velocity.y, wish.z * DODGE_SPEED);
+    if (m.state === 'flight' || wish.lengthSq() === 0) m.velocity.addScaledVector(right, m.dodgeSide * burst);
+    else m.velocity.set(wish.x * burst, m.velocity.y, wish.z * burst);
   }
 
   steer(m, dt, input, aim, boost, deep);

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { BeamKind, Input, World } from '../contracts.ts';
+import { level } from '../difficulty.ts';
 import { createParticles } from './effects.ts';
 import type { Rig } from './model.ts';
 import { clamp } from './movement.ts';
@@ -77,10 +78,13 @@ export function createBeams(scene: THREE.Scene, rig: Rig, style = SUIT, source =
   const beams = {
     active: null as BeamKind | null,
     charge: { chest: 1, hands: 1 } as Record<BeamKind, number>,
-    reload: { chest: style.chest.reload, hands: style.hands.reload } as Record<BeamKind, number>,
+    reload: {
+      get chest() { return style.chest.reload * level.recharge; },
+      get hands() { return style.hands.reload * level.recharge; },
+    },
     step(dt: number, input: Input) {
       const { charge } = beams;
-      for (const kind of KINDS) charge[kind] = clamp(charge[kind] + (beams.active === kind ? -dt / style[kind].time : dt / style[kind].reload), 0, 1);
+      for (const kind of KINDS) charge[kind] = clamp(charge[kind] + (beams.active === kind ? -dt / style[kind].time : dt / beams.reload[kind]), 0, 1);
       if (beams.active && charge[beams.active] < 1e-9) { charge[beams.active] = 0; beams.active = null; }
       for (const kind of KINDS) {
         if (beams.active || charge[kind] < 1 || !(kind === 'chest' ? input.chestBeam : input.handBeam)) continue;

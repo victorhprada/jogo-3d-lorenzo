@@ -8,6 +8,8 @@ import { createCity } from '../city/city.ts';
 import { createLayout } from '../city/layout.ts';
 import type { Layout } from '../city/layout.ts';
 import { createPhysics } from '../city/physics.ts';
+import { contains } from '../city/polygon.ts';
+import { createRoads } from '../city/roads.ts';
 import { createCombat } from '../combat/combat.ts';
 import { createMissions } from './missions.ts';
 import { bodyParts, createBody, parentOf, VILLAINS, walks } from './villain-body.ts';
@@ -185,9 +187,9 @@ test('Noel goes on throwing at a hero who hovers high above him', () => {
   assert.ok(thrown >= 3, `${thrown} throws`);
 });
 
-for (const asgard of [false, true]) test(`no villain waits under a tree in ${asgard ? 'Asgard' : 'Porto Áureo'}`, () => {
+for (const asgard of [false, true]) test(`no villain waits under a tree, nor Noel on a road or a roof, in ${asgard ? 'Asgard' : 'Porto Áureo'}`, () => {
   const layout: Layout = createLayout(1889, asgard), { trees } = layout, physics = createPhysics(layout);
-  const world = { ...city, ...physics, crownGap: (x: number, z: number) => Math.min(...trees.map((t) => Math.hypot(t.x - x, t.z - z) - 4.2 * t.scale)) };
+  const world = { ...city, ...physics, crownGap: (x: number, z: number) => Math.min(...trees.map((t) => Math.hypot(t.x - x, t.z - z) - 4.2 * t.scale)), nearRoad: createRoads(layout.streets) };
   const hero = { position: physics.spawn.clone(), velocity: new Vector3(), shake: 0, pods: [] } as unknown as Hero;
   for (let i = 0; i < 8; i++) {
     const { beacons } = createMissions(new Scene(), hero, world, createCombat(new Scene(), hero, world), true);
@@ -195,6 +197,7 @@ for (const asgard of [false, true]) test(`no villain waits under a tree in ${asg
       assert.ok(Number.isFinite(p.x), `${kind} found no place`);
       const gap = Math.min(...trees.map((t) => Math.hypot(t.x - p.x, t.z - p.z) - 4.2 * t.scale));
       assert.ok(p.y >= 12 || gap >= 4, `${kind}: leaves ${gap.toFixed(1)} m away`);
+      if (kind === 'noel') assert.ok(p.y < 1 && !layout.streets.some((s) => contains(s.p, p.x, p.z)) && !world.nearRoad(p.x, p.z, 4), `Noel at ${p.toArray()}`);
       if (kind === 'noel') assert.ok(Math.hypot(p.x - hero.position.x, p.z - hero.position.z) < 425, 'Noel is still close by');
     }
   }
