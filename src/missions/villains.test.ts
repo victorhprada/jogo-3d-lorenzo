@@ -7,15 +7,15 @@ import type { Hero } from '../contracts.ts';
 import { createCity } from '../city/city.ts';
 import { createCombat } from '../combat/combat.ts';
 import { createMissions } from './missions.ts';
-import { bodyParts, createBody, parentOf, VILLAINS } from './villain-body.ts';
+import { bodyParts, createBody, parentOf, VILLAINS, walks } from './villain-body.ts';
 import type { Act, Part, Villain } from './villain-body.ts';
-import { CORE_HEALTH, REFLECTIONS, WEAK_BACK } from './villains.ts';
+import { CORE_HEALTH, DIZZY, REFLECTIONS, RETURNED, WEAK_BACK } from './villains.ts';
 
 const city = createCity(new Scene()), DT = 1 / 60;
 
 function duel(kind: Villain) {
   const hero = { position: city.spawn.clone(), velocity: new Vector3(), shake: 0, state: 'hover', pods: [new Object3D(), new Object3D()] } as unknown as Hero;
-  const combat = createCombat(new Scene(), hero, city), missions = createMissions(new Scene(), hero, city, combat), { villains } = missions;
+  const combat = createCombat(new Scene(), hero, city), missions = createMissions(new Scene(), hero, city, combat, true), { villains } = missions;
   const run = (seconds: number, each: () => unknown = () => {}) => { for (let t = 0; t < seconds; t += DT) { combat.update(DT, false, new Vector3(0, 0, -1)); missions.update(DT, false); if (each() === true) return true; } return false; };
   const beacon = missions.beacons.find((b) => b.kind === kind)!;
   hero.position.copy(beacon.position).z += 4; // the ground is clear and flat up to here
@@ -33,7 +33,8 @@ for (const name of VILLAINS) test(`the ${name} model is light, stands on its fee
   const { file, parts } = models[name], names = parts.map((p) => p.name);
   const triangles = parts.reduce((n, p) => n + p.geometry.index!.count / 3, 0);
   t.diagnostic(`${triangles} triangles, ${parts.length} parts, ${Math.round(file.length / 1024)} kB`);
-  assert.ok(triangles < 12_000 && file.length < 600_000);
+  // Noel, the star of the special, is sculpted in more detail; he is only downloaded in December.
+  assert.ok(name === 'noel' ? triangles < 60_000 && file.length < 2_300_000 : triangles < 12_000 && file.length < 600_000);
   for (const part of ['quadril', 'tronco', 'cabeca', 'braco-e', 'braco-d', 'antebraco-e', 'antebraco-d']) assert.ok(names.includes(part), part);
   for (const p of names) if (p !== 'quadril') assert.ok(names.includes(parentOf(p)), `${p} hangs from ${parentOf(p)}`);
   for (const { geometry, name: part } of parts) for (const key of ['position', 'normal', 'color', 'aMat']) assert.ok(geometry.attributes[key].array.every(Number.isFinite), `${part} ${key}`);
@@ -48,11 +49,14 @@ for (const name of VILLAINS) test(`the ${name} model is light, stands on its fee
   }
 });
 
-test('each villain waits in its own quarter of the island', () => {
+test('each villain waits in its own quarter of the island, and Noel near the hero, only at Christmas', () => {
   const hero = { position: city.spawn.clone(), velocity: new Vector3(), shake: 0, pods: [] } as unknown as Hero;
   for (let i = 0; i < 5; i++) {
-    const { beacons } = createMissions(new Scene(), hero, city, createCombat(new Scene(), hero, city));
-    const quarters = VILLAINS.map((v) => { const own = beacons.filter((b) => b.kind === v); assert.equal(own.length, 1); return `${Math.sign(own[0].position.x)} ${Math.sign(own[0].position.z)}`; });
+    const { beacons } = createMissions(new Scene(), hero, city, createCombat(new Scene(), hero, city), i % 2 === 0);
+    const noel = beacons.filter((b) => b.kind === 'noel');
+    assert.equal(noel.length, i % 2 === 0 ? 1 : 0);
+    if (noel.length) { const d = Math.hypot(noel[0].position.x - hero.position.x, noel[0].position.z - hero.position.z); assert.ok(d > 100 && d < 425, `${d} m away`); }
+    const quarters = VILLAINS.filter((v) => v !== 'noel').map((v) => { const own = beacons.filter((b) => b.kind === v); assert.equal(own.length, 1); return `${Math.sign(own[0].position.x)} ${Math.sign(own[0].position.z)}`; });
     assert.equal(new Set(quarters).size, 4);
   }
 });
@@ -64,7 +68,7 @@ for (const kind of VILLAINS) test(`${kind} hurts an idle hero but never gets los
     if (!missions.active) return true;
     least = Math.min(least, missions.shield);
     far = Math.max(far, boss.position.distanceTo(hero.position));
-    if (kind !== 'ferrugem') assert.equal(city.collide(boss.position.clone().setY(boss.position.y - 1), 0.8, 2), null);
+    if (!walks(kind)) assert.equal(city.collide(boss.position.clone().setY(boss.position.y - 1), 0.8, 2), null);
     else if (villains.act !== 'leap') assert.ok(boss.position.y > 2.5);
     return false;
   });
@@ -155,4 +159,25 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
     assert.equal(missions.boss, null);
     run(3.5);
   }
+});
+
+test('a present of Noel shot in the air goes back and leaves him dizzy, open to double damage', () => {
+  const { missions, villains, boss, run } = duel('noel'), health = () => Math.round(villains.health! * 110);
+  const flying = () => villains.gifts.find((g) => g.wait <= 0);
+  assert.ok(run(20, () => { missions.shield = 1; return !!flying(); }), 'he never threw one');
+  boss.hurt(10);
+  assert.equal(health(), 100);
+  for (const g of villains.gifts) g.hurt(1);
+  assert.ok(run(3, () => { missions.shield = 1; return villains.act === 'stun'; }), 'the present never came back');
+  const left = health();
+  assert.ok(left <= 100 - RETURNED);
+  boss.hurt(5);
+  assert.equal(health(), left - 5 * DIZZY);
+});
+
+test('Noel goes on throwing at a hero who hovers high above him', () => {
+  const { hero, missions, villains, run } = duel('noel'), high = hero.position.y + 35;
+  let thrown = 0, before = 0;
+  run(25, () => { hero.position.y = high; missions.shield = 1; const n = villains.gifts.filter((g) => g.wait <= 0).length; if (n > before) thrown++; before = n; });
+  assert.ok(thrown >= 3, `${thrown} throws`);
 });

@@ -3,15 +3,19 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { join } from '../combat/ships.ts';
 
-export const VILLAINS = ['ferrugem', 'vespeira', 'miragem', 'eclipse'] as const;
+export const VILLAINS = ['ferrugem', 'vespeira', 'miragem', 'eclipse', 'noel'] as const;
 export type Villain = (typeof VILLAINS)[number];
+/** Who is on the island: Noel only comes for the Christmas special. */
+export const rosterOf = (natal: boolean): Villain[] => VILLAINS.filter((v) => natal || v !== 'noel');
+/** Those that go on foot; the others hover. */
+export const walks = (name: Villain | null) => name === 'ferrugem' || name === 'noel';
 /** What the body is doing. */
 export type Act = 'idle' | 'walk' | 'fly' | 'aim' | 'strike' | 'dash' | 'leap' | 'stun' | 'down';
 
 /** Which part each part hangs from; limbs keep their side, -e (left, +X) or -d. */
 const PARENT: Record<string, string> = {
   tronco: 'quadril', cauda: 'quadril', coxa: 'quadril', cabeca: 'tronco', halo: 'tronco', capa: 'tronco',
-  asa: 'tronco', asinha: 'tronco', braco: 'tronco', antebraco: 'braco', canela: 'coxa',
+  asa: 'tronco', asinha: 'tronco', braco: 'tronco', antebraco: 'braco', canela: 'coxa', presente: 'antebraco',
 };
 export function parentOf(part: string) {
   const [name, side] = part.split('-'), parent = PARENT[name];
@@ -29,7 +33,7 @@ export function bodyParts(model: THREE.Object3D): Part[] {
 }
 
 const files = new Map<Villain, Promise<Part[]>>();
-const load = (name: Villain) => {
+export const loadParts = (name: Villain) => {
   if (!files.has(name)) files.set(name, new GLTFLoader().loadAsync(`/modelos/${name}.glb`).then(({ scene }) => bodyParts(scene)));
   return files.get(name)!;
 };
@@ -63,7 +67,7 @@ export function createBody(name: Villain, size: number, material: THREE.Material
     object.remove(simple);
     simple.geometry.dispose();
   }
-  if (typeof document !== 'undefined') load(name).then(dress).catch((error) => console.error(`Modelo ${name}:`, error));
+  if (typeof document !== 'undefined') loadParts(name).then(dress).catch((error) => console.error(`Modelo ${name}:`, error));
 
   const goals = new Map<string, Turn>();
   const set = (part: string, x: number, y = 0, out = 0) => { goals.set(part, [x, y, out]); };
@@ -72,12 +76,17 @@ export function createBody(name: Villain, size: number, material: THREE.Material
 
   return {
     object, dress,
+    /** Shows or hides the present in Noel's hand. */
+    carry(on: boolean) {
+      const gift = joints.get('presente-d');
+      if (gift) gift.visible = on;
+    },
     /** t: 0..1 through the act, where it has an end. speed: metres per second over the ground. */
     pose(act: Act, dt: number, t = 0, speed = 0) {
       time += dt;
       stride += (speed / size) * dt * 2.2;
       const breath = Math.sin(time * 1.9), sway = Math.sin(time * 1.1);
-      const heavy = name === 'ferrugem', floats = !heavy;
+      const heavy = name === 'ferrugem', noel = name === 'noel', floats = !walks(name);
       // Standing, the starting point of every act.
       set('quadril', 0);
       set('tronco', (heavy ? 0.16 : 0) + breath * 0.02, sway * 0.04);
@@ -88,6 +97,11 @@ export function createBody(name: Villain, size: number, material: THREE.Material
       both('canela', 0);
       set('capa', 0.05 + breath * 0.03);
       set('cauda', sway * 0.12, Math.sin(time * 1.4) * 0.12);
+      if (noel) { // his arms are modelled apart already; he nods to a beat of his own
+        both('braco', breath * 0.03);
+        both('antebraco', -0.12);
+        set('cabeca', Math.sin(time * 4.2) * 0.05, sway * 0.16);
+      }
       let drop = 0, rate = 9;
       if (floats && act !== 'down') { // legs trail in the air
         both('coxa', 0.18 + breath * 0.04, 0, 0.05);
@@ -100,6 +114,7 @@ export function createBody(name: Villain, size: number, material: THREE.Material
       if (act === 'idle') { // a taunt now and then: fists together, or arms crossed low
         const taunt = Math.sin(time * 0.7) > 0.35;
         if (heavy && taunt) { both('braco', -0.75, 0, -0.12); both('antebraco', -1.25 + Math.max(0, Math.sin(time * 9)) * 0.35); }
+        else if (noel) { if (taunt) { set('braco-e', -1.5, 0, 0.1); set('antebraco-e', -0.75 + Math.sin(time * 6) * 0.3); set('tronco', -0.08, sway * 0.1); } }
         else if (taunt) { set('braco-d', -1.25 + breath * 0.1, 0, 0.25); set('antebraco-d', -0.5 + Math.sin(time * 5) * 0.25); }
         if (name === 'eclipse' && !taunt) { both('braco', -0.45, 0, 0.05); both('antebraco', -1.7); }
       } else if (act === 'walk') {
@@ -111,6 +126,14 @@ export function createBody(name: Villain, size: number, material: THREE.Material
           set(`antebraco-${side}`, -0.45);
         }
         set('tronco', 0.26, s * 0.14);
+        if (noel) { // a swagger, with the present held still
+          for (const side of ['e', 'd'] as const) { const [x, y, out] = goals.get(`coxa-${side}`)!; set(`coxa-${side}`, x * 0.85, y, out); }
+          set('braco-e', s * 0.6);
+          set('braco-d', -s * 0.15);
+          both('antebraco', -0.25);
+          set('tronco', 0.06, s * 0.16);
+          set('quadril', 0, 0, s * 0.06);
+        }
         drop = Math.abs(Math.cos(stride)) * 0.05;
         rate = 16;
       } else if (act === 'fly') {
@@ -121,6 +144,7 @@ export function createBody(name: Villain, size: number, material: THREE.Material
       } else if (act === 'aim') {
         rate = 12;
         if (heavy) { both('braco', -2.75, 0, 0.15); both('antebraco', -0.35); set('tronco', -0.22); }
+        else if (noel) { set('braco-d', -2.5, 0, 0.1); set('antebraco-d', -0.5); set('braco-e', -1.2, 0, 0.1); set('tronco', -0.2, -0.35); }
         else if (name === 'vespeira') { set('quadril', -0.35); both('braco', 0.7, 0, 0.6); both('antebraco', -1.6); set('cauda', -0.7); }
         else if (name === 'miragem') { both('braco', -1.35, 0, 0.75); both('antebraco', -0.25); set('tronco', -0.12); }
         else { both('braco', -0.5, 0, 1.9); both('antebraco', -0.5); set('tronco', -0.18); set('cabeca', -0.2); }
@@ -149,6 +173,14 @@ export function createBody(name: Villain, size: number, material: THREE.Material
         both('braco', heavy ? -0.35 : 0.1, 0, 0.1);
         both('antebraco', -0.15);
         if (heavy) { both('coxa', -0.55, 0, 0.12); both('canela', 0.8); drop = 0.13; }
+      } else if (act === 'down' && noel) { // sits down in the snow, legs ahead
+        set('quadril', -0.18);
+        set('tronco', 0.1 + t * 0.25);
+        set('cabeca', 0.4, Math.sin(time * 3) * 0.25);
+        both('coxa', -1.35, 0, 0.2);
+        both('canela', 0.1);
+        drop = 0.44;
+        rate = 8;
       } else if (act === 'down') { // on the knees, then forward
         set('tronco', 0.35 + t * 0.55);
         set('cabeca', 0.6);
@@ -170,6 +202,12 @@ export function createBody(name: Villain, size: number, material: THREE.Material
       sink += (drop - sink) * k;
       const hips = joints.get('quadril');
       if (hips) hips.position.y = rest.get('quadril')!.y - sink;
+      // The present hangs from its strings, whatever the arm does.
+      const gift = joints.get('presente-d');
+      if (gift) {
+        const turn = (axis: 'x' | 'z') => ['quadril', 'tronco', 'braco-d', 'antebraco-d'].reduce((sum, part) => sum + (joints.get(part)?.rotation[axis] ?? 0), 0);
+        gift.rotation.set(THREE.MathUtils.clamp(-turn('x'), -1.2, 1.2) + Math.sin(time * 2.3) * 0.05, 0, -turn('z'));
+      }
       // Wings and halo never stop.
       const flap = act === 'down' ? 0.1 : act === 'stun' ? 0.25 + Math.sin(time * 11) * 0.12 : Math.sin(time * (act === 'dash' ? 75 : 46)) * 0.42;
       for (const [part, lag] of [['asa', 0], ['asinha', 0.6]] as const) for (const [side, s] of [['e', 1], ['d', -1]] as const) {

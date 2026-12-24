@@ -39,7 +39,7 @@ if (storm) for (const el of document.querySelectorAll<HTMLElement>('[data-estron
 }
 for (const el of document.querySelectorAll<HTMLElement>('[data-so-estrondo]')) el.hidden = !storm;
 if (ASGARD) $('place').textContent = 'Asgard';
-$('natal').hidden = !NATAL;
+$('natal').hidden = $('natal-dica').hidden = !NATAL;
 hero.position.copy(world.spawn);
 const combat = createCombat(scene, hero, world);
 const missions = createMissions(scene, hero, world, combat);
@@ -390,7 +390,7 @@ function updateMissionHud() {
   }
   text('notice', offer ? `${KINDS[offer.kind].name}: ${isVillain(offer.kind) ? 'aceita o duelo?' : `${KINDS[offer.kind].brief}.`} ${byTouch ? 'Toque em Missão' : 'Aperte T ou a seta para cima'} para começar.` : missions.notice);
   text('missions-done', String(missions.done));
-  text('villains-done', `${missions.beaten.size} de ${VILLAINS.length}`);
+  text('villains-done', `${missions.roster.filter((v) => missions.beaten.has(v)).length} de ${missions.roster.length}`);
   if (missions.done !== saved.missions || combat.destroyed !== saved.drones) {
     saved.missions = missions.done;
     saved.drones = combat.destroyed;

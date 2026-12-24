@@ -5,7 +5,7 @@ import type { createCombat } from '../combat/combat.ts';
 import { createShipMaterial } from '../combat/ships.ts';
 import { INNER } from '../city/layout.ts';
 import { contains } from '../city/polygon.ts';
-import { createBody, VILLAINS } from './villain-body.ts';
+import { createBody, loadParts, rosterOf, walks } from './villain-body.ts';
 import type { Act, Body, Villain } from './villain-body.ts';
 
 /** size: times the 2 m of the model. middle: from the feet to the point that is aimed at. */
@@ -14,10 +14,14 @@ const LOOKS: Record<Villain, { size: number; middle: number; radius: number; hea
   vespeira: { size: 2.2, middle: 2.6, radius: 2, health: 75 },
   miragem: { size: 2.2, middle: 2.6, radius: 1.9, health: 64 },
   eclipse: { size: 2.6, middle: 3.2, radius: 2.3, health: 90 },
+  noel: { size: 2.4, middle: 2.6, radius: 2.3, health: 110 },
 };
 export const WEAK_BACK = 2, CORE_HEALTH = 6, REFLECTIONS = 4, ROUNDS = 4;
 const CORES = 3, SHOWN = 260, FALL = 2.8;
 const WAVE_SPEED = 24, WAVE_END = 26, WAVE_TALL = 2.4, WAVE_DAMAGE = 0.3, STOMP = 14, LEAP_TIME = 1.2, TURN = 1.5, WALK = 7;
+/** Presents of Noel: whoever shoots one in the air sends it back, and he is dizzy for a while. */
+export const DIZZY = 2, RETURNED = 10;
+const GIFTS = 6, GIFT_SPEED = 24, GIFT_BLAST = 4.5, GIFT_DAMAGE = 0.2, GIFT_BACK = 60, DIZZY_TIME = 3.2;
 const DASH = 58, DASH_DAMAGE = 0.2, HELPERS = 3, OPEN_TIME = 11;
 
 const rand = (n: number) => (Math.random() - 0.5) * 2 * n;
@@ -43,12 +47,15 @@ export interface Arena {
 
 interface Figure extends Foe { health: number; body: Body | null; feet: THREE.Vector3; goal: THREE.Vector3; yaw: number; reload: number; flash: number }
 
-export function createVillains(scene: THREE.Scene, arena: Arena) {
+interface Gift extends Figure { mesh: THREE.Mesh; from: THREE.Vector3; to: THREE.Vector3; /** 0..1 along the throw. */ t: number; time: number; back: boolean }
+
+export function createVillains(scene: THREE.Scene, arena: Arena, natal: boolean) {
   const { hero, chest, city, combat, around, shoot, strike, send, helpers, say } = arena;
   const to = new THREE.Vector3(), spot = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), side = new THREE.Vector3();
   const painted = createShipMaterial(), ghostly = createShipMaterial();
   ghostly.transparent = true;
-  const bodies = Object.fromEntries(VILLAINS.map((v) => [v, createBody(v, LOOKS[v].size, painted)])) as Record<Villain, Body>;
+  const roster = rosterOf(natal);
+  const bodies = Object.fromEntries(roster.map((v) => [v, createBody(v, LOOKS[v].size, painted)])) as Record<Villain, Body>;
   const ghosts = Array.from({ length: REFLECTIONS }, () => createBody('miragem', LOOKS.miragem.size, ghostly, false));
   for (const { object } of [...Object.values(bodies), ...ghosts]) scene.add(object);
 
@@ -80,6 +87,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena) {
     for (let i = 0; i < n; i++) combat.particles.emit(at.x + rand(1), at.y + rand(1.8), at.z + rand(1), rand(6), rand(6), rand(6), 0.4 + Math.random() * 0.5, 0.4, hex, 0);
   }
 
+  let leapt = false, empty = 0;
   let who: Villain | null = null, act: Act = 'idle', clock = 0, length = 1, cool = 0, stuck = 0, round = 0, calling = 0, open = 0, spin = 0, hint = 0, volley = 0;
   const velocity = new THREE.Vector3(), from = new THREE.Vector3(), aimed = new THREE.Vector3();
   const wave = { at: new THREE.Vector3(), radius: 0, live: false, struck: false };
@@ -96,6 +104,10 @@ export function createVillains(scene: THREE.Scene, arena: Arena) {
       damage *= WEAK_BACK;
       puff(f.position, 0xff9a3c, 5);
     }
+    if (who === 'noel' && act === 'stun') {
+      damage *= DIZZY;
+      puff(f.position, 0xffe08a, 4);
+    }
     f.health = Math.max(0, f.health - damage);
     f.flash = 1;
   });
@@ -110,7 +122,26 @@ export function createVillains(scene: THREE.Scene, arena: Arena) {
     combat.burst(c.position, 0.8);
     remove(c);
   }));
-  combat.foes.push(boss, ...reflections, ...cores);
+  const boxed = new THREE.BoxGeometry(0.34, 0.36, 0.3);
+  const gifts: Gift[] = natal ? Array.from({ length: GIFTS }, () => {
+    const mesh = add(new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(boxed, new THREE.MeshStandardMaterial({ color: 0xd93a4c })));
+    mesh.scale.setScalar(LOOKS.noel.size * 1.15);
+    mesh.castShadow = true;
+    const f = figure((g) => {
+      if (gift.back) return;
+      gift.back = true;
+      g.hostile = false;
+      puff(g.position, 0xffe08a, 12);
+    });
+    const gift = Object.assign(f, { mesh, from: new THREE.Vector3(), to: new THREE.Vector3(), t: 0, time: 1, back: false, radius: 1.6 });
+    return gift;
+  }) : [];
+  // In the air they look like the one in his hand.
+  if (natal && typeof document !== 'undefined') loadParts('noel').then((parts) => {
+    const model = parts.find((p) => p.name === 'presente-d')!.geometry.clone().center();
+    for (const { mesh } of gifts) Object.assign(mesh, { geometry: model, material: painted });
+  }).catch(() => {}); // the body has reported it, and the plain boxes stay
+  combat.foes.push(boss, ...reflections, ...cores, ...gifts);
 
   /** The act changes, and its clock starts again. */
   function go(next: Act, seconds = 1) { act = next; clock = 0; length = seconds; }
@@ -165,6 +196,46 @@ export function createVillains(scene: THREE.Scene, arena: Arena) {
     if (!wave.struck && d >= before - 1.5 && d < wave.radius && Math.abs(up) < WAVE_TALL) { wave.struck = true; strike(WAVE_DAMAGE); }
     if (wave.radius > WAVE_END) wave.live = false;
   }
+  // --- Noel Malandro: follows on foot like Ferrugem, and throws presents that blow up. ---
+  function toss(f: Figure, count: number) {
+    side.set(Math.cos(f.yaw), 0, -Math.sin(f.yaw));
+    gifts.filter((g) => g.wait > 0).slice(0, count).forEach((g, i) => {
+      g.from.copy(f.position).addScaledVector(side, -1).setY(f.position.y + 2.6);
+      const d = g.from.distanceTo(chest);
+      g.time = THREE.MathUtils.clamp(d / GIFT_SPEED, 0.9, 2.4);
+      // The first goes where the hero is heading, the others to each side.
+      g.to.copy(chest).addScaledVector(hero.velocity, g.time * 0.5).addScaledVector(side, [0, 6, -6][i % 3]);
+      Object.assign(g, { t: 0, back: false, hostile: true, wait: 0 }).position.copy(g.from);
+    });
+    empty = 0.7;
+  }
+  function flyGifts(dt: number) {
+    for (const g of gifts) {
+      if (g.wait > 0) continue;
+      if (g.back) {
+        const d = to.subVectors(boss.position, g.position).length();
+        g.position.addScaledVector(to.normalize(), Math.min(d, GIFT_BACK * dt));
+        combat.particles.emit(g.position.x, g.position.y, g.position.z, rand(1), rand(1), rand(1), 0.35, 0.9, 0xffe08a, 0);
+        if (d > 2.5) continue;
+        remove(g);
+        combat.burst(g.position, 0.9);
+        boss.health = Math.max(0, boss.health - RETURNED);
+        boss.flash = 1;
+        if (act !== 'leap') go('stun', DIZZY_TIME);
+        continue;
+      }
+      spot.copy(g.position);
+      g.t = Math.min(1, g.t + dt / g.time);
+      g.position.lerpVectors(g.from, g.to, g.t).y += (3 + g.from.distanceTo(g.to) * 0.12) * 4 * g.t * (1 - g.t);
+      const step = to.subVectors(g.position, spot).length(), near = g.position.distanceTo(chest);
+      if (g.t < 1 && near > 1.8 && !(step > 0 && city.raycast(spot, to.divideScalar(step), step))) continue;
+      remove(g);
+      combat.burst(g.position, 1);
+      city.scare?.(g.position, 25);
+      if (near < GIFT_BLAST) strike(GIFT_DAMAGE);
+    }
+  }
+
   /** A clear place on the ground, street or roof, next to the hero. */
   function landing() {
     for (let i = 0; i < 40; i++) {
@@ -176,6 +247,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena) {
     return null;
   }
   function brute(f: Figure, dt: number) {
+    const noel = who === 'noel', angry = noel && f.health < LOOKS.noel.health / 2;
     const flat = Math.hypot(chest.x - f.feet.x, chest.z - f.feet.z), up = hero.position.y - f.feet.y;
     if (act === 'leap') {
       const t = Math.min(1, clock / length);
@@ -183,15 +255,18 @@ export function createVillains(scene: THREE.Scene, arena: Arena) {
       // Steep at both ends, so that the arc clears the walls beside it.
       f.feet.y += (12 + Math.abs(aimed.y - from.y) * 0.4 + from.distanceTo(aimed) * 0.12) * (1 - (2 * t - 1) ** 4);
       face(f, dt, 5);
-      if (t === 1) { quake(f.feet); go('stun', 1.3); }
+      if (t < 1) return;
+      if (noel) { puff(f.feet, 0xf4f8ff); go('strike', 0.35); }
+      else { quake(f.feet); go('stun', 1.3); }
     } else if (act === 'aim') {
       face(f, dt, TURN);
       if (clock < length) return;
-      if (flat < STOMP + 4 && up < 9) quake(spot.copy(f.feet).addScaledVector(side.set(Math.sin(f.yaw), 0, Math.cos(f.yaw)), 3));
+      if (noel) { leapt = false; toss(f, angry ? 3 : 1 + (++volley % 2)); }
+      else if (flat < STOMP + 4 && up < 9) quake(spot.copy(f.feet).addScaledVector(side.set(Math.sin(f.yaw), 0, Math.cos(f.yaw)), 3));
       else fan(f, 3, 0.13, 0.12, 3.2); // scrap for whoever keeps away
       go('strike', 0.5);
     } else if (act === 'strike' || act === 'stun') {
-      if (clock >= length) { if (act === 'strike' && wave.live) go('stun', 1.5); else { go('walk'); cool = between(1.4, 2.4); } }
+      if (clock >= length) { if (act === 'strike' && wave.live) go('stun', 1.5); else { go('walk'); cool = angry ? between(0.6, 1.1) : between(1.4, 2.4); } }
     } else {
       face(f, dt, TURN);
       // Villains stride over water instead of wading out of sight.
@@ -208,8 +283,8 @@ export function createVillains(scene: THREE.Scene, arena: Arena) {
       }
       act = walking ? 'walk' : 'idle';
       if ((cool -= dt) > 0) return;
-      if ((flat > 42 || up > 14 || up < -4 || stuck > 0.8) && landing()) { from.copy(f.feet); stuck = 0; go('leap', LEAP_TIME); }
-      else if (flat < STOMP || sees(f)) go('aim', 0.95);
+      if ((flat > 42 || (up > 14 && !leapt) || up < -4 || stuck > 0.8) && landing()) { from.copy(f.feet); stuck = 0; leapt = noel; go('leap', LEAP_TIME); }
+      else if (flat < STOMP || sees(f)) go('aim', angry ? 0.65 : 0.95);
       else cool = 0.5;
     }
   }
@@ -320,7 +395,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena) {
     placeCores(dt);
   }
 
-  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant };
+  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute };
 
   function place(body: Body, feet: THREE.Vector3, yaw: number) {
     body.object.visible = true;
@@ -329,7 +404,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena) {
   }
 
   const villains = {
-    boss, reflections, cores,
+    boss, reflections, cores, gifts, roster,
     /** 0..1 during a duel, otherwise null. */
     get health() { return who && boss.health / LOOKS[who].health; },
     get act() { return act; },
@@ -343,18 +418,19 @@ export function createVillains(scene: THREE.Scene, arena: Arena) {
       boss.wait = 0;
       boss.reload = 2;
       boss.feet.copy(at);
-      if (name !== 'ferrugem') boss.feet.y += 9; // the others rise from the beacon
+      if (!walks(name)) boss.feet.y += 9; // the others rise from the beacon
       middle(boss);
       boss.goal.copy(boss.position);
       boss.yaw = bodies[name].object.rotation.y;
       velocity.set(0, 0, 0);
       wave.live = false;
-      stuck = spin = volley = hint = 0;
+      stuck = spin = volley = hint = empty = 0;
+      leapt = false;
       calling = 7;
       cool = 2.5;
       round = ROUNDS;
       for (const g of reflections) g.radius = LOOKS.miragem.radius;
-      go(name === 'ferrugem' ? 'idle' : 'fly');
+      go(walks(name) ? 'idle' : 'fly');
       if (name === 'miragem') shuffle();
       if (name === 'eclipse') { open = OPEN_TIME; charge(); }
     },
@@ -365,7 +441,8 @@ export function createVillains(scene: THREE.Scene, arena: Arena) {
       clock += dt;
       hint -= dt;
       MINDS[who](boss, dt);
-      if (who === 'ferrugem') middle(boss);
+      if (walks(who)) middle(boss);
+      flyGifts(dt);
       spread(dt);
       return false;
     },
@@ -377,7 +454,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena) {
         combat.burst(boss.position, 1);
         for (const g of reflections) if (g.wait <= 0) puff(g.position, 0x6ff5ee);
       }
-      for (const f of [boss, ...reflections, ...cores]) remove(f);
+      for (const f of [boss, ...reflections, ...cores, ...gifts]) remove(f);
       wave.live = false;
       who = null;
     },
@@ -393,12 +470,19 @@ export function createVillains(scene: THREE.Scene, arena: Arena) {
           combat.burst(spot.copy(falling.feet).setY(falling.feet.y + 1.5), 1.6);
         }
       }
-      for (const name of VILLAINS) {
+      bodies.noel?.carry(who !== 'noel' || (empty -= dt) <= 0);
+      for (const g of gifts) {
+        if (!(g.mesh.visible = g.wait <= 0)) continue;
+        g.mesh.position.copy(g.position);
+        g.mesh.rotation.x += dt * (g.back ? 16 : 5);
+        g.mesh.rotation.y += dt * 3;
+      }
+      for (const name of roster) {
         const body = bodies[name], post = waiting.find((b) => b.kind === name);
         if (name === who || (falling.left > 0 && falling.name === name)) continue;
         body.object.visible = !!post && post.position.distanceTo(chest) < SHOWN;
         if (!body.object.visible) continue;
-        place(body, spot.copy(post!.position).setY(post!.position.y + (name === 'ferrugem' ? 0 : 0.5)), Math.atan2(chest.x - post!.position.x, chest.z - post!.position.z));
+        place(body, spot.copy(post!.position).setY(post!.position.y + (walks(name) ? 0 : 0.5)), Math.atan2(chest.x - post!.position.x, chest.z - post!.position.z));
         body.pose('idle', dt);
       }
       for (const f of [boss, ...reflections]) {
