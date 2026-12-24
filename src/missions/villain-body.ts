@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { join } from '../combat/ships.ts';
+import { skinOf } from './skin.ts';
 
 export const VILLAINS = ['ferrugem', 'vespeira', 'miragem', 'eclipse', 'noel'] as const;
 export type Villain = (typeof VILLAINS)[number];
@@ -28,7 +29,10 @@ export function bodyParts(model: THREE.Object3D): Part[] {
   model.updateWorldMatrix(true, true);
   return model.children.map((o) => {
     const at = o.getWorldPosition(new THREE.Vector3());
-    return { name: o.name.slice(o.name.indexOf('-') + 1), at, geometry: join([o], true).translate(-at.x, -at.y, -at.z) };
+    const geometry = join([o], true).translate(-at.x, -at.y, -at.z), skin: number[] = [];
+    o.traverse((mesh) => { if (mesh instanceof THREE.Mesh) for (const v of skinOf(mesh)) skin.push(v); });
+    geometry.setAttribute('aSkin', new THREE.Float32BufferAttribute(skin, 2));
+    return { name: o.name.slice(o.name.indexOf('-') + 1), at, geometry };
   });
 }
 

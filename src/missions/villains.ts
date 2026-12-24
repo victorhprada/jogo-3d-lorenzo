@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import type { Foe, Hero, World } from '../contracts.ts';
 import type { createCombat } from '../combat/combat.ts';
-import { createShipMaterial } from '../combat/ships.ts';
+import { createSkin } from './skin.ts';
 import { INNER } from '../city/layout.ts';
 import { contains } from '../city/polygon.ts';
 import { createBody, loadParts, rosterOf, walks } from './villain-body.ts';
@@ -52,10 +52,10 @@ interface Gift extends Figure { mesh: THREE.Mesh; from: THREE.Vector3; to: THREE
 export function createVillains(scene: THREE.Scene, arena: Arena, natal: boolean) {
   const { hero, chest, city, combat, around, shoot, strike, send, helpers, say } = arena;
   const to = new THREE.Vector3(), spot = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), side = new THREE.Vector3();
-  const painted = createShipMaterial(), ghostly = createShipMaterial();
+  const ghostly = createSkin('miragem');
   ghostly.transparent = true;
   const roster = rosterOf(natal);
-  const bodies = Object.fromEntries(roster.map((v) => [v, createBody(v, LOOKS[v].size, painted)])) as Record<Villain, Body>;
+  const bodies = Object.fromEntries(roster.map((v) => [v, createBody(v, LOOKS[v].size, createSkin(v))])) as Record<Villain, Body>;
   const ghosts = Array.from({ length: REFLECTIONS }, () => createBody('miragem', LOOKS.miragem.size, ghostly, false));
   for (const { object } of [...Object.values(bodies), ...ghosts]) scene.add(object);
 
@@ -139,7 +139,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, natal: boolean)
   // In the air they look like the one in his hand.
   if (natal && typeof document !== 'undefined') loadParts('noel').then((parts) => {
     const model = parts.find((p) => p.name === 'presente-d')!.geometry.clone().center();
-    for (const { mesh } of gifts) Object.assign(mesh, { geometry: model, material: painted });
+    for (const { mesh } of gifts) Object.assign(mesh, { geometry: model, material: createSkin('noel') });
   }).catch(() => {}); // the body has reported it, and the plain boxes stay
   combat.foes.push(boss, ...reflections, ...cores, ...gifts);
 

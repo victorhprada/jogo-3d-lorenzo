@@ -34,9 +34,18 @@ O começo de cada script diz as medidas, os eixos e o que o jogo espera dele. Le
 - **Quinas:** chanfre as quinas duras (`chanfro` em `pecas.py`, `bisel` em `ferramentas.py`), com menos da metade do lado mais fino da peça.
 - **Encaixe:** as peças entram um pouco umas nas outras. O que a conferência marcar com OLHE ou é de propósito ou é erro: decida olhando.
 - **Materiais:** poucos e com função clara; reaproveite os do script. Cor lisa serve para objeto pequeno ou distante.
-  O que fica perto da câmera precisa de variação: desgaste, sujeira ou relevo, como `ferramentas.py` pinta nos heróis.
+  O que fica perto da câmera precisa de variação: desgaste, sujeira ou relevo, como `ferramentas.py` pinta nos heróis e a pele faz nos vilões.
 - **Formas orgânicas** (rosto, pano, pelo) saem duras quando feitas com blocos. Use formas fundidas e alisadas, como em `noel.py`, ou proponha um gerador 3D.
 - **Colisão e mira** usam o tamanho dos modelos. Mudou o tamanho, procure as medidas em `src/`.
+
+## Pele dos vilões
+
+O desgaste dos vilões não está no GLB: é um trecho de GLSL em `src/missions/skins/<nome>.ts`, somado às cores do Blender.
+`src/missions/skin.ts` explica o que o trecho lê e muda; `ferrugem.ts` é o exemplo. Vilão novo: crie o arquivo e ponha em `SKINS`.
+
+- Veja com `npm run dev` em `vilao.html?nome=ferrugem` (`&giro=200`, `&perto=2.4&alto=0.65`, `&fria`, `&liso` para comparar sem a pele).
+- A luz do jogo é bem diferente, com sol baixo: confira também na cidade. No `npm run dev`, `window.game` dá acesso à cena e à câmera.
+- O desgaste conta uma história e respeita o desenho: as cores do vilão continuam reconhecíveis de longe, e o que brilha fica limpo.
 
 ## Limites
 

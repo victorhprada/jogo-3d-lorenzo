@@ -382,7 +382,7 @@ def montar(nome, nivel):
     if fina:
         peca.ovo(centro, (comp, alto, 0.075), "pintura", 16, 9, corta=z + 0.03)
         peca.malha([(centro[0] + sx * comp * 0.8, centro[1] + sy * alto * 0.76, z + 0.033) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))], [(0, 1, 2, 3)], "espelho", [(0, 0, 1)] * 4)
-        peca.bloco((c["largura"] - 0.045, linha + 0.055, z), (0.13, 0.04, 0.06), "plastico")
+        peca.bloco((c["largura"] - 0.075, linha + 0.055, z), (0.19, 0.04, 0.06), "plastico")
     else:
         peca.ovo(centro, (comp, alto, 0.07), "pintura", 6, 4, corta=z + 0.03)
     if nome == "seda":  # luminoso do táxi; o jogo o esconde nos outros sedãs
