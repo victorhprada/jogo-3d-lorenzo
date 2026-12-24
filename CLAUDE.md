@@ -1,0 +1,53 @@
+# Jogo do Carcará
+
+Jogo 3D no navegador: three.js, TypeScript e Vite, sem outro motor. Dois heróis (Carcará e Estrondo) e dois mundos (Porto Áureo e Asgard).
+Textos do jogo, documentos, commits e scripts do Blender em português; código e comentários de `src/` em inglês.
+
+- `npm run dev` abre o jogo, `npm test` roda os testes, `npm run build` confere os tipos e gera a versão final.
+- O teste "scene stays within budget" também mede tempo: rode os testes sem outra coisa pesada ao mesmo tempo.
+- `src/hero`, `src/combat`, `src/missions`, `src/city`: herói, naves inimigas, missões e vilões, cidade. `src/post.ts`: imagem final.
+
+# Modelos 3D
+
+Todo modelo nasce de um script em `blender/`, que grava `public/modelos/<nome>.glb`. Mude o script e rode de novo; nunca edite o GLB.
+O começo de cada script diz as medidas, os eixos e o que o jogo espera dele. Leia antes de mexer.
+
+    pip install bpy                       # uma vez; precisa da versão do Python que o pacote pede
+    python blender/ferrugem.py            # refaz o modelo
+    python blender/conferir.py ferrugem   # mede e monta a folha de vistas
+
+## Passo a passo
+
+1. **Referência.** Antes de modelar, tenha imagens de frente, lado e costas, sem perspectiva, em fundo liso. Se faltar, peça.
+   Tire dela as medidas em proporção à altura (cabeça, ombros, cintura, mãos) e anote no script. Não estime de olho.
+2. **Formas grandes primeiro.** Silhueta e proporções certas nas quatro vistas; só depois peças, quinas e detalhes. Uma parte por vez.
+3. **Confira a cada mudança.** Rode `conferir.py` com `--ref` e **abra a folha** `conferencia/<nome>.png`. Compare vista por vista:
+   silhueta, proporções, cores, peças que faltam. Escreva as diferenças e corrija as maiores.
+4. **Até 3 rodadas.** Se ainda não estiver bom, pare e mostre a folha, dizendo o que falta, em vez de continuar tentando.
+5. **No jogo.** Rode `npm test` e veja o modelo no jogo, na distância em que ele aparece. A folha não mostra a luz nem os materiais do jogo.
+
+## Regras
+
+- **Medidas:** metros. Pessoas e heróis com os pés no zero e a origem entre eles; peças que giram, com a origem na junta.
+- **Frente:** siga o começo do script. Vilões, naves e portal saem do Blender olhando para -Y; heróis, pedestres e carros, para +Y.
+- **Nomes:** o jogo acha partes e materiais pelo nome (`Ferrugem-braco-e`, `seda-perto`). Não renomeie sem mudar `src/`.
+- **Quinas:** chanfre as quinas duras (`chanfro` em `pecas.py`, `bisel` em `ferramentas.py`), com menos da metade do lado mais fino da peça.
+- **Encaixe:** as peças entram um pouco umas nas outras. O que a conferência marcar com OLHE ou é de propósito ou é erro: decida olhando.
+- **Materiais:** poucos e com função clara; reaproveite os do script. Cor lisa serve para objeto pequeno ou distante.
+  O que fica perto da câmera precisa de variação: desgaste, sujeira ou relevo, como `ferramentas.py` pinta nos heróis.
+- **Formas orgânicas** (rosto, pano, pelo) saem duras quando feitas com blocos. Use formas fundidas e alisadas, como em `noel.py`, ou proponha um gerador 3D.
+- **Colisão e mira** usam o tamanho dos modelos. Mudou o tamanho, procure as medidas em `src/`.
+
+## Limites
+
+| Modelo | Triângulos | Arquivo |
+|---|---|---|
+| Carcará, montado e com os efeitos | 70 mil | |
+| Estrondo, montado | 90 mil | |
+| Vilão | 12 mil | 600 kB |
+| Noel, só em dezembro | 60 mil | 2.300 kB |
+| Couraçado / Ferrão / Drone | 12 mil / 6 mil / 950 | 700 / 350 / 80 kB |
+| Pedestre, de perto / médio / longe | 2.600 / 560 / 130 | 500 kB no total |
+
+Quem manda são os testes em `src/`; `conferir.py` repete os números. Mudar um limite é decisão de quem pediu o modelo: não aumente para passar.
+Modelo novo: ponha em `MODELOS`, no `conferir.py`, e crie o teste dele.

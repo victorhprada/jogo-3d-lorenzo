@@ -7,3 +7,5 @@ dist
 video/cenas/
 video/voz/
 video/*.mp4
+# Folhas de blender/conferir.py
+conferencia/
