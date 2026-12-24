@@ -187,7 +187,7 @@ test('Noel goes on throwing at a hero who hovers high above him', () => {
   assert.ok(thrown >= 3, `${thrown} throws`);
 });
 
-for (const asgard of [false, true]) test(`no villain waits under a tree, nor Noel on a road or a roof, in ${asgard ? 'Asgard' : 'Porto Áureo'}`, () => {
+for (const asgard of [false, true]) test(`no villain waits under a tree, on a road or on a roof in ${asgard ? 'Asgard' : 'Porto Áureo'}`, () => {
   const layout: Layout = createLayout(1889, asgard), { trees } = layout, physics = createPhysics(layout);
   const world = { ...city, ...physics, crownGap: (x: number, z: number) => Math.min(...trees.map((t) => Math.hypot(t.x - x, t.z - z) - 4.2 * t.scale)), nearRoad: createRoads(layout.streets) };
   const hero = { position: physics.spawn.clone(), velocity: new Vector3(), shake: 0, pods: [] } as unknown as Hero;
@@ -196,8 +196,8 @@ for (const asgard of [false, true]) test(`no villain waits under a tree, nor Noe
     for (const { kind, position: p } of beacons.filter((b) => (VILLAINS as readonly string[]).includes(b.kind))) {
       assert.ok(Number.isFinite(p.x), `${kind} found no place`);
       const gap = Math.min(...trees.map((t) => Math.hypot(t.x - p.x, t.z - p.z) - 4.2 * t.scale));
-      assert.ok(p.y >= 12 || gap >= 4, `${kind}: leaves ${gap.toFixed(1)} m away`);
-      if (kind === 'noel') assert.ok(p.y < 1 && !layout.streets.some((s) => contains(s.p, p.x, p.z)) && !world.nearRoad(p.x, p.z, 4), `Noel at ${p.toArray()}`);
+      assert.ok(gap >= 4, `${kind}: leaves ${gap.toFixed(1)} m away`);
+      assert.ok(p.y < 1 && !layout.streets.some((s) => contains(s.p, p.x, p.z)) && !world.nearRoad(p.x, p.z, 4), `${kind} at ${p.toArray()}`);
       if (kind === 'noel') assert.ok(Math.hypot(p.x - hero.position.x, p.z - hero.position.z) < 425, 'Noel is still close by');
     }
   }
