@@ -155,7 +155,6 @@ function steer(m: Motion, dt: number, input: Input, aim: Vector3, boost: boolean
       let rise = clamp(line * 3, -2.5, 2.2);
       if (input.down && deep) rise = -SINK; else if (input.up) rise = clamp(line * 6, -2.5, SINK);
       v.y = damp(v.y, rise, 5, dt);
-      if (boost && moving) thrust = 0.35;
       break;
     }
     case 'hover': {
@@ -182,7 +181,9 @@ function steer(m: Motion, dt: number, input: Input, aim: Vector3, boost: boolean
         thrust = 1;
       }
   }
-  m.thrust = m.dodge > 0 ? 1 : thrust;
+  // In the water one moves by arms and legs alone: swimming or wading, the thrusters stay off, even for a dodge.
+  const soaked = m.state === 'swim' || (m.state === 'ground' && m.wet >= WADE);
+  m.thrust = soaked ? 0 : m.dodge > 0 ? 1 : thrust;
 
   let face = m.yaw;
   if (m.state === 'flight') { if (Math.hypot(v.x, v.z) > 4) face = Math.atan2(-v.x, -v.z); }
