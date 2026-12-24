@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { createShipMaterial } from '../combat/ships.ts';
 import { ferrugem } from './skins/ferrugem.ts';
+import { miragem } from './skins/miragem.ts';
 
 /**
  * parts: materials of the Blender script that the code tells apart, with `is(k_name)`, a dash written as _.
@@ -15,7 +16,7 @@ import { ferrugem } from './skins/ferrugem.ts';
  */
 export interface Skin { parts: string[]; code: string }
 
-export const SKINS: Record<string, Skin | undefined> = { ferrugem };
+export const SKINS: Record<string, Skin | undefined> = { ferrugem, miragem };
 
 /** For each corner of a mesh: which part of the skin it is, -1 for none, and the usual lightness of that part. */
 export function skinOf(mesh: THREE.Mesh, skins = SKINS): Float32Array {
