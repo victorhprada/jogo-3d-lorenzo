@@ -45,12 +45,29 @@ export function createMinimap(canvas: HTMLCanvasElement) {
   /** Fills and outlines the current path. */
   const paint = (color: string) => { ctx.fillStyle = color; ctx.stroke(); ctx.fill(); };
 
+  /** Noel is marked by his hat. */
+  function hat(x: number, y: number) {
+    ctx.beginPath();
+    ctx.moveTo(x - 7, y + 3);
+    ctx.quadraticCurveTo(x - 5, y - 9, x + 2, y - 9);
+    ctx.quadraticCurveTo(x + 8, y - 8, x + 9, y - 1);
+    ctx.quadraticCurveTo(x + 5, y - 4, x + 7, y + 3);
+    ctx.closePath();
+    paint('#e3202a');
+    ctx.beginPath();
+    ctx.roundRect(x - 9, y + 2, 18, 5, 2.5);
+    paint('#ffffff');
+    ctx.beginPath();
+    ctx.arc(x + 9, y - 1, 2.8, 0, Math.PI * 2);
+    paint('#ffffff');
+  }
+
   return {
     update(at: Vector3, yaw: number, beacons: Beacon[], active: Kind | null, target: Vector3 | null) {
       const size = canvas.clientWidth, density = Math.min(devicePixelRatio, 2), pixels = Math.round(size * density);
       if (!pixels) return;
       if (canvas.width !== pixels) canvas.width = canvas.height = pixels;
-      const half = size / 2, scale = half / RADIUS, rim = half - 9;
+      const half = size / 2, scale = half / RADIUS, rim = half - 11;
 
       // The round clip is the canvas's own border-radius.
       ctx.setTransform(density, 0, 0, density, pixels / 2, pixels / 2);
@@ -84,6 +101,7 @@ export function createMinimap(canvas: HTMLCanvasElement) {
         const villain = isVillain(kind);
         if (away > NEARBY && !villain) continue;
         const [x, y] = project(position.x - at.x, position.z - at.z, yaw, scale, rim);
+        if (kind === 'noel') { hat(x, y); continue; }
         if (villain) {
           ctx.beginPath();
           for (const s of [1, -1]) { ctx.moveTo(x - 4.5, y - 4.5 * s); ctx.lineTo(x + 4.5, y + 4.5 * s); }

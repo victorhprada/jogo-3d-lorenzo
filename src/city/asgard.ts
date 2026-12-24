@@ -2,7 +2,7 @@
 // gates, two plank roads crossing, longhouses in squares of four), Valhalla roofed with golden shields on the plain in
 // the middle, stave halls with tiered roofs, Yggdrasil by the well in the sacred grove, and Bifröst ending at Himinbjörg.
 // It imports layout.ts, which imports this file: nothing here may read those constants outside a function.
-import { BIFROST, COAST, CURB, GROUND, INNER, LAKE, PARK, SEA_LEVEL, STYLE, pathDistance } from './layout.ts';
+import { BIFROST, COAST, CURB, GROUND, INNER, LAKE, PARK, SEA_BED, SEA_LEVEL, STYLE, pathDistance } from './layout.ts';
 import type { Craft, Street, Stroll } from './layout.ts';
 import { bounds, clip, contains, crosses, inset, intersect, planes, rect, regular } from './polygon.ts';
 import type { Poly } from './polygon.ts';
@@ -403,7 +403,7 @@ export function buildAsgard(k: Kit) {
     // a runs along the shore, b out to sea.
     const ux = nz, uz = -nx, at = (a: number, b: number): [number, number] => [x + a * ux + b * nx, z + a * uz + b * nz];
     k.solid(turned(...at(0, 20), 5, 40, ux, uz), CURB - 0.5, CURB, STYLE.timber, TAR[1]);
-    for (const a of [-2.7, 2.7]) for (let b = 4; b <= 40; b += 9) k.solid(turned(...at(a, b), 0.45, 0.45, ux, uz), -4, 1.2, STYLE.timber, TAR[3]);
+    for (const a of [-2.7, 2.7]) for (let b = 4; b <= 40; b += 9) k.solid(turned(...at(a, b), 0.45, 0.45, ux, uz), SEA_BED, 1.2, STYLE.timber, TAR[3]);
     for (const [a, b] of [[-6.5, 20], [6.5, 24], [-24, 14], [25, 16]]) {
       const [sx, sz] = at(a, b);
       k.put('ships', sx, sz, SEA_LEVEL, facing(nx, nz), range(0.85, 1.05), pick(CLOTH));
@@ -455,8 +455,10 @@ export function buildAsgard(k: Kit) {
   for (let i = 0; i < 755; i++) rnd(); // the draws of the tree that stood here, so everything after it stays where it was
 
   // --- Bifröst runs out to sea, to Himinbjörg where the watchman of the gods lives.
-  k.ground(rect(BIFROST.x0, -BIFROST.half, BIFROST.x1, BIFROST.half), GROUND.promenade);
-  k.ground(regular(BIFROST.x, 0, BIFROST.radius, 16), GROUND.promenade);
+  for (const deck of [rect(BIFROST.x0, -BIFROST.half, BIFROST.x1, BIFROST.half), regular(BIFROST.x, 0, BIFROST.radius, 16)]) {
+    k.ground(deck, GROUND.promenade);
+    k.block(deck, SEA_BED, CURB - 1); // a wall down to the sea bed, like the quays
+  }
   stave(BIFROST.x, 0, 30);
 
   // Whoever ended up with something built across their path stays home.

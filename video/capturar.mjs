@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { CENAS } from './cenas.mjs';
 
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const JOGO = 'http://localhost:5199/';
+const JOGO = process.env.JOGO ?? 'http://localhost:5199/'; // outra porta: JOGO=http://localhost:5198/ node video/capturar.mjs
 const PORTA = 9377, FPS = 30;
 export const FORMATOS = { h: { width: 1280, height: 720, scale: 1.5 }, v: { width: 540, height: 960, scale: 2 } };
 const AQUI = dirname(fileURLToPath(import.meta.url));

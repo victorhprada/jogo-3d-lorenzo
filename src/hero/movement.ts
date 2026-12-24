@@ -7,6 +7,9 @@ const RUN = 9, SPRINT = 18, HOVER = 16, CLIMB = 11, FLIGHT = 75, DIVE = 60;
 const GRAVITY = 24, JUMP = 8.5, HOLD_TO_FLY = 0.25;
 const DODGE_SPEED = 26, DODGE_COOLDOWN = 0.8;
 export const DODGE_TIME = 0.45;
+/** Water over the feet of someone afloat, the least depth to dive in, and how fast one swims, sinks and rises. */
+export const FLOAT = 1.05;
+const DEEP = 4, SWIM = 4.5, CRAWL = 8, SINK = 4.5, WADE = 0.5, THICK = 0.4;
 
 export interface Motion {
   position: Vector3;
@@ -36,13 +39,19 @@ export interface Motion {
   fired: boolean;
   /** False while the pilot goes without armour: no flight, weapons or thrusters. */
   suited: boolean;
+  /** Metres of water over the feet; 0 on dry ground and in the air. */
+  wet: number;
+  /** Height of the water surface here, -Infinity where there is none. */
+  surface: number;
+  /** Speed on the frame the body breaks the surface: positive going in, negative coming out, otherwise 0. */
+  splash: number;
 }
 
 export const createMotion = (): Motion => ({
   position: new Vector3(), velocity: new Vector3(), state: 'ground', shake: 0,
   yaw: 0, aimYaw: 0, thrust: 0, dodge: 0, dodgeSide: 1, dodgeWait: 0, recover: 0,
   slamTime: 0, slamWindup: 0, upTime: 0, boostHeld: false, stepLag: 0,
-  landed: 0, slammed: false, tookOff: false, fired: false, suited: true,
+  landed: 0, slammed: false, tookOff: false, fired: false, suited: true, wet: 0, surface: -Infinity, splash: 0,
 });
 
 export const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -51,6 +60,12 @@ export const damp = (a: number, b: number, rate: number, dt: number) => b + (a -
 export const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
 const wish = new Vector3(), right = new Vector3(), target = new Vector3();
+
+/** Reads the water where the hero is; returns how deep the feet are in it. */
+function sense(m: Motion, world: World) {
+  m.surface = world.water?.(m.position.x, m.position.z) ?? -Infinity;
+  return m.wet = Math.max(0, m.surface - m.position.y);
+}
 
 function takeOff(m: Motion) {
   m.state = 'hover';
@@ -82,6 +97,16 @@ function touch(m: Motion, aim: Vector3, h: number) {
 function choose(m: Motion, input: Input, boost: boolean, upPressed: boolean, boostPressed: boolean) {
   if (m.recover > 0 || m.state === 'slam') return;
   const flying = m.state === 'hover' || m.state === 'flight';
+  // Whoever is out of their depth floats, unless thrusters hold them.
+  if (m.wet > FLOAT + 0.1 && (m.state === 'ground' || (m.state === 'jump' && m.velocity.y <= 3))) m.state = 'swim';
+  if (m.state === 'swim') {
+    const up = m.wet < FLOAT + 0.35 && (upPressed || (m.suited && m.upTime >= HOLD_TO_FLY));
+    if (!(m.wet > WADE)) m.state = 'jump';
+    // The armour flies out of the water; the pilot alone can only leap, enough to reach a quay.
+    else if (m.suited && (input.toggleFlight || up)) takeOff(m);
+    else if (up) { m.state = 'jump'; m.velocity.y = JUMP + 3; }
+    return;
+  }
   if (input.slam) {
     const grounded = m.state === 'ground';
     m.state = 'slam';
@@ -101,9 +126,11 @@ function choose(m: Motion, input: Input, boost: boolean, upPressed: boolean, boo
   else if (!boost && m.state === 'flight') m.state = 'hover';
 }
 
-function steer(m: Motion, dt: number, input: Input, aim: Vector3, boost: boolean) {
+function steer(m: Motion, dt: number, input: Input, aim: Vector3, boost: boolean, deep: boolean) {
   const v = m.velocity, speed = v.length(), moving = wish.lengthSq() > 0;
   const grip = m.dodge > 0 ? 0.25 : level.grip;
+  // Water holds back legs that wade and thrusters that push through it.
+  const wade = 1 - 0.55 * clamp(m.wet / FLOAT, 0, 1), under = m.wet > 1 ? THICK : 1;
   const planar = (max: number, rate: number) => {
     v.x = damp(v.x, wish.x * max, rate * grip, dt);
     v.z = damp(v.z, wish.z * max, rate * grip, dt);
@@ -112,24 +139,35 @@ function steer(m: Motion, dt: number, input: Input, aim: Vector3, boost: boolean
   switch (m.state) {
     case 'ground':
       if (m.recover > 0) wish.set(0, 0, 0);
-      planar(boost ? SPRINT : RUN, boost ? 5 : 9);
+      planar((boost ? SPRINT : RUN) * wade, boost ? 5 : 9);
       v.y = 0;
       if (boost && moving) thrust = 0.45;
       break;
     case 'jump':
       if (moving) planar(Math.max(RUN, Math.hypot(v.x, v.z)), 2.5);
       v.y = Math.max(v.y - GRAVITY * dt, -55);
+      if (m.wet > WADE) v.multiplyScalar(Math.exp(-3 * dt));
       break;
+    case 'swim': {
+      planar(boost ? CRAWL : SWIM, 3);
+      // Afloat with the head out; `down` dives where the water is deep, `up` comes back faster than buoyancy does.
+      const line = m.wet - FLOAT;
+      let rise = clamp(line * 3, -2.5, 2.2);
+      if (input.down && deep) rise = -SINK; else if (input.up) rise = clamp(line * 6, -2.5, SINK);
+      v.y = damp(v.y, rise, 5, dt);
+      if (boost && moving) thrust = 0.35;
+      break;
+    }
     case 'hover': {
       const rate = lerp(3.5, 1.5, clamp((speed - HOVER) / 40, 0, 1));
       const climb = Number(input.up) - Number(input.down);
-      planar(HOVER, rate);
+      planar(HOVER * (under < 1 ? 0.6 : 1), rate);
       v.y = damp(v.y, climb * CLIMB, (rate + 1) * level.grip, dt);
       thrust = 0.4 + 0.25 * climb;
       break;
     }
     case 'flight':
-      target.copy(aim).multiplyScalar(FLIGHT).addScaledVector(right, input.strafe * 14);
+      target.copy(aim).multiplyScalar(FLIGHT * under).addScaledVector(right, input.strafe * 14);
       v.lerp(target, 1 - Math.exp(-2.4 * grip * dt));
       thrust = 1;
       break;
@@ -164,13 +202,16 @@ function integrate(m: Motion, dt: number, aim: Vector3, world: World) {
       if (p.y - floor <= STEP_UP) { m.stepLag += p.y - floor; p.y = floor; } else m.state = 'jump';
     } else if (p.y <= floor) {
       p.y = floor;
-      if (v.y <= 0) touch(m, aim, h);
+      if (m.state !== 'swim') { if (v.y <= 0) touch(m, aim, h); }
+      // A swimmer who reaches a bed shallow enough stands up on it.
+      else if ((world.water?.(p.x, p.z) ?? -Infinity) - floor < FLOAT - 0.1) m.state = 'ground';
+      else v.y = Math.max(v.y, 0);
     }
     const n = world.collide(p, RADIUS, HEIGHT);
     if (!n) continue;
     const into = -v.dot(n);
     if (into <= 0) continue;
-    if (n.y > 0.6 && m.state !== 'ground') { touch(m, aim, h); continue; }
+    if (n.y > 0.6 && m.state !== 'ground' && m.state !== 'swim') { touch(m, aim, h); continue; }
     const speed = v.length();
     v.addScaledVector(n, into).multiplyScalar(1 - (0.4 * into) / speed);
     if (into > 20) m.shake = Math.max(m.shake, Math.min(0.6, into / 90));
@@ -178,8 +219,10 @@ function integrate(m: Motion, dt: number, aim: Vector3, world: World) {
 }
 
 export function stepMotion(m: Motion, dt: number, input: Input, aim: Vector3, world: World) {
-  m.landed = 0;
+  m.landed = m.splash = 0;
   m.slammed = m.tookOff = false;
+  const p = m.position, was = sense(m, world) > WADE;
+  const deep = was && m.surface - world.groundHeight(p.x, p.z, p.y + STEP_UP) > DEEP;
   m.shake = Math.max(0, m.shake - 1.6 * dt);
   m.recover = Math.max(0, m.recover - dt);
   m.dodge = Math.max(0, m.dodge - dt);
@@ -209,6 +252,10 @@ export function stepMotion(m: Motion, dt: number, input: Input, aim: Vector3, wo
     else m.velocity.set(wish.x * burst, m.velocity.y, wish.z * burst);
   }
 
-  steer(m, dt, input, aim, boost);
+  steer(m, dt, input, aim, boost, deep);
   integrate(m, dt, aim, world);
+  if (sense(m, world) > WADE === was) return;
+  m.splash = (was ? -1 : 1) * Math.max(Math.abs(m.velocity.y), m.velocity.length() * 0.5, 1);
+  // Hitting the water at speed costs most of it.
+  if (!was && m.state === 'flight') m.velocity.multiplyScalar(0.55);
 }

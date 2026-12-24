@@ -16,6 +16,7 @@ import { createPadLog } from './pad-log.ts';
 import { createPost } from './post.ts';
 import { createLatch, stick } from './gamepad.ts';
 import { connectSensors, createSensors } from './sensors.ts';
+import { createTouch } from './touch.ts';
 
 const $ = (id: string) => document.getElementById(id)!;
 
@@ -40,7 +41,7 @@ if (storm) for (const el of document.querySelectorAll<HTMLElement>('[data-estron
 }
 for (const el of document.querySelectorAll<HTMLElement>('[data-so-estrondo]')) el.hidden = !storm;
 if (ASGARD) $('place').textContent = 'Asgard';
-$('natal').hidden = !NATAL;
+$('natal').hidden = $('natal-dica').hidden = !NATAL;
 hero.position.copy(world.spawn);
 const combat = createCombat(scene, hero, world);
 const missions = createMissions(scene, hero, world, combat);
@@ -75,7 +76,8 @@ let pitch = -0.08;
 function setPlaying(on: boolean) {
   playing = on;
   $('menu').hidden = on;
-  if (!on) { keys.clear(); pressed.clear(); firing = false; }
+  $('touch').hidden = !on;
+  if (!on) { touch.reset(); keys.clear(); pressed.clear(); firing = false; }
 }
 const settings = $('settings') as HTMLDialogElement, choices = settings.querySelector('form')!;
 const current = { heroi: storm ? 'estrondo' : 'carcara', mundo: ASGARD ? 'asgard' : 'porto' };
@@ -118,8 +120,14 @@ function start() {
   setPlaying(true);
   if (!suited) hero.suitUp();
   suited = true;
+  if (byTouch) {
+    // Where the browser allows it, a phone plays full screen and on its side.
+    Promise.resolve(document.documentElement.requestFullscreen?.())
+      .then(() => (screen.orientation as { lock?(to: string): Promise<void> })?.lock?.('landscape')).catch(() => {});
+    return;
+  }
   // Without pointer lock (embedded browsers) the camera still turns by dragging.
-  renderer.domElement.requestPointerLock()?.catch?.(() => {});
+  renderer.domElement.requestPointerLock?.()?.catch?.(() => {});
 }
 $('play').addEventListener('click', start);
 document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement) setPlaying(false); });
@@ -143,6 +151,33 @@ addEventListener('mousemove', (e) => {
   if (!playing || (!document.pointerLockElement && !e.buttons)) return;
   yaw -= e.movementX * 0.0023;
   pitch = THREE.MathUtils.clamp(pitch - e.movementY * 0.0023, -1.4, 1.3);
+});
+
+// Phones and tablets get the controls on screen; so does any other machine once its screen is touched.
+const TOUCH_TURN = 0.005; // rad per px dragged
+let byTouch = false;
+function useTouch() {
+  byTouch = true;
+  document.body.classList.add('touch');
+  $('quit-hint').textContent = 'Missão: sair';
+}
+if (matchMedia('(pointer: coarse)').matches) useTouch();
+else addEventListener('touchstart', useTouch, { once: true });
+const touch = createTouch($('touch'), {
+  enabled: () => playing,
+  press(code) {
+    if (code === 'Escape') setPlaying(false);
+    else if (code === 'Fire') firing = true;
+    else { keys.add(code); pressed.add(code); }
+  },
+  release(code) {
+    if (code === 'Fire') firing = false;
+    else keys.delete(code);
+  },
+  look(dx, dy) {
+    yaw -= dx * TOUCH_TURN;
+    pitch = THREE.MathUtils.clamp(pitch - dy * TOUCH_TURN, -1.4, 1.3);
+  },
 });
 
 const input: Input = {
@@ -191,8 +226,8 @@ function readInput(dt: number, now: number) {
   const pad = findPad();
   const buttons = pad?.buttons.map((b) => b.pressed) ?? [];
   const hit = (i: number) => buttons[i] && !padBefore[i];
-  const [moveX, moveY] = stick(pad?.axes[0] ?? 0, pad?.axes[1] ?? 0);
-  const push = [moveX, moveY].map((v) => (Math.abs(v) > 0.5 ? Math.sign(v) : 0));
+  const [padX, padY] = stick(pad?.axes[0] ?? 0, pad?.axes[1] ?? 0);
+  const push = [padX, padY].map((v) => (Math.abs(v) > 0.5 ? Math.sign(v) : 0));
   const [pushX, pushY] = push.map((v, i) => (v === stickBefore[i] ? 0 : v));
   stickBefore = push;
   // The press that starts the game must not also make the hero jump.
@@ -208,6 +243,7 @@ function readInput(dt: number, now: number) {
     else if (hit(PAD.options)) start();
   } else if (!playing && hit(PAD.options)) openSettings();
   else if (!playing && hit(PAD.cross)) start();
+  const [touchX, touchY] = stick(...touch.axes), moveX = padX + touchX, moveY = padY + touchY;
   const [lookX, lookY] = stick(pad?.axes[2] ?? 0, pad?.axes[3] ?? 0);
   if (playing) {
     const turn = PAD_TURN * Math.hypot(lookX, lookY) * dt; // finer aim near the centre
@@ -318,7 +354,7 @@ function updateCamera(dt: number) {
   director.shot?.(camera, yaw, pitch);
 }
 
-const stateNames = { ground: 'Solo', jump: 'No ar', hover: 'Pairando', flight: 'Voo', slam: 'Mergulho' };
+const stateNames = { ground: 'Solo', jump: 'No ar', hover: 'Pairando', flight: 'Voo', slam: 'Mergulho', swim: 'Nadando' };
 let frames = 0;
 let elapsed = 0;
 function updateHud(rawDt: number) {
@@ -326,8 +362,9 @@ function updateHud(rawDt: number) {
   elapsed += rawDt;
   if (elapsed < 0.1) return;
   $('speed').textContent = String(Math.round(hero.velocity.length() * 3.6));
-  $('altitude').textContent = `${Math.max(0, Math.round(hero.position.y))} m`;
-  $('state').textContent = hero.suited ? stateNames[hero.state] : 'Sem armadura';
+  // Under water the altimeter shows how deep the head is.
+  $('altitude').textContent = hero.wet > 2 ? `${(hero.wet - 1.9).toFixed(1)} m de fundo` : `${Math.max(0, Math.round(hero.position.y))} m`;
+  $('state').textContent = hero.wet > 2 ? 'Submerso' : hero.suited || hero.state === 'swim' ? stateNames[hero.state] : 'Sem armadura';
   $('missiles').textContent = combat.ready < 1 ? 'Recarregando' : combat.locked.length ? `${combat.locked.length} na mira` : 'Prontos';
   $('reload').style.transform = `scaleX(${combat.ready})`;
   $('drones').textContent = String(combat.destroyed);
@@ -335,6 +372,13 @@ function updateHud(rawDt: number) {
     const charge = hero.beams.charge[kind];
     $(kind).textContent = hero.beams.active === kind ? 'Disparando' : charge < 1 ? `${Math.ceil((1 - charge) * hero.beams.reload[kind])} s` : 'Pronto';
     $(`${kind}-charge`).style.transform = `scaleX(${charge})`;
+  }
+  if (byTouch) {
+    // The weapon rows are hidden on a phone: their keys show the charge instead.
+    $('key-missiles').style.setProperty('--charge', String(storm ? 0 : combat.ready));
+    $('key-chest').style.setProperty('--charge', String(hero.beams.charge.chest));
+    $('key-hands').style.setProperty('--charge', String(hero.beams.charge.hands));
+    $('key-thunder').style.setProperty('--charge', String(hero.thunder?.charge ?? 0));
   }
   if (hero.thunder) {
     const { charge } = hero.thunder;
@@ -356,9 +400,9 @@ function updateMissionHud() {
     $('boss-row').hidden = missions.boss === null;
     $('boss').style.transform = `scaleX(${missions.boss ?? 0})`;
   }
-  text('notice', offer ? `${KINDS[offer.kind].name}: ${isVillain(offer.kind) ? 'aceita o duelo?' : `${KINDS[offer.kind].brief}.`} Aperte T ou a seta para cima para começar.` : missions.notice);
+  text('notice', offer ? `${KINDS[offer.kind].name}: ${isVillain(offer.kind) ? 'aceita o duelo?' : `${KINDS[offer.kind].brief}.`} ${byTouch ? 'Toque em Missão' : 'Aperte T ou a seta para cima'} para começar.` : missions.notice);
   text('missions-done', String(missions.done));
-  text('villains-done', `${missions.beaten.size} de ${VILLAINS.length}`);
+  text('villains-done', `${missions.roster.filter((v) => missions.beaten.has(v)).length} de ${missions.roster.length}`);
   if (missions.done !== saved.missions || combat.destroyed !== saved.drones) {
     saved.missions = missions.done;
     saved.drones = combat.destroyed;
@@ -424,6 +468,8 @@ renderer.setAnimationLoop((now: number) => {
   }
   world.update(dt, hero.position);
   updateCamera(dt);
+  const sunk = camera.position.y < (world.water?.(camera.position.x, camera.position.z) ?? -Infinity) ? 1 : 0;
+  post.under.value += (sunk - post.under.value) * (1 - Math.exp(-14 * rawDt));
   updateHud(rawDt);
   updateMissionHud();
   minimap.update(hero.position, yaw, missions.beacons, missions.active, missions.target);
@@ -431,4 +477,4 @@ renderer.setAnimationLoop((now: number) => {
   post.render(now);
 });
 
-if (import.meta.env.DEV) Object.assign(window, { game: { post, sensors, hero, world, combat, missions, renderer, camera, scene, director } });
+if (import.meta.env.DEV) Object.assign(window, { game: { post, sensors, hero, world, combat, missions, renderer, camera, scene, director, look(toYaw: number, toPitch: number) { yaw = toYaw; pitch = toPitch; } } });

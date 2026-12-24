@@ -1,17 +1,20 @@
 import * as THREE from 'three';
-import { ASGARD, CURB, NATAL, FLOORS, GROUND, LAKE, PARK, PATHS_X, PATHS_Z, SHOPS, TAXI, random } from './layout.ts';
+import { ASGARD, COAST, CURB, NATAL, FLOORS, GROUND, LAKE, PARK, PATHS_X, PATHS_Z, SHOPS, TAXI, random } from './layout.ts';
 import type { Layout } from './layout.ts';
-import { contains } from './polygon.ts';
+import { contains, planes } from './polygon.ts';
 
 // Asgard sits under a low northern sun. Porto Áureo's stands almost in line with the avenue, ahead of the hero, so its
 // late light runs down the whole street.
 export const SUN = (ASGARD ? new THREE.Vector3(-0.5, 0.34, 0.8) : new THREE.Vector3(-0.012, 0.19, -1)).normalize();
 /** Scene fog for the hero and effects, matching the haze of the city shaders. */
 export const FOG = { density: ASGARD ? 0.00035 : 0.0009, color: ASGARD ? new THREE.Color().setRGB(0.74, 0.7, 0.66) : new THREE.Color().setRGB(0.85, 0.62, 0.4) };
+export const RIPPLES = 16;
 /** Shared by every city material. */
 export const shared = {
   uTime: { value: 0 }, uFocus: { value: new THREE.Vector3() },
   uNoise: { value: null as THREE.Texture | null }, uCity: { value: null as THREE.Texture | null }, uSigns: { value: null as THREE.Texture | null },
+  /** Rings spreading over the water: x, z, the time they started and their strength. */
+  uRipples: { value: Array.from({ length: RIPPLES }, () => new THREE.Vector4(0, 0, -1e3, 0)) },
 };
 
 const f = (n: number) => n.toFixed(4);
@@ -955,26 +958,61 @@ void main() {
   #include <colorspace_fragment>
 }` });
 
-/** Rivers (open) and the park lake (calm). */
-export const createWaterMaterial = (calm: number) => new THREE.ShaderMaterial({
-  uniforms: shared, polygonOffset: calm < 1, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
+/** Rivers (open) and the park lake (calm). Both carry the rings of whatever breaks their surface. */
+export const createWaterMaterial = (lake: boolean) => new THREE.ShaderMaterial({
+  uniforms: shared, polygonOffset: lake, polygonOffsetFactor: -4, polygonOffsetUnits: -4, side: THREE.DoubleSide,
   vertexShader: 'varying vec3 vW; void main() { vW = position; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }',
   fragmentShader: /* glsl */`${COMMON}
+uniform vec4 uRipples[${RIPPLES}];
 varying vec3 vW;
 void main() {
   vec3 toEye = cameraPosition - vW; float dist = length(toEye); vec3 V = toEye / dist;
   vec2 p = vW.xz; float t = uTime, near = 1. / (1. + dist * .0035);
   vec2 slope = (noise(p * .0131 + t * .004).rb - .5) * .2 + (noise(p * vec2(.041, .031) - t * .009).br - .5) * .42 * near
     + (noise(p.yx * .097 + t * .016).rb - .5) * .5 * near * near + (noise(p * .29 - t * .034).br - .5) * .32 * near * near * near;
-  slope *= ${f(0.42 * calm)};
+  slope *= ${f(lake ? 0.126 : 0.42)};
+  // Rings: a packet of waves that runs outwards, widens and dies; white where it is young and steep.
+  float foam = 0.;
+  for (int i = 0; i < ${RIPPLES}; i++) {
+    vec4 r = uRipples[i]; float age = t - r.z;
+    if (age < 0. || age > 9.) continue;
+    vec2 d = p - r.xy; float far = length(d) + 1e-3, x = far - age * (3. + r.w * 3.5) - .3;
+    float fade = r.w * exp(-age * .55) / (1. + far * .07), pack = exp(-x * x / (1.2 + age * 2.2));
+    slope += d / far * cos(x * 2.4) * pack * fade * (.6 + r.w) * near;
+    foam += (pack * smoothstep(.5, .98, cos(x * 2.4)) * smoothstep(2.2, 0., age) + exp(-far * far / (.1 + r.w * 6.)) * smoothstep(1.8, .2, age) * .6) * fade * (.4 + r.w);
+  }
+  foam *= .3 + noise(p * .31 + t * .02).r * 1.2; // broken into patches
+  if (!gl_FrontFacing) {
+    // From below: the bright window of the sky straight overhead, dark water all around it.
+    float up = -V.y + (slope.x + slope.y) * 1.6;
+    vec3 c = mix(vec3(.012, .05, .055), skyColor(normalize(vec3(-V.x, .35, -V.z))) * .8 + vec3(.05, .16, .15), smoothstep(.62, .82, up));
+    gl_FragColor = vec4(c + foam * .25, 1.);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+    return;
+  }
   vec3 N = normalize(vec3(slope.x, 1., slope.y)), R = reflect(-V, N); R.y = abs(R.y) + .01; R = normalize(R);
   float fres = .02 + .98 * pow(1. - max(dot(N, V), 0.), 5.);
   vec3 sky = skyColor(R); vec4 city = cityMirror(vW, normalize(vec3(R.x, max(R.y, .03), R.z)));
   float sun = 1. - smoothstep(-2., 2., cityAt(p).r);
   vec3 deep = mix(vec3(.018, .034, .036), vec3(.035, .06, .055), noise(p * .002).r) * (.7 + .6 * sun);
+  ${lake ? /* glsl */`
+  // The bed shows through where the lake is shallow, and the bank is wet with small waves.
+  float bank = length((p - ${vec(LAKE.x, LAKE.z)}) / ${vec(LAKE.rx, LAKE.rz)}), shallow = smoothstep(.45, 1., bank * bank);
+  deep = mix(deep, vec3(.085, .09, .05) * (.6 + .5 * noise(p * .13).r) * (.6 + .6 * sun), shallow * .85);
+  fres *= 1. - shallow * .55;
+  float off = (1. - bank) * ${f(Math.min(LAKE.rx, LAKE.rz))};
+  foam += (1. - smoothstep(.1, .5 + .25 * sin(t * 1.1 + noise(p * .05).r * 9.), off)) * noise(p * .7 + t * .02).b * .55;`
+  : /* glsl */`
+  // The river laps at the quay wall and leaves foam along it.
+  float off = ${planes(COAST).reduce((far, [nx, nz, d]) => `max(${far}, dot(p, ${vec(nx, nz)}) - ${f(d)})`, '-1e6')};
+  float lap = sin(t * .8 + noise(p * .011).r * 14.) * .5 + .5, lace = noise(p * .19 + vec2(t * .013, -t * .009)).r;
+  foam += (1. - smoothstep(.3, 1.6 + lap * 2.2, off)) * smoothstep(.34, .62, lace + lap * .1) * .75
+    + (1. - smoothstep(0., 9., off)) * smoothstep(.6, .78, noise(p * .09 - t * .006).r) * .22;`}
   vec3 c = mix(deep, mix(sky, city.rgb * .8, city.a * .85), min(fres, .8));
   float g = max(dot(normalize(V + SUN), N), 0.);
   c += vec3(1., .8, .52) * sun * (pow(g, 900.) * 9. + pow(g, 90.) * .22);
+  c = mix(c, vec3(.62, .6, .55) * (.45 + .75 * sun) + sky * .25, clamp(foam, 0., 1.) * .85);
   gl_FragColor = vec4(aerial(c, vW), 1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>

@@ -104,6 +104,7 @@ export function createCombat(scene: THREE.Scene, hero: Hero, city: World) {
 
   function explode(at: THREE.Vector3) {
     burst(at, 1);
+    if (at.y < (city.water?.(at.x, at.z) ?? -Infinity) + 2.5) city.splash?.(at.x, at.z, 1);
     for (const list of [drones, combat.foes]) for (const d of list) if (d.wait <= 0 && d.position.distanceTo(at) < Math.max(BLAST, d.radius + 2)) d.hurt(DAMAGE);
     city.cars?.blast(at, CAR_BLAST, DAMAGE);
   }

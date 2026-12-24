@@ -1,8 +1,9 @@
 import { Vector3 } from 'three';
 import type { Hit, World } from '../contracts.ts';
-import { COAST, SEA_LEVEL } from './layout.ts';
+import { COAST, CURB, SEA_BED, SEA_LEVEL } from './layout.ts';
 import type { Layout } from './layout.ts';
 import { contains, planes } from './polygon.ts';
+import { inLake, lakeBed, onLand } from './water.ts';
 
 const CELL = 20;
 const NX = 126, NZ = 134;
@@ -13,9 +14,12 @@ export const LIMITS = { x0: -800, x1: 800, z0: -1250, z1: 1250, top: 450 };
 const cellX = (v: number) => Math.min(NX - 1, Math.max(0, Math.floor((v - X0) / CELL)));
 const cellZ = (v: number) => Math.min(NZ - 1, Math.max(0, Math.floor((v - Z0) / CELL)));
 const shore = planes(COAST);
-const onLand = (x: number, z: number) => shore.every(([nx, nz, d]) => nx * x + nz * z <= d);
-/** The island is flat; the water surface is walkable. */
-const terrain = (x: number, z: number) => (onLand(x, z) ? 0 : SEA_LEVEL);
+/** Feet this far under the streets are in the river, beside the rock of the island, or in the bowl of the lake. */
+const UNDER = -1;
+/** The island is flat rock with a lake dug into it, standing on the river bed. */
+const terrain = (x: number, z: number, fromY: number) => (inLake(x, z) ? lakeBed(x, z) : onLand(x, z) && fromY >= UNDER ? 0 : SEA_BED);
+/** The lawn that the layout lays over the whole park; in the lake the water takes its place. */
+const overLake = (top: number) => top <= CURB + 1e-6;
 
 export function createPhysics(layout: Layout): Omit<World, 'update'> {
   const { solids: s, shapes } = layout;
@@ -28,9 +32,10 @@ export function createPhysics(layout: Layout): Omit<World, 'update'> {
   const normal = new Vector3();
 
   function groundHeight(x: number, z: number, fromY: number) {
-    let best = terrain(x, z);
+    const lake = inLake(x, z);
+    let best = terrain(x, z, fromY + STEP);
     for (const i of grid[cellZ(z) * NX + cellX(x)])
-      if (s[i + 4] > best && s[i + 4] <= fromY + STEP && x >= s[i] && x <= s[i + 3] && z >= s[i + 2] && z <= s[i + 5]
+      if (s[i + 4] > best && !(lake && overLake(s[i + 4])) && s[i + 4] <= fromY + STEP && x >= s[i] && x <= s[i + 3] && z >= s[i + 2] && z <= s[i + 5]
         && (!shapes.has(i) || contains(shapes.get(i)!, x, z))) best = s[i + 4];
     return best;
   }
@@ -65,10 +70,11 @@ export function createPhysics(layout: Layout): Omit<World, 'update'> {
   /** Resolves the deepest overlap at pos; false when there is none. */
   function pushOut(pos: Vector3, radius: number, height: number) {
     let depth = 1e-5, nx = 0, ny = 0, nz = 0;
+    const lake = inLake(pos.x, pos.z);
     const cx1 = cellX(pos.x + radius), cz1 = cellZ(pos.z + radius);
     for (let cz = cellZ(pos.z - radius); cz <= cz1; cz++) for (let cx = cellX(pos.x - radius); cx <= cx1; cx++) {
       for (const i of grid[cz * NX + cx]) {
-        if (s[i + 4] <= pos.y + STEP || s[i + 1] >= pos.y + height) continue;
+        if (s[i + 4] <= pos.y + STEP || s[i + 1] >= pos.y + height || (lake && overLake(s[i + 4]))) continue;
         let d = overlap(i, pos.x, pos.z, radius);
         if (d <= 0) continue;
         // Head just under a slab: go down instead of sideways, if the floor allows it.
@@ -87,6 +93,17 @@ export function createPhysics(layout: Layout): Omit<World, 'update'> {
   function collide(pos: Vector3, radius: number, height: number) {
     normal.set(0, 0, 0);
     let touched = false;
+    // Under the streets the island is solid: a diver is turned back by its nearest shore.
+    if (pos.y + STEP < UNDER && !inLake(pos.x, pos.z)) {
+      let out = -Infinity, side = 0;
+      shore.forEach(([nx, nz, d], k) => { const o = nx * pos.x + nz * pos.z - d; if (o > out) { out = o; side = k; } });
+      if (out < radius) {
+        const [nx, nz] = shore[side];
+        pos.x += nx * (radius - out); pos.z += nz * (radius - out);
+        normal.x += nx; normal.z += nz;
+        touched = true;
+      }
+    }
     for (let k = 0; k < 8 && pushOut(pos, radius, height); k++) touched = true;
     // Soft limits: each call returns part of the overshoot.
     const ox = Math.max(0, pos.x - LIMITS.x1) + Math.min(0, pos.x - LIMITS.x0);
@@ -113,7 +130,8 @@ export function createPhysics(layout: Layout): Omit<World, 'update'> {
       const v = nx * dir.x + nz * dir.z, gap = d - nx * origin.x - nz * origin.z, t = gap / v;
       if (v < 0 && t > enter) { enter = t; side = k; } else if (v > 0) leave = Math.min(leave, t); else if (v === 0 && gap < 0) leave = -Infinity;
     });
-    const sea = dir.y < 0 ? (SEA_LEVEL - origin.y) / dir.y : Infinity;
+    // From above a ray stops at the surface of the river; from inside it goes on to the bed.
+    const sea = dir.y < 0 ? ((origin.y > SEA_LEVEL ? SEA_LEVEL : SEA_BED) - origin.y) / dir.y : Infinity;
     if (enter >= 0 && enter <= leave && enter <= Math.min(best, sea)) {
       best = enter; axis = 3;
       if (side < 0) n.set(0, 1, 0); else n.set(shore[side][0], 0, shore[side][1]);

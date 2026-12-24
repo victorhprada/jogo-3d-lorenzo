@@ -92,6 +92,7 @@ export function createThunder(scene: THREE.Scene, particles: ReturnType<typeof c
     } else if (hit) {
       end.copy(hit.point); // the ground, or the roof that shelters the target
       world.cars?.blast(end, SPLASH, DAMAGE);
+      if (end.y < (world.water?.(end.x, end.z) ?? -Infinity) + 0.3) world.splash?.(end.x, end.z, 0.8);
     } else return;
     top.x += rand(9);
     top.z += rand(9);
