@@ -23,7 +23,7 @@ scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnviron
 const key = new THREE.DirectionalLight(0xffffff, 2);
 key.position.set(2, 3, 4);
 scene.add(key);
-const { scene: model } = await new GLTFLoader().loadAsync(new URLSearchParams(location.search).has('antigo') ? '/modelos/soldado-bruto.glb' : '/modelos/soldado-3-vistas.glb');
+const { scene: model } = await new GLTFLoader().loadAsync(new URLSearchParams(location.search).has('antigo') ? '/modelos-de-teste/soldado-bruto.glb' : '/modelos-de-teste/soldado-3-vistas.glb');
 model.traverse((o) => {
   if (!o.isMesh) return;
   // The file has no normals and no metalness, so both are set here.
