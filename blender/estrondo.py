@@ -11,21 +11,22 @@ sys.path.insert(0, AQUI); sys.dont_write_bytecode = True
 import ferramentas; importlib.reload(ferramentas)
 from ferramentas import *
 
+# As cores seguem imagens/estrondo-prancha.png: placas de um azul-petróleo quase preto, pano e pelo cinza-escuros.
 # ---- Ajustes ------------------------------------------------------------------------------------------
 # cor (sRGB), rugosidade, metal, quanto a tinta gasta nas bordas (0 a 1)
 ACABAMENTOS = {
-    'azulado':  ('#506872', 0.44, 0.42, 0.85),
-    'cobre':    ('#b87447', 0.36, 0.80, 0.45),
-    'ferro':    ('#565b61', 0.48, 0.60, 0.7),
+    'azulado':  ('#39474c', 0.44, 0.42, 0.85),
+    'cobre':    ('#a8735a', 0.36, 0.80, 0.45),
+    'ferro':    ('#474b4f', 0.48, 0.60, 0.7),
     'fio':      ('#b4bcc1', 0.26, 0.90, 0.0),
-    'couro':    ('#4d4138', 0.72, 0.03, 0.0),
-    'tecido':   ('#3f4248', 0.88, 0.00, 0.0),
-    'cota':     ('#6c7076', 0.42, 0.70, 0.0),
-    'pelo':     ('#6d655d', 0.90, 0.00, 0.0),
+    'couro':    ('#3a322c', 0.72, 0.03, 0.0),
+    'tecido':   ('#2c2d2f', 0.88, 0.00, 0.0),
+    'cota':     ('#53575a', 0.42, 0.70, 0.0),
+    'pelo':     ('#3b3b3c', 0.90, 0.00, 0.0),
     'escuro':   ('#0a0a0c', 0.90, 0.00, 0.0),
 }
 VIOLETA = (1.5, 0.45, 3.6)   # acima de 1 para brilhar no jogo
-TUFOS = 27                   # tufos de pelo por fileira na ombreira
+TUFOS = 38                   # tufos de pelo por fileira na ombreira
 SAIDA = os.path.join(AQUI, '..', 'public', 'modelos', 'estrondo.glb')
 JUNTAS_ESTRONDO = {k: v for k, v in JUNTAS.items() if k != 'painel'} | {
     'ombro': (JUNTAS['ombro'][0], 'dir'), 'ombro_esq': (JUNTAS['ombro'][0], 'esq'),
@@ -156,17 +157,23 @@ def ombro_placas():
 
 def ombro_pele():
     j = 'ombro_esq'; braco(j); rnd = random.Random(11)
-    S = lambda v, u: (lambda a, r, k, q: V(math.sin(a) * r * k, u * 0.125, math.cos(a) * r * k - q))(rad(min(v, 92)), 0.122, 1 - 0.34 * abs(u) ** 2.2, max(0, v - 92) / 90 * 0.19)
-    N = lambda v, u: (lambda a: V(math.sin(a), u * 0.75, math.cos(a)) / math.hypot(1, u * 0.75))(rad(min(v, 92)))
-    vs, us = np.linspace(-50, 152, 9), np.linspace(1, -1, 8)
+    # v: graus em volta do ombro, da gola (negativo) para fora; depois de 92, desce reto pelo braço até perto do cotovelo.
+    # u: de trás (-1) para a frente (1); quanto mais baixo, mais o pelo abraça o braço.
+    volta_ = lambda v, u: rad(u * (72 + 50 * min(1, max(0, v + 10) / 110)))
+    def S(v, u):
+        a, f = rad(min(v, 92)), volta_(v, u); cx = math.sin(a) * math.cos(f) * 0.128
+        return V(cx * (1.3 if cx < 0 and v < 0 else 1), math.sin(f) * 0.130, math.cos(a) * math.cos(f) * 0.136 - max(0, v - 92) / 90 * 0.19)
+    N = lambda v, u: V(math.sin(rad(min(v, 92))) * math.cos(volta_(v, u)), math.sin(volta_(v, u)), math.cos(rad(min(v, 92))) * math.cos(volta_(v, u)))
+    vs, us = np.linspace(-66, 168, 10), np.linspace(1, -1, 12)
     malha(j, 'pelo', [[S(v, u) for u in us] for v in vs], esp=0, eixo=centro(0, 0, -0.02), angulo=180, escala=0.4)
-    molde = None; fileiras = 21
+    molde = None; fileiras = 25
     for f in range(fileiras):
         for i in range(TUFOS):
-            v = -52 + f * 205 / (fileiras - 1) + rnd.uniform(-5, 5); u = -1.02 + 2.04 * (i + 0.5 * (f % 2) + rnd.uniform(-0.3, 0.3)) / TUFOS
-            p, n = S(v, u) - N(v, u) * 0.007, N(v, u); t = S(v + 6, u) - S(v, u); t /= np.linalg.norm(t); l = rnd.uniform(0.050, 0.088)
-            d = t + n * rnd.uniform(0.34, 0.75) + V(rnd.uniform(-0.15, 0.15), rnd.uniform(-0.32, 0.32) + u * 0.25, 0); d /= np.linalg.norm(d); cai = V(0, 0, -1)
-            s = cano(j, 'pelo', [p, p + d * l * 0.45, p + d * l * 0.8 + cai * l * 0.10, p + d * l + cai * l * 0.30], [0.0090, 0.0072, 0.0042, 0.0003], 3, suave=1, angulo=180)
+            v = -68 + f * 236 / (fileiras - 1) + rnd.uniform(-5, 5); u = -1.02 + 2.04 * (i + 0.5 * (f % 2) + rnd.uniform(-0.3, 0.3)) / TUFOS
+            p, n = S(v, u) - N(v, u) * 0.007, N(v, u); t = S(v + 6, u) - S(v, u); t /= np.linalg.norm(t); k = min(1, abs(n[1]) * 1.5) ** 2; t = t * (1 - k) + V(0, 0, -1) * k; t -= n * (t @ n); t /= np.linalg.norm(t); l = rnd.uniform(0.062, 0.108)
+            onda = 0.34 * math.sin(v * 0.055 + 2.3 * math.sin(u * 4.1)) + 0.16 * math.sin(v * 0.13 - u * 9)   # na frente e atrás (k) o pelo cai; as mechas penteiam para os lados em ondas
+            d = t + n * rnd.uniform(0.26, 0.66) + V(rnd.uniform(-0.12, 0.12), rnd.uniform(-0.2, 0.2) + onda, 0); d /= np.linalg.norm(d); cai = V(0, 0, -1)
+            s = cano(j, 'pelo', [p, p + d * l * 0.45, p + d * l * 0.8 + cai * l * 0.10, p + d * l + cai * l * 0.30], [0.0110, 0.0094, 0.0056, 0.0003], 3, suave=1, angulo=180)
             if molde: s.molde = molde; s.uv = molde.uv
             else: molde = s; s.grad = (p, p + d * l + cai * l * 0.30)
 
