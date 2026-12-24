@@ -14,6 +14,7 @@ import { VILLAINS } from './missions/villain-body.ts';
 import { loadProgress, saveProgress } from './progress.ts';
 import { createPadLog } from './pad-log.ts';
 import { createPost } from './post.ts';
+import { createWatch, loadChoice, QUALITY_NAMES, saveChoice } from './quality.ts';
 import { createLatch, stick } from './gamepad.ts';
 import { connectSensors, createSensors } from './sensors.ts';
 import { createTouch } from './touch.ts';
@@ -54,16 +55,25 @@ const minimap = createMinimap($('minimap') as HTMLCanvasElement);
 
 // Porto Áureo is seen in late afternoon; Asgard keeps its own light.
 const post = ASGARD ? createPost(renderer, scene, camera) : createPost(renderer, scene, camera, 0.16, undefined, { sun: SUN, focus: hero.position });
-let pixelRatio = Math.min(devicePixelRatio, 1.25);
+const handheld = matchMedia('(pointer: coarse)').matches;
+let graphics = loadChoice(new URLSearchParams(location.search).get('graficos'));
+let watch = createWatch(graphics, handheld, devicePixelRatio);
 function resize() {
-  renderer.setPixelRatio(pixelRatio);
+  renderer.setPixelRatio(watch.ratio);
   renderer.setSize(innerWidth, innerHeight);
   post.resize();
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
 }
+/** Shadows, effects and how far things are drawn, for the graphics level in use. */
+function applyQuality() {
+  const { post: effects, shadows, reach } = watch.quality;
+  post.quality(effects);
+  world.detail?.(shadows, reach);
+  resize();
+}
 addEventListener('resize', resize);
-resize();
+applyQuality();
 
 const keys = new Set<string>();
 const pressed = new Set<string>();
@@ -82,16 +92,22 @@ function setPlaying(on: boolean) {
 const settings = $('settings') as HTMLDialogElement, choices = settings.querySelector('form')!;
 const current = { heroi: storm ? 'estrondo' : 'carcara', mundo: ASGARD ? 'asgard' : 'porto' };
 function openSettings() {
-  for (const [name, value] of Object.entries({ ...current, dificuldade: level.name })) (choices.elements.namedItem(name) as RadioNodeList).value = value;
+  for (const [name, value] of Object.entries({ ...current, dificuldade: level.name, graficos: graphics })) (choices.elements.namedItem(name) as RadioNodeList).value = value;
   settings.showModal();
   choices.querySelector<HTMLElement>(':checked')!.focus();
 }
 $('open-settings').addEventListener('click', openSettings);
 $('close-settings').addEventListener('click', () => settings.close());
-// The level changes at once; a new hero or world submits the form, which reloads the page with it in the address.
+// The level and the graphics change at once; a new hero or world submits the form, which reloads the page with it in the address.
 choices.addEventListener('submit', (e) => {
   const picked = new FormData(choices);
   chooseLevel(picked.get('dificuldade'));
+  const chosen = saveChoice(picked.get('graficos'));
+  if (chosen && chosen !== graphics) {
+    graphics = chosen;
+    watch = createWatch(graphics, handheld, devicePixelRatio);
+    applyQuality();
+  }
   if (Object.entries(current).some(([name, value]) => picked.get(name) !== value)) return;
   e.preventDefault();
   start();
@@ -161,7 +177,7 @@ function useTouch() {
   document.body.classList.add('touch');
   $('quit-hint').textContent = 'Missão: sair';
 }
-if (matchMedia('(pointer: coarse)').matches) useTouch();
+if (handheld) useTouch();
 else addEventListener('touchstart', useTouch, { once: true });
 const touch = createTouch($('touch'), {
   enabled: () => playing,
@@ -432,22 +448,16 @@ function updateMissionHud() {
   text('marker-label', `${label} ${Math.round(to.distanceTo(hero.position))} m`.trim());
 }
 
-let slowSeconds = 0;
 let fpsTime = 0;
 let fpsFrames = 0;
-/** Lowers resolution when the machine cannot keep up. */
-function adaptResolution(rawDt: number) {
+/** Lowers the resolution, and then the graphics level, when the machine cannot keep up. */
+function adaptQuality(rawDt: number) {
   fpsTime += rawDt;
   fpsFrames++;
   if (fpsTime < 1) return;
   const fps = fpsFrames / fpsTime;
-  $('fps').textContent = `${Math.round(fps)} fps`;
-  slowSeconds = fps < 55 ? slowSeconds + 1 : 0;
-  if (slowSeconds >= 3 && pixelRatio > 0.75) {
-    pixelRatio = Math.max(0.75, pixelRatio - 0.25);
-    slowSeconds = 0;
-    resize();
-  }
+  if (watch.sample(fps)) applyQuality();
+  $('fps').textContent = `${Math.round(fps)} fps · ${QUALITY_NAMES[watch.name]}`;
   fpsTime = fpsFrames = 0;
 }
 
@@ -473,8 +483,8 @@ renderer.setAnimationLoop((now: number) => {
   updateHud(rawDt);
   updateMissionHud();
   minimap.update(hero.position, yaw, missions.beacons, missions.active, missions.target);
-  if (rawDt < 0.5) adaptResolution(rawDt);
+  if (rawDt < 0.5) adaptQuality(rawDt);
   post.render(now);
 });
 
-if (import.meta.env.DEV) Object.assign(window, { game: { post, sensors, hero, world, combat, missions, renderer, camera, scene, director, look(toYaw: number, toPitch: number) { yaw = toYaw; pitch = toPitch; } } });
+if (import.meta.env.DEV) Object.assign(window, { game: { post, sensors, get watch() { return watch; }, hero, world, combat, missions, renderer, camera, scene, director, look(toYaw: number, toPitch: number) { yaw = toYaw; pitch = toPitch; } } });
