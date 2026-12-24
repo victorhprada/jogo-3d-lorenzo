@@ -42,6 +42,29 @@ export const loadParts = (name: Villain) => {
   return files.get(name)!;
 };
 
+/** What the weight rests on. Arms, wings and cape must not push the body up: their poses keep them off the ground. */
+const BEARS = new Set(['quadril', 'tronco', 'coxa', 'canela']);
+// Directions spread evenly over a sphere, to find the points of a part that can be its lowest.
+const AROUND = Array.from({ length: 240 }, (_, i) => new THREE.Vector3().setFromSphericalCoords(1, Math.acos(1 - (2 * i + 1) / 240), i * Math.PI * (3 - Math.sqrt(5))));
+const outlines = new WeakMap<THREE.BufferGeometry, THREE.Vector3[]>();
+/** The few outermost points of a part: enough to tell how low it reaches, however it is turned. */
+function outline(geometry: THREE.BufferGeometry) {
+  let points = outlines.get(geometry);
+  if (!points) {
+    const { array, count } = geometry.attributes.position, found = new Set<number>();
+    for (const { x, y, z } of AROUND) {
+      let best = 0, most = -Infinity;
+      for (let i = 0; i < count; i++) {
+        const d = array[i * 3] * x + array[i * 3 + 1] * y + array[i * 3 + 2] * z;
+        if (d > most) { most = d; best = i; }
+      }
+      found.add(best);
+    }
+    outlines.set(geometry, points = [...found].map((i) => new THREE.Vector3().fromBufferAttribute(geometry.attributes.position, i)));
+  }
+  return points;
+}
+
 /** Angles of a joint. Limbs hang down: x negative swings them forward, and `out` lifts them sideways. */
 type Turn = [x: number, y: number, out: number];
 
@@ -60,6 +83,7 @@ export function createBody(name: Villain, size: number, material: THREE.Material
       const mesh = new THREE.Mesh(geometry, material);
       mesh.castShadow = shadow;
       joints.set(part, mesh);
+      if (BEARS.has(part.split('-')[0])) outline(geometry); // worked out while loading, not in the middle of a duel
     }
     for (const { name: part, at } of parts) {
       const parent = parentOf(part), from = parts.find((p) => p.name === parent);
@@ -76,7 +100,26 @@ export function createBody(name: Villain, size: number, material: THREE.Material
   const goals = new Map<string, Turn>();
   const set = (part: string, x: number, y = 0, out = 0) => { goals.set(part, [x, y, out]); };
   const both = (part: string, x: number, y = 0, out = 0) => { set(`${part}-e`, x, y, out); set(`${part}-d`, x, y, out); };
-  let time = Math.random() * 9, stride = 0, sink = 0;
+  let time = Math.random() * 9, stride = 0, sink = 0, crumple = 0;
+
+  const places = new Map<string, THREE.Matrix4>(), point = new THREE.Vector3();
+  /** Height of the lowest point the weight can rest on, over the ground the body stands on. */
+  function lowest() {
+    let low = Infinity;
+    const visit = (part: THREE.Object3D, name: string, parent?: THREE.Matrix4) => {
+      if (!places.has(name)) places.set(name, new THREE.Matrix4());
+      const place = places.get(name)!;
+      part.updateMatrix();
+      if (parent) place.multiplyMatrices(parent, part.matrix); else place.copy(part.matrix);
+      if (BEARS.has(name.split('-')[0])) for (const p of outline((part as THREE.Mesh).geometry)) low = Math.min(low, point.copy(p).applyMatrix4(place).y);
+    };
+    // Hips first, then what hangs from them.
+    for (const name of ['quadril', 'tronco', 'coxa-e', 'coxa-d', 'canela-e', 'canela-d']) {
+      const joint = joints.get(name), parent = parentOf(name);
+      if (joint) visit(joint, name, parent ? places.get(parent) : undefined);
+    }
+    return low;
+  }
 
   return {
     object, dress,
@@ -124,7 +167,7 @@ export function createBody(name: Villain, size: number, material: THREE.Material
       } else if (act === 'walk') {
         const s = Math.sin(stride);
         for (const [side, k] of [['e', s], ['d', -s]] as const) {
-          set(`coxa-${side}`, -k * 0.55, 0, 0.06);
+          set(`coxa-${side}`, -k * (heavy ? 0.4 : 0.55), 0, 0.06); // short legs and long toes: a smaller step
           set(`canela-${side}`, Math.max(0, k) * 0.2 + Math.max(0, -Math.cos(stride) * (side === 'e' ? -1 : 1)) * 0.6);
           set(`braco-${side}`, k * 0.45, 0, 0.2);
           set(`antebraco-${side}`, -0.45);
@@ -154,7 +197,7 @@ export function createBody(name: Villain, size: number, material: THREE.Material
         else { both('braco', -0.5, 0, 1.9); both('antebraco', -0.5); set('tronco', -0.18); set('cabeca', -0.2); }
       } else if (act === 'strike') {
         rate = 26;
-        if (heavy) { both('braco', -0.8, 0, -0.05); both('antebraco', -0.15); set('tronco', 0.75); both('coxa', -0.7, 0, 0.12); both('canela', 0.9); drop = 0.2; }
+        if (heavy) { both('braco', -0.95, 0, -0.05); both('antebraco', -0.53); set('tronco', 0.75); both('coxa', -0.7, 0, 0.12); both('canela', 0.9); drop = 0.2; }
         else { set('braco-d', -1.55, 0, 0.05); set('antebraco-d', -0.05); set('braco-e', 0.3, 0, 0.35); set('tronco', 0.12, 0.35); }
       } else if (act === 'dash') {
         rate = 18;
@@ -174,8 +217,8 @@ export function createBody(name: Villain, size: number, material: THREE.Material
       } else if (act === 'stun') {
         set('tronco', 0.5 + breath * 0.06, Math.sin(time * 3) * 0.1);
         set('cabeca', 0.45, Math.sin(time * 4) * 0.3);
-        both('braco', heavy ? -0.35 : 0.1, 0, 0.1);
-        both('antebraco', -0.15);
+        both('braco', heavy ? -0.5 : 0.1, 0, 0.1);
+        both('antebraco', heavy ? -0.6 : -0.15);
         if (heavy) { both('coxa', -0.55, 0, 0.12); both('canela', 0.8); drop = 0.13; }
       } else if (act === 'down' && noel) { // sits down in the snow, legs ahead
         set('quadril', -0.18);
@@ -183,16 +226,29 @@ export function createBody(name: Villain, size: number, material: THREE.Material
         set('cabeca', 0.4, Math.sin(time * 3) * 0.25);
         both('coxa', -1.35, 0, 0.2);
         both('canela', 0.1);
+        set('braco-d', -0.75, 0, 0.35); // the present stays off the snow
+        set('antebraco-d', -0.6);
         drop = 0.44;
         rate = 8;
+      } else if (act === 'down' && heavy) { // legs too short to kneel: he drops on his seat, then slumps over his fists
+        set('quadril', -0.1);
+        set('tronco', 0.2 + t * 0.4);
+        set('cabeca', 0.5);
+        both('braco', -0.75, 0, 0.2);
+        both('antebraco', -0.9);
+        both('coxa', -1.3, 0, 0.25);
+        both('canela', 0.15);
+        drop = 0.7;
+        rate = 7;
       } else if (act === 'down') { // on the knees, then forward
         set('tronco', 0.35 + t * 0.55);
         set('cabeca', 0.6);
         both('braco', -0.25, 0, 0.2);
         both('coxa', -0.35);
-        both('canela', 1.75);
-        set('capa', 0.15);
-        drop = 0.42;
+        both('canela', 2.2);
+        set('capa', 0.35); // cape and sting clear of the ground
+        set('cauda', 0.35);
+        drop = 0.6; // more than the legs allow: the ground stops the fall
         rate = 6;
       }
 
@@ -205,7 +261,16 @@ export function createBody(name: Villain, size: number, material: THREE.Material
       }
       sink += (drop - sink) * k;
       const hips = joints.get('quadril');
-      if (hips) hips.position.y = rest.get('quadril')!.y - sink;
+      if (hips) {
+        if (name === 'miragem') { // no legs to fold: the robe crumples under her
+          crumple += ((act === 'down' ? 0.42 : 0) - crumple) * k;
+          const tall = 1 - crumple, wide = 1 + crumple * 0.45;
+          hips.scale.set(wide, tall, wide);
+          joints.get('tronco')!.scale.set(1 / wide, 1 / tall, 1 / wide);
+        }
+        hips.position.y = rest.get('quadril')!.y - sink;
+        hips.position.y += Math.max(0, -lowest()); // the ground holds the body up
+      }
       // The present hangs from its strings, whatever the arm does.
       const gift = joints.get('presente-d');
       if (gift) {
