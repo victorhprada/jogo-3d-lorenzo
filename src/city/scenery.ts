@@ -1,6 +1,7 @@
 import * as THREE from 'three';
-import { ASGARD, BIFROST, BRIDGE, COAST, CRAFTS, CURB, DIAGONAL, GROUND, LAKE, PARK, SEA_LEVEL, STYLE, lifted, random } from './layout.ts';
+import { ASGARD, BIFROST, BRIDGE, COAST, CRAFTS, CURB, DIAGONAL, GROUND, LAKE, PARK, SEA_BED, SEA_LEVEL, STYLE, lifted, random } from './layout.ts';
 import type { Craft, Layout, Prism, Thing } from './layout.ts';
+import { LAKE_LEVEL } from './water.ts';
 import { createFacadeMaterial, createGrassMaterial, createGroundMaterial, createLeafMaterial, createLeaves, createNorseDepthMaterial, createPeopleMaterial, createPropMaterial, GRASS_REACH, createScreenMaterial, createSkyMaterial, createSteamMaterial, createWaterMaterial } from './materials.ts';
 import { area, bounds, centre, clip, inset, outset, planes, rect, regular } from './polygon.ts';
 import type { Poly } from './polygon.ts';
@@ -105,7 +106,7 @@ function groundGeometry({ grounds, streets }: Layout) {
   for (const { p, y, style } of grounds) {
     top(p, y, style, () => none);
     planes(p).forEach(([nx, nz], i) => {
-      const j = (i * 2 + 2) % p.length, low = style === GROUND.promenade ? -4 : 0;
+      const j = (i * 2 + 2) % p.length, low = style === GROUND.promenade ? SEA_BED - 0.5 : 0;
       for (const [x, h, z] of [[p[i * 2], low, p[i * 2 + 1]], [p[i * 2], y, p[i * 2 + 1]], [p[j], y, p[j + 1]], [p[j], low, p[j + 1]]]) m.vertex(x, h, z, nx, 0, nz, none, [style]);
       m.face(4);
     });
@@ -390,12 +391,14 @@ export function createScenery(layout: Layout) {
     box(BIFROST.x1 - BIFROST.x0, 0.06, 2.4, hue, [0.25, 0, 1.6, 0], (BIFROST.x0 + BIFROST.x1) / 2, CURB + 0.03, (i - 3) * 2.4))), props);
   if (ASGARD) loadDragons().then((dragons) => add(dragons, props, true), (error) => console.error('Dragões de Valhalla:', error));
   if (ASGARD) loadPortals().then((halves) => halves.forEach((half) => add(half, props, true)), (error) => console.error('Portal de Valhalla:', error));
-  add(seaGeometry(), createWaterMaterial(1), false, false);
+  add(seaGeometry(), createWaterMaterial(false), false, false);
+  // The river bed, for whoever dives; the murk of the water hides how plain it is.
+  add(new THREE.PlaneGeometry(2360, 3400).rotateX(-Math.PI / 2).translate(0, SEA_BED, 0), new THREE.MeshBasicMaterial({ color: 0x24281f }), false, false);
   const lake = mesher({});
   const outline = regular(0, 0, 1, 48);
-  for (let i = outline.length - 2; i >= 0; i -= 2) lake.vertex(LAKE.x + outline[i] * LAKE.rx, CURB + 0.03, LAKE.z + outline[i + 1] * LAKE.rz, 0, 1, 0);
+  for (let i = outline.length - 2; i >= 0; i -= 2) lake.vertex(LAKE.x + outline[i] * LAKE.rx, LAKE_LEVEL, LAKE.z + outline[i + 1] * LAKE.rz, 0, 1, 0);
   lake.face(48);
-  add(lake.build(), createWaterMaterial(0.3), false, false);
+  add(lake.build(), createWaterMaterial(true), false, false);
   if (layout.screens.length) add(screenGeometry(layout.screens), createScreenMaterial(), false, false);
 
   for (const t of layout.trees) t.tint = LEAF_TINTS[Math.floor(Math.abs(t.x * 7 + t.z * 3)) % LEAF_TINTS.length];

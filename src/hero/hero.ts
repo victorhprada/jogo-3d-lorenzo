@@ -31,10 +31,11 @@ export const createHero = (scene: Scene, textureSize?: number, build?: BuildArmo
       let input = pressed;
       if (!motion.suited) {
         beams.active = null;
-        if (motion.state !== 'ground') motion.state = 'jump';
-        const { strafe, forward, up } = pressed;
-        // In the air a second press of `up` would take off.
-        input = { ...NOTHING, strafe, forward, up: up && motion.state === 'ground' };
+        const walks = motion.state === 'ground' || motion.state === 'swim';
+        if (!walks) motion.state = 'jump';
+        const { strafe, forward, up, down, boost } = pressed;
+        // In the air a second press of `up` would take off. In the water the pilot still swims, dives and leaps out.
+        input = { ...NOTHING, strafe, forward, up: up && walks, down, boost: boost && motion.state === 'swim' };
       }
       for (const shell of rig.shells) shell.visible = !rig.nano.bare;
       if (open !== rig.pilot.visible) {

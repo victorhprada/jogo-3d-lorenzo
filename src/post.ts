@@ -42,7 +42,7 @@ export function createPost(renderer: THREE.WebGLRenderer, scene: THREE.Scene, ca
   const frame = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4, depthTexture: depth });
   const shade = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, format: THREE.RGFormat, depthBuffer: false });
   const bright = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
-  const clip = { value: new THREE.Vector2() }, tan = { value: new THREE.Vector2() }, pixel = { value: new THREE.Vector2() }, time = { value: 0 };
+  const clip = { value: new THREE.Vector2() }, tan = { value: new THREE.Vector2() }, pixel = { value: new THREE.Vector2() }, time = { value: 0 }, under = { value: 0 };
   const shared = { tDepth: { value: depth }, uClip: clip, uTan: tan, uPixel: pixel };
   const motion = { uBefore: { value: new THREE.Matrix4() }, uSpeed: { value: 0 }, uHero: { value: new THREE.Vector4() }, uSun: { value: new THREE.Vector3() } };
   const pass = (uniforms: Record<string, THREE.IUniform>, fragmentShader: string) =>
@@ -79,8 +79,8 @@ uniform sampler2D tFrame; uniform vec2 uPixel; varying vec2 vUv;
 // Limits single sparkling pixels, and stops an invalid one from spreading over the whole picture.
 vec3 tap(vec2 o) { vec3 c = texture2D(tFrame, vUv + o * uPixel).rgb; float m = max(c.r, max(c.g, c.b)); return m >= 0. ? min(c, vec3(12.)) / (1. + m * .25) : vec3(0.); }
 void main() { gl_FragColor = vec4((tap(vec2(-1.)) + tap(vec2(1., -1.)) + tap(vec2(-1., 1.)) + tap(vec2(1.))) * .25, 1.); }`);
-  const finish = pass({ ...shared, tFrame: { value: frame.texture }, tShade: { value: shade.texture }, tBright: { value: bright.texture }, uTime: time, ...(evening && motion) }, /* glsl */`${DEPTH}
-uniform sampler2D tFrame, tShade, tBright; uniform vec2 uPixel; uniform float uTime; varying vec2 vUv;${evening ? EVENING : ''}
+  const finish = pass({ ...shared, tFrame: { value: frame.texture }, tShade: { value: shade.texture }, tBright: { value: bright.texture }, uTime: time, uUnder: under, ...(evening && motion) }, /* glsl */`${DEPTH}
+uniform sampler2D tFrame, tShade, tBright; uniform vec2 uPixel; uniform float uTime, uUnder; varying vec2 vUv;${evening ? EVENING : ''}
 vec3 glow(float level) {
   vec2 o = exp2(level) * 4. * uPixel * .75;
   return (textureLod(tBright, vUv + o, level).rgb + textureLod(tBright, vUv - o, level).rgb
@@ -92,7 +92,9 @@ void main() {
     vec2 s = texture2D(tShade, vUv + (vec2(x, y) * 2. - 3.) * uPixel).rg;
     float w = 1. / (.02 + abs(s.g - d) / d); sum += s.r * w; total += w;
   }
-  vec3 c = ${evening ? 'frameAt(vUv, d)' : 'texture2D(tFrame, vUv).rgb'};
+  // Under water the picture sways a little.
+  vec2 uv = vUv + uUnder * .004 * vec2(sin(vUv.y * 31. + uTime * 2.3), cos(vUv.x * 27. + uTime * 1.9));
+  vec3 c = ${evening ? 'frameAt(uv, d)' : 'texture2D(tFrame, uv).rgb'};
   // Direct sun fills corners that the sky cannot reach.
   float open = sum / total, light = dot(c, vec3(.3, .6, .1));
   c *= mix(vec3(open), vec3(1.), .55 * smoothstep(.35, 1.1, light));
@@ -101,6 +103,8 @@ void main() {
   // Cool shadows, warm lights, a little more colour.
   float lum = dot(c, vec3(.3, .6, .1));
   c = max(mix(vec3(lum), c, 1.1), 0.) * mix(vec3(.86, .93, 1.1), vec3(1.06, 1., .92), smoothstep(.02, .5, lum));` : ''}
+  // Murky green water swallows everything a few metres away.
+  c = mix(c, mix(vec3(.05, .16, .15), c * vec3(.45, .85, .8), exp(-d * .07)), uUnder);
   gl_FragColor = vec4(c, 1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -129,6 +133,8 @@ void main() {
     last = now;
   };
   return {
+    /** 0..1: the camera is under water. */
+    under,
     resize() {
       renderer.getDrawingBufferSize(size);
       frame.setSize(size.x, size.y);

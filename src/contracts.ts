@@ -33,6 +33,10 @@ export interface World {
   /** dir must be normalised. Hits buildings, ground and cars. */
   raycast(origin: Vector3, dir: Vector3, maxDistance: number): Hit | null;
   update(dt: number, focus: Vector3): void;
+  /** Height of the water surface over (x, z), or -Infinity where the ground is dry. The bed under it is groundHeight. */
+  water?(x: number, z: number): number;
+  /** Something broke the water over (x, z): spray flies and rings spread. power: 0 a swimmer's stroke, 1 an explosion. */
+  splash?(x: number, z: number, power: number): void;
   /** Something frightening happened: people within the radius run from it. */
   scare?(at: Vector3, radius: number): void;
   /** Living enemies in the upright cylinder of this radius around a point, at any height. */
@@ -81,7 +85,7 @@ export interface Input {
   toggleSuit: boolean;
 }
 
-export type HeroState = 'ground' | 'jump' | 'hover' | 'flight' | 'slam';
+export type HeroState = 'ground' | 'jump' | 'hover' | 'flight' | 'slam' | 'swim';
 
 export type BeamKind = 'chest' | 'hands';
 
@@ -96,6 +100,8 @@ export interface Hero {
   landed: number;
   /** True on the frame a shot leaves. */
   fired: boolean;
+  /** Metres of water over the feet; 0 on dry ground and in the air. */
+  wet: number;
   object: Object3D;
   /** charge: 1 = ready; drains to 0 while the beam burns, then refills. */
   beams: { readonly active: BeamKind | null; readonly charge: Readonly<Record<BeamKind, number>>;

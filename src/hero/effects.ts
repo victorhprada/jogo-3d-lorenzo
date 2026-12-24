@@ -170,7 +170,7 @@ export function createEffects(scene: THREE.Scene, rig: Rig) {
   scene.add(boltMesh);
   const FORWARD = new THREE.Vector3(0, 0, 1), ONE = new THREE.Vector3(1, 1, 1);
   const quat = new THREE.Quaternion(), matrix = new THREE.Matrix4(), origin = new THREE.Vector3(), goal = new THREE.Vector3();
-  let nextBolt = 0, hand = 0, fireWait = 0, power = 0, time = 0;
+  let nextBolt = 0, hand = 0, fireWait = 0, power = 0, time = 0, wake = 0;
 
   const dust = (at: THREE.Vector3, count: number, speed: number, size: number) => {
     for (let i = 0; i < count; i++) {
@@ -225,6 +225,22 @@ export function createEffects(scene: THREE.Scene, rig: Rig) {
       } else if (m.landed > 7) dust(m.position, 12, 4 + m.landed * 0.12, 0.6);
       else if (m.tookOff) dust(m.position, 14, 6, 0.7);
 
+      // Water: the plunge and the leap out, a swimmer's wake, spray under low thrusters, breath rising from a dive.
+      const p = m.position, pace = Math.hypot(m.velocity.x, m.velocity.z), over = p.y - m.surface;
+      if (m.splash) world.splash?.(p.x, p.z, clamp(Math.abs(m.splash) / 32, 0.1, 1) * (m.splash > 0 ? 1 : 0.6));
+      wake -= dt;
+      if (m.wet > 0.3 && m.wet < 2.6 && pace > 0.8 && wake <= 0) {
+        world.splash?.(p.x, p.z, 0.02 + clamp(pace / 60, 0, 0.14));
+        wake = clamp(1.6 / pace, 0.07, 0.45);
+      } else if (over > 0 && over < 5 && m.thrust > 0.3 && wake <= 0) {
+        const low = 1 - over / 5;
+        world.splash?.(p.x + rand(0.5), p.z + rand(0.5), low * (0.05 + clamp(speed / 75, 0, 1) * 0.25));
+        wake = speed > 25 ? 0.045 : 0.22;
+      }
+      if (m.wet > 2.1 && Math.random() < dt * (6 + speed)) {
+        particles.emit(p.x + rand(0.3), p.y + 1.6, p.z + rand(0.3), rand(0.4), 1.2 + Math.random(), rand(0.4), Math.min(1.4, (m.wet - 1.7) / 2), 0.09, 0xc4dde0, 1);
+      }
+
       for (const r of rings) {
         if (!r.mesh.visible) continue;
         r.age += dt;
@@ -240,7 +256,8 @@ export function createEffects(scene: THREE.Scene, rig: Rig) {
           const d = Math.min(BOLT_SPEED * dt, b.left);
           b.at.addScaledVector(b.dir, d);
           b.left -= d;
-          if (b.left <= 0 && b.hits) {
+          if (b.left <= 0 && b.hits && !b.target && b.at.y < (world.water?.(b.at.x, b.at.z) ?? -Infinity) + 0.3) world.splash?.(b.at.x, b.at.z, 0.16);
+          else if (b.left <= 0 && b.hits) {
             b.target?.hurt(1);
             particles.emit(b.at.x - b.dir.x * 0.2, b.at.y - b.dir.y * 0.2, b.at.z - b.dir.z * 0.2, 0, 0, 0, 0.13, 2.2, 0xffa040, 0);
             for (let k = 0; k < 7; k++) particles.emit(b.at.x, b.at.y, b.at.z, rand(6) - b.dir.x * 5, rand(5) + 2, rand(6) - b.dir.z * 5, 0.2 + Math.random() * 0.25, 0.13, 0xffc070, 0);
