@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Carcará: Porto Áureo</title>
 <style>
   :root { --ivory: #f6ead4; --amber: #ffb547; --ink: #16143a; }
@@ -58,6 +58,47 @@
   button.quiet { background: none; box-shadow: inset 0 0 0 2px var(--amber); color: var(--ivory); }
   button.quiet:hover { background: var(--ivory); color: var(--ink); }
   button:focus-visible, select:focus-visible { outline: 3px solid var(--ivory); outline-offset: 3px; }
+
+  /* Phones and tablets: see-through controls over the game, and a HUD that leaves room for the thumbs. */
+  #touch, .touch-only, body.touch .no-touch { display: none; }
+  body.touch .touch-only { display: block; }
+  body.touch { --left: calc(12px + env(safe-area-inset-left)); --right: calc(12px + env(safe-area-inset-right)); --bottom: calc(14px + env(safe-area-inset-bottom)); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  body.touch canvas { touch-action: none; }
+  body.touch #touch { display: block; position: fixed; inset: 0; z-index: 2; pointer-events: none; touch-action: none; }
+  #stick-zone { position: absolute; left: 0; bottom: 0; width: 45%; height: 60%; pointer-events: auto; }
+  #stick { position: absolute; left: calc(var(--left) + 14px); bottom: calc(var(--bottom) + 8px); width: 128px; height: 128px; border: 2px solid #f6ead44d; border-radius: 50%; background: #16143a33; pointer-events: none; }
+  #stick div { position: absolute; inset: 36px; border-radius: 50%; background: #f6ead466; }
+  #stick.on { border-color: #f6ead499; }
+  #stick.on div { background: #ffb547b3; }
+  .key { --fill: #f6ead4; position: absolute; right: var(--r); bottom: var(--b); display: grid; place-items: center; width: var(--d, 52px); height: var(--d, 52px); border: 2px solid #f6ead466; border-radius: 50%;
+    /* The weapon keys fill up from the bottom as they recharge. */
+    background: linear-gradient(to top, color-mix(in srgb, var(--fill) 28%, #16143a59) calc(var(--charge, 0) * 100%), #16143a59 0);
+    font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; text-align: center; line-height: 1.1; text-shadow: 0 1px 4px #16143a; pointer-events: auto; }
+  .key.on { border-color: var(--amber); background: #ffb54799; color: var(--ink); text-shadow: none; }
+  #pad { position: absolute; right: var(--right); bottom: var(--bottom); width: 222px; height: 194px; }
+  #weapons, #tools { position: absolute; display: flex; gap: 8px; }
+  #weapons { right: var(--right); bottom: calc(var(--bottom) + 204px); }
+  #tools { left: 50%; bottom: var(--bottom); transform: translateX(-50%); }
+  #weapons .key, #tools .key { position: static; }
+  #weapons .key { --d: 48px; }
+  #tools .key { --d: 42px; font-size: 9px; }
+  body.touch #minimap { left: var(--left); top: 12px; width: 104px; height: 104px; }
+  body.touch #status { left: var(--left); top: 122px; bottom: auto; width: 104px; font-size: 12px; }
+  body.touch #speed { font-size: 28px; }
+  body.touch #arms { left: auto; right: var(--right); top: 30px; bottom: auto; width: 150px; font-size: 12px; }
+  body.touch #arms .row { margin: 0 0 2px; }
+  body.touch #arms > :nth-child(n+4) { display: none; }
+  body.touch #fps { right: var(--right); top: 10px; font-size: 11px; }
+  body.touch #mission { top: 10px; width: min(300px, 38vw); font-size: 13px; }
+  body.touch #mission-name { font-size: 16px; }
+  body.touch #notice { bottom: calc(var(--bottom) + 56px); width: min(420px, 42vw); font-size: 14px; }
+  body.touch #menu { gap: 16px; padding: 24px max(24px, env(safe-area-inset-right)) 24px max(24px, env(safe-area-inset-left)); background: linear-gradient(90deg, #16143af2 0 50%, #16143a66); }
+  body.touch h1 { font-size: clamp(40px, 9vw, 80px); }
+  @media (orientation: portrait) {
+    body.touch #tools { left: var(--left); bottom: calc(var(--bottom) + 262px); transform: none; }
+    body.touch #mission { top: 190px; width: 80vw; }
+    body.touch #notice { bottom: calc(var(--bottom) + 320px); width: 86vw; }
+  }
 </style>
 </head>
 <body>
@@ -86,17 +127,42 @@
   <div id="objective"></div>
   <div id="boss-row" hidden><div class="row"><span>Vilão</span></div><div class="bar"><div id="boss"></div></div></div>
   <div id="shield-row"><div class="row"><span>Escudo</span></div><div class="bar"><div id="shield"></div></div></div>
-  <div>T ou seta para cima: sair</div>
+  <div id="quit-hint">T ou seta para cima: sair</div>
 </div>
 <div class="hud" id="notice" role="status"></div>
 <div class="hud" id="marker" hidden><span id="marker-label"></span></div>
 <div class="hud" id="fps"></div>
 <div class="hud" id="pad-log" hidden></div>
 <div class="hud" id="reticle"></div>
+<div id="touch" hidden>
+  <div id="stick-zone"><div id="stick"><div></div></div></div>
+  <div id="weapons">
+    <div class="key" data-key="KeyR" data-estrondo="Raio" id="key-missiles" style="--fill: #ff6a2b">Mísseis</div>
+    <div class="key" data-key="Digit1" data-estrondo="Arre&shy;messo" id="key-chest" style="--fill: #4fb4ff">Peito</div>
+    <div class="key" data-key="Digit2" data-estrondo="Supremo" id="key-hands" style="--fill: #ff3b30">Lasers</div>
+    <div class="key" data-key="Digit3" data-so-estrondo hidden id="key-thunder" style="--fill: #a866ff">Tem&shy;pes&shy;tade</div>
+  </div>
+  <div id="tools">
+    <div class="key" data-key="KeyV" data-estrondo="">Arma&shy;dura</div>
+    <div class="key" data-key="KeyT">Missão</div>
+    <div class="key" data-key="KeyM">Marca&shy;dor</div>
+    <div class="key" data-key="Escape">Pausa</div>
+  </div>
+  <div id="pad">
+    <div class="key" data-key="Fire" data-estrondo="Golpear" style="--r: 0px; --b: 0px; --d: 88px; font-size: 12px">Disparar</div>
+    <div class="key" data-key="Space" style="--r: 8px; --b: 100px; --d: 64px">Subir</div>
+    <div class="key" data-key="ShiftLeft" data-toggle style="--r: 84px; --b: 72px; --d: 58px">Turbo</div>
+    <div class="key" data-key="KeyC" style="--r: 100px; --b: 4px; --d: 58px">Descer</div>
+    <div class="key" data-key="KeyQ" style="--r: 80px; --b: 142px">Esquiva</div>
+    <div class="key" data-key="KeyE" style="--r: 154px; --b: 92px">Voo</div>
+    <div class="key" data-key="KeyF" style="--r: 170px; --b: 20px">Mer&shy;gulho</div>
+  </div>
+</div>
 <main id="menu">
   <h1 data-estrondo="Estrondo">Carcará</h1>
   <p>Sobrevoe <span id="place">Porto Áureo</span>. Os feixes de luz marcam missões opcionais, e quatro vilões esperam por você na ilha.</p>
-  <dl>
+  <p class="touch-only">Arraste o polegar esquerdo para mover e o direito para mirar. Os botões na tela fazem o resto: segure Subir para decolar, toque em Turbo para ligar ou desligar a alta velocidade e em Missão para começar ou sair de uma missão.</p>
+  <dl class="no-touch">
     <dt>W A S D</dt><dt>Analógico esquerdo</dt><dd>Mover</dd>
     <dt>Mouse</dt><dt>Analógico direito</dt><dd>Mirar</dd>
     <dt>Espaço</dt><dt>X</dt><dd>Pular; segure para decolar e subir. Na água, voltar à tona e sair voando</dd>
@@ -115,7 +181,7 @@
     <dt>M</dt><dt>Seta para baixo</dt><dd>Mostrar ou esconder o marcador de missões</dd>
     <dt>Esc</dt><dt>Options</dt><dd>Pausar; no controle, abre as configurações</dd>
   </dl>
-  <div>
+  <div class="no-touch">
     <label for="motion">Movimento do controle (teste)</label>
     <select id="motion" autocomplete="off">
       <option value="off">Desligado</option>
@@ -126,7 +192,7 @@
     <p id="motion-status" role="status"></p>
   </div>
   <div class="actions"><button id="play">Jogar</button><button id="open-settings" class="quiet">Configurações</button></div>
-  <p>No controle do PS5, aperte X para jogar.</p>
+  <p class="no-touch">No controle do PS5, aperte X para jogar.</p>
 </main>
 <dialog id="settings" aria-labelledby="settings-title">
   <form>
@@ -144,7 +210,7 @@
     </fieldset>
     <p>Trocar recomeça a partida. Missões concluídas e drones destruídos continuam salvos.</p>
     <div class="actions"><button>Jogar</button><button type="button" id="close-settings" class="quiet">Voltar</button></div>
-    <p>No controle: setas ou analógico esquerdo escolhem, X avança e confirma, Círculo volta.</p>
+    <p class="no-touch">No controle: setas ou analógico esquerdo escolhem, X avança e confirma, Círculo volta.</p>
   </form>
 </dialog>
 <script type="module" src="/src/main.ts"></script>

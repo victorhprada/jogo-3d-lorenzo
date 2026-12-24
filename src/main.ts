@@ -15,6 +15,7 @@ import { createPadLog } from './pad-log.ts';
 import { createPost } from './post.ts';
 import { createLatch, stick } from './gamepad.ts';
 import { connectSensors, createSensors } from './sensors.ts';
+import { createTouch } from './touch.ts';
 
 const $ = (id: string) => document.getElementById(id)!;
 
@@ -73,7 +74,8 @@ let pitch = -0.08;
 function setPlaying(on: boolean) {
   playing = on;
   $('menu').hidden = on;
-  if (!on) { keys.clear(); pressed.clear(); firing = false; }
+  $('touch').hidden = !on;
+  if (!on) { touch.reset(); keys.clear(); pressed.clear(); firing = false; }
 }
 const settings = $('settings') as HTMLDialogElement, choices = settings.querySelector('form')!;
 const current = { heroi: storm ? 'estrondo' : 'carcara', mundo: ASGARD ? 'asgard' : 'porto' };
@@ -115,8 +117,14 @@ function start() {
   setPlaying(true);
   if (!suited) hero.suitUp();
   suited = true;
+  if (byTouch) {
+    // Where the browser allows it, a phone plays full screen and on its side.
+    Promise.resolve(document.documentElement.requestFullscreen?.())
+      .then(() => (screen.orientation as { lock?(to: string): Promise<void> })?.lock?.('landscape')).catch(() => {});
+    return;
+  }
   // Without pointer lock (embedded browsers) the camera still turns by dragging.
-  renderer.domElement.requestPointerLock()?.catch?.(() => {});
+  renderer.domElement.requestPointerLock?.()?.catch?.(() => {});
 }
 $('play').addEventListener('click', start);
 document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement) setPlaying(false); });
@@ -140,6 +148,33 @@ addEventListener('mousemove', (e) => {
   if (!playing || (!document.pointerLockElement && !e.buttons)) return;
   yaw -= e.movementX * 0.0023;
   pitch = THREE.MathUtils.clamp(pitch - e.movementY * 0.0023, -1.4, 1.3);
+});
+
+// Phones and tablets get the controls on screen; so does any other machine once its screen is touched.
+const TOUCH_TURN = 0.005; // rad per px dragged
+let byTouch = false;
+function useTouch() {
+  byTouch = true;
+  document.body.classList.add('touch');
+  $('quit-hint').textContent = 'Missão: sair';
+}
+if (matchMedia('(pointer: coarse)').matches) useTouch();
+else addEventListener('touchstart', useTouch, { once: true });
+const touch = createTouch($('touch'), {
+  enabled: () => playing,
+  press(code) {
+    if (code === 'Escape') setPlaying(false);
+    else if (code === 'Fire') firing = true;
+    else { keys.add(code); pressed.add(code); }
+  },
+  release(code) {
+    if (code === 'Fire') firing = false;
+    else keys.delete(code);
+  },
+  look(dx, dy) {
+    yaw -= dx * TOUCH_TURN;
+    pitch = THREE.MathUtils.clamp(pitch - dy * TOUCH_TURN, -1.4, 1.3);
+  },
 });
 
 const input: Input = {
@@ -188,8 +223,8 @@ function readInput(dt: number, now: number) {
   const pad = findPad();
   const buttons = pad?.buttons.map((b) => b.pressed) ?? [];
   const hit = (i: number) => buttons[i] && !padBefore[i];
-  const [moveX, moveY] = stick(pad?.axes[0] ?? 0, pad?.axes[1] ?? 0);
-  const push = [moveX, moveY].map((v) => (Math.abs(v) > 0.5 ? Math.sign(v) : 0));
+  const [padX, padY] = stick(pad?.axes[0] ?? 0, pad?.axes[1] ?? 0);
+  const push = [padX, padY].map((v) => (Math.abs(v) > 0.5 ? Math.sign(v) : 0));
   const [pushX, pushY] = push.map((v, i) => (v === stickBefore[i] ? 0 : v));
   stickBefore = push;
   // The press that starts the game must not also make the hero jump.
@@ -205,6 +240,7 @@ function readInput(dt: number, now: number) {
     else if (hit(PAD.options)) start();
   } else if (!playing && hit(PAD.options)) openSettings();
   else if (!playing && hit(PAD.cross)) start();
+  const [touchX, touchY] = stick(...touch.axes), moveX = padX + touchX, moveY = padY + touchY;
   const [lookX, lookY] = stick(pad?.axes[2] ?? 0, pad?.axes[3] ?? 0);
   if (playing) {
     const turn = PAD_TURN * Math.hypot(lookX, lookY) * dt; // finer aim near the centre
@@ -325,6 +361,13 @@ function updateHud(rawDt: number) {
     $(kind).textContent = hero.beams.active === kind ? 'Disparando' : charge < 1 ? `${Math.ceil((1 - charge) * hero.beams.reload[kind])} s` : 'Pronto';
     $(`${kind}-charge`).style.transform = `scaleX(${charge})`;
   }
+  if (byTouch) {
+    // The weapon rows are hidden on a phone: their keys show the charge instead.
+    $('key-missiles').style.setProperty('--charge', String(storm ? 0 : combat.ready));
+    $('key-chest').style.setProperty('--charge', String(hero.beams.charge.chest));
+    $('key-hands').style.setProperty('--charge', String(hero.beams.charge.hands));
+    $('key-thunder').style.setProperty('--charge', String(hero.thunder?.charge ?? 0));
+  }
   if (hero.thunder) {
     const { charge } = hero.thunder;
     $('thunder').textContent = charge >= 1 ? (padThunder ? 'Aperte de novo!' : 'Solte!') : charge > 0 ? `Carregando ${Math.floor(charge * 100)}%` : 'Pronto';
@@ -345,7 +388,7 @@ function updateMissionHud() {
     $('boss-row').hidden = missions.boss === null;
     $('boss').style.transform = `scaleX(${missions.boss ?? 0})`;
   }
-  text('notice', offer ? `${KINDS[offer.kind].name}: ${isVillain(offer.kind) ? 'aceita o duelo?' : `${KINDS[offer.kind].brief}.`} Aperte T ou a seta para cima para começar.` : missions.notice);
+  text('notice', offer ? `${KINDS[offer.kind].name}: ${isVillain(offer.kind) ? 'aceita o duelo?' : `${KINDS[offer.kind].brief}.`} ${byTouch ? 'Toque em Missão' : 'Aperte T ou a seta para cima'} para começar.` : missions.notice);
   text('missions-done', String(missions.done));
   text('villains-done', `${missions.beaten.size} de ${VILLAINS.length}`);
   if (missions.done !== saved.missions || combat.destroyed !== saved.drones) {
