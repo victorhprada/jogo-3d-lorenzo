@@ -16,12 +16,13 @@ if (is(k_preto) || is(k_fosso)) {
   float drift = fbm(p * 6.5 + 21.) * 9. + p.y * 5.;
   vec3 sheen = vec3(.017, .017, .023) + vec3(.009, .007, .012) * cos(drift + vec3(0., 2.3, 4.2));
   paint = mix(paint, sheen * shade, shell ? .75 : .2);
-  float pore = smoothstep(.62, .85, noise(p * 310. + 3.)) * fine;
-  paint *= 1. - pore * .4;
+  float pore = smoothstep(.5, .85, noise(p * 310. + 3.) * .6 + noise(p.zxy * 370. + p.yzx * 90.) * .4) * fine;
+  paint *= 1. - pore * .25;
   rough += (mid - .5) * .25 + pore * .14;
   height = (mid - .5) * .0012;
-  paint = mix(paint, vec3(.17, .15, .13) * shade, corner * (shell ? .4 : .2));
-  rough = mix(rough, .45, corner);
+  // Kept faint: the round shoulder plates bend enough to count as corners.
+  paint = mix(paint, vec3(.17, .15, .13) * shade, corner * .1);
+  rough = mix(rough, .45, corner * .3);
 } else if (is(k_ouro)) {
   paint *= mix(vec3(.72, .62, .6), vec3(1.04, 1.04, 1.), smoothstep(.3, .65, broad));
   float stain = smoothstep(.52, .68, mid * .6 + broad * .4) * .5;
