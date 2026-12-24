@@ -15,64 +15,79 @@ import { box, createModels, createNorseModels, merge } from './props.ts';
 import { TUFT_REACH, barkOver, loadYggdrasil } from './yggdrasil.ts';
 
 const color = new THREE.Color();
-const FLOAT = (list: number[], size: number) => new THREE.Float32BufferAttribute(list, size);
 
-/** Collects polygons with any set of per-vertex attributes. */
+/** Collects polygons with any set of per-vertex attributes, one vertex after the other in a typed array that grows. */
 function mesher(sizes: Record<string, number>) {
-  const data: Record<string, number[]> = { position: [], normal: [] }, index: number[] = [];
-  for (const k in sizes) data[k] = [];
-  const names = Object.keys(sizes);
+  const layout = Object.entries({ position: 3, normal: 3, ...sizes }), stride = layout.reduce((n, [, size]) => n + size, 0);
+  let data = new Float32Array(stride * 256), count = 0, corners = new Uint32Array(1024), used = 0;
   return {
-    vertex(x: number, y: number, z: number, nx: number, ny: number, nz: number, ...rest: number[][]) {
-      data.position.push(x, y, z); data.normal.push(nx, ny, nz);
-      for (let i = 0; i < names.length; i++) for (const v of rest[i]) data[names[i]].push(v);
+    /** The lists hold the values of the other attributes, in order; they are copied, so the caller may reuse them. */
+    vertex(x: number, y: number, z: number, nx: number, ny: number, nz: number, a?: number[], b?: number[], c?: number[], d?: number[]) {
+      let o = count++ * stride;
+      if (o === data.length) { const old = data; data = new Float32Array(o * 2); data.set(old); }
+      data[o++] = x; data[o++] = y; data[o++] = z; data[o++] = nx; data[o++] = ny; data[o++] = nz;
+      if (a) for (let i = 0; i < a.length; i++) data[o++] = a[i];
+      if (b) for (let i = 0; i < b.length; i++) data[o++] = b[i];
+      if (c) for (let i = 0; i < c.length; i++) data[o++] = c[i];
+      if (d) for (let i = 0; i < d.length; i++) data[o++] = d[i];
     },
     /** Closes the last n vertices as a convex polygon. */
     face(n: number) {
-      const o = data.position.length / 3 - n;
-      for (let i = 1; i < n - 1; i++) index.push(o, o + i, o + i + 1);
+      const o = count - n;
+      if (used + n * 3 > corners.length) { const old = corners; corners = new Uint32Array(old.length * 2 + n * 3); corners.set(old); }
+      for (let i = 1; i < n - 1; i++) { corners[used++] = o; corners[used++] = o + i; corners[used++] = o + i + 1; }
     },
     build() {
-      const g = new THREE.BufferGeometry().setIndex(index);
-      g.setAttribute('position', FLOAT(data.position, 3));
-      g.setAttribute('normal', FLOAT(data.normal, 3));
-      for (const k of names) g.setAttribute(k, FLOAT(data[k], sizes[k]));
+      const g = new THREE.BufferGeometry(), index = corners.subarray(0, used);
+      g.setIndex(new THREE.BufferAttribute(count > 65535 ? index.slice() : Uint16Array.from(index), 1));
+      let from = 0;
+      for (const [name, size] of layout) {
+        const out = new Float32Array(count * size);
+        for (let v = 0, o = 0, at = from; v < count; v++, at += stride) for (let k = 0; k < size; k++) out[o++] = data[at + k];
+        g.setAttribute(name, new THREE.BufferAttribute(out, size));
+        from += size;
+      }
       return g;
     },
   };
 }
 
 function facadeGeometry(prisms: Prism[], detailed = true) {
-  const m = mesher({ aUv: 2, aDim: 2, aFx: 3, aTint: 3 });
+  const m = mesher({ aUv: 2, aDim: 2, aFx: 3, aTint: 3 }), uv = [0, 0], dim = [0, 0], none = [0, 0];
   for (const { p, y0, y1, style, color: hex, seed, taper, ridge } of prisms) {
     const tint = color.set(hex).toArray(), n = p.length / 2, height = y1 - y0;
-    const fx = [style, seed, y0 < 1 ? 1 : 0], roof = [STYLE.roof, seed, 0], none = [0, 0];
-    const at = (q: Poly, i: number) => [q[(i % n) * 2], q[(i % n) * 2 + 1]] as const;
+    const fx = [style, seed, y0 < 1 ? 1 : 0], roof = [STYLE.roof, seed, 0];
     const up = lifted(p, taper, ridge);
     const walls = (low: Poly, high: Poly, a: number, b: number, look: number[], tone: number[], flip = 1) => {
       for (let i = 0; i < n; i++) {
-        const [ax, az] = at(low, i), [bx, bz] = at(low, i + 1), [cx1, cz1] = at(high, i), [dx, dz] = at(high, i + 1);
+        const s = i * 2, e = ((i + 1) % n) * 2, ax = low[s], az = low[s + 1], bx = low[e], bz = low[e + 1], cx = high[s], cz = high[s + 1];
         const w = Math.hypot(bx - ax, bz - az), h = b - a;
         let nx = ((bz - az) / w) * flip, nz = (-(bx - ax) / w) * flip;
-        const lean = h ? ((ax - cx1) * nx + (az - cz1) * nz) / h : 0, l = Math.hypot(1, lean), ny = lean / l;
+        const lean = h ? ((ax - cx) * nx + (az - cz) * nz) / h : 0, l = Math.hypot(1, lean), ny = lean / l;
         nx /= l; nz /= l;
-        const dim = [w, height];
-        const v = [[ax, a, az, 0], [cx1, b, cz1, 0], [dx, b, dz, w], [bx, a, bz, w]];
-        if (flip < 0) v.reverse();
-        for (const [x, y, z, u] of v) m.vertex(x, y, z, nx, ny, nz, [u, y - y0], dim, look, tone);
+        dim[0] = w; dim[1] = height;
+        for (let k = 0; k < 4; k++) {
+          // Up at the start of the edge and down at its end, or the other way round.
+          const c = flip < 0 ? 3 - k : k, top = c === 1 || c === 2, q = top ? high : low, j = c < 2 ? s : e, y = top ? b : a;
+          uv[0] = c < 2 ? 0 : w; uv[1] = y - y0;
+          m.vertex(q[j], y, q[j + 1], nx, ny, nz, uv, dim, look, tone);
+        }
         m.face(4);
       }
     };
+    const flat = (x: number, y: number, z: number, ny: number, look: number[]) => { uv[0] = x; uv[1] = z; m.vertex(x, y, z, 0, ny, 0, uv, none, look, tint); };
     const cap = (q: Poly, y: number, look: number[], down = false) => {
-      for (let i = 0; i < n; i++) { const [x, z] = at(q, down ? i : n - 1 - i); m.vertex(x, y, z, 0, down ? -1 : 1, 0, [x, z], none, look, tint); }
+      for (let i = 0; i < n; i++) { const j = (down ? i : n - 1 - i) * 2; flat(q[j], y, q[j + 1], down ? -1 : 1, look); }
       m.face(n);
     };
     const roofed = detailed && style <= STYLE.modern && area(p) > 50, lip = roofed ? 0.45 : 0;
     const strip = (q: Poly, r: Poly, y: number, ny: number, look: number[]) => {
       for (let i = 0; i < n; i++) {
-        const v = [at(q, i), at(r, i), at(r, i + 1), at(q, i + 1)];
-        if (ny < 0) v.reverse();
-        for (const [x, z] of v) m.vertex(x, y, z, 0, ny, 0, [x, z], none, look, tint);
+        const s = i * 2, e = ((i + 1) % n) * 2;
+        for (let k = 0; k < 4; k++) {
+          const c = ny < 0 ? 3 - k : k, from = c === 1 || c === 2 ? r : q, j = c < 2 ? s : e;
+          flat(from[j], y, from[j + 1], ny, look);
+        }
         m.face(4);
       }
     };

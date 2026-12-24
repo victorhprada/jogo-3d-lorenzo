@@ -73,7 +73,14 @@ export function centre(p: Poly): [number, number] {
   return [(x * 2) / p.length, (z * 2) / p.length];
 }
 
-export const contains = (p: Poly, x: number, z: number) => planes(p).every(([nx, nz, d]) => nx * x + nz * z <= d);
+/** The same as asking planes(p), without a list: it runs for every cell of the city map. */
+export function contains(p: Poly, x: number, z: number) {
+  for (let i = 0; i < p.length; i += 2) {
+    const j = (i + 2) % p.length, dx = p[j] - p[i], dz = p[j + 1] - p[i + 1], l = Math.hypot(dx, dz);
+    if (l > 1e-6 && (dz / l) * x + (-dx / l) * z > (dz * p[i] - dx * p[i + 1]) / l) return false;
+  }
+  return true;
+}
 
 /** Whether the segment a-b comes within m metres of the polygon; corners count as square. */
 export function crosses(p: Poly, ax: number, az: number, bx: number, bz: number, m: number) {
