@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { createShipMaterial } from '../combat/ships.ts';
 import { eclipse } from './skins/eclipse.ts';
 import { ferrugem } from './skins/ferrugem.ts';
+import { miragem } from './skins/miragem.ts';
 import { vespeira } from './skins/vespeira.ts';
 
 /**
@@ -17,7 +18,7 @@ import { vespeira } from './skins/vespeira.ts';
  */
 export interface Skin { parts: string[]; code: string }
 
-export const SKINS: Record<string, Skin | undefined> = { eclipse, ferrugem, vespeira };
+export const SKINS: Record<string, Skin | undefined> = { eclipse, ferrugem, miragem, vespeira };
 
 /** For each corner of a mesh: which part of the skin it is, -1 for none, and the usual lightness of that part. */
 export function skinOf(mesh: THREE.Mesh, skins = SKINS): Float32Array {
