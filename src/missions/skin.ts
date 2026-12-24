@@ -7,7 +7,7 @@ import { vespeira } from './skins/vespeira.ts';
 
 /**
  * parts: materials of the Blender script that the code tells apart, with `is(k_name)`, a dash written as _.
- * code: GLSL that changes `paint` (linear colour), `rough`, `metal` and `height` (metres, for the relief). Parts that glow with 1 or more skip it. It reads:
+ * code: GLSL that changes `paint` (linear colour), `rough`, `metal` and `height` (metres, for the relief). Parts that glow with 1.5 or more skip it; weaker ones arrive from the file as 1. It reads:
  *   p      point in the part, in metres of the model (about 2 m tall), y up
  *   edge   0..1, on bevels and tight curves
  *   shade  how light this spot was painted against the rest of its material: multiply new colours by it to keep the shadows in the gaps
@@ -60,7 +60,7 @@ float skinHeight = 0.;
 {
   vec3 along = fwidth(vSpot);
   float step_ = max(length(along), 1e-6), bend = length(fwidth(normalize(vNormal))) / step_;
-  if (vSkin.x > -.5 && vMat.z < 1.) wear(diffuseColor.rgb, roughnessFactor, metalnessFactor, skinHeight, vSpot,
+  if (vSkin.x > -.5 && vMat.z < 1.5) wear(diffuseColor.rgb, roughnessFactor, metalnessFactor, skinHeight, vSpot,
     smoothstep(6., 30., bend), clamp(dot(diffuseColor.rgb, vec3(.3, .6, .1)) / vSkin.y, .2, 1.4), 1. - smoothstep(.002, .008, step_));
   roughnessFactor = clamp(roughnessFactor, .05, 1.); metalnessFactor = clamp(metalnessFactor, 0., 1.);
 }`)
