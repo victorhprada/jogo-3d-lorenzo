@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { BeamKind, Input } from './contracts.ts';
 import { createCombat } from './combat/combat.ts';
+import { attract, chooseLevel, level, loadLevel, setLevel } from './difficulty.ts';
 import { createCity } from './city/city.ts';
 import { ASGARD, NATAL } from './city/layout.ts';
 import { SUN } from './city/materials.ts';
@@ -29,6 +30,7 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(62, 1, 0.1, 4000);
 // Changing hero reloads the page: missions and combat are built around one hero.
 const storm = new URLSearchParams(location.search).get('heroi') === 'estrondo';
+setLevel(loadLevel(new URLSearchParams(location.search).get('dificuldade')));
 // The model downloads while the city is being built.
 const model = loadArmour(storm ? ESTRONDO : CARCARA);
 const world = createCity(scene);
@@ -80,15 +82,16 @@ function setPlaying(on: boolean) {
 const settings = $('settings') as HTMLDialogElement, choices = settings.querySelector('form')!;
 const current = { heroi: storm ? 'estrondo' : 'carcara', mundo: ASGARD ? 'asgard' : 'porto' };
 function openSettings() {
-  for (const [name, value] of Object.entries(current)) (choices.elements.namedItem(name) as RadioNodeList).value = value;
+  for (const [name, value] of Object.entries({ ...current, dificuldade: level.name })) (choices.elements.namedItem(name) as RadioNodeList).value = value;
   settings.showModal();
   choices.querySelector<HTMLElement>(':checked')!.focus();
 }
 $('open-settings').addEventListener('click', openSettings);
 $('close-settings').addEventListener('click', () => settings.close());
-// A new choice submits the form, which reloads the page with it in the address.
+// The level changes at once; a new hero or world submits the form, which reloads the page with it in the address.
 choices.addEventListener('submit', (e) => {
   const picked = new FormData(choices);
+  chooseLevel(picked.get('dificuldade'));
   if (Object.entries(current).some(([name, value]) => picked.get(name) !== value)) return;
   e.preventDefault();
   start();
@@ -310,6 +313,15 @@ function rumble(now: number) {
   findPad()?.vibrationActuator?.playEffect('dual-rumble', effect).catch(() => {});
 }
 
+/** Help or hindrance with the sight, depending on the level. */
+function swayView(dt: number) {
+  const view = { yaw, pitch };
+  if (input.fire || hero.beams.active) attract(view, shoulder, [...combat.foes, ...combat.drones], dt);
+  if (hero.fired) { view.yaw += (Math.random() - 0.5) * level.recoil; view.pitch += level.recoil; }
+  yaw = view.yaw;
+  pitch = THREE.MathUtils.clamp(view.pitch, -1.4, 1.3);
+}
+
 const aim = new THREE.Vector3();
 const pivot = new THREE.Vector3().copy(hero.position);
 const back = new THREE.Vector3();
@@ -445,6 +457,7 @@ renderer.setAnimationLoop((now: number) => {
   last = now;
   const dt = Math.min(rawDt, 0.05);
   readInput(dt, now);
+  if (playing) swayView(dt);
   aim.set(-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
   if (playing) {
     hero.update(dt, input, aim, combat.world);

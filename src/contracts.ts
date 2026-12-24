@@ -98,6 +98,8 @@ export interface Hero {
   state: HeroState;
   /** 0..1, decays by itself; the camera shakes with it. */
   shake: number;
+  /** Above 0 during a dodge: seconds left of it. */
+  dodge: number;
   /** Impact speed on the frame of a landing, otherwise 0. */
   landed: number;
   /** True on the frame a shot leaves. */
