@@ -302,7 +302,7 @@ function updateCamera(dt: number) {
   }
 }
 
-const stateNames = { ground: 'Solo', jump: 'No ar', hover: 'Pairando', flight: 'Voo', slam: 'Mergulho' };
+const stateNames = { ground: 'Solo', jump: 'No ar', hover: 'Pairando', flight: 'Voo', slam: 'Mergulho', swim: 'Nadando' };
 let frames = 0;
 let elapsed = 0;
 function updateHud(rawDt: number) {
@@ -310,8 +310,9 @@ function updateHud(rawDt: number) {
   elapsed += rawDt;
   if (elapsed < 0.1) return;
   $('speed').textContent = String(Math.round(hero.velocity.length() * 3.6));
-  $('altitude').textContent = `${Math.max(0, Math.round(hero.position.y))} m`;
-  $('state').textContent = hero.suited ? stateNames[hero.state] : 'Sem armadura';
+  // Under water the altimeter shows how deep the head is.
+  $('altitude').textContent = hero.wet > 2 ? `${(hero.wet - 1.9).toFixed(1)} m de fundo` : `${Math.max(0, Math.round(hero.position.y))} m`;
+  $('state').textContent = hero.wet > 2 ? 'Submerso' : hero.suited || hero.state === 'swim' ? stateNames[hero.state] : 'Sem armadura';
   $('missiles').textContent = combat.ready < 1 ? 'Recarregando' : combat.locked.length ? `${combat.locked.length} na mira` : 'Prontos';
   $('reload').style.transform = `scaleX(${combat.ready})`;
   $('drones').textContent = String(combat.destroyed);
@@ -407,6 +408,8 @@ renderer.setAnimationLoop((now: number) => {
   }
   world.update(dt, hero.position);
   updateCamera(dt);
+  const sunk = camera.position.y < (world.water?.(camera.position.x, camera.position.z) ?? -Infinity) ? 1 : 0;
+  post.under.value += (sunk - post.under.value) * (1 - Math.exp(-14 * rawDt));
   updateHud(rawDt);
   updateMissionHud();
   minimap.update(hero.position, yaw, missions.beacons, missions.active, missions.target);
@@ -414,4 +417,4 @@ renderer.setAnimationLoop((now: number) => {
   post.render(now);
 });
 
-if (import.meta.env.DEV) Object.assign(window, { game: { post, sensors, hero, world, combat, missions, renderer, camera, scene } });
+if (import.meta.env.DEV) Object.assign(window, { game: { post, sensors, hero, world, combat, missions, renderer, camera, scene, look(toYaw: number, toPitch: number) { yaw = toYaw; pitch = toPitch; } } });

@@ -31,8 +31,8 @@ function fakeWorld(): World {
 const idle: Input = { strafe: 0, forward: 0, up: false, down: false, boost: false, fire: false, dodge: false, slam: false, missiles: false, toggleFlight: false, chestBeam: false, handBeam: false, thunder: false, toggleSuit: false };
 const north = new Vector3(0, 0, -1), south = new Vector3(0, 0, 1);
 
-function setup(dt = 1 / 60) {
-  const scene = new Scene(), hero = createHero(scene, 1024), world = fakeWorld();
+function setup(dt = 1 / 60, world = fakeWorld()) {
+  const scene = new Scene(), hero = createHero(scene, 1024);
   const run = (seconds: number, input: Partial<Input> = {}, aim = south, each?: (h: Hero) => void) => {
     for (let i = Math.round(seconds / dt); i > 0; i--) {
       hero.update(dt, { ...idle, ...input }, aim, world);
@@ -192,4 +192,100 @@ test('takes the armour off, walks without it and puts it back on with a hand on 
   run(3);
   press({ toggleFlight: true });
   assert.equal(hero.state, 'hover');
+});
+
+/** A pool 8 m deep everywhere south of z = 0, its surface 1 m below the quay; a beach climbs out of it at z > 100. */
+function pool() {
+  const world = fakeWorld(), splashes: number[] = [];
+  const bed = (z: number) => (z < 0 ? 0 : z > 100 ? Math.min(0, -9 + (z - 100) * 0.5) : -9);
+  world.groundHeight = (_x, z) => bed(z);
+  world.collide = () => null;
+  world.water = (_x, z) => (bed(z) < -1 ? -1 : -Infinity);
+  world.splash = (_x, _z, power) => { splashes.push(power); };
+  return { world, splashes };
+}
+
+test('falls into deep water with a splash and floats with the head out', () => {
+  const { world, splashes } = pool(), { hero, run } = setup(1 / 60, world);
+  hero.position.set(0, 0, -2);
+  run(0.6, { forward: 1 });
+  assert.equal(splashes.length, 0);
+  run(4, { forward: 1 });
+  assert.equal(hero.state, 'swim');
+  near(hero.wet, 1.05, 0.1);
+  near(hero.velocity.z, 4.5, 0.2);
+  assert.ok(splashes[0] >= 0.1, `first splash ${splashes[0]}`);
+  run(3, { forward: 1, boost: true });
+  near(hero.velocity.z, 8, 0.3);
+});
+
+test('dives while `down` is held, to the bed at most, and comes back up', () => {
+  const { world } = pool(), { hero, run } = setup(1 / 60, world);
+  hero.position.set(0, -2.05, 30);
+  run(1);
+  assert.equal(hero.state, 'swim');
+  run(1.2, { down: true });
+  assert.ok(hero.wet > 4 && hero.wet < 8, `depth ${hero.wet}`);
+  run(4, { down: true });
+  assert.equal(hero.position.y, -9);
+  assert.equal(hero.state, 'swim');
+  run(6);
+  near(hero.wet, 1.05, 0.1);
+});
+
+test('the armour takes off from the water; the pilot alone leaps and falls back', () => {
+  const { world, splashes } = pool(), { hero, run, press } = setup(1 / 60, world);
+  hero.position.set(0, -2.05, 30);
+  run(0.5);
+  press({ up: true });
+  run(1.5, { up: true });
+  assert.equal(hero.state, 'hover');
+  assert.ok(hero.position.y > 5 && hero.wet === 0);
+  assert.ok(splashes.length > 0);
+  press({ toggleFlight: true });
+  run(4);
+  assert.equal(hero.state, 'swim');
+  press({ toggleSuit: true });
+  run(3);
+  assert.equal(hero.suited, false);
+  assert.equal(hero.state, 'swim');
+  let top = -Infinity;
+  press({ up: true });
+  run(1, { up: true }, south, (h) => { top = Math.max(top, h.position.y); });
+  assert.ok(top > -1.6 && top < 1, `leapt to ${top}`);
+  run(3);
+  assert.equal(hero.state, 'swim');
+});
+
+test('wades slower as the water deepens and walks out on a beach', () => {
+  const { world } = pool(), { hero, run } = setup(1 / 60, world);
+  hero.position.set(0, -2.05, 90);
+  run(1);
+  run(8, { forward: 1 });
+  assert.equal(hero.state, 'ground');
+  assert.ok(hero.position.z > 116 && hero.wet === 0, `z ${hero.position.z}`);
+  near(hero.velocity.z, 9, 0.2);
+  run(3, { forward: 1 }, north, (h) => { if (h.state === 'ground' && h.wet > 0.9) assert.ok(Math.hypot(h.velocity.x, h.velocity.z) < 7.5, `wading at ${h.velocity.z}`); });
+  assert.equal(hero.state, 'swim');
+});
+
+test('fast flight slows down in the water and a slam goes to the bed', () => {
+  const { world, splashes } = pool(), { hero, run, press } = setup(1 / 60, world);
+  hero.position.set(0, 10, 10);
+  press({ toggleFlight: true });
+  run(1, { up: true });
+  const dive = new Vector3(0, -0.5, 0.866);
+  let fastest = 0;
+  run(3, { boost: true }, dive, (h) => { if (h.wet > 1.2) fastest = Math.max(fastest, h.velocity.length()); });
+  assert.ok(fastest > 5 && fastest < 45, `${fastest} m/s under water`);
+  assert.ok(Math.max(...splashes) > 0.5, `splashes ${splashes}`);
+  // The dive ends on the bed; with the thrusters idle the armour floats back up.
+  run(6);
+  assert.equal(hero.state, 'swim');
+  press({ toggleFlight: true });
+  run(2, { up: true });
+  press({ slam: true });
+  let landed = 0, lowest = 0;
+  run(2, {}, south, (h) => { landed = Math.max(landed, h.landed); lowest = Math.min(lowest, h.position.y); });
+  assert.ok(landed > 5 && lowest === -9, `landed at ${landed}, down to ${lowest}`);
 });

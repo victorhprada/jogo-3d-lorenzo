@@ -44,6 +44,8 @@ export interface Bridge { side: number; z: number; steel: boolean }
 
 export const CURB = 0.15;
 export const SEA_LEVEL = -1.4;
+/** The river bed; quay walls, piles and bridge towers stand on it. */
+export const SEA_BED = -9;
 export const COAST: Poly = [-420, -1180, 420, -1180, 575, -980, 575, 560, 440, 900, 170, 1165, -170, 1165, -470, 860, -575, 520, -575, -980];
 export const INNER = inset(COAST, 22);
 /** Where the drones live: x from SHORE to HALF, z within HALF, which is the middle of the island. */
@@ -68,7 +70,8 @@ export const PATHS_Z = [[-88, 14, 0.021, 0], [-22, 22, 0.016, 2], [98, 10, 0.024
 export const PATHS_X = [[-985, 10, 0.03, 0], [-880, 14, 0.022, 1], [-625, 12, 0.026, 2], [-540, 16, 0.02, 4]];
 export const pathDistance = (x: number, z: number) => Math.min(
   ...PATHS_Z.map(([c, a, k, s]) => Math.abs(x - c - a * Math.sin(z * k + s))), ...PATHS_X.map(([c, a, k, s]) => Math.abs(z - c - a * Math.sin(x * k + s))));
-const lakeDistance = (x: number, z: number) => Math.hypot((x - LAKE.x) / LAKE.rx, (z - LAKE.z) / LAKE.rz);
+/** 0 at the middle of the lake, 1 on its bank. */
+export const lakeDistance = (x: number, z: number) => Math.hypot((x - LAKE.x) / LAKE.rx, (z - LAKE.z) / LAKE.rz);
 
 export function random(seed: number) {
   return () => {
@@ -444,7 +447,8 @@ export function createLayout(seed = 1889, asgard = ASGARD) {
   for (const [side, z, length, shed] of [[-1, -330, 110, 1], [-1, -190, 125, 0], [-1, -50, 110, 1], [-1, 100, 120, 1], [-1, 260, 100, 0], [1, 180, 90, 0], [1, -420, 85, 1]]) {
     const deck = side < 0 ? rect(-575 - length, z - 15, -575, z + 15) : rect(575, z - 15, 575 + length, z + 15);
     ground(deck, GROUND.promenade);
-    for (let x = 8; x < length; x += 14) for (const o of [-13, 13]) prop(regular(side * (575 + x), z + o, 0.6, 6), -4, -0.8, STYLE.plain, 0x4a4036);
+    block(deck, SEA_BED, CURB - 1); // a pier is a wall down to the river bed
+    for (let x = 8; x < length; x += 14) for (const o of [-13, 13]) prop(regular(side * (575 + x), z + o, 0.6, 6), SEA_BED, -0.8, STYLE.plain, 0x4a4036);
     if (shed) {
       solid(box(side * (580 + length / 2), z, length - 22, 21), CURB, 9.15, STYLE.metal, pick([0x5e6f78, 0x7a4a3c, 0x8b8d88]));
       solid(box(side * (580 + length / 2), z, length - 26, 8), 9.15, 11.6, STYLE.metal, 0x9a9c98);
@@ -492,9 +496,9 @@ export function createLayout(seed = 1889, asgard = ASGARD) {
     for (const x of [362, 404, 432, 460, 488, 545]) for (const o of [-7, 7]) solid(span(x - 1.4, x + 1.4, 2.4, o), CURB, CURB + ((x - start) * (top - CURB)) / (shore - start) - 1.7, STYLE.plain, 0x9a9184);
     solid(span(shore, end), top - 1.6, top, STYLE.plain, 0x77736c);
     for (const x of at) {
-      for (const o of [-half - 1.6, half + 1.6]) solid(span(x - 3.4, x + 3.4, 4.4, o), -6, tower, STYLE.plain, color);
+      for (const o of [-half - 1.6, half + 1.6]) solid(span(x - 3.4, x + 3.4, 4.4, o), SEA_BED, tower, STYLE.plain, color);
       for (const [y0, y1] of steel ? [[38, 41], [56, 59], [tower - 5, tower]] : [[44, 52], [tower - 9, tower + 1.5]]) solid(span(x - 2.8, x + 2.8, half * 2 + 7), y0, y1, STYLE.plain, color);
-      solid(span(x - 7, x + 7, half * 2 + 13), -6, 1.2, STYLE.plain, 0x7c7468);
+      solid(span(x - 7, x + 7, half * 2 + 13), SEA_BED, 1.2, STYLE.plain, 0x7c7468);
     }
     for (const o of [-6, -2.4, 2.4, 6]) {
       const out = o * side > 0;

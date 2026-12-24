@@ -4,6 +4,8 @@ import { ASGARD, createLayout } from './layout.ts';
 import { createCityMap, createEnvironment, createNoise, createSigns, FOG, shared, SUN } from './materials.ts';
 import { createPhysics } from './physics.ts';
 import { createScenery } from './scenery.ts';
+import { createSplashes } from './splash.ts';
+import { waterLevel } from './water.ts';
 
 const SHADOW_SIZE = 200;
 const SHADOW_MAP = 2048;
@@ -40,11 +42,12 @@ export const createCity: CreateCity = (scene) => {
   // Without a DOM (tests) signs stay blank.
   shared.uSigns.value = typeof document === 'undefined' ? null : createSigns();
   const scenery = createScenery(layout);
-  const sun = createSun();
+  const sun = createSun(), splashes = createSplashes(scene);
   const update = (dt: number, focus: THREE.Vector3) => {
     shared.uTime.value += dt;
     shared.uFocus.value.copy(focus);
     scenery.update(dt, focus);
+    splashes.update(dt);
     sun.follow(focus);
   };
   update(0, physics.spawn);
@@ -54,7 +57,7 @@ export const createCity: CreateCity = (scene) => {
   scene.environment = createEnvironment();
   const { cars } = scenery;
   return {
-    ...physics, update, cars, scare: scenery.crowd.scare,
+    ...physics, update, cars, scare: scenery.crowd.scare, water: waterLevel, splash: splashes.splash,
     raycast(origin, dir, max) {
       const hit = physics.raycast(origin, dir, max);
       return cars.raycast(origin, dir, hit ? hit.distance : max) ?? hit;

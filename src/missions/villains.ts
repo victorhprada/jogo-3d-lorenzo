@@ -170,7 +170,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena) {
     for (let i = 0; i < 40; i++) {
       const a = Math.random() * Math.PI * 2, d = between(7, 13 + i * 0.4), x = chest.x + Math.cos(a) * d, z = chest.z + Math.sin(a) * d;
       if (!contains(INNER, x, z)) continue;
-      const y = city.groundHeight(x, z, hero.position.y + 1);
+      const y = Math.max(city.groundHeight(x, z, hero.position.y + 1), city.water?.(x, z) ?? -Infinity);
       if (y >= 0 && !combat.blocked(spot.set(x, y + 2.4, z), 2.2)) return aimed.set(x, y, z);
     }
     return null;
@@ -194,7 +194,8 @@ export function createVillains(scene: THREE.Scene, arena: Arena) {
       if (clock >= length) { if (act === 'strike' && wave.live) go('stun', 1.5); else { go('walk'); cool = between(1.4, 2.4); } }
     } else {
       face(f, dt, TURN);
-      const y = city.groundHeight(f.feet.x, f.feet.z, f.feet.y + 1.2);
+      // Villains stride over water instead of wading out of sight.
+      const y = Math.max(city.groundHeight(f.feet.x, f.feet.z, f.feet.y + 1.2), city.water?.(f.feet.x, f.feet.z) ?? -Infinity);
       f.feet.y = Math.max(y, f.feet.y - 18 * dt);
       const walking = flat > 8;
       if (walking) {
