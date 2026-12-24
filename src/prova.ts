@@ -58,7 +58,7 @@ object.traverse((o) => { if (o instanceof THREE.Mesh) triangles += o.geometry.ge
 console.info(`soldier: ${triangles} triangles, ${Math.round(performance.now() - start)} ms`);
 show('novo', object);
 
-const { scene: trellis } = await new GLTFLoader().loadAsync('/modelos/soldado-3-vistas.glb');
+const { scene: trellis } = await new GLTFLoader().loadAsync('/modelos-de-teste/soldado-3-vistas.glb');
 trellis.traverse((o) => {
   if (!(o instanceof THREE.Mesh)) return;
   o.geometry = toCreasedNormals(o.geometry, 0.9); // the file has no normals
