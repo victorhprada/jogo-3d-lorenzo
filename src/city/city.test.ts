@@ -2,11 +2,12 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { InstancedMesh, Mesh, Scene, Vector3 } from 'three';
 import { createCity } from './city.ts';
-import { BRIDGE, createLayout, random, SEA_LEVEL } from './layout.ts';
+import { BRIDGE, createLayout, CURB, LAKE, random, SEA_BED, SEA_LEVEL } from './layout.ts';
 import { RING, YGGDRASIL } from './asgard.ts';
 import { createScenery } from './scenery.ts';
 import { createPhysics, LIMITS } from './physics.ts';
 import { area, contains, bounds, intersect, planes, rect } from './polygon.ts';
+import { LAKE_DEPTH, LAKE_LEVEL, waterLevel } from './water.ts';
 
 const layout = createLayout();
 const world = createPhysics(layout);
@@ -174,11 +175,45 @@ test('bridges can be walked from the street to the middle of the river', () => {
   }
 });
 
-test('the water around the island is walkable and its sea wall stops rays', () => {
-  assert.equal(world.groundHeight(-650, 400, 10), SEA_LEVEL);
+test('the river is deep water whose surface and sea wall stop rays', () => {
+  assert.equal(world.groundHeight(-650, 400, 10), SEA_BED);
+  assert.equal(waterLevel(-650, 400), SEA_LEVEL);
+  assert.equal(waterLevel(-300, 400), -Infinity);
   const hit = world.raycast(at(-700, -1, 400), at(1, 0, 0), 500)!;
   assert.ok(Math.abs(hit.distance - 125) < 1e-6 && hit.normal.x === -1);
   assert.equal(world.raycast(at(-700, 50, 400), at(0, -1, 0), 100)!.distance, 50 - SEA_LEVEL);
+  // A diver's ray goes on to the bed, and out through the surface.
+  assert.equal(world.raycast(at(-700, -3, 400), at(0, -1, 0), 100)!.distance, -3 - SEA_BED);
+  assert.equal(world.raycast(at(-700, -3, 400), at(0, 1, 0), 100), null);
+});
+
+test('a diver cannot get under the island, and climbs out only from near the surface', () => {
+  for (const y of [SEA_BED, -5, -2.65]) {
+    const p = at(-574, y, 400), n = world.collide(p, R, H)!;
+    assert.ok(n.x === -1 && Math.abs(p.x + 575 + R) < 1e-6, `at ${y}: ${p.x}`);
+    assert.equal(world.groundHeight(-570, 400, y), SEA_BED);
+  }
+  assert.equal(world.groundHeight(-570, 400, 0), CURB);
+  assert.equal(world.collide(at(-570, CURB, 400), R, H), null);
+  // Piers are walls down to the bed.
+  assert.ok(world.collide(at(-620, -6, -330), R, H));
+});
+
+test('the lake is a bowl of water in the park lawn', () => {
+  const { x, z, rx } = LAKE;
+  assert.equal(waterLevel(x, z), LAKE_LEVEL);
+  assert.equal(waterLevel(x + rx + 1, z), -Infinity);
+  assert.ok(Math.abs(world.groundHeight(x, z, 5) - (CURB - LAKE_DEPTH)) < 1e-9);
+  // Walking in from the bank never meets a step or a wall, and no solid stands in the water.
+  let y = world.groundHeight(x - rx - 3, z, 1);
+  assert.equal(y, CURB);
+  for (let px = x - rx - 3; px < x + rx + 3; px += 0.25) {
+    const next = world.groundHeight(px, z, y);
+    assert.ok(Math.abs(next - y) <= 0.1, `step of ${next - y} at ${px}`);
+    assert.equal(world.collide(at(px, next, z), R, H), null);
+    y = next;
+  }
+  assert.equal(y, CURB);
 });
 
 test('steaming manholes are common and lie on open asphalt', () => {

@@ -135,6 +135,7 @@ export function createBeams(scene: THREE.Scene, rig: Rig, style = SUIT, source =
           }
           for (const target of targets) target?.hurt(look.damage);
           if (!hit) continue;
+          if (to.y < (world.water?.(to.x, to.z) ?? -Infinity) + 0.3) world.splash?.(to.x, to.z, 0.45); // the beam boils the water
           if (look.spread) world.cars?.blast(to, look.spread * 2, look.damage);
           for (let i = 0; i < 6; i++) particles.emit(to.x, to.y, to.z, rand(8) - dir.x * 6, rand(6) + 3, rand(8) - dir.z * 6, 0.25 + Math.random() * 0.3, 0.16, i % 2 ? 0xffffff : look.hex, 0);
         }
