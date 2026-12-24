@@ -289,3 +289,22 @@ test('fast flight slows down in the water and a slam goes to the bed', () => {
   run(2, {}, south, (h) => { landed = Math.max(landed, h.landed); lowest = Math.min(lowest, h.position.y); });
   assert.ok(landed > 5 && lowest === -9, `landed at ${landed}, down to ${lowest}`);
 });
+
+test('thrusters stay off while swimming, also when swimming fast, dodging and wading', () => {
+  const { world } = pool(), { hero, run, press } = setup(1 / 60, world);
+  const thrust = () => (hero as unknown as { thrust: number }).thrust;
+  hero.position.set(0, -2.05, 20);
+  run(1);
+  for (const input of [{}, { forward: 1 }, { forward: 1, boost: true }, { down: true }, { strafe: 1, boost: true }]) {
+    run(1.5, input, south, () => assert.equal(thrust(), 0));
+    assert.equal(hero.state, 'swim');
+  }
+  press({ dodge: true, forward: 1 });
+  run(0.3, { forward: 1 }, south, () => assert.equal(thrust(), 0));
+  assert.equal(hero.state, 'swim');
+  hero.position.set(0, -2.05, 95);
+  run(1);
+  // Sprinting out over the beach: nothing until the water is below the knees.
+  run(6, { forward: 1, boost: true }, south, () => { if (hero.wet >= 0.5) assert.equal(thrust(), 0); });
+  assert.ok(hero.state === 'ground' && hero.wet === 0 && thrust() > 0);
+});
