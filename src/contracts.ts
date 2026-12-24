@@ -41,6 +41,8 @@ export interface World {
   scare?(at: Vector3, radius: number): void;
   /** Metres from (x, z) to the nearest tree crown, negative under it. Crowns are not solid, so collide does not feel them. */
   crownGap?(x: number, z: number): number;
+  /** Whether a road, where cars drive and park, comes within room metres of (x, z). */
+  nearRoad?(x: number, z: number, room: number): boolean;
   /** Living enemies in the upright cylinder of this radius around a point, at any height. */
   within?(at: Vector3, radius: number): Prey[];
   cars?: {

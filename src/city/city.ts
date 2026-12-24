@@ -3,6 +3,7 @@ import type { CreateCity } from '../contracts.ts';
 import { ASGARD, createLayout, NATAL } from './layout.ts';
 import { createCityMap, createEnvironment, createNoise, createSigns, FOG, shared, SUN } from './materials.ts';
 import { createPhysics } from './physics.ts';
+import { createRoads } from './roads.ts';
 import { createScenery } from './scenery.ts';
 import { createSplashes } from './splash.ts';
 import { waterLevel } from './water.ts';
@@ -83,7 +84,7 @@ export const createCity: CreateCity = (scene) => {
   scene.fog = new THREE.FogExp2(0, FOG.density);
   scene.fog.color.copy(FOG.color);
   scene.environment = createEnvironment();
-  const { cars } = scenery;
+  const { cars } = scenery, nearRoad = createRoads(layout.streets);
   return {
     ...physics, update, cars, scare: scenery.crowd.scare, water: waterLevel, splash: splashes.splash,
     raycast(origin, dir, max) {
@@ -91,7 +92,15 @@ export const createCity: CreateCity = (scene) => {
       return cars.raycast(origin, dir, hit ? hit.distance : max) ?? hit;
     },
     groundHeight: (x, z, fromY) => cars.groundHeight(x, z, fromY, physics.groundHeight(x, z, fromY)),
-    crownGap: (x, z) => layout.trees.reduce((least, t) => Math.min(least, Math.hypot(t.x - x, t.z - z) - CROWN * t.scale), Infinity),
+    crownGap(x, z) {
+      let least = Infinity;
+      for (const t of layout.trees) {
+        const dx = t.x - x, dz = t.z - z;
+        least = Math.min(least, Math.sqrt(dx * dx + dz * dz) - CROWN * t.scale);
+      }
+      return least;
+    },
+    nearRoad,
     // Buildings go last, so a car never leaves the hero inside a wall.
     collide(pos, radius, height) {
       const car = cars.collide(pos, radius, height);

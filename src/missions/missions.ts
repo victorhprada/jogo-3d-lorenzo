@@ -41,6 +41,8 @@ const RINGS = 10, RING_RADIUS = 7, PACE = 24, HEAD_START = 8, REACH = 7;
 const RUNNER_HEALTH = 45, RUNNER_SPEED = 27, RUNNER_ROUTE = 18;
 const COPIES = 3; // beacons of each kind; there is only one of each villain
 const DUEL_REACH = 14;
+const NOEL_TRIES = 6000; // the streets of Porto Áureo leave few places for him
+const OFF_ROAD = 4; // room between Noel and the road
 const CLEAR = 4, TREE_TOP = 12; // room between a waiting villain and the leaves; roofs above the trees are always clear
 const NOEL_NEAR = 160, NOEL_FAR = 420; // how far from the hero Noel hides
 const TOUR_ROWS = 4, TOUR_REACH = 14, TOUR_PACE = 42;
@@ -301,15 +303,17 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
   function settle(b: Beacon) {
     const noel = b.kind === 'noel', quarter = noel ? -1 : VILLAINS.indexOf(b.kind as Villain);
     let best: THREE.Vector3 | null = null, room = 0;
-    for (let i = 0, found = 0; i < 2000 && found < 30; i++) {
+    for (let i = 0, found = 0; i < (noel ? NOEL_TRIES + 2000 : 2000) && found < 30; i++) {
+      if (noel && i === NOEL_TRIES && best) break;
       let x = rand(575), z = rand(1180);
       if (quarter >= 0) { x = Math.abs(x) * (quarter % 2 ? 1 : -1); z = Math.abs(z) * (quarter < 2 ? -1 : 1); }
       // Noel hides close enough to be found on the first walk; if there is no room, anywhere will do.
-      if (noel && i < 1500) { const a = rand(Math.PI), d = between(NOEL_NEAR, NOEL_FAR); x = hero.position.x + Math.cos(a) * d; z = hero.position.z + Math.sin(a) * d; }
+      if (noel && i < NOEL_TRIES) { const a = rand(Math.PI), d = between(NOEL_NEAR, NOEL_FAR); x = hero.position.x + Math.cos(a) * d; z = hero.position.z + Math.sin(a) * d; }
       const p = flat(x, z, 0);
       if (!p || Math.hypot(hero.position.x - p.x, hero.position.z - p.z) < 100) continue;
       if (isVillain(b.kind) && combat.blocked(spot.copy(p).setY(p.y + 4.5), 4.5)) continue; // villains are tall and wide
-      if (isVillain(b.kind) && p.y < TREE_TOP && (city.crownGap?.(p.x, p.z) ?? Infinity) < CLEAR) continue; // and no leaves may hide them
+      if (noel && (p.y > 1 || city.nearRoad?.(p.x, p.z, OFF_ROAD))) continue; // on the ground, away from the cars
+      if (isVillain(b.kind) && p.y < TREE_TOP && (city.crownGap?.(p.x, p.z) ?? Infinity) < CLEAR) continue; // no leaves may hide them
       found++;
       const gap = Math.min(...beacons.map((o) => Math.hypot(o.position.x - p.x, o.position.z - p.z) / (o.kind === b.kind ? 2 : 1)));
       if (gap > room) { best = p; room = gap; }
