@@ -5,6 +5,9 @@ import { Box3, MeshBasicMaterial, Object3D, Scene, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { Hero } from '../contracts.ts';
 import { createCity } from '../city/city.ts';
+import { createLayout } from '../city/layout.ts';
+import type { Layout } from '../city/layout.ts';
+import { createPhysics } from '../city/physics.ts';
 import { createCombat } from '../combat/combat.ts';
 import { createMissions } from './missions.ts';
 import { bodyParts, createBody, parentOf, VILLAINS, walks } from './villain-body.ts';
@@ -180,4 +183,19 @@ test('Noel goes on throwing at a hero who hovers high above him', () => {
   let thrown = 0, before = 0;
   run(25, () => { hero.position.y = high; missions.shield = 1; const n = villains.gifts.filter((g) => g.wait <= 0).length; if (n > before) thrown++; before = n; });
   assert.ok(thrown >= 3, `${thrown} throws`);
+});
+
+for (const asgard of [false, true]) test(`no villain waits under a tree in ${asgard ? 'Asgard' : 'Porto Áureo'}`, () => {
+  const layout: Layout = createLayout(1889, asgard), { trees } = layout, physics = createPhysics(layout);
+  const world = { ...city, ...physics, crownGap: (x: number, z: number) => Math.min(...trees.map((t) => Math.hypot(t.x - x, t.z - z) - 4.2 * t.scale)) };
+  const hero = { position: physics.spawn.clone(), velocity: new Vector3(), shake: 0, pods: [] } as unknown as Hero;
+  for (let i = 0; i < 8; i++) {
+    const { beacons } = createMissions(new Scene(), hero, world, createCombat(new Scene(), hero, world), true);
+    for (const { kind, position: p } of beacons.filter((b) => (VILLAINS as readonly string[]).includes(b.kind))) {
+      assert.ok(Number.isFinite(p.x), `${kind} found no place`);
+      const gap = Math.min(...trees.map((t) => Math.hypot(t.x - p.x, t.z - p.z) - 4.2 * t.scale));
+      assert.ok(p.y >= 12 || gap >= 4, `${kind}: leaves ${gap.toFixed(1)} m away`);
+      if (kind === 'noel') assert.ok(Math.hypot(p.x - hero.position.x, p.z - hero.position.z) < 425, 'Noel is still close by');
+    }
+  }
 });

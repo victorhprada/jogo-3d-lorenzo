@@ -39,6 +39,8 @@ export interface World {
   splash?(x: number, z: number, power: number): void;
   /** Something frightening happened: people within the radius run from it. */
   scare?(at: Vector3, radius: number): void;
+  /** Metres from (x, z) to the nearest tree crown, negative under it. Crowns are not solid, so collide does not feel them. */
+  crownGap?(x: number, z: number): number;
   /** Living enemies in the upright cylinder of this radius around a point, at any height. */
   within?(at: Vector3, radius: number): Prey[];
   cars?: {

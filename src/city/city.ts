@@ -9,6 +9,7 @@ import { waterLevel } from './water.ts';
 
 const SHADOW_SIZE = 200;
 const SHADOW_MAP = 2048;
+const CROWN = 4.2; // metres from the trunk to the outermost leaves of a tree of scale 1
 
 function createSun() {
   const light = ASGARD ? new THREE.DirectionalLight(0xffc98a, 4.6) : new THREE.DirectionalLight(0xffb070, 9.5);
@@ -90,6 +91,7 @@ export const createCity: CreateCity = (scene) => {
       return cars.raycast(origin, dir, hit ? hit.distance : max) ?? hit;
     },
     groundHeight: (x, z, fromY) => cars.groundHeight(x, z, fromY, physics.groundHeight(x, z, fromY)),
+    crownGap: (x, z) => layout.trees.reduce((least, t) => Math.min(least, Math.hypot(t.x - x, t.z - z) - CROWN * t.scale), Infinity),
     // Buildings go last, so a car never leaves the hero inside a wall.
     collide(pos, radius, height) {
       const car = cars.collide(pos, radius, height);
