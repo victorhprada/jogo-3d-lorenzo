@@ -306,5 +306,6 @@ test('thrusters stay off while swimming, also when swimming fast, dodging and wa
   run(1);
   // Sprinting out over the beach: nothing until the water is below the knees.
   run(6, { forward: 1, boost: true }, south, () => { if (hero.wet >= 0.5) assert.equal(thrust(), 0); });
-  assert.ok(hero.state === 'ground' && hero.wet === 0 && thrust() > 0);
+  // `run` changed the state the assertion above narrowed, which the compiler cannot see.
+  assert.ok((hero.state as string) === 'ground' && hero.wet === 0 && thrust() > 0);
 });
