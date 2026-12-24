@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { createSkin } from './missions/skin.ts';
-import { createBody, loadParts, VILLAINS } from './missions/villain-body.ts';
+import { createBody, loadParts, VILLAINS, walks } from './missions/villain-body.ts';
+import type { Act } from './missions/villain-body.ts';
 
 const query = new URLSearchParams(location.search), number = (key: string, other: number) => Number(query.get(key) ?? other);
 const name = VILLAINS.find((v) => v === query.get('nome')) ?? 'ferrugem', cold = query.has('fria');
@@ -26,16 +27,31 @@ Object.assign(sun.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3 });
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x59616a, roughness: 1 }));
 floor.receiveShadow = true;
 
-const body = createBody(name, 1, createSkin(name, query.has('liso') ? {} : undefined));
-body.object.visible = true;
-body.object.rotation.y = THREE.MathUtils.degToRad(number('giro', 0));
-scene.add(sun, floor, body.object);
+// ?ato=walk moves the villain; ?ato=todos lines up every act, in the order of ACTS.
+const ACTS: Act[] = ['idle', walks(name) ? 'walk' : 'fly', 'aim', 'strike', 'dash', 'leap', 'stun', 'down'];
+const asked = query.get('ato'), acts: (Act | null)[] = asked === 'todos' ? ACTS : [ACTS.find((a) => a === asked) ?? null];
+const skin = createSkin(name, query.has('liso') ? {} : undefined), wide = acts.length > 1;
+const bodies = acts.map((act, i) => {
+  const body = createBody(name, 1, skin);
+  body.object.visible = true;
+  body.object.position.set(wide ? (i % 4 - 1.5) * 3.2 : 0, 0, wide ? (i < 4 ? -2.5 : 2.5) : 0);
+  body.object.rotation.y = THREE.MathUtils.degToRad(number('giro', 0));
+  return { act, body };
+});
+if (wide) Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9 });
+scene.add(sun, floor, ...bodies.map((b) => b.body.object));
 
 const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 100), controls = new OrbitControls(camera, renderer.domElement);
 controls.target.set(0, 2.2 * number('alto', 0.5), 0);
-camera.position.set(0, controls.target.y + 0.35, 5.6 / number('perto', 1));
+camera.position.set(0, controls.target.y + (wide ? 8 : 0.35), (wide ? 15 : 5.6) / number('perto', 1));
 await loadParts(name);
-renderer.setAnimationLoop(() => {
+const LOOP = 2.8; // seconds, the time a villain takes to fall
+let last = performance.now(), clock = 0;
+renderer.setAnimationLoop((now: number) => {
+  const dt = Math.min(Math.max(0, now - last) / 1000, 0.05);
+  last = now;
+  clock += dt;
+  for (const { act, body } of bodies) if (act) body.pose(act, dt, clock % LOOP / LOOP, act === 'walk' ? 2.7 : act === 'fly' ? 10 : 0);
   if (renderer.domElement.width !== innerWidth * renderer.getPixelRatio() || renderer.domElement.height !== innerHeight * renderer.getPixelRatio()) renderer.setSize(innerWidth, innerHeight);
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();

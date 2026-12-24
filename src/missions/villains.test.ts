@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { Box3, MeshBasicMaterial, Object3D, Scene, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import type { Mesh } from 'three';
 import type { Hero } from '../contracts.ts';
 import { createCity } from '../city/city.ts';
 import { createLayout } from '../city/layout.ts';
@@ -52,6 +53,39 @@ for (const name of VILLAINS) test(`the ${name} model is light, stands on its fee
     const size = new Box3().setFromObject(body.object, true).getSize(new Vector3());
     assert.ok([size.x, size.y, size.z].every((v) => v > 0.5 && v < 8), `${act}: ${size.toArray()}`);
   }
+});
+
+for (const name of VILLAINS) test(`${name} neither sinks into the ground nor floats over it in any pose`, () => {
+  const { parts } = models[name], wrong: string[] = [], point = new Vector3();
+  // A third of the points is plenty, and much faster on Noel.
+  const lows = (body: ReturnType<typeof createBody>) => {
+    body.object.updateMatrixWorld(true);
+    const found = new Map<string, number>();
+    body.object.traverse((o) => {
+      const part = parts.find((p) => p.geometry === (o as Mesh).geometry);
+      if (!part) return;
+      const { position } = part.geometry.attributes;
+      let low = Infinity;
+      for (let i = 0; i < position.count; i += 3) low = Math.min(low, point.fromBufferAttribute(position, i).applyMatrix4(o.matrixWorld).y);
+      found.set(part.name, low);
+    });
+    return found;
+  };
+  const stands: Act[] = walks(name) ? ['idle', 'walk', 'aim', 'strike', 'stun', 'down'] : ['down'];
+  for (const act of ['idle', 'walk', 'fly', 'aim', 'strike', 'dash', 'leap', 'stun', 'down'] as Act[]) {
+    if (act === 'walk' && !walks(name) || act === 'fly' && walks(name)) continue;
+    const body = createBody(name, 1, new MeshBasicMaterial()), length = act === 'down' ? 2.8 : 1.4;
+    body.dress(parts);
+    for (let k = 0; k < 30; k++) body.pose('idle', DT);
+    for (let time = 0, k = 0; time < length; time += DT, k++) {
+      body.pose(act, DT, time / length, act === 'walk' ? 7 / 2.6 : 0);
+      if (k % 6) continue;
+      const found = lows(body), low = Math.min(...found.values());
+      for (const [part, y] of found) if (y < -0.03) wrong.push(`${act} at ${time.toFixed(1)} s: ${part} ${y.toFixed(2)}`);
+      if (stands.includes(act) && time > length / 2 && low > 0.05) wrong.push(`${act} at ${time.toFixed(1)} s: floats ${low.toFixed(2)}`);
+    }
+  }
+  assert.deepEqual(wrong, []);
 });
 
 test('each villain waits in its own quarter of the island, and Noel near the hero, only at Christmas', () => {
