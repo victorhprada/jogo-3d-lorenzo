@@ -21,6 +21,7 @@
   .bar #hands-charge { background: #ff3b30; }
   .bar #thunder-charge { background: #a866ff; }
   #minimap { left: 32px; top: 24px; width: 160px; height: 160px; border-radius: 50%; }
+  #natal { left: 32px; top: 192px; width: 160px; text-align: center; font-size: 14px; font-weight: 700; }
   #arms { right: 32px; bottom: 28px; width: 230px; }
   @media (max-width: 560px) { #arms { right: auto; left: 32px; bottom: 150px; } }
   #pad-log { right: 20px; top: 44px; z-index: 1; max-width: min(460px, 60vw); padding: 12px; background: #16143ae6; font-size: 13px; white-space: pre-wrap; }
@@ -35,7 +36,7 @@
   #marker { left: 0; top: 0; text-align: center; font-size: 13px; white-space: nowrap; }
   #marker::before { content: ""; display: block; width: 12px; height: 12px; margin: 0 auto 6px; border: 2px solid var(--amber); transform: rotate(45deg); }
   #hurt { inset: 0; opacity: 0; box-shadow: inset 0 0 160px 30px #ff2f6d; }
-  @media (max-width: 560px) { #notice { bottom: 370px; } #minimap { left: 16px; top: 130px; width: 110px; height: 110px; } }
+  @media (max-width: 560px) { #notice { bottom: 370px; } #minimap { left: 16px; top: 130px; width: 110px; height: 110px; } #natal { left: 16px; top: 246px; width: 110px; font-size: 11px; } }
   #menu { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: safe center; align-items: flex-start; gap: 24px; padding: 6vw; overflow: auto; background: linear-gradient(90deg, #16143af2 0 34%, #16143a00 75%); }
   h1 { font-size: clamp(48px, 8vw, 104px); line-height: .95; letter-spacing: -.03em; }
   dl { display: grid; grid-template-columns: repeat(3, auto); gap: 4px 24px; }
@@ -78,6 +79,7 @@
   <div class="bar" data-so-estrondo hidden><div id="thunder-charge"></div></div>
 </div>
 <canvas class="hud" id="minimap" role="img" aria-label="Minimapa com as missões"></canvas>
+<div class="hud" id="natal" hidden>❄ Especial de Natal</div>
 <div class="hud" id="hurt"></div>
 <div class="hud" id="mission" hidden>
   <div id="mission-name"></div>

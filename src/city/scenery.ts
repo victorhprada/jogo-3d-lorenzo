@@ -9,6 +9,7 @@ import { createCars } from './cars.ts';
 import { loadDragons } from './models.ts';
 import { LOOKS, loadPeople } from './people.ts';
 import type { People } from './people.ts';
+import { loadTrees } from './trees.ts';
 import { loadPortals } from './valhalla.ts';
 import { box, createModels, createNorseModels, merge } from './props.ts';
 import { TUFT_REACH, barkOver, loadYggdrasil } from './yggdrasil.ts';
@@ -402,8 +403,8 @@ export function createScenery(layout: Layout) {
 
   for (const t of layout.trees) t.tint = LEAF_TINTS[Math.floor(Math.abs(t.x * 7 + t.z * 3)) % LEAF_TINTS.length];
   const rings = [
-    createRing(models.crown, leaves, layout.trees, 0, 90, true), createRing(models.crownFar, leaves, layout.trees, 90, 2600),
-    createRing(models.trunk, props, layout.trees, 0, 240),
+    createRing(models.crown, leaves, layout.trees, 0, 90, true), createRing(models.crownFar, leaves, layout.trees, 90, 400), createRing(models.crownFar, leaves, layout.trees, 400, 2600),
+    createRing(models.trunk, props, layout.trees, 0, 90), createRing(models.trunk, props, layout.trees, 90, 240),
     createRing(models.lamp, props, layout.lamps, 0, 150, true), createRing(models.signal, props, layout.signals, 0, 220, true),
     createRing(models.hydrant, props, layout.hydrants, 0, 110), createRing(models.awning, props, layout.awnings, 0, 260, true),
     createRing(models.escape, props, layout.escapes, 0, 170), createRing(models.tank, props, layout.tanks, 0, 700, true),
@@ -414,6 +415,16 @@ export function createScenery(layout: Layout) {
   ];
   for (const { mesh } of rings) group.add(mesh);
   rings[rings.length - 1].mesh.renderOrder = 2;
+  // The trees of the city change to photographed ones, but for the trunks far away; without a DOM (tests) or the photos
+  // they keep the simple models.
+  if (!ASGARD && typeof document !== 'undefined') loadTrees().then(({ near, far, distant, wood, leaves: photo, bark }) => {
+    [near, far, distant, wood].forEach((geometry, i) => {
+      const { mesh } = rings[i];
+      mesh.geometry = geometry.setAttribute('aTint', mesh.geometry.attributes.aTint);
+      mesh.material = i < 3 ? photo : bark;
+    });
+    rings[3].mesh.castShadow = true;
+  }, (error) => console.error('Árvores:', error));
   const cars = createCars(layout.lanes, layout.cars, layout.taxis, instanced);
   const norse = layout.crafts && createNorseModels();
   if (norse) for (const kind of CRAFTS) {

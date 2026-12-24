@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { BeamKind, Input } from './contracts.ts';
 import { createCombat } from './combat/combat.ts';
 import { createCity } from './city/city.ts';
-import { ASGARD } from './city/layout.ts';
+import { ASGARD, NATAL } from './city/layout.ts';
 import { SUN } from './city/materials.ts';
 import { CARCARA, ESTRONDO, loadArmour } from './hero/blender-armour.ts';
 import { createHero } from './hero/hero.ts';
@@ -38,6 +38,7 @@ if (storm) for (const el of document.querySelectorAll<HTMLElement>('[data-estron
 }
 for (const el of document.querySelectorAll<HTMLElement>('[data-so-estrondo]')) el.hidden = !storm;
 if (ASGARD) $('place').textContent = 'Asgard';
+$('natal').hidden = !NATAL;
 hero.position.copy(world.spawn);
 const combat = createCombat(scene, hero, world);
 const missions = createMissions(scene, hero, world, combat);
@@ -278,6 +279,8 @@ const pivot = new THREE.Vector3().copy(hero.position);
 const back = new THREE.Vector3();
 const shoulder = new THREE.Vector3();
 let distance = 7;
+/** The presentation video (video/capturar.mjs) places its own cameras through this; the game never sets it. */
+const director: { shot?: (camera: THREE.PerspectiveCamera, yaw: number, pitch: number) => void } = {};
 function updateCamera(dt: number) {
   const speed = hero.velocity.length();
   const fast = THREE.MathUtils.clamp((speed - 15) / 60, 0, 1);
@@ -300,6 +303,7 @@ function updateCamera(dt: number) {
     camera.fov += (fov - camera.fov) * (1 - Math.exp(-5 * dt));
     camera.updateProjectionMatrix();
   }
+  director.shot?.(camera, yaw, pitch);
 }
 
 const stateNames = { ground: 'Solo', jump: 'No ar', hover: 'Pairando', flight: 'Voo', slam: 'Mergulho', swim: 'Nadando' };
@@ -417,4 +421,4 @@ renderer.setAnimationLoop((now: number) => {
   post.render(now);
 });
 
-if (import.meta.env.DEV) Object.assign(window, { game: { post, sensors, hero, world, combat, missions, renderer, camera, scene, look(toYaw: number, toPitch: number) { yaw = toYaw; pitch = toPitch; } } });
+if (import.meta.env.DEV) Object.assign(window, { game: { post, sensors, hero, world, combat, missions, renderer, camera, scene, director, look(toYaw: number, toPitch: number) { yaw = toYaw; pitch = toPitch; } } });

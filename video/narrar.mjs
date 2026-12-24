@@ -1,4 +1,5 @@
-// Gera a narração e a música na ElevenLabs e mistura nos dois vídeos. Uso: node video/narrar.mjs
+// Gera a narração e a música na ElevenLabs e mistura nos dois vídeos. Uso: node video/narrar.mjs [--video=carcara-cameras] [--trilha]
+// --video escolhe o corte (padrão: carcara); --trilha usa a trilha gerada mesmo havendo video/voz/minha-musica.mp3.
 // Cada fala vira um arquivo em video/voz/ e entra no segundo marcado. Fala já gerada não é paga de novo:
 // para regravar uma, apague o arquivo dela.
 import { execFileSync } from 'node:child_process';
@@ -46,7 +47,7 @@ for (const [i, [comeca, acaba, text]] of FALAS.entries()) {
 }
 // Trilha original, gerada uma vez; apague video/voz/musica.mp3 para pedir outra.
 // Um arquivo seu em video/voz/minha-musica.mp3 tem preferência sobre a trilha gerada.
-const propria = join(AQUI, 'voz', 'minha-musica.mp3'), musica = existsSync(propria) ? propria : join(AQUI, 'voz', 'musica.mp3');
+const propria = join(AQUI, 'voz', 'minha-musica.mp3'), musica = existsSync(propria) && !process.argv.includes('--trilha') ? propria : join(AQUI, 'voz', 'musica.mp3');
 if (!existsSync(musica)) {
   if (!chave) throw new Error('Falta a chave da ElevenLabs: guarde nas Chaves do macOS como "carcara-elevenlabs" ou passe ELEVENLABS_API_KEY.');
   const r = await fetch('https://api.elevenlabs.io/v1/music?output_format=mp3_44100_128', {
@@ -56,14 +57,15 @@ if (!existsSync(musica)) {
   if (!r.ok) throw new Error(`ElevenLabs recusou a música: ${r.status} ${await r.text()}`);
   writeFileSync(musica, Buffer.from(await r.arrayBuffer()));
 }
-const n = FALAS.length;
+const n = FALAS.length, video = process.argv.find((a) => a.startsWith('--video='))?.slice(8) ?? 'carcara';
 for (const formato of ['horizontal', 'vertical']) {
   // Com música sua o vídeo sai com outro nome, para não apagar a versão que pode ser publicada.
-  const saida = join(AQUI, `carcara-${formato}-narrado${musica === propria ? '-musica-propria' : ''}.mp4`);
+  const entrada = join(AQUI, `${video}-${formato}.mp4`), fim = Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', entrada]));
+  const saida = join(AQUI, `${video}-${formato}-narrado${musica === propria ? '-musica-propria' : ''}.mp4`);
   // A música toca num volume só, com ou sem voz, e some no fim.
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', join(AQUI, `carcara-${formato}.mp4`), ...arquivos.flatMap((a) => ['-i', a]), '-i', musica,
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', entrada, ...arquivos.flatMap((a) => ['-i', a]), '-i', musica,
     '-filter_complex', `${FALAS.map((_, i) => `[${i + 1}:a]atempo=${TEMPO},volume=${ganhos[i].toFixed(1)}dB,adelay=${Math.round(entradas[i] * 1000)}:all=1[a${i}]`).join(';')};${FALAS.map((_, i) => `[a${i}]`).join('')}amix=inputs=${n}:normalize=0,apad[voz];`
-      + `[${n + 1}:a]volume=-7dB,afade=in:d=0.5,afade=out:st=54:d=2[m];[m][voz]amix=inputs=2:normalize=0,volume=3dB,alimiter=limit=0.9[a]`,
-    '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-t', '56', '-movflags', '+faststart', saida], { stdio: 'inherit' });
+      + `[${n + 1}:a]volume=-7dB,afade=in:d=0.5,afade=out:st=${(fim - 2).toFixed(2)}:d=2[m];[m][voz]amix=inputs=2:normalize=0,volume=3dB,alimiter=limit=0.9[a]`,
+    '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-t', fim.toFixed(2), '-movflags', '+faststart', saida], { stdio: 'inherit' });
   console.log(saida);
 }

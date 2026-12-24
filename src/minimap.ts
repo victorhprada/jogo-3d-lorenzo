@@ -1,5 +1,5 @@
 import type { Vector3 } from 'three';
-import { BRIDGE, COAST, createLayout, GROUND, LAKE } from './city/layout.ts';
+import { BRIDGE, COAST, createLayout, GROUND, LAKE, NATAL } from './city/layout.ts';
 import type { Poly } from './city/polygon.ts';
 import { isVillain, KINDS } from './missions/missions.ts';
 import type { Beacon, Kind } from './missions/missions.ts';
@@ -9,7 +9,7 @@ const RADIUS = 275, NEARBY = 600;
 /** The city image: pixels per metre (about one per screen pixel at 160 px and density 2) and half its side in metres. */
 const DETAIL = 0.6, REACH = BRIDGE.end;
 const INK = '#16143a', IVORY = '#f6ead4', AMBER = '#ffb547';
-const WATER = '#1f5078', STREET = '#a9a3b4', BLOCK = '#3d3c62', GREEN = '#3f7d56', PROMENADE = '#75708a';
+const WATER = '#1f5078', STREET = NATAL ? '#e4ebf3' : '#a9a3b4', BLOCK = '#3d3c62', GREEN = NATAL ? '#bcd6cc' : '#3f7d56', PROMENADE = '#75708a';
 
 /** Offset from the hero in metres -> offset from the map centre (y down, camera direction up), kept within rim. */
 export function project(dx: number, dz: number, yaw: number, scale: number, rim: number): [number, number] {

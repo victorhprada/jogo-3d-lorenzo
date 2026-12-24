@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { CreateCity } from '../contracts.ts';
-import { ASGARD, createLayout } from './layout.ts';
+import { ASGARD, createLayout, NATAL } from './layout.ts';
 import { createCityMap, createEnvironment, createNoise, createSigns, FOG, shared, SUN } from './materials.ts';
 import { createPhysics } from './physics.ts';
 import { createScenery } from './scenery.ts';
@@ -34,6 +34,32 @@ function createSun() {
   return { light, follow };
 }
 
+/** Falling flakes in a box that wraps around the camera, so a few thousand fill the whole sky. */
+function createSnow() {
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(Float32Array.from({ length: 18000 }, Math.random), 3));
+  const snow = new THREE.Points(geometry, new THREE.ShaderMaterial({
+    uniforms: { uTime: shared.uTime }, transparent: true, depthWrite: false,
+    vertexShader: /* glsl */`
+uniform float uTime;
+void main() {
+  vec3 p = position * 60.;
+  p.y -= uTime * (2. + fract(position.x * 37.) * 1.5);
+  p.x += sin(uTime * .7 + position.z * 40.) * .6;
+  vec4 v = viewMatrix * vec4(cameraPosition + mod(p - cameraPosition, 60.) - 30., 1.);
+  gl_Position = projectionMatrix * v;
+  gl_PointSize = clamp(90. / -v.z, 1.5, 12.);
+}`,
+    fragmentShader: /* glsl */`
+void main() {
+  float d = length(gl_PointCoord - .5);
+  gl_FragColor = vec4(1., 1., 1., .85 * smoothstep(.5, .2, d));
+}`,
+  }));
+  snow.frustumCulled = false;
+  return snow;
+}
+
 export const createCity: CreateCity = (scene) => {
   const layout = createLayout();
   const physics = createPhysics(layout);
@@ -52,6 +78,7 @@ export const createCity: CreateCity = (scene) => {
   };
   update(0, physics.spawn);
   scene.add(scenery.group, sun.light, sun.light.target);
+  if (NATAL) scene.add(createSnow());
   scene.fog = new THREE.FogExp2(0, FOG.density);
   scene.fog.color.copy(FOG.color);
   scene.environment = createEnvironment();

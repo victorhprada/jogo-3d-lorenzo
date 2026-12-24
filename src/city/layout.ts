@@ -7,6 +7,10 @@ import { buildAsgard } from './asgard.ts'; // circular: asgard.ts reads this mod
 /** The second world, picked by the address: ?mundo=asgard. Same island, park and physics; everything on it is Norse. */
 export const ASGARD = typeof location !== 'undefined' && /[?&]mundo=asgard\b/.test(location.search);
 
+const natal = typeof location !== 'undefined' && /[?&]natal=([01])/.exec(location.search);
+/** Christmas special: snow in both worlds for the whole of December. ?natal=1 or ?natal=0 forces it, to preview either look. */
+export const NATAL = natal ? natal[1] === '1' : new Date().getMonth() === 11;
+
 /** Wall and roof looks of the facade shader. */
 export const STYLE = { brownstone: 0, walkup: 1, prewar: 2, deco: 3, glass: 4, modern: 5, plain: 6, metal: 7, roof: 8, timber: 9, shingle: 10, turf: 11, shield: 12 } as const;
 /** Looks of the ground shader; streets use 0. */
