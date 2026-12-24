@@ -1,11 +1,12 @@
 import type { Skin } from '../skin.ts';
 
 /**
- * An old stage costume: woven cloth with a night sky sewn on it, satin inside, crazed porcelain, tarnished silver and mirrors losing their backing.
- * It depends only on the place in the model, so the real one and the reflections look the same. The black of the hood and eyes (vazio) stays as it is.
+ * An old stage costume: woven cloth with a night sky sewn on it, satin inside, crazed porcelain, and tarnished silver.
+ * It depends only on the place in the model, so the real one and the reflections look the same. The black of the hood and eyes (vazio) stays as it is, and so do the mirrors (espelho):
+ * their faint glow arrives as a full 1, which the skins skip.
  */
 export const miragem: Skin = {
-  parts: ['manto', 'noite', 'forro', 'mascara', 'prata', 'espelho'],
+  parts: ['manto', 'noite', 'forro', 'mascara', 'prata'],
   code: /* glsl */`
 bool wool = is(k_manto) || is(k_noite), satin = is(k_forro);
 float broad = fbm(p * 6.), grain = mix(.5, noise(p * 210.), fine);
@@ -55,9 +56,8 @@ if (wool || satin) {
   rough = mix(rough + (grain - .5) * .12, .42, tarnish);
   metal = mix(metal, .85, tarnish);
 } else {
-  // Cracks run between the cells of a broken pattern: a fine net on the porcelain, a few long ones on the mirrors.
-  bool mask = is(k_mascara);
-  vec3 q = p / (mask ? .021 : .13) + (vec3(noise(p * 60.), noise(p * 60. + 9.), noise(p * 60. + 21.)) - .5) * (mask ? .5 : .12), home = floor(q);
+  // Cracks run between the cells of a broken pattern: a fine net on the porcelain.
+  vec3 q = p / .021 + (vec3(noise(p * 60.), noise(p * 60. + 9.), noise(p * 60. + 21.)) - .5) * .5, home = floor(q);
   float first = 9., second = 9.;
   for (int i = 0; i < 27; i++) {
     vec3 c = home + vec3(i % 3, (i / 3) % 3, i / 9) - 1.;
@@ -65,20 +65,11 @@ if (wool || satin) {
     if (d < first) { second = first; first = d; } else second = min(second, d);
   }
   float gap = second - first;
-  if (mask) {
-    float crack = (1. - smoothstep(.02, .085, gap)) * smoothstep(.3, .6, noise(p * 27. + 2.)) * fine;
-    float aged = smoothstep(.45, .75, fbm(p * 13. + 6.));
-    paint *= mix(vec3(1.), vec3(.86, .78, .68), aged * .6);
-    paint = mix(paint, vec3(.16, .12, .12) * shade, crack * .55);
-    rough = mix(rough, .4, aged) + crack * .3;
-    height = -crack * .0004;
-  } else {
-    float crack = (1. - smoothstep(.015, .045, gap)) * smoothstep(.46, .54, noise(p * 9. + 5.)) * smoothstep(.0, .6, fine);
-    float blot = smoothstep(.57, .7, fbm(p * 31. + 8.)) * .7;
-    paint = mix(paint, vec3(.06, .05, .055), blot);
-    rough = mix(rough, .4, blot);
-    paint = mix(paint, vec3(.03, .04, .06), crack * .85);
-    rough += crack * .4;
-  }
+  float crack = (1. - smoothstep(.02, .085, gap)) * smoothstep(.3, .6, noise(p * 27. + 2.)) * fine;
+  float aged = smoothstep(.45, .75, fbm(p * 13. + 6.));
+  paint *= mix(vec3(1.), vec3(.86, .78, .68), aged * .6);
+  paint = mix(paint, vec3(.16, .12, .12) * shade, crack * .55);
+  rough = mix(rough, .4, aged) + crack * .3;
+  height = -crack * .0004;
 }`,
 };
