@@ -5,6 +5,13 @@ Só refaz a própria coleção ("Carcará") e grava public/modelos/carcara.glb.
 
 Eixos: X = lado direito do herói (para fora, nos membros), Y = frente, Z = cima, em metros.
 Cada peça usa como origem a junta que o jogo anima; os membros do lado esquerdo são espelhos.
+
+Proporções: vêm de imagens/soldado-*.png, com 1,87 m do topo do capacete à sola. Medidas da referência, em metros:
+peito 0,44 nas placas e 0,47 nas costelas; cinto 0,38; coxa 0,23 no meio e 0,20 em baixo; joelho 0,18 com os discos;
+canela 0,20 em cima e 0,16 em baixo; antebraço 0,165; capacete 0,26 de largura e 0,26 de altura.
+As juntas do jogo ficam mais abaixo (quadril, joelho) e mais para fora (ombro) que as da referência, e não mudam aqui:
+por isso o peito é um pouco mais largo que o dela, para guardar a relação com os ombros.
+As peças abaixo são desenhadas no tamanho antigo; quem as leva à medida final é PROPORCOES.
 """
 import importlib, math, os, sys
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -22,6 +29,15 @@ ACABAMENTOS = {
     'sola':     ('#0e0f10', 0.85, 0.00, 0.0),
 }
 AZUL, NUCLEO, LAMPADA = (0, 0.75, 3.4), (0.6, 3.2, 9), (2.2, 2.5, 2.8)   # acima de 1 para brilhar no jogo
+# Quanto cada membro engrossa em volta da própria junta: altura na peça, vezes na largura (X), vezes no fundo (Y).
+PROPORCOES = {
+    'ombro':     [(-0.32, 1.06, 1.05), (-0.12, 1.06, 1.05), (-0.03, 1, 1)],
+    'cotovelo':  [(-0.46, 1.06, 1.04), (-0.27, 1.10, 1.06), (-0.10, 1.06, 1.04), (0.05, 1.06, 1.05)],
+    'coxa':      [(-0.43, 1.12, 1.03), (-0.31, 1.18, 1.05), (-0.20, 1.14, 1.04), (0.05, 1.08, 1.02)],
+    'joelho':    [(-0.40, 1.16, 1.04), (-0.28, 1.06, 1.01), (-0.10, 1.11, 1.02), (0.10, 1.13, 1.03)],
+    'tornozelo': [(-0.14, 1.06, 1), (-0.02, 1.08, 1.02), (0.05, 1.14, 1.04)],
+}
+CAPACETE = (0.94, 0.95, 0.90, 0.30)   # vezes na largura, no fundo e na altura; a altura que fica parada (o topo)
 SAIDA = os.path.join(AQUI, '..', 'public', 'modelos', 'carcara.glb')
 
 
@@ -49,18 +65,18 @@ def lamina(junta, acab, contorno, y, esp, borda=0.006, **o):
 
 def tronco():
     j = 'peito'
-    malha(j, 'borracha', coluna([(0.47, 0.075, 0.075, -0.012), (0.42, 0.15, 0.1, -0.005), (0.35, 0.215, 0.118, 0), (0.24, 0.212, 0.12, 0), (0.12, 0.182, 0.108, 0), (0, 0.162, 0.1, 0), (-0.13, 0.165, 0.1, 0)], 13, 26, 0.12), True, 0, pingue=True, dobras=(0.0035, 0.0, 0.16))
+    malha(j, 'borracha', coluna([(0.47, 0.075, 0.075, -0.012), (0.42, 0.15, 0.1, -0.005), (0.35, 0.215, 0.118, 0), (0.24, 0.222, 0.12, 0), (0.12, 0.196, 0.108, 0), (0, 0.176, 0.1, 0), (-0.13, 0.172, 0.1, 0)], 13, 26, 0.12), True, 0, pingue=True, dobras=(0.0035, 0.0, 0.16))
     # Placas balísticas do peito.
-    poli(j, 'vermelho', dict(A=(0.062, 0.128, 0.417), B=(0.205, 0.092, 0.392), C=(0.240, 0.086, 0.300), D=(0.228, 0.096, 0.235), E=(0.155, 0.148, 0.182), F=(0.102, 0.176, 0.216), G=(0.090, 0.180, 0.296), H=(0.043, 0.160, 0.358),
-        I=(0.112, 0.214, 0.274), J=(0.206, 0.172, 0.268), K=(0.088, 0.172, 0.384), L=(0.194, 0.138, 0.366)),
+    poli(j, 'vermelho', dict(A=(0.060, 0.128, 0.417), B=(0.222, 0.092, 0.396), C=(0.254, 0.086, 0.318), D=(0.246, 0.096, 0.262), E=(0.166, 0.150, 0.208), F=(0.102, 0.176, 0.226), G=(0.090, 0.180, 0.296), H=(0.043, 0.160, 0.358),
+        I=(0.114, 0.214, 0.284), J=(0.222, 0.172, 0.290), K=(0.086, 0.172, 0.386), L=(0.210, 0.138, 0.372)),
         ['ABLK', 'HAK', 'KLJI', 'HKIG', 'BCJL', 'CDJ', 'IJDE', 'IEF', 'GIF'], esp=0.032, bisel=0.0045, espelho=True, dentro=False, angulo=9,
-        parafusos=[(0.098, 0.374), (0.188, 0.352), (0.196, 0.286), (0.122, 0.290), (0.226, 0.262), (0.150, 0.200), (0.112, 0.226)], frisos=[[(0.158, 0.40), (0.158, 0.272)], [(0.168, 0.262), (0.172, 0.20)]])
+        parafusos=[(0.098, 0.376), (0.202, 0.360), (0.212, 0.306), (0.124, 0.300), (0.240, 0.284), (0.162, 0.224), (0.114, 0.238)], frisos=[[(0.166, 0.40), (0.166, 0.288)], [(0.176, 0.278), (0.180, 0.225)]])
     # Costelas vermelhas, recuadas.
-    poli(j, 'vermelho', dict(A=(0.150, 0.146, 0.176), B=(0.208, 0.100, 0.228), C=(0.233, 0.01, 0.232), D=(0.216, 0.004, 0.096), E=(0.198, 0.072, 0.062), F=(0.164, 0.114, 0.074), G=(0.187, 0.128, 0.150), H=(0.216, 0.080, 0.150)),
-        ['ABHG', 'BCDH', 'HDE', 'GHEF', 'AGF'], esp=0.024, bisel=0.0035, espelho=True, angulo=9, resolve=1, parafusos=[(0.202, 0.205), (0.186, 0.088), (0.221, 0.15)])
+    poli(j, 'vermelho', dict(A=(0.158, 0.147, 0.202), B=(0.224, 0.100, 0.254), C=(0.247, 0.01, 0.258), D=(0.232, 0.004, 0.128), E=(0.212, 0.072, 0.096), F=(0.172, 0.114, 0.106), G=(0.198, 0.128, 0.178), H=(0.231, 0.080, 0.178)),
+        ['ABHG', 'BCDH', 'HDE', 'GHEF', 'AGF'], esp=0.024, bisel=0.0035, espelho=True, angulo=9, resolve=1, parafusos=[(0.216, 0.232), (0.198, 0.120), (0.236, 0.178)])
     for i in range(3):
-        z = 0.150 - i * 0.0125; luz(j, AZUL, [(0.160 + i * 0.004, 0.1385 - i * 0.003, z - 0.006), (0.189 + i * 0.002, 0.1285 - i * 0.003, z + 0.010)], 0.0026, True)
-        luz(j, AZUL, [(0.112 + i * 0.011, 0.166 - i * 0.008, 0.196 - i * 0.004), (0.122 + i * 0.011, 0.150 - i * 0.008, 0.166 - i * 0.004)], 0.0022, True)
+        z = 0.178 - i * 0.0125; luz(j, AZUL, [(0.169 + i * 0.004, 0.1395 - i * 0.003, z - 0.006), (0.200 + i * 0.002, 0.1285 - i * 0.003, z + 0.010)], 0.0026, True)
+        luz(j, AZUL, [(0.112 + i * 0.011, 0.166 - i * 0.008, 0.206 - i * 0.004), (0.122 + i * 0.011, 0.150 - i * 0.008, 0.176 - i * 0.004)], 0.0022, True)
     # Colete em volta do reator e placas do abdômen.
     poli(j, 'preto', dict(A=(-0.052, 0.128, 0.405), B=(0.052, 0.128, 0.405), C=(0.036, 0.166, 0.342), D=(-0.036, 0.166, 0.342)), ['ABCD'], esp=0.02, parafusos=[(-0.036, 0.39), (0.036, 0.39), (0, 0.352)])
     poli(j, 'preto', dict(A=(-0.062, 0.166, 0.342), B=(0.062, 0.166, 0.342), C=(0.098, 0.168, 0.255), D=(0.112, 0.152, 0.192), E=(0.088, 0.146, 0.152), F=(-0.088, 0.146, 0.152), G=(-0.112, 0.152, 0.192), H=(-0.098, 0.168, 0.255),
@@ -82,7 +98,7 @@ def tronco():
         torno(j, 'aco', [(0.0055, 0), (0.0055, l * 0.34), (0.011, l * 0.36), (0.0125, l * 0.38), (0.0125, l * 0.66), (0.0095, l * 0.68), (0.0095, l * 0.86), (0.007, l * 0.88), (0.007, l)], c, d, 12)
         torno(j, 'aco', [(0, -0.018), (0.013, -0.018), (0.015, -0.014), (0.015, 0.010), (0.012, 0.014), (0, 0.014)], b, (0, 1, 0), 14)
         torno(j, 'preto', [(0, -0.016), (0.013, -0.016), (0.013, 0.01), (0, 0.012)], c, (0, 1, 0), 8)
-        for i in range(3): cano(j, 'borracha', [(a * (0.150 + i * 0.012), 0.082 - i * 0.017, 0.12), (a * (0.147 + i * 0.012), 0.084 - i * 0.017, 0.05), (a * (0.142 + i * 0.013), 0.082 - i * 0.016, -0.03)], 0.0075, 6, suave=3)
+        for i in range(3): cano(j, 'borracha', [(a * (0.166 + i * 0.012), 0.082 - i * 0.017, 0.14), (a * (0.159 + i * 0.012), 0.084 - i * 0.017, 0.05), (a * (0.150 + i * 0.013), 0.082 - i * 0.016, -0.03)], 0.0075, 6, suave=3)
     reator(j)
     # Gola de proteção, presilhas e ombros.
     g = [0, 32, 62, 92, 122, 152, 180, 208, 238, 268, 298, 328]
@@ -96,7 +112,7 @@ def tronco():
     caixa(j, 'aco', (0.166, 0.120, 0.428), (0.054, 0.046, 0.020), (-40, 0, 0), 0.0028, True)
     for a in (-1, 1):
         torno(j, 'borracha', [(0.02, -0.07), (0.088, -0.05), (0.096, -0.01), (0.094, 0.03), (0.08, 0.055), (0.03, 0.07)], (a * 0.205, 0, 0.352), (a, 0, 0), 16)
-        cano(j, 'borracha', [(a * 0.19, 0.06, 0.42), (a * 0.236, 0.075, 0.38), (a * 0.258, 0.07, 0.3), (a * 0.24, 0.045, 0.21)], 0.009, 6, suave=3)
+        cano(j, 'borracha', [(a * 0.19, 0.06, 0.42), (a * 0.244, 0.075, 0.38), (a * 0.268, 0.066, 0.3), (a * 0.250, 0.045, 0.22)], 0.009, 6, suave=3)
 
 
 def reator(j):
@@ -116,7 +132,7 @@ def reator(j):
 def costas():
     j = 'peito'
     malha(j, 'preto', volta([128, 152, 180, 208, 232], (0.425, 0.17, 0.118, 0, 0), (0.33, 0.215, 0.142, 0, 0), (0.2, 0.205, 0.138, 0, 0), (0.1, 0.185, 0.122, 0, 0)), esp=0.016, parafusos=[(2.6, 0.4), (2.6, 3.6)], frisos=[[(2.3, 0), (2.3, 4)]])
-    malha(j, 'vermelho', volta([96, 118, 140, 156], (0.385, 0.202, 0.13, 0, 0, [-0.05, -0.02, 0, 0.01]), (0.3, 0.236, 0.156, 0, 0), (0.18, 0.226, 0.15, 0, 0), (0.095, 0.198, 0.13, 0, 0, [0.05, 0.01, 0, 0.02])), esp=0.022, bisel=0.004, angulo=14, espelho=True,
+    malha(j, 'vermelho', volta([96, 118, 140, 156], (0.385, 0.202, 0.13, 0, 0, [-0.05, -0.02, 0, 0.01]), (0.3, 0.250, 0.156, 0, 0), (0.20, 0.242, 0.15, 0, 0), (0.125, 0.216, 0.13, 0, 0, [0.05, 0.01, 0, 0.02])), esp=0.022, bisel=0.004, angulo=14, espelho=True,
           parafusos=[(0.35, 0.5), (0.35, 2.4), (1.5, 0.3), (2.7, 1.4), (1.6, 2.6)], frisos=[[(1.5, 0), (1.5, 1.4), (1.9, 1.7), (3, 1.7)]])
     for z in (0.092, 0.050, 0.008): malha(j, 'preto', volta([142, 162, 198, 218], (z, 0.170, 0.112, 0, 0), (z - 0.008, 0.178, 0.122, 0, 0), (z - 0.030, 0.178, 0.122, 0, 0), (z - 0.038, 0.170, 0.112, 0, 0)), esp=0.01, bisel=0.0025, parafusos=[(1.5, 0.3), (1.5, 2.7)])
     # Mochila propulsora: espinha e dois propulsores.
@@ -135,7 +151,7 @@ def costas():
 def capacete():
     j = 'cabeca'
     malha(j, 'preto', coluna([(0.005, 0.066, 0.085, 0), (0.06, 0.088, 0.106, 0), (0.14, 0.099, 0.118, 0), (0.2, 0.099, 0.118, 0), (0.25, 0.078, 0.094, 0), (0.276, 0.045, 0.055, 0), (0.284, 0.004, 0.005, 0)], 9, 20, 0.12), True, 0, pingue=True, escala=0.35)
-    malha('peito', 'borracha', coluna([(0.42, 0.088, 0.086, 0), (0.47, 0.066, 0.07, -0.004), (0.50, 0.058, 0.064, -0.006)], 4, 16), True, 0, pingue=True, dobras=(0.003, 0.46, 0.05))
+    malha('peito', 'borracha', coluna([(0.42, 0.088, 0.086, 0), (0.47, 0.066, 0.07, -0.004), (0.525, 0.058, 0.064, -0.006)], 4, 16), True, 0, pingue=True, dobras=(0.003, 0.46, 0.05))
 
     def coroa(x, a, h): k = math.sqrt(1 - (x / 0.122) ** 2); return (x * (1 + h * 2), (0.123 * k + h) * math.sin(-rad(a)), 0.172 + (0.113 * k + h) * math.cos(rad(a)))
     cr = lambda xs, hs, ang: [[coroa(x, a, h + (0.004 if a > 60 else 0)) for x, h in zip(xs, hs)] for a in ang]
@@ -190,7 +206,7 @@ def braco():
     j = 'ombro'
     malha(j, 'borracha', coluna([(0.085, 0.045, 0.055, 0), (0.03, 0.082, 0.090, 0), (-0.04, 0.086, 0.092, 0), (-0.12, 0.074, 0.081, 0), (-0.22, 0.062, 0.067, 0), (-0.315, 0.056, 0.060, 0)], 9, 18, 0.05, [(0, -0.15, 50, 0.07, 0.007), (180, -0.13, 50, 0.08, 0.007)]), True, 0, pingue=True, dobras=(0.0035, -0.29, 0.07))
     # Ombreira em cinco faixas.
-    linha = [(-0.080, 0.106), (-0.03, 0.131), (0.032, 0.130), (0.080, 0.106), (0.115, 0.064), (0.133, 0.006), (0.139, -0.058), (0.131, -0.128)]
+    linha = [(-0.080, 0.106), (-0.03, 0.131), (0.032, 0.130), (0.080, 0.106), (0.115, 0.064), (0.133, 0.006), (0.140, -0.062), (0.133, -0.142)]
     col = [(-1, 0.24), (-0.95, 0.74), (-0.64, 0.96), (-0.22, 1), (0.22, 1), (0.64, 0.96), (0.95, 0.74), (1, 0.24)]
     for a, b, acab, e in ((0, 2, 'vermelho', 1), (2, 3, 'preto', 0.965), (3, 4, 'vermelho', 1), (4, 5, 'preto', 0.965), (5, 7, 'vermelho', 1)):
         P = [[(x * k * e, 0.132 * t * (0.86 + 0.14 * min(1, i / 2)), z * k * e if z > 0 else z + (0, 0.03 * (1 - k), 0.055 * (1 - k) + 0.012 * (abs(t) > 0.3))[max(i - 5, 0)]) for t, k in col[::-1]] for i, (x, z) in enumerate(linha) if a <= i <= b]
@@ -298,5 +314,21 @@ def painel():
     luz(j, AZUL, [(-0.012, -0.0165, 0.20), (0.000, -0.0165, 0.45)], 0.0028)
 
 
+def proporcoes():
+    """Leva capacete e membros à medida da referência, sem tirar nada do lugar em relação à junta."""
+    kx, ky, kz, topo = CAPACETE
+    def ajustar(junta, p):
+        p = np.array(p, float)
+        if junta == 'cabeca': return p * V(kx, ky, 0) + np.multiply.outer(topo - (topo - p[..., 2]) * kz, V(0, 0, 1))
+        z, x, y = np.array(PROPORCOES[junta]).T
+        return p * np.stack([np.interp(p[..., 2], z, x), np.interp(p[..., 2], z, y), np.ones(p.shape[:-1])], -1)
+    for s in PARTES + LUZES + VIDROS:
+        if s.junta != 'cabeca' and s.junta not in PROPORCOES: continue
+        s.v = list(ajustar(s.junta, s.v))
+        # Parafusos, frisos e rebaixos são pintados pela posição: precisam andar junto.
+        s.marcas = [(m[0], ajustar(s.junta, m[1]), *m[2:]) for m in s.marcas]
+
+
 for montar in (tronco, costas, capacete, quadril, braco, antebraco, coxa, canela, bota, painel): montar()
+proporcoes()
 COLECAO = construir('Carcará', ACABAMENTOS, SAIDA)
