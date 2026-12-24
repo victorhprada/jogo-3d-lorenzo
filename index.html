@@ -54,6 +54,9 @@
   fieldset label:has(:checked) { background: var(--amber); color: var(--ink); }
   /* Plain :focus, because browsers may not show :focus-visible for a gamepad. */
   fieldset label:has(:focus), #settings button:focus { outline: 3px solid var(--ivory); outline-offset: 3px; }
+  #level-help { flex-basis: 100%; margin: 0; }
+  [data-level] { display: none; }
+  fieldset:has([value=facil]:checked) [data-level=facil], fieldset:has([value=medio]:checked) [data-level=medio], fieldset:has([value=dificil]:checked) [data-level=dificil] { display: inline; }
   .actions { display: flex; flex-wrap: wrap; gap: 12px; }
   button.quiet { background: none; box-shadow: inset 0 0 0 2px var(--amber); color: var(--ivory); }
   button.quiet:hover { background: var(--ivory); color: var(--ink); }
@@ -142,7 +145,18 @@
       <label><input type="radio" name="mundo" value="porto" checked>Porto Áureo</label>
       <label><input type="radio" name="mundo" value="asgard">Asgard</label>
     </fieldset>
-    <p>Trocar recomeça a partida. Missões concluídas e drones destruídos continuam salvos.</p>
+    <fieldset aria-describedby="level-help">
+      <legend>Dificuldade</legend>
+      <label><input type="radio" name="dificuldade" value="facil">Fácil</label>
+      <label><input type="radio" name="dificuldade" value="medio" checked>Médio</label>
+      <label><input type="radio" name="dificuldade" value="dificil">Difícil</label>
+      <p id="level-help">
+        <span data-level="facil">Oponentes mais fracos e lentos. A mira ajuda nos ataques e nada acerta você durante a esquiva.</span>
+        <span data-level="medio">O jogo como ele foi feito, sem ajuda na mira.</span>
+        <span data-level="dificil">Oponentes mais fortes e rápidos. O herói responde mais devagar, a esquiva demora mais a voltar e a mira treme ao atirar.</span>
+      </p>
+    </fieldset>
+    <p>A dificuldade muda na hora. Trocar personagem ou mundo recomeça a partida. Missões concluídas e drones destruídos continuam salvos.</p>
     <div class="actions"><button>Jogar</button><button type="button" id="close-settings" class="quiet">Voltar</button></div>
     <p>No controle: setas ou analógico esquerdo escolhem, X avança e confirma, Círculo volta.</p>
   </form>

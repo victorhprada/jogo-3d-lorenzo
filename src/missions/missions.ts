@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Foe, Hero, World } from '../contracts.ts';
 import type { createCombat } from '../combat/combat.ts';
 import { createShipMaterial, dressShip } from '../combat/ships.ts';
+import { level } from '../difficulty.ts';
 import { INNER } from '../city/layout.ts';
 import { contains, inset } from '../city/polygon.ts';
 import { VILLAINS } from './villain-body.ts';
@@ -41,7 +42,7 @@ const DUEL_REACH = 14;
 const TOUR_ROWS = 4, TOUR_REACH = 14, TOUR_PACE = 42;
 const DROPS = 5, DROP_PACE = 11, GUARD_TIME = 75, CORE_HEIGHT = 7, CORE_DAMAGE = 0.035;
 
-interface Enemy extends Foe { velocity: THREE.Vector3; goal: THREE.Vector3; health: number; size: number; reload: number; hidden: number; flash: number; /** What it shoots at. */ prey: THREE.Vector3 }
+interface Enemy extends Foe { velocity: THREE.Vector3; goal: THREE.Vector3; health: number; /** Health at the start. */ full: number; size: number; reload: number; hidden: number; flash: number; /** What it shoots at. */ prey: THREE.Vector3 }
 export interface Beacon { kind: Kind; position: THREE.Vector3; mesh: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> }
 
 const LAND = inset(INNER, 10);
@@ -139,7 +140,7 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
   const enemies: Enemy[] = Array.from({ length: FOES }, () => {
     const e: Enemy = {
       position: new THREE.Vector3(), velocity: new THREE.Vector3(), goal: new THREE.Vector3(),
-      health: 0, size: 1, radius: 1.5, reload: 0, hidden: 0, flash: 0, prey: chest, wait: Infinity, visible: false, hostile: true,
+      health: 0, full: 1, size: 1, radius: 1.5, reload: 0, hidden: 0, flash: 0, prey: chest, wait: Infinity, visible: false, hostile: true,
       hurt(damage) {
         if (e.wait > 0) return;
         e.health -= damage;
@@ -180,7 +181,7 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
       e.size = size;
       e.prey = prey;
       e.radius = 1.5 * size;
-      e.health = size > 1 ? HEAVY_HEALTH : STING_HEALTH;
+      e.health = e.full = (size > 1 ? HEAVY_HEALTH : STING_HEALTH) * level.health;
       e.wait = 0;
       e.flash = 0;
       arrive(e);
@@ -197,19 +198,20 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
   }
   /** The hero is hit. */
   function strike(damage: number) {
+    if (level.safeDodge && hero.dodge > 0) return;
     rest = REST;
-    missions.shield = Math.max(0, missions.shield - damage);
+    missions.shield = Math.max(0, missions.shield - damage * level.damage);
     missions.hit = 1;
     hero.shake = Math.max(hero.shake, 0.45);
   }
   function shoot(e: Enemy) {
     const heavy = e.size > 1, spread = heavy ? [-0.12, -0.06, 0, 0.06, 0.12] : [0];
-    const lead = e.prey === chest ? (e.position.distanceTo(chest) / BOLT_SPEED) * 0.6 : 0;
+    const lead = e.prey === chest ? (e.position.distanceTo(chest) / BOLT_SPEED) * 0.6 * level.lead : 0;
     for (const turn of spread) {
       to.copy(e.prey).addScaledVector(hero.velocity, lead).sub(e.position).normalize().applyAxisAngle(UP, turn);
       launch(spot.copy(e.position).addScaledVector(to, 1.2 * e.size), to, heavy ? 0.12 : 0.08);
     }
-    e.reload = heavy ? between(1.6, 2.2) : between(1.8, 3.2);
+    e.reload = (heavy ? between(1.6, 2.2) : between(1.8, 3.2)) * level.pause;
   }
 
   function fight(e: Enemy, dt: number) {
@@ -218,7 +220,7 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
     const distance = e.position.distanceTo(e.prey);
     // Whoever is left behind or stuck behind a building comes back into the fight.
     if (distance > 170 || e.hidden > 6) return arrive(e);
-    const speed = e.size > 1 ? 9 : 20;
+    const speed = (e.size > 1 ? 9 : 20) * level.speed;
     if (to.subVectors(e.goal, e.position).length() < 4 || e.goal.distanceTo(e.prey) > 60) around(e.prey, e.goal, 18, 42, e.radius + 1);
     e.velocity.lerp(to.subVectors(e.goal, e.position).setLength(speed), 1 - Math.exp(-2.5 * dt));
     spot.copy(e.position).addScaledVector(e.velocity, dt);
@@ -233,17 +235,18 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
   let tick = 0, rest = 0, shotColor = 0xff4fb0;
   function flyBolts(dt: number) {
     tick++;
+    const speed = BOLT_SPEED * level.speed;
     bolts.forEach((b, i) => {
       if (b.life > 0) {
         // Each bolt looks four frames ahead, so only a quarter of them need a ray per frame.
         if ((tick + i) % 4 === 0) {
-          const hit = city.raycast(b.at, b.dir, BOLT_SPEED * dt * 5);
-          if (hit) b.life = Math.min(b.life, hit.distance / BOLT_SPEED);
+          const hit = city.raycast(b.at, b.dir, speed * dt * 5);
+          if (hit) b.life = Math.min(b.life, hit.distance / speed);
         }
-        b.at.addScaledVector(b.dir, BOLT_SPEED * dt);
+        b.at.addScaledVector(b.dir, speed * dt);
         b.life -= dt;
         if (b.at.distanceTo(chest) < 1.3 + b.size * 0.2) { b.life = 0; strike(b.damage); }
-        if (missions.active === 'guard' && b.life > 0 && b.at.distanceTo(core) < 1.8) { b.life = 0; power -= CORE_DAMAGE; }
+        if (missions.active === 'guard' && b.life > 0 && b.at.distanceTo(core) < 1.8) { b.life = 0; power -= CORE_DAMAGE * level.damage; }
         if (b.life <= 0) city.scare?.(b.at, 12);
         if (b.life <= 0) for (let k = 0; k < 5; k++) combat.particles.emit(b.at.x, b.at.y, b.at.z, rand(6), rand(6), rand(6), 0.3, 0.35, shotColor, 0);
       }
@@ -361,7 +364,7 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
       next = 1;
       send(1);
       runner = alive()[0];
-      runner.health = RUNNER_HEALTH;
+      runner.health = runner.full = RUNNER_HEALTH * level.health;
       runner.reload = 9; // it only runs
       runner.position.copy(route[0]);
       send(2);
@@ -411,8 +414,8 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
   function flee(e: Enemy, dt: number) {
     e.flash = Math.max(0, e.flash - 5 * dt);
     // Straight from point to point: those lines are known to be clear.
-    const left = to.subVectors(route[next], e.position).length(), step = RUNNER_SPEED * dt;
-    e.velocity.copy(to).setLength(RUNNER_SPEED);
+    const left = to.subVectors(route[next], e.position).length(), speed = RUNNER_SPEED * level.speed, step = speed * dt;
+    e.velocity.copy(to).setLength(speed);
     if (left > step) e.position.addScaledVector(e.velocity, dt);
     else { e.position.copy(route[next]); next++; }
   }
@@ -426,12 +429,12 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
       missions.objective = `Onda ${wave + 1} de ${WAVES.length}: ${foes.length ? `faltam ${foes.length}` : 'preparar'}`;
     } else if (missions.active === 'heavy') {
       if (heavy!.wait > 0) return end(true, 'Couraçado destruído!');
-      missions.objective = `Blindagem do Couraçado: ${Math.ceil((heavy!.health / HEAVY_HEALTH) * 100)}%`;
+      missions.objective = `Blindagem do Couraçado: ${Math.ceil((heavy!.health / heavy!.full) * 100)}%`;
     } else if (missions.active === 'chase') {
       if (runner!.wait > 0) return end(true, 'Mensageiro interceptado!');
       if (next >= route.length) return end(false, 'O mensageiro escapou. O feixe continua lá se quiser repetir.');
       const remaining = runner!.position.distanceTo(route[next]) + lengthOf(route.slice(next + 1), route[next]);
-      missions.objective = `Mensageiro: ${Math.ceil((runner!.health / RUNNER_HEALTH) * 100)}%, escapa em ${Math.ceil(remaining / RUNNER_SPEED)} s`;
+      missions.objective = `Mensageiro: ${Math.ceil((runner!.health / runner!.full) * 100)}%, escapa em ${Math.ceil(remaining / (RUNNER_SPEED * level.speed))} s`;
     } else if (missions.active === 'delivery') {
       const p = route[next];
       left -= dt;

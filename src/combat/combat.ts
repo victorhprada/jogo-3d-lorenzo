@@ -2,11 +2,12 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Foe, Hero, Hit, Prey, World } from '../contracts.ts';
 import { HALF, SHORE } from '../city/layout.ts';
+import { level } from '../difficulty.ts';
 import { createParticles } from '../hero/effects.ts';
 import { createShipMaterial, dressShip } from './ships.ts';
 
 const DRONES = 50, DRONE_RADIUS = 1.3, DRONE_HEALTH = 3, RESPAWN = 10, NEAR = 45, SPEED = 9, ROAM = 40, SIGHTS = 5;
-const SALVO = 8, STAGGER = 0.07, RELOAD = 4, LOCKS = 80, LOCK_RANGE = 240, LOCK_CONE = Math.cos(0.42);
+const SALVO = 8, STAGGER = 0.07, RELOAD = 4, LOCKS = 80, LOCK_RANGE = 240, LOCK_CONE = 0.42;
 const LAUNCH_SPEED = 32, TOP_SPEED = 120, THRUST = 130, LIFE = 5, BLAST = 7, CAR_BLAST = 5, DAMAGE = 3, FIRES = 10, PUFF_GAP = 1 / 55;
 
 export interface Drone extends Foe {
@@ -157,9 +158,10 @@ export function createCombat(scene: THREE.Scene, hero: Hero, city: World) {
     return !hit || hit.target === car ? car : null;
   }
 
+  let cone = 1;
   const inCone = (d: Prey, aim: THREE.Vector3) => {
     const distance = to.subVectors(d.position, eye).length();
-    return distance < LOCK_RANGE && to.dot(aim) > LOCK_CONE * distance;
+    return distance < LOCK_RANGE && to.dot(aim) > cone * distance;
   };
 
   function launch(aim: THREE.Vector3) {
@@ -232,8 +234,10 @@ export function createCombat(scene: THREE.Scene, hero: Hero, city: World) {
           if (d.wait > 0) continue;
           to.subVectors(d.position, origin);
           const along = to.dot(dir), miss = to.lengthSq() - along * along, inside = d.radius ** 2 - miss;
+          if (miss > (d.radius * level.target) ** 2) continue;
+          // A near miss that counts lands beside the enemy, at the closest point.
           const distance = along - Math.sqrt(Math.max(inside, 0));
-          if (inside < 0 || distance < 0 || distance > (best ? best.distance : max)) continue;
+          if (distance < 0 || distance > (best ? best.distance : max)) continue;
           best = { distance, point: origin.clone().addScaledVector(dir, distance), normal: dir.clone().negate(), target: d };
         }
         return best;
@@ -242,6 +246,7 @@ export function createCombat(scene: THREE.Scene, hero: Hero, city: World) {
     /** Call after hero.update, so the pods are where they are drawn. */
     update(dt: number, fire: boolean, aim: THREE.Vector3) {
       time += dt;
+      cone = Math.cos(LOCK_CONE * level.lock);
       eye.copy(hero.position);
       eye.y += 1.9;
 
@@ -274,7 +279,7 @@ export function createCombat(scene: THREE.Scene, hero: Hero, city: World) {
       lockGeo.setDrawRange(0, locked.length);
       locks.visible = locked.length > 0;
 
-      if (queued === 0) combat.ready = Math.min(1, combat.ready + dt / RELOAD);
+      if (queued === 0) combat.ready = Math.min(1, combat.ready + dt / (RELOAD * level.recharge));
       if (fire && combat.ready >= 1) { queued = SALVO; stagger = 0; combat.ready = 0; }
       stagger -= dt;
       while (queued > 0 && stagger <= 0) { launch(aim); queued--; stagger += STAGGER; }

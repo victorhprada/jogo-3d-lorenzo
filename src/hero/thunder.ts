@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { level } from '../difficulty.ts';
 import type { Prey, World } from '../contracts.ts';
 import type { createParticles } from './effects.ts';
 
@@ -106,7 +107,7 @@ export function createThunder(scene: THREE.Scene, particles: ReturnType<typeof c
     blocked: '',
     /** Gathers while held; returns true on the frame the lightning is let go. Letting go early loses the charge. */
     step(dt: number, held: boolean, at: THREE.Vector3, world: World) {
-      if (held) { thunder.charge = Math.min(1, thunder.charge + dt / THUNDER_TIME); return false; }
+      if (held) { thunder.charge = Math.min(1, thunder.charge + dt / (THUNDER_TIME * level.recharge)); return false; }
       const full = thunder.charge >= 1 - 1e-6;
       thunder.charge = 0;
       if (!full) return false;
