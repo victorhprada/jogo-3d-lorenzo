@@ -42,8 +42,8 @@ const RUNNER_HEALTH = 45, RUNNER_SPEED = 27, RUNNER_ROUTE = 18;
 const COPIES = 3; // beacons of each kind; there is only one of each villain
 const DUEL_REACH = 14;
 const NOEL_TRIES = 6000; // the streets of Porto Áureo leave few places for him
-const OFF_ROAD = 4; // room between Noel and the road
-const CLEAR = 4, TREE_TOP = 12; // room between a waiting villain and the leaves; roofs above the trees are always clear
+const OFF_ROAD = 4; // room between a waiting villain and the road
+const CLEAR = 4; // and the leaves
 const NOEL_NEAR = 160, NOEL_FAR = 420; // how far from the hero Noel hides
 const TOUR_ROWS = 4, TOUR_REACH = 14, TOUR_PACE = 42;
 const DROPS = 5, DROP_PACE = 11, GUARD_TIME = 75, CORE_HEIGHT = 7, CORE_DAMAGE = 0.035;
@@ -312,8 +312,8 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
       const p = flat(x, z, 0);
       if (!p || Math.hypot(hero.position.x - p.x, hero.position.z - p.z) < 100) continue;
       if (isVillain(b.kind) && combat.blocked(spot.copy(p).setY(p.y + 4.5), 4.5)) continue; // villains are tall and wide
-      if (noel && (p.y > 1 || city.nearRoad?.(p.x, p.z, OFF_ROAD))) continue; // on the ground, away from the cars
-      if (isVillain(b.kind) && p.y < TREE_TOP && (city.crownGap?.(p.x, p.z) ?? Infinity) < CLEAR) continue; // no leaves may hide them
+      if (isVillain(b.kind) && (p.y > 1 || city.nearRoad?.(p.x, p.z, OFF_ROAD))) continue; // on the ground, away from the cars
+      if (isVillain(b.kind) && (city.crownGap?.(p.x, p.z) ?? Infinity) < CLEAR) continue; // no leaves may hide them
       found++;
       const gap = Math.min(...beacons.map((o) => Math.hypot(o.position.x - p.x, o.position.z - p.z) / (o.kind === b.kind ? 2 : 1)));
       if (gap > room) { best = p; room = gap; }
