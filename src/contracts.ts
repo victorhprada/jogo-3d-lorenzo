@@ -33,6 +33,8 @@ export interface World {
   /** dir must be normalised. Hits buildings, ground and cars. */
   raycast(origin: Vector3, dir: Vector3, maxDistance: number): Hit | null;
   update(dt: number, focus: Vector3): void;
+  /** Graphics level: side of the sun's shadow map in pixels, 0 for none, and a factor on how far away small things are drawn. */
+  detail?(shadows: number, reach: number): void;
   /** Height of the water surface over (x, z), or -Infinity where the ground is dry. The bed under it is groundHeight. */
   water?(x: number, z: number): number;
   /** Something broke the water over (x, z): spray flies and rings spread. power: 0 a swimmer's stroke, 1 an explosion. */
