@@ -214,4 +214,53 @@ export const CENAS = {
       c.filma([h.x + Math.sin(a) * 5.5, h.y + 2, h.z + Math.cos(a) * 5.5], null, 46);
     },
   },
+  // --- Poses para as capas (capas/capas.mjs tira quadros destas cenas): a câmera dá a volta no personagem. ---
+  poseCarcara: {
+    aquece: 5, dura: 4, limpo: true,
+    roda: (t, g, c) => {
+      if (g.hero.position.y < 70) c.segura('Space');
+      c.olha(0.4, 0.1, 1);
+      const h = g.hero.position, a = t * 1.57;
+      c.filma([h.x + Math.sin(a) * 4.2, h.y + 0.5, h.z + Math.cos(a) * 4.2], null, 42);
+    },
+  },
+  poseAtaque: {
+    aquece: 5, dura: 4, limpo: true,
+    roda: (t, g, c) => {
+      if (g.hero.position.y < 70) c.segura('Space');
+      c.olha(0.4, 0.05, 1);
+      c.atira(); c.toca(0.5, 'Digit2'); c.toca(2.5, 'Digit1');
+      const h = g.hero.position, a = 3.9 + t * 0.5;
+      c.filma([h.x + Math.sin(a) * 5, h.y + 0.9, h.z + Math.cos(a) * 5], null, 46);
+    },
+  },
+  posePiloto: {
+    aquece: 8, dura: 4, limpo: true,
+    roda: (t, g, c) => {
+      c.toca(-2.5, 'KeyV');
+      c.olha(0.4, 0, 1);
+      const h = g.hero.position, a = t * 1.57;
+      c.filma([h.x + Math.sin(a) * 3.4, h.y + 1.3, h.z + Math.cos(a) * 3.4], null, 42);
+    },
+  },
+  poseEstrondo: {
+    mundo: '?heroi=estrondo&mundo=asgard', aquece: 5, dura: 4, limpo: true,
+    roda: (t, g, c) => {
+      if (g.hero.position.y < 45) c.segura('Space');
+      c.olha(1, 0.05, 1);
+      c.toca(1, 'KeyR'); c.toca(3, 'KeyR');
+      const h = g.hero.position, a = t * 1.57;
+      c.filma([h.x + Math.sin(a) * 4.4, h.y + 0.5, h.z + Math.cos(a) * 4.4], null, 42);
+    },
+  },
+  poseEstrondoCidade: {
+    mundo: '?heroi=estrondo', aquece: 5, dura: 4, limpo: true,
+    roda: (t, g, c) => {
+      if (g.hero.position.y < 70) c.segura('Space');
+      c.olha(0.4, 0.05, 1);
+      c.toca(1.2, 'Digit2');
+      const h = g.hero.position, a = t * 1.57;
+      c.filma([h.x + Math.sin(a) * 4.4, h.y + 0.5, h.z + Math.cos(a) * 4.4], null, 42);
+    },
+  },
 };
