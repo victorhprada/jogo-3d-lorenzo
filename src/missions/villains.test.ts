@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { Box3, MeshBasicMaterial, Object3D, Scene, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import type { Hero } from '../contracts.ts';
+import type { Hero, Input } from '../contracts.ts';
 import { createCity } from '../city/city.ts';
 import { createLayout } from '../city/layout.ts';
 import type { Layout } from '../city/layout.ts';
@@ -11,6 +11,7 @@ import { createPhysics } from '../city/physics.ts';
 import { contains } from '../city/polygon.ts';
 import { createRoads } from '../city/roads.ts';
 import { createCombat } from '../combat/combat.ts';
+import { createMotion, stepMotion } from '../hero/movement.ts';
 import { createMissions } from './missions.ts';
 import { bodyParts, createBody, parentOf, VILLAINS, walks } from './villain-body.ts';
 import type { Act, Part, Villain } from './villain-body.ts';
@@ -80,6 +81,36 @@ for (const kind of VILLAINS) test(`${kind} hurts an idle hero but never gets los
   assert.ok(least < 0.8, `shield never fell below ${least}`);
   assert.ok(far < 175, `${far} m away`);
   if (lost) assert.ok(missions.done === 0 && beacon.position.equals(before), 'the villain waits for another try');
+});
+
+for (const kind of VILLAINS) test(`the hero cannot go through ${kind}, waiting or fighting`, () => {
+  const { hero, combat, missions, villains, boss } = duel(kind), body = combat.solids.find((s) => s.object.name === kind)!;
+  const p = body.object.position, gap = () => Math.hypot(hero.position.x - p.x, hero.position.z - p.z);
+  for (const fighting of [true, false]) {
+    if (!fighting) missions.update(DT, true); // the button also quits
+    missions.update(0, false);
+    assert.ok(body.object.visible);
+    for (const [state, boost, y] of [['ground', false, 0], ['hover', false, 1], ['flight', true, 1.5]] as const) for (const [x, z] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
+      const motion = Object.assign(createMotion(), { state, position: hero.position }), aim = new Vector3(-x, 0, -z);
+      hero.position.set(p.x + x * 3.5, p.y + y, p.z + z * 3.5);
+      if (state === 'ground') hero.position.y = combat.world.groundHeight(hero.position.x, hero.position.z, p.y + 1);
+      const low = hero.position.y + 1.9 < p.y; // the ones who hover leave room under them
+      let touched = false;
+      for (let t = 0; t < 1; t += DT) {
+        stepMotion(motion, DT, { forward: 1, strafe: 0, up: false, down: false, boost } as Input, aim, combat.world);
+        touched ||= gap() < boss.radius + 0.05;
+        if (!low) assert.ok(gap() > boss.radius - 0.01 || hero.position.y >= p.y + body.height - 0.01, `${state}: ${gap()} m`);
+      }
+      if (!low) assert.ok(touched, `${state} never got there`);
+    }
+    // From above, the head holds the hero.
+    const fall = Object.assign(createMotion(), { state: 'jump', position: hero.position });
+    hero.position.set(p.x, p.y + body.height + 3, p.z);
+    for (let t = 0; t < 2; t += DT) stepMotion(fall, DT, { forward: 0, strafe: 0, up: false, down: false } as Input, new Vector3(0, 0, -1), combat.world);
+    assert.equal(fall.state, 'ground');
+    assert.ok(Math.abs(hero.position.y - p.y - body.height) < 0.01);
+  }
+  assert.equal(villains.health, null);
 });
 
 test('the wave of Ferrugem passes under a flying hero, and his furnace takes double damage', () => {

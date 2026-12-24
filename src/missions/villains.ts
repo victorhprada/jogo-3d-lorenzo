@@ -58,7 +58,12 @@ export function createVillains(scene: THREE.Scene, arena: Arena, natal: boolean)
   const roster = rosterOf(natal);
   const bodies = Object.fromEntries(roster.map((v) => [v, createBody(v, LOOKS[v].size, createSkin(v))])) as Record<Villain, Body>;
   const ghosts = Array.from({ length: REFLECTIONS }, () => createBody('miragem', LOOKS.miragem.size, ghostly, false));
-  for (const { object } of [...Object.values(bodies), ...ghosts]) scene.add(object);
+  for (const { object } of [...Object.values(bodies), ...ghosts]) {
+    const { size, radius } = LOOKS[object.name as Villain];
+    scene.add(object);
+    // With the half metre of the hero, it keeps the eyes out of the sphere that shots hit, so point-blank attacks land.
+    combat.solids.push({ object, radius: radius - 0.5, height: 2 * size });
+  }
 
   const glow = (hex: number, power: number, opacity = 1) => new THREE.MeshBasicMaterial({ color: new THREE.Color(hex).multiplyScalar(power), transparent: opacity < 1, opacity, depthWrite: opacity === 1, side: opacity < 1 ? THREE.DoubleSide : THREE.FrontSide });
   const add = <T extends THREE.Object3D>(o: T) => { o.visible = false; scene.add(o); return o; };
