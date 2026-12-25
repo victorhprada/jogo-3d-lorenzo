@@ -46,6 +46,8 @@ O desgaste dos vilões não está no GLB: é um trecho de GLSL em `src/missions/
 `src/missions/skin.ts` explica o que o trecho lê e muda; `ferrugem.ts` é o exemplo. Vilão novo: crie o arquivo e ponha em `SKINS`.
 
 - Veja com `npm run dev` em `vilao.html?nome=ferrugem` (`&giro=200`, `&perto=2.4&alto=0.65`, `&fria`, `&liso` para comparar sem a pele).
+- Em movimento: `&ato=walk` toca uma ação e `&ato=todos` põe todas lado a lado. Mexeu em pose ou em proporção, olhe e rode `npm test`:
+  o teste "neither sinks into the ground nor floats" acusa a parte que atravessa o chão. As pernas se apoiam sozinhas; braço, capa e cauda, não.
 - A luz do jogo é bem diferente, com sol baixo: confira também na cidade. No `npm run dev`, `window.game` dá acesso à cena e à câmera.
 - O desgaste conta uma história e respeita o desenho: as cores do vilão continuam reconhecíveis de longe, e o que brilha fica limpo.
 
