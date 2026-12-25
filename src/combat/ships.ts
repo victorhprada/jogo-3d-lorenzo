@@ -16,7 +16,9 @@ export function join(models: THREE.Object3D[], painted: boolean) {
       const { roughness, metalness, emissive, emissiveIntensity } = o.material as THREE.MeshStandardMaterial;
       const mat = [roughness, metalness, emissive.getHex() ? emissiveIntensity : 0];
       geo.setAttribute('normal', from.attributes.normal);
-      geo.setAttribute('color', from.attributes.color);
+      // A model that comes with a texture has no painted corners: white leaves the texture as it is.
+      geo.setAttribute('color', from.attributes.color ?? new THREE.Float32BufferAttribute(new Float32Array(n * 3).fill(1), 3));
+      if (from.attributes.uv) geo.setAttribute('uv', from.attributes.uv);
       geo.setAttribute('aMat', new THREE.Float32BufferAttribute(Array.from({ length: n }, () => mat).flat(), 3));
     }
     geo.applyMatrix4(o.matrixWorld);

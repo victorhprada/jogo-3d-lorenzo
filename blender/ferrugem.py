@@ -1,137 +1,310 @@
 """Ferrugem, o Esmagador: um brutamontes de sucata, com punhos de prensa e uma fornalha acesa nas costas, que é o ponto fraco.
 
-No Blender: aba Scripting > Open > este arquivo, na pasta blender do projeto > Run Script. O vilão aparece na coleção
-"Ferrugem", com um objeto por parte do corpo, e é gravado em public/modelos/ferrugem.glb. O resto da cena fica como está.
-Pelo terminal: blender --background --python blender/ferrugem.py
+Este modelo não é feito de peças: veio pronto, com textura, de um gerador 3D (Meshy), a partir da prancha em
+modelos-de-teste/ferrugem-frente.png, -lado.png e -costas.png. O script só o corta nas partes que o jogo gira.
 
-As medidas e as regras das partes estão no começo de boneco.py.
+    /Applications/Blender.app/Contents/MacOS/Blender -b --python blender/ferrugem.py
+
+Lê blender/fontes/ferrugem-meshy.glb (o gerado, peça única, texturas de 2048) e blender/fontes/ferrugem-gabarito.glb
+(o Ferrugem antigo, feito de peças: dele vêm os nomes das partes e o lugar das juntas).
+Grava public/modelos/ferrugem.glb, com um objeto por parte, de nome Ferrugem-<parte> e origem na junta, um material só,
+Ferrugem-lata, e texturas menores em WebP; e conferencia/ferrugem-partes.png, com cada parte de uma cor, para ver os cortes.
+O jogo acerta o contraste e acende os olhos e a fornalha em src/missions/skins/ferrugem.ts.
+
+Cada face do gerado vai para a parte do gabarito que estiver mais perto, depois de esticar o gerado até a caixa dele
+(o gerado saiu mais estreito). As juntas voltam pelo caminho inverso. Frente para -Y, como os vilões.
+Mudou o gerado: confira a folha, o peso (600 kB) e rode npm test.
 """
-import importlib
-import math
-import sys
+import colorsys
+from collections import Counter
 from pathlib import Path
 
+import bmesh
 import bpy
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
+from mathutils.geometry import convex_hull_2d
 
-# --- AJUSTES ---------------------------------------------------------------------------------------------------------
-# nome: cor (sRGB), rugosidade, metal, brilho próprio
-CORES = {
-    "ferrugem": (0xA8481C, 0.72, 0.35, 0),
-    "sucata": (0x6B4A38, 0.7, 0.5, 0),
-    "ferro": (0x34343A, 0.55, 0.7, 0),
-    "fosso": (0x111013, 0.85, 0.2, 0),
-    "aco": (0x8A8D92, 0.38, 0.8, 0),
-    "alerta": (0xE8A91C, 0.5, 0.2, 0),
-    "brasa": (0xFF7A1E, 0.5, 0, 5),
-}
-# ---------------------------------------------------------------------------------------------------------------------
-
-
-def pasta():
-    for arquivo in [globals().get("__file__", ""), *(t.filepath for t in bpy.data.texts)]:
-        p = Path(bpy.path.abspath(arquivo)).resolve().parent
-        if arquivo and (p / "boneco.py").is_file():
-            return p
-    raise RuntimeError("Abra este arquivo pela pasta blender do projeto, onde está o boneco.py")
+PASTA = Path(__file__).resolve().parent
+FOLHA = PASTA.parent / "conferencia"
+FOLHA.mkdir(exist_ok=True)
+LADO = {"sRGB": 1024, "Non-Color": 768}  # pixels das texturas: cor; relevo, metal e rugosidade
+QUALIDADE = 60  # do WebP
+ALISAR = 6  # rodadas em que cada face segue a maioria das vizinhas, para o corte não sair serrilhado
+PEDACO = 60  # faces: um pedaço menor que isso, cercado por outra parte, é engano
+FAIXA = 0.14  # metros para cada lado do corte em que as faces mudam de parte para o corte sair reto
+# (parte, parte, eixo do corte): 2 é a altura, 0 a largura. {} vira -e e -d.
+RETOS = [("antebraco{}", "braco{}", 2), ("canela{}", "coxa{}", 2), ("coxa{}", "quadril", 2), ("quadril", "tronco", 2), ("braco{}", "tronco", 0)]
 
 
-sys.dont_write_bytecode = True
-sys.path.insert(0, str(pasta()))
-import pecas  # noqa: E402
-import boneco  # noqa: E402
-
-importlib.reload(pecas)
-importlib.reload(boneco)
-from boneco import Boneco, de_pe  # noqa: E402
-from pecas import espelho, giro  # noqa: E402
+def caixa(objetos):
+    pontos = [o.matrix_world @ Vector(c) for o in objetos for c in o.bound_box]
+    return Vector([min(p[i] for p in pontos) for i in range(3)]), Vector([max(p[i] for p in pontos) for i in range(3)])
 
 
-def construir():
-    n = Boneco("Ferrugem", CORES)
-    n.parte("quadril", 0, 0.82, 0)
-    n.corpo([(0.66, 0, 0, 0.2, 0.18), (0.74, 0, 0, 0.36, 0.26), (0.92, 0, 0, 0.42, 0.3), (0.98, 0, 0, 0.34, 0.24)], ["fosso", "ferro", "fosso"], 12, 3.2, chanfro=0.015)
-    n.corpo([(0.84, 0, 0, 0.45, 0.325), (0.92, 0, 0, 0.45, 0.325)], "sucata", 12, 3.2, chanfro=0.012)
-    n.bloco((0.26, 0.2, 0.06), (0, 0.85, 0.32), "alerta", 0.02)
-    n.bloco((0.12, 0.08, 0.03), (0, 0.85, 0.36), "ferro", 0.01)
+bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.ops.import_scene.gltf(filepath=str(PASTA / "fontes/ferrugem-gabarito.glb"))
+atuais = sorted((o for o in bpy.context.scene.objects if o.type == "MESH"), key=lambda o: o.name)
+nomes = [o.name for o in atuais]
+juntas = [o.matrix_world.translation.copy() for o in atuais]
 
-    # Tronco: um barril curvado para a frente, com placas rebitadas no peito.
-    n.parte("tronco", 0, 0.95, 0)
-    n.corpo([(0.93, 0, 0, 0.3, 0.22), (1.02, 0, 0.02, 0.4, 0.3), (1.2, 0, 0.05, 0.54, 0.4), (1.45, 0, 0.06, 0.64, 0.44), (1.64, 0, 0.0, 0.58, 0.4), (1.76, 0, -0.06, 0.4, 0.28), (1.8, 0, -0.08, 0.2, 0.14)],
-            ["fosso", "ferro", "ferro", "ferrugem", "ferrugem", "ferrugem"], 16, 2.8, chanfro=0.012)
-    for y, z, l in ((1.05, 0.33, 0.44), (1.13, 0.39, 0.52)):
-        n.bloco((l, 0.055, 0.06), (0, y, z), "sucata", 0.015)
-    for s in (1, -1):
-        n.placa(espelho([(0.03, -0.13), (0.34, -0.11), (0.42, 0.02), (0.38, 0.15), (0.03, 0.17)], s), 0, 0.08, "ferrugem", 0.02, 0.03, matriz=de_pe(8, y=s * 14, em=(s * 0.02, 1.33, 0.445)))
-        for x, y in ((0.09, 1.23), (0.31, 1.25), (0.09, 1.42), (0.31, 1.41)):
-            n.torno([(0, 0.026), (0.02, 0.022), (0.028, 0)], "aco", 6, giro(y=s * 14, em=(s * x, y, 0.525 - x * 0.2)))
-        # Braçadeiras de aviso nos lados da barriga.
-        for k in range(3):
-            n.bloco((0.03, 0.05, 0.12), (s * (0.44 + k * 0.045), 1.08 + k * 0.065, 0.1), "alerta" if k % 2 == 0 else "ferro", 0.008)
-        # Chaminés tortas.
-        cano = giro(x=-16, z=-s * 12, em=(s * 0.27, 1.62, -0.3)) @ giro(x=-90)
-        n.torno([(0, 0), (0, 0.085), (0.26, 0.075), (0.27, 0.095), (0.31, 0.095), (0.32, 0.075), (0.46, 0.075), (0.48, 0.1), (0.54, 0.1), (0.54, 0.07), (0.4, 0.06), (0.4, 0)],
-                ["ferro", "sucata", "aco", "aco", "aco", "sucata", "ferro", "ferro", "ferro", "fosso", "brasa"], 12, cano)
-    # A fornalha: moldura grossa, grades e brasa.
-    n.corpo([(1.12, 0, -0.34, 0.33, 0.17), (1.2, 0, -0.38, 0.38, 0.2), (1.52, 0, -0.4, 0.38, 0.2), (1.6, 0, -0.34, 0.3, 0.16)], "ferro", 12, 4, chanfro=0.015)
-    n.torno([(0, 0.27), (0.09, 0.25), (0.09, 0.2), (0.03, 0.19), (0.03, 0)], ["sucata", "aco", "fosso", "brasa"], 16, giro(y=180, em=(0, 1.36, -0.57)))
-    for k in range(-2, 3):
-        n.bloco((0.025, 0.38 - abs(k) * 0.05, 0.03), (k * 0.075, 1.36, -0.63), "ferro", 0.006)
-    n.bloco((0.4, 0.03, 0.03), (0, 1.36, -0.645), "ferro", 0.006)
+# Uma árvore só com os triângulos de todas as partes; `dono` diz de que parte é cada um.
+pontos, faces, dono = [], [], []
+for i, o in enumerate(atuais):
+    o.data.calc_loop_triangles()
+    base = len(pontos)
+    pontos += [o.matrix_world @ v.co for v in o.data.vertices]
+    for t in o.data.loop_triangles:
+        faces.append([base + v for v in t.vertices])
+        dono.append(i)
+arvore = BVHTree.FromPolygons(pontos, faces)
+a_min, a_max = caixa(atuais)
 
-    # Cabeça: um balde blindado sem pescoço, com mandíbula de escavadeira.
-    n.parte("cabeca", 0, 1.6, 0.26)
-    n.corpo([(1.5, 0, 0.36, 0.15, 0.14), (1.58, 0, 0.4, 0.175, 0.17), (1.72, 0, 0.4, 0.17, 0.17), (1.82, 0, 0.37, 0.13, 0.13), (1.85, 0, 0.35, 0.07, 0.07)], ["ferro", "fosso", "sucata", "sucata"], 12, 3, chanfro=0.012)
-    n.bloco((0.36, 0.055, 0.12), (0, 1.73, 0.53), "ferrugem", 0.018, giro())
-    n.corpo([(1.44, 0, 0.43, 0.15, 0.13), (1.5, 0, 0.45, 0.2, 0.17), (1.58, 0, 0.45, 0.205, 0.17)], "ferrugem", 12, 3.4, chanfro=0.012)
-    for k in range(-2, 3):
-        n.espinho([(k * 0.07, 1.56, 0.6 - abs(k) * 0.012), (k * 0.07, 1.635, 0.61 - abs(k) * 0.012)], 0.028, "aco", 4)
-    for s in (1, -1):
-        n.bloco((0.1, 0.035, 0.03), (0, 0, 0), "brasa", 0.006, giro(z=s * 16, em=(s * 0.08, 1.675, 0.57)))
-    n.corpo([(1.8, 0, 0.36, 0.035, 0.15), (1.9, 0, 0.33, 0.025, 0.1)], "alerta", 8, 3, chanfro=0.008)
+bpy.ops.import_scene.gltf(filepath=str(PASTA / "fontes/ferrugem-meshy.glb"))
+gerado = next(o for o in bpy.context.scene.objects if o.type == "MESH" and o not in atuais)
+bpy.context.view_layer.objects.active = gerado
+bpy.ops.object.select_all(action="DESELECT")
+gerado.select_set(True)
+bpy.ops.object.parent_clear(type="CLEAR_KEEP_TRANSFORM")
+bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+g_min, g_max = caixa([gerado])
 
-    for s, l in ((1, "e"), (-1, "d")):
-        n.parte(f"braco-{l}", s * 0.64, 1.52, 0.02)
-        n.membro((s * 0.6, 1.54, 0.02), (s * 0.84, 1.02, 0.03), [(0, 0.17, 0.17), (0.5, 0.15, 0.15), (1, 0.12, 0.12)], "ferro", 12)
-        n.membro((s * 0.72, 1.3, 0.14), (s * 0.82, 1.06, 0.15), [(0, 0.045, 0.045), (1, 0.045, 0.045)], "aco", 8)
-        # Ombreira: a do lado direito é uma roda de serra; a outra, uma tampa com chifres de sucata.
-        n.bola((s * 0.74, 1.6, 0.02), (0.29, 0.24, 0.3), "ferrugem" if s > 0 else "sucata", 14, 7, giro(x=0))
-        n.corpo([(1.42, s * 0.76, 0.02, 0.27, 0.31), (1.5, s * 0.76, 0.02, 0.31, 0.33), (1.55, s * 0.75, 0.02, 0.29, 0.31)], "ferro", 14, 2.6, chanfro=0.01)
-        if s > 0:
-            for x, y, z, a in ((0.7, 1.8, 0.14, 0.16), (0.82, 1.78, 0.0, 0.22), (0.74, 1.79, -0.14, 0.16)):
-                n.espinho([(x, y - 0.03, z), (x + 0.05, y + a * 0.6, z), (x + 0.03, y + a, z)], 0.055, "aco", 6)
+# O gerado fica do tamanho do outro pela altura, com os pés no zero e o meio no eixo.
+escala = (a_max.z - a_min.z) / (g_max.z - g_min.z)
+meio = (g_min + g_max) / 2
+for v in gerado.data.vertices:
+    v.co = Vector(((v.co.x - meio.x) * escala, (v.co.y - meio.y) * escala, (v.co.z - g_min.z) * escala + a_min.z))
+# bound_box só se refaz com a cena atualizada: a caixa nova sai dos próprios vértices
+g_min = Vector([min(v.co[i] for v in gerado.data.vertices) for i in range(3)])
+g_max = Vector([max(v.co[i] for v in gerado.data.vertices) for i in range(3)])
+estica = Vector([(a_max[i] - a_min[i]) / (g_max[i] - g_min[i]) for i in range(3)])
+ao_atual = lambda p: Vector([a_min[i] + (p[i] - g_min[i]) * estica[i] for i in range(3)])
+ao_gerado = lambda p: Vector([g_min[i] + (p[i] - a_min[i]) / estica[i] for i in range(3)])
+print("ESCALA", round(escala, 3), "ESTICA", [round(v, 3) for v in estica])
+
+bm = bmesh.new()
+bm.from_mesh(gerado.data)
+bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)  # as costuras da textura deixam de separar as faces
+bm.faces.ensure_lookup_table()
+parte = [dono[arvore.find_nearest(ao_atual(f.calc_center_median()))[2]] for f in bm.faces]
+for _ in range(ALISAR):
+    nova = list(parte)
+    for f in bm.faces:
+        vizinhas = Counter(parte[g.index] for e in f.edges for g in e.link_faces if g is not f)
+        if vizinhas:
+            maior, votos = vizinhas.most_common(1)[0]
+            if votos > vizinhas[parte[f.index]]:
+                nova[f.index] = maior
+    parte = nova
+
+
+def ilhas():
+    """Grupos de faces vizinhas da mesma parte."""
+    vistas, grupos = set(), []
+    for f in bm.faces:
+        if f.index in vistas:
+            continue
+        grupo, fila = [], [f]
+        vistas.add(f.index)
+        while fila:
+            g = fila.pop()
+            grupo.append(g)
+            for e in g.edges:
+                for h in e.link_faces:
+                    if h.index not in vistas and parte[h.index] == parte[f.index]:
+                        vistas.add(h.index)
+                        fila.append(h)
+        grupos.append(grupo)
+    return grupos
+
+
+def limpar():
+    """Um pedaço pequeno cercado por outra parte passa a ser dela."""
+    for grupo in sorted(ilhas(), key=len):
+        if len(grupo) >= PEDACO:
+            break
+        dentro = {f.index for f in grupo}
+        fora = Counter(parte[h.index] for f in grupo for e in f.edges for h in e.link_faces if h.index not in dentro)
+        if fora:
+            for f in grupo:
+                parte[f.index] = fora.most_common(1)[0][0]
+
+
+limpar()
+# Corte reto: entre duas partes, a fronteira vira um plano na altura (ou largura) do meio dela.
+# Os triângulos que atravessam o plano são cortados nele, para a emenda não sair serrilhada.
+camada = bm.faces.layers.int.new("parte")
+costura = bm.verts.layers.int.new("costura")  # um bit por corte, para achar depois os pontos de cada tampa
+cortes = []
+for de, para, eixo in RETOS:
+    for lado in ("-e", "-d") if "{}" in de + para else ("",):
+        a, b = (nomes.index("Ferrugem-" + n.format(lado)) for n in (de, para))
+        divisa = sorted(((e.verts[0].co + e.verts[1].co) / 2)[eixo] for e in bm.edges
+                        if len(e.link_faces) == 2 and {parte[g.index] for g in e.link_faces} == {a, b})
+        if not divisa:
+            print("SEM DIVISA", nomes[a], nomes[b])
+            continue
+        corte = divisa[len(divisa) // 2]
+        for f in bm.faces:
+            f[camada] = parte[f.index]
+        alvo = [f for f in bm.faces if parte[f.index] in (a, b)]
+        ponto, normal = Vector((0, 0, 0)), Vector((0, 0, 0))
+        ponto[eixo], normal[eixo] = corte, 1
+        bmesh.ops.bisect_plane(bm, geom=[*{v for f in alvo for v in f.verts}, *{e for f in alvo for e in f.edges}, *alvo],
+                               dist=1e-6, plane_co=ponto, plane_no=normal)
+        bm.faces.ensure_lookup_table()
+        bm.faces.index_update()
+        parte = [f[camada] for f in bm.faces]
+        centros = [f.calc_center_median()[eixo] for f in bm.faces]
+        media = lambda qual: sum(abs(c) for c, q in zip(centros, parte) if q == qual) / max(1, parte.count(qual))
+        fora, dentro = (a, b) if media(a) > media(b) else (b, a)  # "fora" é acima ou, no ombro, mais longe do meio do corpo
+        if eixo == 2:
+            for f in bm.faces:
+                c = centros[f.index]
+                if parte[f.index] in (a, b) and abs(c - corte) < FAIXA:
+                    parte[f.index] = fora if c > corte else dentro
         else:
-            serra = giro(y=-90, x=0, em=(-0.98, 1.62, 0.02))
-            dentes = [(r * math.cos(a), r * math.sin(a)) for k in range(14) for r, a in ((0.31, k * math.tau / 14), (0.24, (k + 0.25) * math.tau / 14))]
-            n.placa(dentes, -0.02, 0.02, "aco", 0, base=True, matriz=giro(z=90, em=(-1.02, 1.62, 0.02)))
-            n.torno([(-0.03, 0.12), (0.03, 0.12), (0.06, 0.07), (0.06, 0)], ["alerta", "ferro", "ferro"], 10, serra)
+            # Ombro: do plano para dentro é tronco. Para fora, só é braço o que está ligado ao antebraço;
+            # o resto é a barriga do tronco, que passa do plano mais abaixo.
+            mao = nomes.index("Ferrugem-antebraco" + lado)
+            alem = {f.index for f in bm.faces if parte[f.index] in (a, b) and centros[f.index] * corte > 0 and abs(centros[f.index]) > abs(corte)}
+            for f in bm.faces:
+                if parte[f.index] == fora:
+                    parte[f.index] = dentro
+            vistas = set()
+            for i0 in alem:
+                if i0 in vistas:
+                    continue
+                grupo, fila, braco = [], [i0], False
+                vistas.add(i0)
+                while fila:
+                    g = bm.faces[fila.pop()]
+                    grupo.append(g.index)
+                    for e in g.edges:
+                        for h in e.link_faces:
+                            braco = braco or parte[h.index] == mao
+                            if h.index in alem and h.index not in vistas:
+                                vistas.add(h.index)
+                                fila.append(h.index)
+                for k in grupo:
+                    parte[k] = fora if braco else dentro
+        cortes.append((a, b, eixo, corte))
+limpar()
+for k, (a, b, eixo, corte) in enumerate(cortes):
+    for e in bm.edges:
+        if {parte[g.index] for g in e.link_faces} == {a, b} and all(abs(v.co[eixo] - corte) < 1e-4 for v in e.verts):
+            for v in e.verts:
+                v[costura] |= 1 << k
+print("FACES", dict(sorted(Counter(nomes[p] for p in parte).items())))
 
-        n.parte(f"antebraco-{l}", s * 0.84, 1.04, 0.03)
-        n.bola((s * 0.84, 1.03, 0.03), (0.14, 0.14, 0.15), "aco", 10, 6)
-        n.membro((s * 0.85, 1.0, 0.04), (s * 0.9, 0.42, 0.12), [(0, 0.13, 0.13), (0.1, 0.19, 0.2), (0.45, 0.25, 0.26), (0.75, 0.27, 0.28), (0.85, 0.24, 0.25), (0.86, 0.17, 0.17), (1, 0.17, 0.17)],
-                 ["ferro", "ferrugem", "ferrugem", "ferrugem", "aco", "fosso"], 14, 3, 0.014)
-        n.membro((s * 0.88, 0.72, 0.08), (s * 0.885, 0.64, 0.09), [(0, 0.285, 0.295), (1, 0.29, 0.3)], "alerta", 14, 3, 0.012)
-        for dz in (-0.12, 0.12):
-            n.membro((s * 1.1, 0.9, 0.06 + dz), (s * 1.14, 0.5, 0.1 + dz), [(0, 0.03, 0.03), (0.55, 0.03, 0.03), (0.56, 0.018, 0.018), (1, 0.018, 0.018)], ["ferro", "aco", "aco"], 8)
-        # Punho de prensa: palma em bloco, quatro dedos grossos e o polegar.
-        mao = giro(x=-6, em=(s * 0.91, 0.27, 0.14)) @ boneco.Matrix.Scale(1.2, 4)
-        n.bloco((0.38, 0.24, 0.38), (0, 0.02, 0), "ferro", 0.03, mao)
-        for k in range(4):
-            n.bloco((0.13, 0.17, 0.085), (-s * 0.02 + s * 0.12, -0.12, -0.145 + k * 0.097), "sucata", 0.02, mao)
-            n.bloco((0.15, 0.09, 0.08), (-s * 0.03, -0.17, -0.145 + k * 0.097), "sucata", 0.018, mao)
-            n.bloco((0.04, 0.08, 0.075), (s * 0.2, 0.0, -0.145 + k * 0.097), "aco", 0.012, mao)
-        n.bloco((0.12, 0.12, 0.22), (-s * 0.17, -0.06, 0.16), "sucata", 0.025, mao)
+# As tampas dos cortes, mais abaixo, usam um ponto escuro da textura.
+uv = bm.loops.layers.uv.active
+imagem = next(n.image for n in gerado.data.materials[0].node_tree.nodes if n.type == "TEX_IMAGE" and n.image.colorspace_settings.name == "sRGB")
+largura, altura = imagem.size
+pixels = imagem.pixels[:]
+escuro = min((l[uv].uv.copy() for f in list(bm.faces)[::7] for l in f.loops),
+             key=lambda t: sum(pixels[(int(t.y % 1 * (altura - 1)) * largura + int(t.x % 1 * (largura - 1))) * 4 + k] for k in range(3)))
 
-        n.parte(f"coxa-{l}", s * 0.25, 0.78, 0)
-        n.membro((s * 0.25, 0.82, 0), (s * 0.33, 0.42, 0.04), [(0, 0.17, 0.18), (0.5, 0.18, 0.19), (1, 0.13, 0.14)], "ferro", 12, 2.6)
-        n.membro((s * 0.28, 0.76, 0.05), (s * 0.34, 0.5, 0.08), [(0, 0.17, 0.17), (0.5, 0.185, 0.18), (1, 0.15, 0.15)], "sucata", 12, 3, 0.012)
+# Um material por parte só para a folha; o GLB sai com o material do gerado.
+textura = gerado.data.materials[0]
+cores = []
+for i, nome in enumerate(nomes):
+    m = bpy.data.materials.new(nome)
+    m.diffuse_color = (*colorsys.hsv_to_rgb(i / len(nomes), 0.75, 0.95), 1)
+    cores.append(m)
+    gerado.data.materials.append(m)
+bm.faces.index_update()
+for f in bm.faces:
+    f.material_index = parte[f.index] + 1
+bm.to_mesh(gerado.data)
+bm.free()
+for o in atuais:
+    bpy.data.objects.remove(o)
 
-        n.parte(f"canela-{l}", s * 0.33, 0.42, 0.04)
-        n.bola((s * 0.33, 0.43, 0.08), (0.15, 0.13, 0.16), "ferrugem", 10, 6)
-        n.membro((s * 0.33, 0.44, 0.03), (s * 0.35, 0.1, 0.0), [(0, 0.12, 0.12), (0.3, 0.18, 0.19), (0.8, 0.22, 0.23), (1, 0.2, 0.21)], ["ferro", "ferrugem", "ferrugem"], 12, 3, 0.014)
-        n.corpo([(0.0, s * 0.36, 0.08, 0.24, 0.33), (0.07, s * 0.36, 0.08, 0.25, 0.34), (0.17, s * 0.36, 0.04, 0.2, 0.25)], ["fosso", "ferro"], 12, 3.6, chanfro=0.015)
-        for k in (-1, 0, 1):
-            n.bloco((0.12, 0.11, 0.14), (s * 0.36 + k * 0.15, 0.06, 0.4 - abs(k) * 0.03), "aco", 0.025)
-    return n
+cena = bpy.context.scene
+cena.render.engine = "BLENDER_WORKBENCH"
+cena.display.shading.light = "STUDIO"
+cena.display.shading.color_type = "MATERIAL"
+cena.render.resolution_x, cena.render.resolution_y = 700, 700
+camera = bpy.data.objects.new("camera", bpy.data.cameras.new("camera"))
+cena.collection.objects.link(camera)
+cena.camera = camera
+camera.data.type = "ORTHO"
+camera.data.ortho_scale = (a_max.z - a_min.z) * 1.15
+centro = (g_min + g_max) / 2
+vistas = []
+for nome, d in [("frente", (0, -1, 0)), ("lado", (-1, 0, 0)), ("costas", (0, 1, 0)), ("quina", (-0.7, -0.7, 0.35))]:
+    d = Vector(d).normalized()
+    camera.location = centro + d * 8
+    camera.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
+    cena.render.filepath = str(FOLHA / f"_corte-{nome}.png")
+    bpy.ops.render.render(write_still=True)
+    vistas.append(bpy.data.images.load(cena.render.filepath))
+folha = bpy.data.images.new("folha", 700 * len(vistas), 700)
+px = [0.0] * (700 * len(vistas) * 700 * 4)
+for i, v in enumerate(vistas):
+    dados = list(v.pixels)
+    for y in range(700):
+        px[(y * 700 * len(vistas) + i * 700) * 4:(y * 700 * len(vistas) + (i + 1) * 700) * 4] = dados[y * 700 * 4:(y + 1) * 700 * 4]
+    Path(v.filepath).unlink()
+folha.pixels = px
+folha.filepath_raw = str(FOLHA / "ferrugem-partes.png")
+folha.file_format = "PNG"
+folha.save()
 
-
-construir().exportar(pasta().parent / "public" / "modelos" / "ferrugem.glb")
+# Separa por material, devolve o material do gerado a todas e põe a origem de cada parte na junta.
+bpy.ops.object.select_all(action="DESELECT")
+gerado.select_set(True)
+bpy.context.view_layer.objects.active = gerado
+bpy.ops.object.mode_set(mode="EDIT")
+bpy.ops.mesh.separate(type="MATERIAL")
+bpy.ops.object.mode_set(mode="OBJECT")
+for o in [o for o in cena.objects if o.type == "MESH"]:
+    if not o.data.polygons:
+        bpy.data.objects.remove(o)
+        continue
+    i = cores.index(o.data.materials[o.data.polygons[0].material_index])
+    o.name = o.data.name = nomes[i]
+    o.data.materials.clear()
+    o.data.materials.append(textura)
+    # Tampa os cortes, para não se ver o oco quando a parte gira: em cada plano de corte, uma tampa
+    # com o contorno de fora dos pontos da emenda. Não depende de a malha estar fechada ali.
+    peca = bmesh.new()
+    peca.from_mesh(o.data)
+    camada_uv, marca = peca.loops.layers.uv.active, peca.verts.layers.int["costura"]
+    meio_da_peca = sum((v.co for v in peca.verts), Vector()) / len(peca.verts)
+    tampas = bmesh.ops.holes_fill(peca, edges=[e for e in peca.edges if e.is_boundary and not any(v[marca] for v in e.verts)], sides=0)["faces"]
+    for k, (a, b, eixo, corte) in enumerate(cortes):
+        borda = [v.co.copy() for v in peca.verts if v[marca] & 1 << k] if i in (a, b) else []
+        if len(borda) < 3:
+            continue
+        outros = [n for n in range(3) if n != eixo]
+        contorno = convex_hull_2d([(p[outros[0]], p[outros[1]]) for p in borda])
+        tampa = peca.faces.new([peca.verts.new(borda[n]) for n in contorno])
+        tampa.normal_update()
+        if (tampa.normal[eixo] > 0) == (meio_da_peca[eixo] > corte):
+            tampa.normal_flip()
+        tampas.append(tampa)
+    for f in tampas:
+        for l in f.loops:
+            l[camada_uv].uv = escuro
+    bmesh.ops.recalc_face_normals(peca, faces=[f for f in tampas if len(f.verts) < 3])
+    bmesh.ops.triangulate(peca, faces=tampas)
+    peca.to_mesh(o.data)
+    peca.free()
+    o.data.validate()
+    junta = ao_gerado(juntas[i])
+    o.data.transform(__import__("mathutils").Matrix.Translation(-junta))
+    o.location = junta
+    print("PARTE", o.name, "junta", [round(v, 3) for v in junta], "faces", len(o.data.polygons), "tampas", len(tampas))
+bpy.data.objects.remove(camera)
+textura.name = "Ferrugem-lata"
+for imagem in bpy.data.images:
+    if imagem.size[0] > LADO.get(imagem.colorspace_settings.name, 0) > 0:
+        imagem.scale(*[LADO[imagem.colorspace_settings.name]] * 2)
+saida = PASTA.parent / "public/modelos/ferrugem.glb"
+# Sem tangentes: o three.js as calcula. Posições sem compactar, para as juntas ficarem onde estão.
+bpy.ops.export_scene.gltf(filepath=str(saida), export_format="GLB", export_apply=False, export_yup=True, export_tangents=False,
+                          export_image_format="WEBP", export_image_quality=QUALIDADE)
+print("ARQUIVO", saida.stat().st_size, "bytes")
+assert saida.stat().st_size < 600_000, "passou do limite dos vilões"

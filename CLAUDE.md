@@ -44,7 +44,8 @@ O começo de cada script diz as medidas, os eixos e o que o jogo espera dele. Le
 ## Pele dos vilões
 
 O desgaste dos vilões não está no GLB: é um trecho de GLSL em `src/missions/skins/<nome>.ts`, somado às cores do Blender.
-`src/missions/skin.ts` explica o que o trecho lê e muda; `ferrugem.ts` é o exemplo. Vilão novo: crie o arquivo e ponha em `SKINS`.
+`src/missions/skin.ts` explica o que o trecho lê e muda; `vespeira.ts` é o exemplo. Vilão novo: crie o arquivo e ponha em `SKINS`.
+O Ferrugem é a exceção: veio com textura de um gerador 3D, e `blender/ferrugem.py` só o corta nas juntas, a partir de `blender/fontes/`. O trecho dele acerta o contraste e acende os olhos e a fornalha.
 
 - Veja com `npm run dev` em `vilao.html?nome=ferrugem` (`&giro=200`, `&perto=2.4&alto=0.65`, `&fria`, `&liso` para comparar sem a pele).
 - Em movimento: `&ato=walk` toca uma ação e `&ato=todos` põe todas lado a lado. Mexeu em pose ou em proporção, olhe e rode `npm test`:
