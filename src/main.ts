@@ -3,6 +3,8 @@ import type { BeamKind, Input } from './contracts.ts';
 import { createCombat } from './combat/combat.ts';
 import { attract, chooseLevel, level, loadLevel, setLevel } from './difficulty.ts';
 import { createCity } from './city/city.ts';
+import { closeCover } from './cover/cover.ts';
+import { tutorial } from './cover/tutorial.ts';
 import { ASGARD, NATAL } from './city/layout.ts';
 import { SUN } from './city/materials.ts';
 import { CARCARA, ESTRONDO, loadArmour } from './hero/blender-armour.ts';
@@ -36,11 +38,6 @@ setLevel(loadLevel(new URLSearchParams(location.search).get('dificuldade')));
 const model = loadArmour(storm ? ESTRONDO : CARCARA);
 const world = createCity(scene);
 const hero = (storm ? createStorm : createHero)(scene, undefined, await model);
-if (storm) for (const el of document.querySelectorAll<HTMLElement>('[data-estrondo]')) {
-  if (el.dataset.estrondo) el.textContent = el.dataset.estrondo;
-  else el.hidden = true;
-}
-for (const el of document.querySelectorAll<HTMLElement>('[data-so-estrondo]')) el.hidden = !storm;
 if (ASGARD) $('place').textContent = 'Asgard';
 $('natal').hidden = $('natal-dica').hidden = !NATAL;
 hero.position.copy(world.spawn);
@@ -97,6 +94,7 @@ function openSettings() {
   choices.querySelector<HTMLElement>(':checked')!.focus();
 }
 $('open-settings').addEventListener('click', openSettings);
+($('open-settings') as HTMLButtonElement).disabled = false;
 $('close-settings').addEventListener('click', () => settings.close());
 // The level and the graphics change at once; a new hero or world submits the form, which reloads the page with it in the address.
 choices.addEventListener('submit', (e) => {
@@ -133,6 +131,8 @@ function confirmChoice() {
 
 function start() {
   settings.close();
+  tutorial.close();
+  closeCover();
   setPlaying(true);
   if (!suited) hero.suitUp();
   suited = true;
@@ -145,7 +145,10 @@ function start() {
   // Without pointer lock (embedded browsers) the camera still turns by dragging.
   renderer.domElement.requestPointerLock?.()?.catch?.(() => {});
 }
-$('play').addEventListener('click', start);
+const playButton = $('play') as HTMLButtonElement;
+playButton.addEventListener('click', start);
+playButton.disabled = false;
+playButton.textContent = 'Jogar';
 document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement) setPlaying(false); });
 addEventListener('blur', () => setPlaying(false));
 addEventListener('keydown', (e) => {
@@ -257,7 +260,12 @@ function readInput(dt: number, now: number) {
     if (hit(PAD.cross)) confirmChoice();
     else if (hit(PAD.circle)) settings.close();
     else if (hit(PAD.options)) start();
-  } else if (!playing && hit(PAD.options)) openSettings();
+  } else if (tutorial.open) {
+    const page = Number(!!hit(PAD.right) || !!hit(PAD.cross)) - Number(!!hit(PAD.left)) || pushX;
+    if (page) tutorial.turn(page);
+    else if (hit(PAD.circle)) tutorial.close();
+  } else if (!playing && hit(PAD.square)) tutorial.show();
+  else if (!playing && hit(PAD.options)) openSettings();
   else if (!playing && hit(PAD.cross)) start();
   const [touchX, touchY] = stick(...touch.axes), moveX = padX + touchX, moveY = padY + touchY;
   const [lookX, lookY] = stick(pad?.axes[2] ?? 0, pad?.axes[3] ?? 0);
@@ -462,11 +470,13 @@ function adaptQuality(rawDt: number) {
 }
 
 let last = performance.now();
+let warmUp = 3; // frames drawn behind the cover, so the first one of the game does not stall
 renderer.setAnimationLoop((now: number) => {
   const rawDt = Math.max(0, (now - last) / 1000);
   last = now;
   const dt = Math.min(rawDt, 0.05);
   readInput(dt, now);
+  if ($('cover').checkVisibility() && warmUp-- <= 0) return; // nothing of the game shows
   if (playing) swayView(dt);
   aim.set(-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
   if (playing) {
