@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Carcará: Porto Áureo — lançamento</title>
+<meta name="description" content="Jogo 3D no navegador: dois heróis, dois mundos, sete missões, quatro vilões e o especial de Natal.">
+<link rel="icon" href="/icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icone.png">
+<style>
+  :root { --ivory: #f6ead4; --amber: #ffb547; --ink: #16143a; }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--ink); color: var(--ivory); font: 500 17px/1.5 "Avenir Next", "Segoe UI", system-ui, sans-serif; }
+  section, header { padding: clamp(48px, 9vw, 112px) 6vw; }
+  header { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 24px; min-height: 86vh;
+    background: linear-gradient(160deg, #16143a 30%, #4a2a6b 70%, #ff8a3d 130%); }
+  header img { width: 96px; height: 96px; border-radius: 22px; }
+  h1 { font-size: clamp(56px, 11vw, 136px); line-height: .92; letter-spacing: -.03em; }
+  h2 { margin-bottom: 12px; font-size: clamp(34px, 5vw, 60px); line-height: 1; letter-spacing: -.02em; }
+  h3 { font-size: 22px; line-height: 1.2; }
+  small { color: var(--amber); font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  .lead { max-width: 46ch; font-size: clamp(18px, 2.2vw, 24px); }
+  .actions, #cast { display: flex; flex-wrap: wrap; gap: 12px; }
+  a.button, button { padding: 14px 32px; border: 0; background: var(--amber); color: var(--ink); font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+  a.button:hover, button:hover { background: var(--ivory); color: var(--ink); }
+  a.quiet, #cast button { background: none; box-shadow: inset 0 0 0 2px var(--amber); color: var(--ivory); }
+  #cast button { padding: 10px 18px; }
+  #cast button[aria-pressed=true] { background: var(--amber); color: var(--ink); }
+  :focus-visible { outline: 3px solid var(--ivory); outline-offset: 3px; }
+  dl { display: flex; flex-wrap: wrap; gap: 8px 40px; }
+  dt { font-size: 40px; font-weight: 700; line-height: 1; color: var(--amber); }
+
+  #viewer { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 32px; align-items: center; margin-top: 32px; }
+  #stage { position: relative; height: min(70vh, 640px); background: radial-gradient(circle at 50% 62%, color-mix(in srgb, var(--cor, var(--amber)) 38%, transparent), transparent 62%), #0e0d2a; }
+  #stage canvas { display: block; cursor: grab; }
+  #stage::after { position: absolute; inset: auto 0 16px; text-align: center; font-size: 14px; opacity: .7; content: "Arraste para girar"; pointer-events: none; }
+  #stage[data-estado=carregando]::after { content: "Carregando o modelo…"; }
+  #stage[data-estado=erro]::after { content: "Não deu para carregar este modelo. Recarregue a página."; }
+  #who { display: grid; gap: 12px; }
+  #who-name { font-size: clamp(28px, 3.4vw, 44px); line-height: 1.05; }
+  @media (max-width: 760px) { #viewer { grid-template-columns: 1fr; } #stage { height: 56vh; } }
+
+  #missions { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; margin-top: 32px; padding: 0; list-style: none; }
+  #missions li { display: grid; gap: 6px; align-content: start; padding: 20px; border-top: 6px solid var(--cor); background: #ffffff0f; }
+  #missions small { color: var(--cor); }
+
+  #natal { background: linear-gradient(180deg, #7a1420, #2a0d1c); }
+  #natal ul { display: grid; gap: 8px; max-width: 60ch; margin: 20px 0 28px; padding-left: 1.2em; }
+  footer { padding: 32px 6vw; font-size: 14px; opacity: .7; }
+</style>
+</head>
+<body>
+<header>
+  <img src="/icone.png" alt="">
+  <small>Lançamento</small>
+  <h1>Carcará:<br>Porto Áureo</h1>
+  <p class="lead">Vista a armadura, decole e defenda a ilha. Um jogo 3D de voo e combate que roda direto no navegador, com teclado, controle ou toque.</p>
+  <dl>
+    <div><dt>2</dt><dd>heróis</dd></div>
+    <div><dt>2</dt><dd>mundos</dd></div>
+    <div><dt>7</dt><dd>tipos de missão</dd></div>
+    <div><dt>4</dt><dd>vilões, mais um no Natal</dd></div>
+  </dl>
+  <div class="actions"><a class="button" href="/">Jogar agora</a><a class="button quiet" href="#personagens">Ver os personagens</a></div>
+</header>
+
+<section id="personagens">
+  <small>Personagens</small>
+  <h2>Heróis e vilões em 3D</h2>
+  <p class="lead">Os mesmos modelos do jogo. Escolha um e gire para ver de todos os lados.</p>
+  <div id="viewer">
+    <div id="stage" role="img" aria-label="Modelo 3D do personagem escolhido"></div>
+    <div id="who">
+      <small id="who-role"></small>
+      <h3 id="who-name"></h3>
+      <p id="who-text" aria-live="polite"></p>
+      <nav id="cast" aria-label="Personagens"></nav>
+    </div>
+  </div>
+</section>
+
+<section id="missoes">
+  <small>Missões</small>
+  <h2>Siga os feixes de luz</h2>
+  <p class="lead">Cada feixe na cidade marca uma missão opcional. Elas valem em Porto Áureo e em Asgard, com qualquer herói, e as concluídas ficam salvas.</p>
+  <ul id="missions"></ul>
+</section>
+
+<section id="natal">
+  <small>Só em dezembro</small>
+  <h2>❄ Especial de Natal</h2>
+  <p class="lead">Durante todo o mês de dezembro neva nos dois mundos, e um quinto vilão aparece na ilha.</p>
+  <ul>
+    <li>Porto Áureo e Asgard ficam cobertos de neve.</li>
+    <li>O Noel Malandro se esconde na ilha: siga o gorro vermelho no mapa.</li>
+    <li>Os presentes dele são bombas. Atire neles no ar para devolver: ele fica tonto e leva dano dobrado.</li>
+  </ul>
+  <div class="actions"><a class="button" href="/?natal=1">Jogar o especial</a><a class="button quiet" href="#personagens" data-ver="noel">Ver o Noel em 3D</a></div>
+</section>
+
+<footer>Carcará: Porto Áureo. Feito com three.js, TypeScript e Vite.</footer>
+<script type="module" src="/src/release.ts"></script>
+</body>
+</html>

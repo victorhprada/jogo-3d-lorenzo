@@ -43,7 +43,7 @@
   h1 { font-size: clamp(48px, 8vw, 104px); line-height: .95; letter-spacing: -.03em; }
   dl { display: grid; grid-template-columns: repeat(3, auto); gap: 4px 24px; }
   dt { color: var(--amber); }
-  button { padding: 14px 36px; border: 0; background: var(--amber); color: var(--ink); font: inherit; font-size: 18px; font-weight: 700; cursor: pointer; }
+  button, .actions a { padding: 14px 36px; border: 0; background: var(--amber); color: var(--ink); font: inherit; font-size: 18px; font-weight: 700; text-decoration: none; cursor: pointer; }
   select { display: block; max-width: 100%; margin-top: 4px; padding: 8px; font: inherit; }
   button:hover { background: var(--ivory); }
   #settings { margin: auto; padding: 32px; border: 0; max-width: min(520px, 92vw); background: var(--ink); color: var(--ivory); }
@@ -60,9 +60,9 @@
   [data-level] { display: none; }
   fieldset:has([value=facil]:checked) [data-level=facil], fieldset:has([value=medio]:checked) [data-level=medio], fieldset:has([value=dificil]:checked) [data-level=dificil] { display: inline; }
   .actions { display: flex; flex-wrap: wrap; gap: 12px; }
-  button.quiet { background: none; box-shadow: inset 0 0 0 2px var(--amber); color: var(--ivory); }
-  button.quiet:hover { background: var(--ivory); color: var(--ink); }
-  button:focus-visible, select:focus-visible { outline: 3px solid var(--ivory); outline-offset: 3px; }
+  button.quiet, .actions a { background: none; box-shadow: inset 0 0 0 2px var(--amber); color: var(--ivory); }
+  button.quiet:hover, .actions a:hover { background: var(--ivory); color: var(--ink); }
+  button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid var(--ivory); outline-offset: 3px; }
 
   /* Phones and tablets: see-through controls over the game, and a HUD that leaves room for the thumbs. */
   #touch, .touch-only, body.touch .no-touch { display: none; }
@@ -196,7 +196,7 @@
     </select>
     <p id="motion-status" role="status"></p>
   </div>
-  <div class="actions"><button id="play">Jogar</button><button id="open-settings" class="quiet">Configurações</button></div>
+  <div class="actions"><button id="play">Jogar</button><button id="open-settings" class="quiet">Configurações</button><a href="/release.html">Conheça o jogo</a></div>
   <p class="no-touch">No controle do PS5, aperte X para jogar.</p>
 </main>
 <dialog id="settings" aria-labelledby="settings-title">
