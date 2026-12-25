@@ -1,12 +1,18 @@
 """Prepara as artes de capas/fotos-jogo para a capa animada do jogo (src/cover.ts).
 
 Para cada arte, grava em public/capa/:
-  <nome>.webp               a imagem que aparece
+  <nome>.webp               a imagem em Full HD, para celular e telas comuns
+  <nome>-4k.webp            a mesma em 4K, para telas grandes
   <nome>-profundidade.webp  o que está perto (claro) e longe (escuro); o shader usa para mover a câmera
 
-    pip install onnxruntime numpy opencv-python-headless
+As artes têm 1536 x 864. O Real-ESRGAN amplia 4 vezes, recriando os detalhes; leva vários minutos por arte.
+O resultado fica na pasta de ampliadas, que não vai para o projeto: apague um arquivo de lá para ampliar de novo.
+
+    pip install onnxruntime numpy opencv-python-headless ncnn
     curl -L -o isnet.onnx https://github.com/danielgatis/rembg/releases/download/v0.0.0/isnet-general-use.onnx
-    python capas/preparar-capa.py isnet.onnx
+    curl -L -o esrgan.zip https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesrgan-ncnn-vulkan-20220424-ubuntu.zip
+    unzip esrgan.zip -d esrgan
+    python capas/preparar-capa.py isnet.onnx esrgan/models ampliadas
 
 Arte nova: ponha em ARTES e em SCENES, no src/cover.ts.
 """
@@ -14,6 +20,7 @@ import sys
 from pathlib import Path
 
 import cv2
+import ncnn
 import numpy as np
 import onnxruntime as ort
 
@@ -28,6 +35,40 @@ ARTES = {
     'portal': 'Meshy_AI_Cover Dimensional Portal.png',
     'bifrost': 'Meshy_AI_Cover Estrondo Bifrost Guardian.png',
 }
+ESCALA, BLOCO, SOBRA = 4, 256, 16  # a sobra evita emenda entre os blocos
+
+rede = ncnn.Net()
+rede.load_param(str(Path(sys.argv[2]) / 'realesrgan-x4plus.param'))
+rede.load_model(str(Path(sys.argv[2]) / 'realesrgan-x4plus.bin'))
+AMPLIADAS = Path(sys.argv[3])
+AMPLIADAS.mkdir(parents=True, exist_ok=True)
+
+
+def amplia(arte):
+    alto, largo = arte.shape[:2]
+    margem = cv2.copyMakeBorder(arte, SOBRA, SOBRA, SOBRA, SOBRA, cv2.BORDER_REFLECT)
+    saida = np.zeros((alto * ESCALA, largo * ESCALA, 3), np.float32)
+    for y in range(0, alto, BLOCO):
+        for x in range(0, largo, BLOCO):
+            a, l = min(BLOCO, alto - y), min(BLOCO, largo - x)
+            bloco = margem[y:y + a + 2 * SOBRA, x:x + l + 2 * SOBRA, ::-1].transpose(2, 0, 1).astype(np.float32) / 255
+            passo = rede.create_extractor()
+            passo.input('data', ncnn.Mat(np.ascontiguousarray(bloco)).clone())
+            pronto = np.array(passo.extract('output')[1]).transpose(1, 2, 0)[:, :, ::-1]
+            s = SOBRA * ESCALA
+            saida[y * ESCALA:(y + a) * ESCALA, x * ESCALA:(x + l) * ESCALA] = pronto[s:s + a * ESCALA, s:s + l * ESCALA]
+    # Um pouco da arte original devolve o grão que o modelo alisa.
+    comum = cv2.resize(arte, (largo * ESCALA, alto * ESCALA), interpolation=cv2.INTER_LANCZOS4)
+    return np.uint8(np.clip(saida * 255 * .8 + comum * .2, 0, 255))
+
+
+def grava(nome, imagem, largura, qualidade):
+    arquivo = SAIDA / f'{nome}.webp'
+    menor = cv2.resize(imagem, (largura, largura * 9 // 16), interpolation=cv2.INTER_AREA)
+    cv2.imwrite(str(arquivo), menor, [cv2.IMWRITE_WEBP_QUALITY, qualidade])
+    print(arquivo.name, arquivo.stat().st_size // 1000, 'kB', flush=True)
+
+
 modelo = ort.InferenceSession(sys.argv[1])
 entrada = modelo.get_inputs()[0].name
 SAIDA.mkdir(parents=True, exist_ok=True)
@@ -44,6 +85,10 @@ for nome, arquivo in ARTES.items():
     # O chão chega mais perto em direção à borda de baixo.
     chao = np.linspace(-1, 1, 288, dtype=np.float32).clip(0)[:, None] * np.ones((1, 512), np.float32)
     fundo = np.maximum(heroi * .9, chao)
-    cv2.imwrite(str(SAIDA / f'{nome}.webp'), arte, [cv2.IMWRITE_WEBP_QUALITY, 82])
+    guardada = AMPLIADAS / f'{nome}.png'
+    if not guardada.exists():
+        cv2.imwrite(str(guardada), amplia(arte))
+    grande = cv2.imread(str(guardada))
+    grava(nome, grande, 1920, 82)
+    grava(f'{nome}-4k', grande, 3840, 78)
     cv2.imwrite(str(SAIDA / f'{nome}-profundidade.webp'), np.uint8(np.clip(fundo, 0, 1) * 255), [cv2.IMWRITE_WEBP_QUALITY, 85])
-    print(nome, (SAIDA / f'{nome}.webp').stat().st_size // 1000, 'kB')

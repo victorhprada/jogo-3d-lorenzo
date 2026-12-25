@@ -2,12 +2,13 @@ import { depth, picture, type Scene } from './scenes.ts';
 
 /** Draws the cover outside the page's thread, so it keeps moving while the city is being built. */
 export type CoverMessage =
-  | { canvas: OffscreenCanvas; scenes: Scene[] }
+  | { canvas: OffscreenCanvas; scenes: Scene[]; large: boolean }
   | { width: number; height: number }
   | { x: number; y: number };
 
 const STAY = 9; // s each picture is on screen, counting the fade
 const FADE = 1.6; // s
+const SLOW = 1 / 40; // s a frame may take, on average, before fewer pixels are drawn
 
 const VERTEX = `#version 300 es
 in vec2 corner; out vec2 at;
@@ -70,7 +71,7 @@ vec3 scene(sampler2D picture, sampler2D depths, float middle, float seconds) {
   c *= 1.0 + warm * (noise(p * 9.0 + vec2(time * 0.6, -time * 1.1)) * 0.4 - 0.2);
 
   // Light around, taken from the picture itself: it tints the sparks and the distant flash.
-  vec3 light = textureLod(picture, p, 7.0).rgb;
+  vec3 light = textureLod(picture, p, log2(float(textureSize(picture, 0).x) / 12.0)).rgb;
   light /= max(0.25, max(light.r, max(light.g, light.b)));
   float beat = fract(time / 7.0) * 7.0;
   float flash = smoothstep(0.0, 0.18, beat) * exp(-beat * 1.7);
@@ -89,6 +90,7 @@ interface Shot { art: WebGLTexture; deep: WebGLTexture; focus: number; since: nu
 let gl: WebGL2RenderingContext;
 let uniforms: Record<string, WebGLUniformLocation | null>;
 let scenes: Scene[] = [];
+let large = false;
 const pointer = { x: 0, y: 0 }, eased = { x: 0, y: 0 };
 let size = { width: 1, height: 1 };
 
@@ -109,7 +111,7 @@ async function load(url: string, unit: number) {
 }
 async function open(scene: Scene): Promise<Shot> {
   // Unit 4 is only for uploads.
-  const [art, deep] = await Promise.all([load(picture(scene.name), 4), load(depth(scene.name), 4)]);
+  const [art, deep] = await Promise.all([load(picture(scene.name, large), 4), load(depth(scene.name), 4)]);
   return { art, deep, focus: scene.focus, since: 0 };
 }
 
@@ -139,6 +141,7 @@ function prepare(canvas: OffscreenCanvas) {
 async function run(canvas: OffscreenCanvas) {
   prepare(canvas);
   let now = performance.now() / 1000, index = 0;
+  let detail = 1, frames = 0, spent = 0;
   let shot = await open(scenes[0]), next: Shot | null = null, waiting = false;
   shot.since = now = performance.now() / 1000;
 
@@ -165,7 +168,14 @@ async function run(canvas: OffscreenCanvas) {
     const ease = 1 - Math.exp(-3 * (now - before));
     eased.x += (pointer.x - eased.x) * ease;
     eased.y += (pointer.y - eased.y) * ease;
-    if (canvas.width !== size.width || canvas.height !== size.height) Object.assign(canvas, size);
+    // A picture being uploaded, or a tab left behind, makes one long frame that says nothing about the machine.
+    if (now - before < 0.25) { frames++; spent += now - before; }
+    if (frames === 45) {
+      if (spent / frames > SLOW) detail = Math.max(0.4, detail * 0.75);
+      frames = spent = 0;
+    }
+    const width = Math.round(size.width * detail), height = Math.round(size.height * detail);
+    if (canvas.width !== width || canvas.height !== height) Object.assign(canvas, { width, height });
     gl.viewport(0, 0, canvas.width, canvas.height);
     const other = next?.since ? next : shot;
     [shot.art, other.art, shot.deep, other.deep].forEach((texture, unit) => {
@@ -188,6 +198,7 @@ async function run(canvas: OffscreenCanvas) {
 addEventListener('message', ({ data }: MessageEvent<CoverMessage>) => {
   if ('canvas' in data) {
     scenes = data.scenes;
+    large = data.large;
     run(data.canvas).catch((error) => { console.warn('cover:', error); postMessage('failed'); });
   } else if ('width' in data) size = data;
   else Object.assign(pointer, data);

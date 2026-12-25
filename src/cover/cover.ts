@@ -1,13 +1,17 @@
+import { loadChoice } from '../quality.ts';
 import { picture, SCENES } from './scenes.ts';
 import type { CoverMessage } from './worker.ts';
 
 // Loaded before the game itself, so the cover is on screen while the city is being built.
 const storm = new URLSearchParams(location.search).get('heroi') === 'estrondo';
 const scenes = SCENES[storm ? 'estrondo' : 'carcara'];
+// 4K is a much bigger download: only for a large screen that shows the difference, and never on phones or low graphics.
+const large = Math.max(innerWidth, innerHeight * 16 / 9) * devicePixelRatio > 2100 && !matchMedia('(pointer: coarse)').matches
+  && loadChoice(new URLSearchParams(location.search).get('graficos')) !== 'baixo';
 const cover = document.getElementById('cover')!;
 const still = cover.querySelector('img')!;
 still.style.objectPosition = `${scenes[0].focus * 100}% 30%`;
-still.src = picture(scenes[0].name);
+still.src = picture(scenes[0].name, large);
 
 // The texts are written for Carcará; the other hero brings his own in the attributes.
 if (storm) for (const el of document.querySelectorAll<HTMLElement>('[data-estrondo]')) {
@@ -24,8 +28,8 @@ function animate() {
   const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
   const send = (message: CoverMessage, transfer: Transferable[] = []) => worker.postMessage(message, transfer);
   const resize = () => {
-    // The pictures are 1536 px wide: more than this only costs time.
-    const { clientWidth: width, clientHeight: height } = cover, scale = Math.min(devicePixelRatio, 1920 / Math.max(width, height, 1));
+    // More pixels than the picture has only cost time.
+    const { clientWidth: width, clientHeight: height } = cover, scale = Math.min(devicePixelRatio, (large ? 3840 : 1920) / Math.max(width, height, 1));
     send({ width: Math.round(width * scale), height: Math.round(height * scale) });
   };
   // The shop hides the cover, which then measures zero and stops being drawn.
@@ -42,7 +46,7 @@ function animate() {
   addEventListener('pointermove', lean);
   resize();
   const offscreen = canvas.transferControlToOffscreen();
-  send({ canvas: offscreen, scenes }, [offscreen]);
+  send({ canvas: offscreen, scenes, large }, [offscreen]);
 }
 animate();
 
