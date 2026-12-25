@@ -6,6 +6,8 @@ Textos do jogo, documentos, commits e scripts do Blender em português; código 
 - `npm run dev` abre o jogo, `npm test` roda os testes, `npm run build` confere os tipos e gera a versão final.
 - O teste "scene stays within budget" também mede tempo: rode os testes sem outra coisa pesada ao mesmo tempo.
 - `src/hero`, `src/combat`, `src/missions`, `src/city`: herói, naves inimigas, missões e vilões, cidade. `src/post.ts`: imagem final.
+- `src/cover`: capa animada e tutorial. Abrem antes do jogo (`src/start.ts`). As artes de `public/capa` saem de `capas/preparar-capa.py`.
+  Mudou um controle? Mude também o tutorial, no `index.html`: teclado, controle e toque.
 - `src/shop`: moedas e loja. Preços e itens em `catalog.ts`, quanto se ganha em `PAY` (`wallet.ts`). As chaves do catálogo ficam salvas no navegador de quem comprou: não renomeie.
 - As skins acham as placas dos heróis pela cor da textura (`src/hero/dye.ts`). Mudou as cores no Blender, confira as skins na loja.
 - `src/quality.ts`: níveis de gráficos (alto, médio, baixo) e a queda automática quando o jogo fica lento. `?graficos=baixo` força um nível.

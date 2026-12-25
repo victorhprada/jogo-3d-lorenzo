@@ -39,15 +39,47 @@
   #marker::before { content: ""; display: block; width: 12px; height: 12px; margin: 0 auto 6px; border: 2px solid var(--amber); transform: rotate(45deg); }
   #hurt { inset: 0; opacity: 0; box-shadow: inset 0 0 160px 30px #ff2f6d; }
   @media (max-width: 560px) { #notice { bottom: 370px; } #minimap { left: 16px; top: 130px; width: 110px; height: 110px; } #purse { left: 138px; top: 130px; } #natal { left: 16px; top: 246px; width: 110px; font-size: 11px; } }
-  #menu { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: safe center; align-items: flex-start; gap: 24px; padding: 6vw; overflow: auto; background: linear-gradient(90deg, #16143af2 0 34%, #16143a00 75%); }
-  h1 { font-size: clamp(48px, 8vw, 104px); line-height: .95; letter-spacing: -.03em; }
-  dl { display: grid; grid-template-columns: repeat(3, auto); gap: 4px 24px; }
-  dt { color: var(--amber); }
+  #menu { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: safe flex-end; align-items: flex-start; gap: 18px; padding: 5vh 5vw; overflow: auto; background: linear-gradient(90deg, #16143ae6, #16143a00 70%); }
+  /* Paused: the game stays in sight behind the menu, without its panels. */
+  #menu:has(#cover[hidden]) { justify-content: safe center; background: linear-gradient(90deg, #16143af2 25%, #16143a66); }
+  body:has(#menu:not([hidden])) .hud:not(#pad-log) { visibility: hidden; }
+  #menu p { max-width: 52ch; text-shadow: 0 1px 8px #0b0a1f; }
+  h1 { font-size: clamp(56px, 11vw, 150px); line-height: .88; letter-spacing: -.04em; text-shadow: 0 4px 40px #0b0a1f99; }
+  /* The animated cover, until the first game starts. The art keeps its faces high, so the text goes low. */
+  #cover { position: fixed; inset: 0; z-index: -1; background: #0b0a1f; }
+  #cover > img, #cover > canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #cover > canvas { opacity: 0; transition: opacity 1s; }
+  #cover > canvas.ready { opacity: 1; }
+  #cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, #0b0a1ff2, #0b0a1fb3 26%, #0b0a1f00 58%); }
+  @media (prefers-reduced-motion: no-preference) {
+    #menu:has(#cover:not([hidden])) > :not(#cover) { animation: rise .8s cubic-bezier(.2, .8, .2, 1) backwards; }
+    #tutorial section { animation: rise .35s cubic-bezier(.2, .8, .2, 1); }
+  }
+  @keyframes rise { from { opacity: 0; transform: translateY(24px); } }
+
+  #tutorial { margin: auto; padding: 0; border: 0; width: min(680px, 94vw); max-height: 94vh; background: var(--ink); color: var(--ivory); }
+  #tutorial[open] { display: flex; flex-direction: column; }
+  #tutorial::backdrop, #settings::backdrop { background: #0b0a1fb3; }
+  #tutorial section { flex: 1 1 auto; overflow: auto; }
+  body:not(.touch) #tutorial section { min-height: min(490px, 70vh); }
+  #tutorial-count { white-space: nowrap; }
+  #tutorial h2 { display: flex; align-items: flex-end; height: clamp(90px, 26vh, 200px); padding: 16px 28px; font-size: clamp(32px, 6vw, 52px); line-height: 1; letter-spacing: -.02em; text-shadow: 0 2px 16px #0b0a1f; background: linear-gradient(0deg, var(--ink), #16143a00 70%), var(--arte) 50% 22% / cover; }
+  #tutorial section > :not(h2) { margin: 14px 28px; }
+  #tutorial table { width: calc(100% - 56px); border-collapse: collapse; }
+  #tutorial th { padding: 0 16px 6px 0; text-align: left; font-size: 13px; color: var(--amber); }
+  #tutorial td { padding: 7px 16px 7px 0; border-top: 1px solid #f6ead426; }
+  #tutorial td:not(:last-child) { white-space: nowrap; }
+  kbd { display: inline-block; min-width: 30px; padding: 3px 9px; border: 1px solid #f6ead480; border-bottom-width: 3px; border-radius: 6px; font: inherit; font-size: 14px; font-weight: 700; text-align: center; }
+  .turn { display: flex; align-items: center; gap: 12px; padding: 16px 28px 22px; }
+  .turn button { padding: 12px 26px; }
+  .turn #close-tutorial { margin-left: auto; padding: 12px 0; background: none; box-shadow: none; color: var(--ivory); font-size: 16px; text-decoration: underline; }
+  button:disabled { opacity: .55; cursor: default; }
+  button:disabled:hover { background: var(--amber); }
+  button.quiet:disabled:hover { background: none; color: var(--ivory); }
   button, .actions a { padding: 14px 36px; border: 0; background: var(--amber); color: var(--ink); font: inherit; font-size: 18px; font-weight: 700; text-decoration: none; cursor: pointer; }
   select { display: block; max-width: 100%; margin-top: 4px; padding: 8px; font: inherit; }
   button:hover { background: var(--ivory); }
   #settings { margin: auto; padding: 32px; border: 0; max-width: min(520px, 92vw); background: var(--ink); color: var(--ivory); }
-  #settings::backdrop { background: #16143a99; }
   #settings form { display: grid; gap: 24px; }
   fieldset { display: flex; flex-wrap: wrap; gap: 12px; padding: 0; border: 0; }
   legend { padding: 0 0 8px; color: var(--amber); }
@@ -123,8 +155,9 @@
   body.touch #mission { top: 10px; width: min(300px, 38vw); font-size: 13px; }
   body.touch #mission-name { font-size: 16px; }
   body.touch #notice { bottom: calc(var(--bottom) + 56px); width: min(420px, 42vw); font-size: 14px; }
-  body.touch #menu { gap: 16px; padding: 24px max(24px, env(safe-area-inset-right)) 24px max(24px, env(safe-area-inset-left)); background: linear-gradient(90deg, #16143af2 0 50%, #16143a66); }
-  body.touch h1 { font-size: clamp(40px, 9vw, 80px); }
+  body.touch #menu { gap: 14px; padding: 24px max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left)); }
+  @media (max-height: 480px) { h1 { font-size: 60px; } #menu .actions > * { padding: 12px 18px; font-size: 16px; } #tutorial h2 { height: 76px; } .turn { padding: 8px 28px 14px; } }
+  @media (max-width: 560px) { #menu .actions > * { padding: 12px 20px; font-size: 16px; } #tutorial section > :not(h2) { margin: 14px 16px; } #tutorial table { width: calc(100% - 32px); font-size: 14px; } #tutorial td { padding-right: 8px; } #tutorial td:not(:last-child) { white-space: normal; } .turn { padding: 12px 16px 16px; } .turn button { padding: 12px 16px; font-size: 16px; } }
   @media (orientation: portrait) {
     body.touch #tools { left: var(--left); bottom: calc(var(--bottom) + 262px); transform: none; }
     body.touch #mission { top: 190px; width: 80vw; }
@@ -191,41 +224,76 @@
   </div>
 </div>
 <main id="menu">
+  <div id="cover" aria-hidden="true"><img alt=""><canvas></canvas></div>
   <h1 data-estrondo="Estrondo">Carcará</h1>
-  <p>Sobrevoe <span id="place">Porto Áureo</span>. Os feixes de luz marcam missões opcionais, e quatro vilões esperam por você na ilha. Junte moedas pelas ruas, pelos telhados e nas missões, e troque na loja por skins, emblemas, rastros e objetos.<span id="natal-dica" hidden> No especial de Natal apareceu mais um, o Noel Malandro: siga o gorro vermelho no mapa.</span></p>
-  <p class="touch-only">Arraste o polegar esquerdo para mover e o direito para mirar. Os botões na tela fazem o resto: segure Subir para decolar, toque em Turbo para ligar ou desligar a alta velocidade e em Missão para começar ou sair de uma missão.</p>
-  <dl class="no-touch">
-    <dt>W A S D</dt><dt>Analógico esquerdo</dt><dd>Mover</dd>
-    <dt>Mouse</dt><dt>Analógico direito</dt><dd>Mirar</dd>
-    <dt>Espaço</dt><dt>X</dt><dd>Pular; segure para decolar e subir. Na água, voltar à tona e sair voando</dd>
-    <dt>C</dt><dt>L1</dt><dd>Descer; na água funda, mergulhar</dd>
-    <dt>Shift</dt><dt>L2</dt><dd>Correr ou voar em alta velocidade</dd>
-    <dt>Clique</dt><dt>R2</dt><dd data-estrondo="Golpear com o Racha-Céu">Disparar</dd>
-    <dt>R ou botão direito</dt><dt>R1</dt><dd data-estrondo="Lançar raio">Lançar mísseis</dd>
-    <dt>1</dt><dt>Seta para a esquerda</dt><dd data-estrondo="Arremessar o Racha-Céu, que volta para a mão">Raio azul do peito</dd>
-    <dt>2</dt><dt>Seta para a direita</dt><dd data-estrondo="Supremo: Racha-Céu e Trovoada juntos">Lasers vermelhos das mãos</dd>
-    <dt data-so-estrondo hidden>3</dt><dt data-so-estrondo hidden>L3</dt><dd data-so-estrondo hidden>Tempestade: segure 3 por 7 segundos e solte; no controle, aperte, espere encher e aperte de novo</dd>
-    <dt>Q</dt><dt>Círculo</dt><dd>Esquivar</dd>
-    <dt>F</dt><dt>Quadrado</dt><dd>Mergulho com impacto</dd>
-    <dt>E</dt><dt>Triângulo</dt><dd>Ligar ou desligar o voo</dd>
-    <dt data-estrondo="">V</dt><dt data-estrondo="">R3</dt><dd data-estrondo="">Retirar ou vestir a armadura</dd>
-    <dt>T</dt><dt>Seta para cima</dt><dd>Começar ou sair de uma missão</dd>
-    <dt>M</dt><dt>Seta para baixo</dt><dd>Mostrar ou esconder o marcador de missões</dd>
-    <dt>Esc</dt><dt>Options</dt><dd>Pausar; no controle, abre as configurações</dd>
-  </dl>
-  <div class="no-touch">
-    <label for="motion">Movimento do controle (teste)</label>
-    <select id="motion" autocomplete="off">
-      <option value="off">Desligado</option>
-      <option value="aim">Mirar: segure R2 e gire o controle</option>
-      <option value="tilt">Voar: incline o controle no voo rápido (L2)</option>
-      <option value="shake">Sacudir: para os lados esquiva, para cima mergulha</option>
-    </select>
-    <p id="motion-status" role="status"></p>
-  </div>
-  <div class="actions"><button id="play">Jogar</button><button id="open-shop" class="quiet">Loja</button><button id="open-settings" class="quiet">Configurações</button><a href="/release.html">Conheça o jogo</a></div>
-  <p class="no-touch">No controle do PS5, aperte X para jogar ou Triângulo para abrir a loja.</p>
+  <p>Decole, enfrente os vilões e defenda <span id="place">Porto Áureo</span>.<span id="natal-dica" hidden> No especial de Natal apareceu mais um, o Noel Malandro: siga o gorro vermelho no mapa.</span></p>
+  <div class="actions"><button id="play" disabled>Carregando…</button><button id="open-tutorial" class="quiet">Tutorial</button><button id="open-shop" class="quiet" disabled>Loja</button><button id="open-settings" class="quiet" disabled>Configurações</button><a href="/release.html">Conheça o jogo</a></div>
+  <p class="no-touch" style="max-width: none">No controle do PS5: X joga, Quadrado abre o tutorial, Triângulo abre a loja.</p>
 </main>
+<dialog id="tutorial" aria-label="Tutorial">
+  <section data-arte="portal" data-arte-estrondo="portal">
+    <h2>Mover</h2>
+    <table class="no-touch">
+      <thead><tr><th>Teclado e mouse</th><th>Controle</th><th>O que faz</th></tr></thead>
+      <tbody>
+        <tr><td><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></td><td>Analógico esquerdo</td><td>Andar</td></tr>
+        <tr><td>Mouse</td><td>Analógico direito</td><td>Mirar e virar a câmera</td></tr>
+        <tr><td><kbd>Shift</kbd></td><td><kbd>L2</kbd></td><td>Correr</td></tr>
+        <tr><td><kbd>Espaço</kbd></td><td><kbd>X</kbd></td><td>Pular</td></tr>
+        <tr><td><kbd>Q</kbd></td><td><kbd>Círculo</kbd></td><td>Esquivar</td></tr>
+      </tbody>
+    </table>
+    <p class="touch-only">Arraste o polegar esquerdo para andar e o direito para mirar. Toque em Turbo para ligar ou desligar a corrida e em Esquiva para escapar de um tiro.</p>
+  </section>
+  <section data-arte="voo" data-arte-estrondo="trovao" hidden>
+    <h2>Voar</h2>
+    <table class="no-touch">
+      <thead><tr><th>Teclado e mouse</th><th>Controle</th><th>O que faz</th></tr></thead>
+      <tbody>
+        <tr><td>Segure <kbd>Espaço</kbd></td><td>Segure <kbd>X</kbd></td><td>Decolar e subir</td></tr>
+        <tr><td><kbd>C</kbd></td><td><kbd>L1</kbd></td><td>Descer; na água funda, mergulhar</td></tr>
+        <tr><td><kbd>Shift</kbd></td><td><kbd>L2</kbd></td><td>Voar em alta velocidade</td></tr>
+        <tr><td><kbd>E</kbd></td><td><kbd>Triângulo</kbd></td><td>Ligar ou desligar o voo</td></tr>
+        <tr><td><kbd>F</kbd></td><td><kbd>Quadrado</kbd></td><td>Cair com tudo e causar impacto no chão</td></tr>
+      </tbody>
+    </table>
+    <p class="touch-only">Segure Subir para decolar e Descer para voltar. Com o Turbo ligado, o herói voa em alta velocidade na direção da mira. Mergulho cai com tudo e causa impacto no chão. Na água, Subir traz você à tona.</p>
+  </section>
+  <section data-arte="ataque" data-arte-estrondo="bifrost" hidden>
+    <h2>Lutar</h2>
+    <table class="no-touch">
+      <thead><tr><th>Teclado e mouse</th><th>Controle</th><th>O que faz</th></tr></thead>
+      <tbody>
+        <tr><td>Clique</td><td><kbd>R2</kbd></td><td data-estrondo="Golpear com o Racha-Céu">Disparar</td></tr>
+        <tr><td><kbd>R</kbd> ou botão direito</td><td><kbd>R1</kbd></td><td data-estrondo="Lançar raio">Lançar mísseis</td></tr>
+        <tr><td><kbd>1</kbd></td><td><kbd>Seta ←</kbd></td><td data-estrondo="Arremessar o Racha-Céu, que volta para a mão">Raio azul do peito</td></tr>
+        <tr><td><kbd>2</kbd></td><td><kbd>Seta →</kbd></td><td data-estrondo="Supremo: Racha-Céu e Trovoada juntos">Lasers vermelhos das mãos</td></tr>
+        <tr data-so-estrondo hidden><td>Segure <kbd>3</kbd> por 7 s e solte</td><td><kbd>L3</kbd>, espere encher, <kbd>L3</kbd></td><td>Tempestade</td></tr>
+      </tbody>
+    </table>
+    <p class="touch-only" data-estrondo="Mire com o polegar direito e segure Golpear. Os botões do alto são os ataques fortes: cada um enche de novo depois de usado. Tempestade: segure por 7 segundos e solte.">Mire com o polegar direito e segure Disparar. Os botões do alto são os ataques fortes: cada um enche de novo depois de usado.</p>
+  </section>
+  <section data-arte="investida" data-arte-estrondo="dupla" hidden>
+    <h2>Missões</h2>
+    <p>Os feixes de luz marcam missões, todas opcionais. Quatro vilões também esperam por você na ilha. Junte moedas pelas ruas, pelos telhados e nas missões, e troque na loja por skins, emblemas, rastros e objetos.</p>
+    <table class="no-touch">
+      <thead><tr><th>Teclado e mouse</th><th>Controle</th><th>O que faz</th></tr></thead>
+      <tbody>
+        <tr><td><kbd>T</kbd></td><td><kbd>Seta ↑</kbd></td><td>Começar ou sair de uma missão</td></tr>
+        <tr><td><kbd>M</kbd></td><td><kbd>Seta ↓</kbd></td><td>Mostrar ou esconder o marcador de missões</td></tr>
+        <tr data-estrondo=""><td><kbd>V</kbd></td><td><kbd>R3</kbd></td><td>Retirar ou vestir a armadura</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td><kbd>Options</kbd></td><td>Pausar; no controle, abre as configurações</td></tr>
+      </tbody>
+    </table>
+    <p class="touch-only">Chegue perto de um feixe e toque em Missão para começar; toque de novo para sair. Marcador mostra a missão mais próxima, e Pausa volta ao menu.</p>
+  </section>
+  <div class="turn">
+    <button type="button" id="tutorial-back" class="quiet">Anterior</button>
+    <button type="button" id="tutorial-next">Próximo</button>
+    <span id="tutorial-count" role="status"></span>
+    <button type="button" id="close-tutorial">Fechar</button>
+  </div>
+</dialog>
 <dialog id="shop" aria-labelledby="shop-title">
   <div class="shop-top"><h2 id="shop-title">Loja</h2><p><svg class="coin" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#ffc23a"/><circle cx="50" cy="50" r="38" fill="#c47a12"/><path fill="#ffe08a" d="M50 20c-16 0-24 10-24 24v13l7 14 8 6h18l8-6 7-14V44c0-14-8-24-24-24z"/><path fill="#6b3a08" d="M29 45h42v9l-9 8H38l-9-8z"/></svg><span id="shop-coins">0</span> moedas</p></div>
   <div id="shelves" role="group" aria-label="Prateleiras"></div>
@@ -267,11 +335,21 @@
       <label><input type="radio" name="graficos" value="baixo">Baixo</label>
       <p id="graphics-help">No automático, o jogo baixa a qualidade sozinho quando fica lento. O nível em uso aparece ao lado dos fps.</p>
     </fieldset>
+    <div class="no-touch">
+      <label for="motion">Movimento do controle (teste)</label>
+      <select id="motion" autocomplete="off">
+        <option value="off">Desligado</option>
+        <option value="aim">Mirar: segure R2 e gire o controle</option>
+        <option value="tilt">Voar: incline o controle no voo rápido (L2)</option>
+        <option value="shake">Sacudir: para os lados esquiva, para cima mergulha</option>
+      </select>
+      <p id="motion-status" role="status"></p>
+    </div>
     <p>A dificuldade e os gráficos mudam na hora. Trocar personagem ou mundo recomeça a partida. Missões concluídas e drones destruídos continuam salvos.</p>
     <div class="actions"><button>Jogar</button><button type="button" id="close-settings" class="quiet">Voltar</button></div>
     <p class="no-touch">No controle: setas ou analógico esquerdo escolhem, X avança e confirma, Círculo volta.</p>
   </form>
 </dialog>
-<script type="module" src="/src/main.ts"></script>
+<script type="module" src="/src/start.ts"></script>
 </body>
 </html>
