@@ -119,6 +119,13 @@ export interface Hero {
   thunder?: { readonly charge: number; /** Why it cannot start now, while its button is held. */ readonly blocked: string };
   /** Missile launch points on the right and left shoulder. */
   pods: Object3D[];
+  /** What the shop changes on him; nothing given means as he was made. */
+  outfit: {
+    dye(colors?: { main: number; trim: number }): void;
+    trail(color?: number | 'rainbow'): void;
+    /** Joints that carry the emblem: the chest, the right shoulder and, where it is a plate, the left one. */
+    chest: Object3D; shoulders: Object3D[];
+  };
   /** False while the pilot goes without armour. */
   suited: boolean;
   /** Plays the nanotech armour closing over the pilot. */

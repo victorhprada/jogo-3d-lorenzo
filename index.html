@@ -38,7 +38,7 @@
   #marker { left: 0; top: 0; text-align: center; font-size: 13px; white-space: nowrap; }
   #marker::before { content: ""; display: block; width: 12px; height: 12px; margin: 0 auto 6px; border: 2px solid var(--amber); transform: rotate(45deg); }
   #hurt { inset: 0; opacity: 0; box-shadow: inset 0 0 160px 30px #ff2f6d; }
-  @media (max-width: 560px) { #notice { bottom: 370px; } #minimap { left: 16px; top: 130px; width: 110px; height: 110px; } #natal { left: 16px; top: 246px; width: 110px; font-size: 11px; } }
+  @media (max-width: 560px) { #notice { bottom: 370px; } #minimap { left: 16px; top: 130px; width: 110px; height: 110px; } #purse { left: 138px; top: 130px; } #natal { left: 16px; top: 246px; width: 110px; font-size: 11px; } }
   #menu { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: safe center; align-items: flex-start; gap: 24px; padding: 6vw; overflow: auto; background: linear-gradient(90deg, #16143af2 0 34%, #16143a00 75%); }
   h1 { font-size: clamp(48px, 8vw, 104px); line-height: .95; letter-spacing: -.03em; }
   dl { display: grid; grid-template-columns: repeat(3, auto); gap: 4px 24px; }
@@ -59,6 +59,31 @@
   #level-help, #graphics-help { flex-basis: 100%; margin: 0; }
   [data-level] { display: none; }
   fieldset:has([value=facil]:checked) [data-level=facil], fieldset:has([value=medio]:checked) [data-level=medio], fieldset:has([value=dificil]:checked) [data-level=dificil] { display: inline; }
+  .coin { width: 1.3em; height: 1.3em; vertical-align: -.28em; margin-right: .35em; }
+  #purse { left: 208px; top: 24px; font-size: 22px; font-weight: 700; white-space: nowrap; }
+  #gain { color: var(--amber); }
+  /* The shop leaves the hero in sight: he tries on what is selected. */
+  .shopping #menu, .shopping .hud { display: none; }
+  #shop { inset: 0 auto 0 0; width: min(600px, 56vw); height: 100%; max-height: none; margin: 0; padding: 28px 32px; border: 0; flex-direction: column; gap: 16px; background: #16143af2; color: var(--ivory); }
+  #shop[open] { display: flex; }
+  #shop::backdrop { background: none; }
+  .shop-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 20px; font-weight: 700; }
+  #shelves { display: flex; flex-wrap: wrap; gap: 8px; }
+  #shelves button { padding: 8px 18px; background: none; box-shadow: inset 0 0 0 2px var(--amber); color: var(--ivory); font-size: 16px; }
+  #shelves [aria-pressed=true] { background: var(--amber); color: var(--ink); }
+  #goods { flex: 0 1 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; padding: 6px; overflow: auto; }
+  #goods button { display: grid; justify-items: center; gap: 6px; padding: 14px 8px; background: #ffffff12; color: var(--ivory); font-size: 14px; line-height: 1.25; }
+  #goods button:hover { background: #ffffff26; }
+  #goods [aria-pressed=true] { background: #ffffff26; box-shadow: inset 0 0 0 2px var(--amber); }
+  #goods svg, #goods i { width: 64px; height: 64px; }
+  #goods i { width: 100px; height: 12px; margin: 26px 0; border-radius: 6px; }
+  #goods b { font-size: 16px; }
+  #goods span { color: var(--amber); font-weight: 700; }
+  #goods .dear span { color: #b9b2c8; }
+  #item-act[aria-disabled=true] { background: #ffffff26; color: var(--ivory); cursor: default; }
+  #shop button:focus { outline: 3px solid var(--ivory); outline-offset: 2px; }
+  @media (orientation: portrait) { #shop { inset: auto 0 0; width: 100%; max-width: none; height: 58%; padding: 18px; gap: 12px; } }
+  @media (max-height: 480px) { #shop { padding: 14px 20px; gap: 8px; } #goods svg { width: 40px; height: 40px; } #goods i { margin: 14px 0; } #shop .actions button { padding: 8px 24px; } }
   .actions { display: flex; flex-wrap: wrap; gap: 12px; }
   button.quiet, .actions a { background: none; box-shadow: inset 0 0 0 2px var(--amber); color: var(--ivory); }
   button.quiet:hover, .actions a:hover { background: var(--ivory); color: var(--ink); }
@@ -88,6 +113,7 @@
   #weapons .key { --d: 48px; }
   #tools .key { --d: 42px; font-size: 9px; }
   body.touch #minimap { left: var(--left); top: 12px; width: 104px; height: 104px; }
+  body.touch #purse { left: calc(var(--left) + 114px); top: 12px; font-size: 16px; }
   body.touch #status { left: var(--left); top: 122px; bottom: auto; width: 104px; font-size: 12px; }
   body.touch #speed { font-size: 28px; }
   body.touch #arms { left: auto; right: var(--right); top: 30px; bottom: auto; width: 150px; font-size: 12px; }
@@ -124,6 +150,7 @@
   <div class="row" data-so-estrondo hidden><span>3 ou L3: tempestade</span><span id="thunder">Pronto</span></div>
   <div class="bar" data-so-estrondo hidden><div id="thunder-charge"></div></div>
 </div>
+<div class="hud" id="purse"><svg class="coin" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#ffc23a"/><circle cx="50" cy="50" r="38" fill="#c47a12"/><path fill="#ffe08a" d="M50 20c-16 0-24 10-24 24v13l7 14 8 6h18l8-6 7-14V44c0-14-8-24-24-24z"/><path fill="#6b3a08" d="M29 45h42v9l-9 8H38l-9-8z"/></svg><span id="coins" aria-label="Moedas">0</span> <b id="gain"></b></div>
 <canvas class="hud" id="minimap" role="img" aria-label="Minimapa com as missões"></canvas>
 <div class="hud" id="natal" hidden>❄ Especial de Natal</div>
 <div class="hud" id="hurt"></div>
@@ -165,7 +192,7 @@
 </div>
 <main id="menu">
   <h1 data-estrondo="Estrondo">Carcará</h1>
-  <p>Sobrevoe <span id="place">Porto Áureo</span>. Os feixes de luz marcam missões opcionais, e quatro vilões esperam por você na ilha.<span id="natal-dica" hidden> No especial de Natal apareceu mais um, o Noel Malandro: siga o gorro vermelho no mapa.</span></p>
+  <p>Sobrevoe <span id="place">Porto Áureo</span>. Os feixes de luz marcam missões opcionais, e quatro vilões esperam por você na ilha. Junte moedas pelas ruas, pelos telhados e nas missões, e troque na loja por skins, emblemas, rastros e objetos.<span id="natal-dica" hidden> No especial de Natal apareceu mais um, o Noel Malandro: siga o gorro vermelho no mapa.</span></p>
   <p class="touch-only">Arraste o polegar esquerdo para mover e o direito para mirar. Os botões na tela fazem o resto: segure Subir para decolar, toque em Turbo para ligar ou desligar a alta velocidade e em Missão para começar ou sair de uma missão.</p>
   <dl class="no-touch">
     <dt>W A S D</dt><dt>Analógico esquerdo</dt><dd>Mover</dd>
@@ -196,9 +223,17 @@
     </select>
     <p id="motion-status" role="status"></p>
   </div>
-  <div class="actions"><button id="play">Jogar</button><button id="open-settings" class="quiet">Configurações</button><a href="/release.html">Conheça o jogo</a></div>
-  <p class="no-touch">No controle do PS5, aperte X para jogar.</p>
+  <div class="actions"><button id="play">Jogar</button><button id="open-shop" class="quiet">Loja</button><button id="open-settings" class="quiet">Configurações</button><a href="/release.html">Conheça o jogo</a></div>
+  <p class="no-touch">No controle do PS5, aperte X para jogar ou Triângulo para abrir a loja.</p>
 </main>
+<dialog id="shop" aria-labelledby="shop-title">
+  <div class="shop-top"><h2 id="shop-title">Loja</h2><p><svg class="coin" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#ffc23a"/><circle cx="50" cy="50" r="38" fill="#c47a12"/><path fill="#ffe08a" d="M50 20c-16 0-24 10-24 24v13l7 14 8 6h18l8-6 7-14V44c0-14-8-24-24-24z"/><path fill="#6b3a08" d="M29 45h42v9l-9 8H38l-9-8z"/></svg><span id="shop-coins">0</span> moedas</p></div>
+  <div id="shelves" role="group" aria-label="Prateleiras"></div>
+  <div id="goods"></div>
+  <p id="item-about" role="status"></p>
+  <div class="actions"><button type="button" id="item-act">Comprar</button><button type="button" id="close-shop" class="quiet">Voltar</button></div>
+  <p class="no-touch">No controle: L1 e R1 trocam de prateleira, X compra ou usa, Círculo volta.</p>
+</dialog>
 <dialog id="settings" aria-labelledby="settings-title">
   <form>
     <input type="hidden" name="log" value="1" id="keep-log" disabled>

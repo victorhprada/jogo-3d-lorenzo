@@ -46,6 +46,7 @@ MODELOS = {
     "couracado": dict(frente=MENOS_Y, triangulos=12_000, kb=700),
     "ferrao": dict(frente=MENOS_Y, triangulos=6_000, kb=350),
     "drone": dict(frente=MENOS_Y, triangulos=950, kb=80),
+    "moeda": dict(frente=MENOS_Y, triangulos=700, kb=60),
     "pedestres": dict(frente=MAIS_Y, kb=500, itens=("casaco-0", "vestido-0", "mochila-0"),
                       por_objeto={"-0": 2600, "-1": 560, "-2": 130}),
     "carros": dict(frente=MAIS_Y, kb=None, itens=("seda-perto", "suv-perto", "hatch-perto", "van-perto")),

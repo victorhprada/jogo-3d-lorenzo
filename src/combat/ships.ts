@@ -69,8 +69,8 @@ export function lampsInPlace(lamps: THREE.Material) {
   return material;
 }
 
-/** Puts the model into meshes that show a simple shape until it arrives, and keep it if it never does. */
-export async function dressShip(name: ShipName, material: THREE.Material, hull: THREE.Mesh, lamps?: THREE.Mesh) {
+/** The coin of the shop is built like a ship. Puts the model into meshes that show a simple shape until it arrives, and keep it if it never does. */
+export async function dressShip(name: ShipName | 'moeda', material: THREE.Material, hull: THREE.Mesh, lamps?: THREE.Mesh) {
   if (typeof document === 'undefined') return; // tests read the files themselves
   try {
     const parts = shipParts((await new GLTFLoader().loadAsync(`/modelos/${name}.glb`)).scene);

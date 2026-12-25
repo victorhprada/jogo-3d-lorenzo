@@ -8,7 +8,7 @@ import type { Beacon, Kind } from './missions/missions.ts';
 const RADIUS = 275, NEARBY = 600;
 /** The city image: pixels per metre (about one per screen pixel at 160 px and density 2) and half its side in metres. */
 const DETAIL = 0.6, REACH = BRIDGE.end;
-const INK = '#16143a', IVORY = '#f6ead4', AMBER = '#ffb547';
+const INK = '#16143a', IVORY = '#f6ead4', AMBER = '#ffb547', COIN = '#ffd84a';
 const WATER = '#1f5078', STREET = NATAL ? '#e4ebf3' : '#a9a3b4', BLOCK = '#3d3c62', GREEN = NATAL ? '#bcd6cc' : '#3f7d56', PROMENADE = '#75708a';
 
 /** Offset from the hero in metres -> offset from the map centre (y down, camera direction up), kept within rim. */
@@ -63,7 +63,7 @@ export function createMinimap(canvas: HTMLCanvasElement) {
   }
 
   return {
-    update(at: Vector3, yaw: number, beacons: Beacon[], active: Kind | null, target: Vector3 | null) {
+    update(at: Vector3, yaw: number, beacons: Beacon[], active: Kind | null, target: Vector3 | null, coins: Vector3[]) {
       const size = canvas.clientWidth, density = Math.min(devicePixelRatio, 2), pixels = Math.round(size * density);
       if (!pixels) return;
       if (canvas.width !== pixels) canvas.width = canvas.height = pixels;
@@ -95,6 +95,14 @@ export function createMinimap(canvas: HTMLCanvasElement) {
       ctx.strokeText('N', nx, ny);
       ctx.fillStyle = IVORY;
       ctx.fillText('N', nx, ny);
+
+      for (const { x, z } of coins) {
+        if (Math.hypot(x - at.x, z - at.z) * scale > rim) continue;
+        ctx.beginPath();
+        ctx.arc(...project(x - at.x, z - at.z, yaw, scale, rim), 2, 0, Math.PI * 2);
+        ctx.fillStyle = COIN;
+        ctx.fill();
+      }
 
       if (!active) for (const { kind, position } of beacons) {
         const away = Math.hypot(position.x - at.x, position.z - at.z);

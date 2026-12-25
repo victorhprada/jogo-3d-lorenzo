@@ -33,6 +33,7 @@ export const createStorm = (scene: Scene, textureSize?: number, build: BuildArmo
   const beams = createBeams(scene, rig, STYLE, (kind, from) => from.forEach((p, i) => heads[kind === 'hands' ? i : 0](p)));
   const particles = createParticles(scene, 480), thunder = createThunder(scene, particles);
   rig.object.name = 'Estrondo';
+  rig.dye.storm();
   rig.chest.children.find((o): o is PointLight => o instanceof PointLight)?.color.setHex(0x8a3cff);
   // The weapon pulls this hero through the air, so there are no jets and the trails start at the axe.
   for (const side of rig.sides) {
@@ -188,6 +189,7 @@ export const createStorm = (scene: Scene, textureSize?: number, build: BuildArmo
     beams,
     thunder,
     pods: rig.sides.map((side) => side.pod),
+    outfit: { dye: rig.dye.set, trail: effects.paintTrail, chest: rig.chest, shoulders: [rig.sides[0].shoulder] }, // the left one is under the fur
     suitUp() {},
     update(rawDt, pressed, aim, world) {
       const dt = Math.min(rawDt, 1 / 20);
@@ -224,5 +226,5 @@ export const createStorm = (scene: Scene, textureSize?: number, build: BuildArmo
       particles.update(dt);
       beams.draw(motion, dt, aim, world);
     },
-  } satisfies Pick<ReturnType<CreateHero>, 'object' | 'beams' | 'thunder' | 'pods' | 'update' | 'suitUp'>);
+  } satisfies Pick<ReturnType<CreateHero>, 'object' | 'beams' | 'thunder' | 'pods' | 'outfit' | 'update' | 'suitUp'>);
 };

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { createArmour } from './armour.ts';
 import { createBody } from './body.ts';
+import { createDye } from './dye.ts';
 import type { Kind, Piece, V3 } from './kit.ts';
 import { lerp } from './movement.ts';
 import { createNano } from './nano.ts';
@@ -22,6 +23,8 @@ export interface Rig {
   /** Index 0 is the right side, 1 the left (mirrored, so equal angles are symmetric). */
   sides: [Side, Side];
   nano: ReturnType<typeof createNano>;
+  /** Colours of the armour. */
+  dye: ReturnType<typeof createDye>;
   /** The person inside; only drawn while the armour is open. */
   pilot: THREE.Object3D;
   shells: THREE.Mesh[];
@@ -38,6 +41,8 @@ export type BuildArmour = (textureSize?: number) => Armour;
 
 export function createRig(textureSize?: number, build: BuildArmour = createArmour): Rig {
   const nano = createNano(), { pieces, materials } = build(textureSize);
+  const dye = createDye();
+  if (materials.plate) dye.patch(materials.plate);
   for (const material of Object.values(materials)) nano.patch(material);
 
   const joint = (parent: THREE.Object3D, [x, y, z]: V3, piece: Piece) => {
@@ -108,7 +113,7 @@ export function createRig(textureSize?: number, build: BuildArmour = createArmou
   nano.cover(clothed, false);
   pilot.add(clothed);
   pilot.visible = false;
-  return { object, body, chest, head, sides, held, nano, pilot, shells: nano.bake(object, head, materials) };
+  return { object, body, chest, head, sides, held, nano, dye, pilot, shells: nano.bake(object, head, materials) };
 }
 
 /** open 0 = tucked beside the pack, 1 = full span; sweep 0..1 folds the panel back. */
