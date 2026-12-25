@@ -409,7 +409,10 @@ function showHero(dt: number) {
   camera.updateProjectionMatrix();
   const tall = innerHeight > innerWidth, reach = Math.tan(THREE.MathUtils.degToRad(25)) * away;
   if (tall) camera.translateY(-reach * 0.55);
-  else camera.translateX(-reach * camera.aspect * Math.min(0.56, 300 / innerWidth));
+  else camera.translateX(-reach * camera.aspect * Math.min(0.56, 600 / innerWidth));
+  // Moving aside may have put a car or a post in the way.
+  const view = back.subVectors(camera.position, pivot), clear = view.length(), wall = world.raycast(pivot, view.divideScalar(clear), clear + 0.3);
+  if (wall) camera.position.copy(pivot).addScaledVector(view, Math.max(1.2, wall.distance - 0.3));
 }
 /** The presentation video (video/capturar.mjs) places its own cameras through this; the game never sets it. */
 const director: { shot?: (camera: THREE.PerspectiveCamera, yaw: number, pitch: number) => void } = {};

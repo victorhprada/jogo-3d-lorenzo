@@ -36,7 +36,7 @@ export const CATALOG = {
   'rastro-ouro': { shelf: 'trail', name: 'Ouro em Pó', price: 300, about: 'Risco dourado no voo rápido.', color: 0xffb21a },
   'rastro-arco-iris': { shelf: 'trail', name: 'Arco-Íris', price: 600, about: 'Todas as cores de uma vez no voo rápido.', color: 'rainbow' },
 
-  'objeto-drone': { shelf: 'object', name: 'Drone Amigo', price: 250, about: 'Voa ao seu lado aonde você for. Este não ataca!', ship: 'drone', size: 0.6 },
+  'objeto-drone': { shelf: 'object', name: 'Drone Amigo', price: 250, about: 'Voa ao seu lado aonde você for. Este não ataca!', ship: 'drone', size: 0.85 },
   'objeto-ferrao': { shelf: 'object', name: 'Ferrãozinho', price: 600, about: 'Um Ferrão que mudou de lado e agora segue você.', ship: 'ferrao', size: 0.75 },
   'objeto-couracado': { shelf: 'object', name: 'Mini Couraçado', price: 1000, about: 'Toda a blindagem, em tamanho de bolso.', ship: 'couracado', size: 0.7 },
 } satisfies Record<string, Item>;
