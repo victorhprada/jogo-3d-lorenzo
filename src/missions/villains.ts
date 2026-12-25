@@ -9,19 +9,22 @@ import { contains } from '../city/polygon.ts';
 import { createBody, loadParts, rosterOf, walks } from './villain-body.ts';
 import type { Act, Body, Villain } from './villain-body.ts';
 
-/** size: times the 2 m of the model. middle: from the feet to the point that is aimed at. */
+/**
+ * size: times the 2 m of the model. middle: from the feet to the point that is aimed at.
+ * health: the strongest attacks of the heroes take 40 at once and about 110 in a burst, and a duel has to outlast several of them.
+ */
 const LOOKS: Record<Villain, { size: number; middle: number; radius: number; health: number }> = {
-  ferrugem: { size: 2.6, middle: 2.7, radius: 2.4, health: 120 },
-  vespeira: { size: 2.2, middle: 2.6, radius: 2, health: 75 },
-  miragem: { size: 2.2, middle: 2.6, radius: 1.9, health: 64 },
-  eclipse: { size: 2.6, middle: 3.2, radius: 2.3, health: 90 },
-  noel: { size: 2.4, middle: 2.6, radius: 2.3, health: 110 },
+  ferrugem: { size: 2.6, middle: 2.7, radius: 2.4, health: 600 },
+  vespeira: { size: 2.2, middle: 2.6, radius: 2, health: 380 },
+  miragem: { size: 2.2, middle: 2.6, radius: 1.9, health: 320 },
+  eclipse: { size: 2.6, middle: 3.2, radius: 2.3, health: 450 },
+  noel: { size: 2.4, middle: 2.6, radius: 2.3, health: 550 },
 };
-export const WEAK_BACK = 2, CORE_HEALTH = 6, REFLECTIONS = 4, ROUNDS = 4;
+export const WEAK_BACK = 2, CORE_HEALTH = 10, REFLECTIONS = 4, ROUNDS = 4;
 const CORES = 3, SHOWN = 260, FALL = 2.8;
 const WAVE_SPEED = 24, WAVE_END = 26, WAVE_TALL = 2.4, WAVE_DAMAGE = 0.3, STOMP = 14, LEAP_TIME = 1.2, TURN = 1.5, WALK = 7;
 /** Presents of Noel: whoever shoots one in the air sends it back, and he is dizzy for a while. */
-export const DIZZY = 2, RETURNED = 10;
+export const DIZZY = 2, RETURNED = 50;
 const GIFTS = 6, GIFT_SPEED = 24, GIFT_BLAST = 4.5, GIFT_DAMAGE = 0.2, GIFT_BACK = 60, DIZZY_TIME = 3.2;
 const DASH = 58, DASH_DAMAGE = 0.2, HELPERS = 3, OPEN_TIME = 11;
 
