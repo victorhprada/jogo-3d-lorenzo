@@ -14,17 +14,28 @@ import { picture } from './shop/picture.ts';
 import { PAY, type Look } from './shop/wallet.ts';
 import { createSkin } from './missions/skin.ts';
 import { createBody, VILLAINS } from './missions/villain-body.ts';
+import type { Villain } from './missions/villain-body.ts';
 
 const $ = (id: string) => document.getElementById(id)!;
 const css = (color: number) => `#${color.toString(16).padStart(6, '0')}`;
 
 const HEROES = {
-  carcara: { name: 'Carcará', text: 'Soldado de armadura pesada, vermelha e preta, com reator azul no peito. Voa, dispara, lança mísseis e tem o raio do peito e os lasers das mãos.' },
-  estrondo: { name: 'Estrondo', text: 'Deus do trovão de armadura azul-petróleo e cobre. Golpeia e arremessa o Racha-Céu, lança raios e chama a tempestade.' },
+  carcara: { name: 'Carcará', text: 'Soldado de armadura pesada, vermelha e preta, com reator azul no peito. Voa, dispara, lança mísseis e tem o raio do peito e os lasers das mãos.',
+    story: 'Ninguém em Porto Áureo sabe quem veste a armadura. Por baixo dela há uma pessoa comum, de camiseta e calça, que um dia viu as primeiras naves no céu da ilha e decidiu não ficar só olhando. Desde então, quando o reator azul acende, a cidade sabe que o Carcará está no ar.' },
+  estrondo: { name: 'Estrondo', text: 'Deus do trovão de armadura azul-petróleo e cobre. Golpeia e arremessa o Racha-Céu, lança raios e chama a tempestade.',
+    story: 'Guardião de Asgard, Estrondo aprendeu a chamar a tempestade antes de aprender a andar. Quando o portal se abriu sobre Porto Áureo, ele atravessou com o Racha-Céu na mão para lutar ao lado do Carcará. O martelo Trovoada fica guardado: só sai quando a luta pede o golpe supremo.' },
+};
+/** A short tale for each villain, read on this page only. */
+const STORIES: Record<Villain, string> = {
+  ferrugem: 'Era uma máquina do porto, feita para amassar sucata. Esquecida num galpão, a fornalha nas costas dela nunca apagou, e um dia a máquina acordou sozinha, enferrujada e furiosa. Agora o Ferrugem quer transformar a cidade inteira em sucata.',
+  vespeira: 'A Vespeira se coroou rainha dos Ferrões, as naves que zumbem sobre a ilha, e trata Porto Áureo como a colmeia dela. Rápida e vaidosa, jura que ninguém escapa do seu ferrão. Só que cada mergulho errado a deixa tonta por alguns segundos.',
+  miragem: 'O Miragem foi o maior ilusionista dos palcos de Porto Áureo, até o dia em que a plateia descobriu os truques dele. Trocou o teatro pelos telhados e agora se esconde entre reflexos de si mesmo. Dizem que os reflexos piscam, e o verdadeiro não.',
+  eclipse: 'O Barão Eclipse não suporta a luz. De armadura forjada e capa escura, veio apagar o sol de Porto Áureo para governar a ilha no escuro. Três núcleos alimentam o escudo dele: enquanto brilharem, nada o atinge.',
+  noel: 'Este Noel cansou de entregar presente de graça. De óculos escuros e corrente de ouro, ele só aparece em dezembro, quando a neve cobre os dois mundos, e sai distribuindo pacotes que explodem. No dia 1º de janeiro some sem deixar rastro, e só volta no Natal seguinte.',
 };
 const CAST = [
   ...Object.entries(HEROES).map(([id, hero]) => ({ id, role: 'Herói', color: 0xffb547, ...hero })),
-  ...VILLAINS.map((id) => ({ id, role: id === 'noel' ? 'Vilão do especial de Natal' : 'Vilão', color: KINDS[id].color, name: KINDS[id].name, text: `Como vencer: ${KINDS[id].brief}.` })),
+  ...VILLAINS.map((id) => ({ id, role: id === 'noel' ? 'Vilão do especial de Natal' : 'Vilão', color: KINDS[id].color, name: KINDS[id].name, story: STORIES[id], text: `Como vencer: ${KINDS[id].brief}.` })),
 ];
 
 for (const [kind, { name, brief, color, fight }] of Object.entries(KINDS)) {
@@ -109,6 +120,7 @@ async function select(id: string) {
   for (const b of $('cast').children) b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.id === picked));
   $('who-role').textContent = who.role;
   $('who-name').textContent = who.name;
+  $('who-story').textContent = who.story;
   $('who-text').textContent = who.text;
   stage.style.setProperty('--cor', css(who.color));
   if (!shows.has(picked)) shows.set(picked, open(picked));

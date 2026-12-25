@@ -40,7 +40,8 @@
   #stage[data-estado=erro]::after { content: "Não deu para carregar este modelo. Recarregue a página."; }
   #who { display: grid; gap: 12px; }
   #who-name { font-size: clamp(28px, 3.4vw, 44px); line-height: 1.05; }
-  @media (max-width: 760px) { #viewer { grid-template-columns: 1fr; } #stage { height: 56vh; } }
+  #who-text { font-size: 15px; opacity: .8; }
+  @media (max-width: 760px) { #viewer { grid-template-columns: minmax(0, 1fr); } #stage { height: 56vh; } }
 
   #missions { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; margin-top: 32px; padding: 0; list-style: none; }
   #missions li { display: grid; gap: 6px; align-content: start; padding: 20px; border-top: 6px solid var(--cor); background: #ffffff0f; }
@@ -94,7 +95,8 @@
     <div id="who">
       <small id="who-role"></small>
       <h3 id="who-name"></h3>
-      <p id="who-text" aria-live="polite"></p>
+      <p id="who-story" aria-live="polite"></p>
+      <p id="who-text"></p>
       <nav id="cast" aria-label="Personagens"></nav>
       <div class="actions"><button id="undress" hidden>Tirar os itens da loja</button></div>
     </div>
