@@ -17,12 +17,10 @@ import { createPost } from './post.ts';
 import { createWatch, loadChoice, QUALITY_NAMES, saveChoice } from './quality.ts';
 import { createLatch, stick } from './gamepad.ts';
 import { connectSensors, createSensors } from './sensors.ts';
-import { itemOf, type Companion, type Emblem, type ItemId, type Skin, type Trail } from './shop/catalog.ts';
 import { createCoins } from './shop/coins.ts';
-import { createCompanion } from './shop/companion.ts';
-import { createEmblems } from './shop/emblems.ts';
+import { createOutfit } from './shop/outfit.ts';
 import { createShop } from './shop/shop.ts';
-import { createWallet, missionPay, PAY, type Look } from './shop/wallet.ts';
+import { createWallet, missionPay, PAY } from './shop/wallet.ts';
 import { createTouch } from './touch.ts';
 
 const $ = (id: string) => document.getElementById(id)!;
@@ -58,16 +56,8 @@ combat.destroyed = saved.drones;
 for (const v of VILLAINS) if (saved.villains.includes(v)) missions.beaten.add(v);
 
 const wallet = createWallet(), coins = createCoins(scene, world, combat);
-const emblems = createEmblems(hero), companion = createCompanion(scene);
-/** Dresses the hero with what was bought, or is being tried on in the shop. */
-function wear(look: Look) {
-  const item = (id?: ItemId) => id && itemOf(id);
-  hero.outfit.dye(item(look.skin) as Skin | undefined);
-  hero.outfit.trail((item(look.trail) as Trail | undefined)?.color);
-  emblems.set(item(look.emblem) as Emblem | undefined);
-  companion.set(item(look.object) as Companion | undefined);
-}
-wear(wallet.look);
+const outfit = createOutfit(scene, hero);
+outfit.wear(wallet.look);
 
 const minimap = createMinimap($('minimap') as HTMLCanvasElement);
 
@@ -130,7 +120,7 @@ choices.addEventListener('submit', (e) => {
   e.preventDefault();
   start();
 });
-const shop = createShop(wallet, wear, () => $('open-shop').focus());
+const shop = createShop(wallet, outfit.wear, () => $('open-shop').focus());
 function openShop() {
   // Before the first game he has not been placed in the city yet.
   if (!suited) hero.update(1 / 60, idle, aim.set(0, 0, -1), combat.world);
@@ -558,10 +548,7 @@ renderer.setAnimationLoop((now: number) => {
     frighten();
     rumble(now);
   }
-  if (playing || shop.open) {
-    companion.update(dt, hero);
-    emblems.update(dt, hero);
-  }
+  if (playing || shop.open) outfit.update(dt);
   world.update(dt, hero.position);
   updateCamera(dt);
   const sunk = camera.position.y < (world.water?.(camera.position.x, camera.position.z) ?? -Infinity) ? 1 : 0;

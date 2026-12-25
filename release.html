@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Carcará: Porto Áureo — lançamento</title>
-<meta name="description" content="Jogo 3D no navegador: dois heróis, dois mundos, sete missões, quatro vilões e o especial de Natal.">
+<meta name="description" content="Jogo 3D no navegador: dois heróis, dois mundos, sete missões, quatro vilões, loja de moedas e o especial de Natal.">
 <link rel="icon" href="/icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icone.png">
 <style>
@@ -17,6 +17,7 @@
     background: linear-gradient(160deg, #16143a 30%, #4a2a6b 70%, #ff8a3d 130%); }
   header img { width: 96px; height: 96px; border-radius: 22px; }
   h1 { font-size: clamp(56px, 11vw, 136px); line-height: .92; letter-spacing: -.03em; }
+  [hidden] { display: none !important; }
   h2 { margin-bottom: 12px; font-size: clamp(34px, 5vw, 60px); line-height: 1; letter-spacing: -.02em; }
   h3 { font-size: 22px; line-height: 1.2; }
   small { color: var(--amber); font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
@@ -45,6 +46,24 @@
   #missions li { display: grid; gap: 6px; align-content: start; padding: 20px; border-top: 6px solid var(--cor); background: #ffffff0f; }
   #missions small { color: var(--cor); }
 
+  #loja { background: #1e1b4d; }
+  #steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 32px; margin: 32px 0 48px; padding: 0; list-style: none; counter-reset: passo; }
+  #steps li { counter-increment: passo; }
+  #steps li::before { content: counter(passo); font-size: 40px; font-weight: 700; line-height: 1.2; color: var(--amber); }
+  #earn { max-width: 640px; margin-bottom: 48px; }
+  table { width: 100%; margin: 12px 0; border-collapse: collapse; }
+  th, td { padding: 10px 0; border-bottom: 1px solid #ffffff2e; text-align: left; font-weight: 500; }
+  td { padding-left: 16px; text-align: right; font-weight: 700; color: var(--amber); }
+  #goods h3 { margin-top: 28px; }
+  #goods ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin: 12px 0; padding: 0; list-style: none; }
+  #goods li > * { display: grid; justify-items: center; gap: 4px; width: 100%; height: 100%; padding: 16px 8px; background: #ffffff0f; color: var(--ivory); line-height: 1.25; text-align: center; }
+  #goods button:hover { background: #ffffff26; }
+  #goods [aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--amber); }
+  #goods svg { width: 72px; height: 72px; }
+  #goods i { width: 100px; height: 12px; margin: 30px 0; border-radius: 6px; }
+  #goods span { font-size: 15px; font-weight: 700; color: var(--amber); }
+  #loja > .actions { margin-top: 32px; }
+
   #natal { background: linear-gradient(180deg, #7a1420, #2a0d1c); }
   #natal ul { display: grid; gap: 8px; max-width: 60ch; margin: 20px 0 28px; padding-left: 1.2em; }
   footer { padding: 32px 6vw; font-size: 14px; opacity: .7; }
@@ -61,8 +80,9 @@
     <div><dt>2</dt><dd>mundos</dd></div>
     <div><dt>7</dt><dd>tipos de missão</dd></div>
     <div><dt>4</dt><dd>vilões, mais um no Natal</dd></div>
+    <div><dt id="item-count">20</dt><dd>itens na loja</dd></div>
   </dl>
-  <div class="actions"><a class="button" href="/">Jogar agora</a><a class="button quiet" href="#personagens">Ver os personagens</a></div>
+  <div class="actions"><a class="button" href="/">Jogar agora</a><a class="button quiet" href="#loja">Novidade: moedas e loja</a><a class="button quiet" href="#personagens">Ver os personagens</a></div>
 </header>
 
 <section id="personagens">
@@ -76,6 +96,7 @@
       <h3 id="who-name"></h3>
       <p id="who-text" aria-live="polite"></p>
       <nav id="cast" aria-label="Personagens"></nav>
+      <div class="actions"><button id="undress" hidden>Tirar os itens da loja</button></div>
     </div>
   </div>
 </section>
@@ -85,6 +106,26 @@
   <h2>Siga os feixes de luz</h2>
   <p class="lead">Cada feixe na cidade marca uma missão opcional. Elas valem em Porto Áureo e em Asgard, com qualquer herói, e as concluídas ficam salvas.</p>
   <ul id="missions"></ul>
+</section>
+
+<section id="loja">
+  <small>Novidade</small>
+  <h2>Moedas e loja</h2>
+  <p class="lead">Junte moedas jogando e troque por skins, emblemas, rastros e objetos. Tudo se compra só com as moedas do jogo.</p>
+  <ol id="steps">
+    <li><h3>Junte moedas</h3><p>Há fileiras de oito moedas nas ruas, nos telhados e no ar: é só passar por elas. Os pontinhos dourados do minimapa mostram onde estão.</p></li>
+    <li><h3>Abra a loja</h3><p>Ela fica no menu, no botão Loja. No controle do PS5, aperte Triângulo no menu. Escolha um item e o herói veste na hora, antes de comprar.</p></li>
+    <li><h3>Compre e use</h3><p>O item comprado é seu para sempre neste navegador e serve nos dois heróis. Use um de cada tipo ao mesmo tempo e troque quando quiser.</p></li>
+  </ol>
+  <div id="earn">
+    <h3>Quanto vale cada coisa</h3>
+    <table><tbody id="pay"></tbody></table>
+    <p id="pay-level"></p>
+  </div>
+  <h3 id="goods-title">O que tem na loja</h3>
+  <p>Toque em um item para o herói experimentar em 3D. Toque de novo para tirar.</p>
+  <div id="goods"></div>
+  <div class="actions"><a class="button" href="/">Jogar e juntar moedas</a></div>
 </section>
 
 <section id="natal">

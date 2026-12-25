@@ -1,8 +1,9 @@
 // Repaints the hero's armour: the shader finds the plates by the colour they have in the texture and keeps their shading, wear and bolts.
 import * as THREE from 'three';
 
-/** Usual linear lightness of each painted region in the textures made in Blender: red, grey, blue and copper. */
-const RED = 0.09, GREY = 0.048, BLUE = 0.115, COPPER = 0.23;
+/** Usual linear lightness of each painted region in the textures made in Blender: red, grey, blue and copper.
+ *  When the colours of a hero change there, these and the limits in the shader must follow. */
+const RED = 0.09, GREY = 0.048, BLUE = 0.055, COPPER = 0.17;
 
 export function createDye() {
   const uniforms = {
@@ -26,8 +27,8 @@ export function createDye() {
           if (dyeOn > 0.) {
             vec3 dyeWas = diffuseColor.rgb;
             float dyeLight = dot(dyeWas, vec3(.2126, .7152, .0722)), dyeWarm = (dyeWas.r - dyeWas.b) / max(dyeWas.r, .001), dyeMost = max(dyeWas.r, max(dyeWas.g, dyeWas.b)), dyeLeast = min(dyeWas.r, min(dyeWas.g, dyeWas.b));
-            float dyeA = mix(smoothstep(.55, .8, (dyeWas.r - dyeWas.g) / max(dyeWas.r, .001)), smoothstep(.38, .52, (dyeWas.b - dyeWas.r) / max(dyeWas.b, .001)), dyeStorm);
-            float dyeB = mix((1. - smoothstep(.3, .45, (dyeMost - dyeLeast) / max(dyeMost, .001))) * smoothstep(.016, .026, dyeLight) * (1. - smoothstep(.12, .2, dyeLight)), smoothstep(.62, .75, dyeWarm) * smoothstep(.06, .12, dyeWas.r), dyeStorm);
+            float dyeA = mix(smoothstep(.55, .8, (dyeWas.r - dyeWas.g) / max(dyeWas.r, .001)), smoothstep(.28, .38, (dyeWas.b - dyeWas.r) / max(dyeWas.b, .001)), dyeStorm);
+            float dyeB = mix((1. - smoothstep(.3, .45, (dyeMost - dyeLeast) / max(dyeMost, .001))) * smoothstep(.016, .026, dyeLight) * (1. - smoothstep(.12, .2, dyeLight)), smoothstep(.48, .6, dyeWarm) * smoothstep(.08, .14, dyeWas.r), dyeStorm);
             diffuseColor.rgb = mix(mix(dyeWas, dyeTrim * dyeLight / mix(${GREY}, ${COPPER}, dyeStorm), dyeB), dyeMain * min(dyeLight / mix(${RED}, ${BLUE}, dyeStorm), 1.6), dyeA);
           }`);
       };

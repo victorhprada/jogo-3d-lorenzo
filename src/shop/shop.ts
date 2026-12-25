@@ -1,22 +1,9 @@
 // The shop window: a panel on the left, while the hero on the right tries on whatever is selected.
-import { CATALOG, itemOf, itemsOn, SHELVES, type Item, type ItemId, type Shelf } from './catalog.ts';
+import { CATALOG, itemOf, itemsOn, SHELVES, type ItemId, type Shelf } from './catalog.ts';
+import { picture } from './picture.ts';
 import type { Look, Wallet } from './wallet.ts';
 
 const $ = (id: string) => document.getElementById(id)!;
-const css = (color: number) => `#${color.toString(16).padStart(6, '0')}`;
-const svg = (inside: string) => `<svg viewBox="0 0 100 100" aria-hidden="true">${inside}</svg>`;
-const SHIPS = {
-  drone: '<g fill="none" stroke="#e8ecef" stroke-width="6"><circle cx="50" cy="20" r="14"/><circle cx="22" cy="70" r="14"/><circle cx="78" cy="70" r="14"/></g><circle cx="50" cy="52" r="16" fill="#e8ecef"/><circle cx="50" cy="52" r="7" fill="#18b7c9"/>',
-  ferrao: '<path fill="#7a48a6" d="M44 40 6 78 40 62ZM56 40 94 78 60 62Z"/><path fill="#b9bdc9" d="M50 6 62 40 57 74 50 96 43 74 38 40Z"/><path fill="#5fe3ff" d="M45 28h10v5H45z"/>',
-  couracado: '<path fill="#7a48a6" d="M8 34h16v40H8zM76 34h16v40H76z"/><path fill="#b9bdc9" d="M34 10h32l14 22v44L66 90H34L20 76V32Z"/><circle cx="50" cy="52" r="13" fill="#4a2468"/><path fill="#5fe3ff" d="M36 18h28v5H36z"/>',
-};
-
-function picture(item: Item) {
-  if (item.shelf === 'skin') return svg(`<path fill="${css(item.trim)}" d="M50 6C24 6 14 24 14 46v20l12 20 12 8h24l12-8 12-20V46C86 24 76 6 50 6Z"/><path fill="${css(item.main)}" d="M10 28q40-14 80 0v17q-40-11-80 0z"/><path fill="#0b0c18" d="M18 48q32-8 64 0v12L68 72H32L18 60z"/><path fill="none" stroke="#7fdcff" stroke-width="4" d="M20 62l12 11h36l12-11"/>`);
-  if (item.shelf === 'emblem') return svg(`<path fill="${css(item.color)}" d="${item.path}"/>`);
-  if (item.shelf === 'object') return svg(SHIPS[item.ship]);
-  return `<i style="background: linear-gradient(90deg, transparent, ${item.color === 'rainbow' ? '#ff3b3b, #ffb21a, #f7ff3b, #35ff7a, #2f9dff, #a866ff' : css(item.color)})"></i>`;
-}
 
 /** wear: shows a look on the hero, bought or only being tried on. */
 export function createShop(wallet: Wallet, wear: (look: Look) => void, closed: () => void) {
