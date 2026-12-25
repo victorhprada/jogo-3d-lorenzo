@@ -17,6 +17,9 @@ import { createMissions } from './missions.ts';
 import { bodyParts, createBody, parentOf, VILLAINS, walks } from './villain-body.ts';
 import type { Act, Part, Villain } from './villain-body.ts';
 import { CORE_HEALTH, DIZZY, REFLECTIONS, RETURNED, WEAK_BACK } from './villains.ts';
+import { setLevel } from '../difficulty.ts';
+import { BEAM_TIME, TICK } from '../hero/beam.ts';
+import { STYLE } from '../hero/storm.ts';
 
 const city = createCity(new Scene()), DT = 1 / 60;
 
@@ -149,14 +152,14 @@ for (const kind of VILLAINS) test(`the hero cannot go through ${kind}, waiting o
 
 test('the wave of Ferrugem passes under a flying hero, and his furnace takes double damage', () => {
   const { hero, missions, villains, run, boss } = duel('ferrugem');
-  const health = () => Math.round(villains.health! * 120);
+  const health = () => Math.round(villains.health! * boss.full);
   // He starts looking at the hero, so his back is on the other side.
   boss.hurt(10);
-  assert.equal(health(), 110);
+  assert.equal(health(), boss.full - 10);
   hero.position.addScaledVector(boss.position.clone().sub(hero.position).setY(0), 2);
   missions.update(0, false);
   boss.hurt(10);
-  assert.equal(health(), 110 - 10 * WEAK_BACK);
+  assert.equal(health(), boss.full - 10 - 10 * WEAK_BACK);
   // Low flight keeps him stomping: nothing of it reaches the hero.
   const ground = hero.position.y;
   let stomps = 0, last = '';
@@ -194,7 +197,7 @@ test('reflections of Miragem vanish at a touch, and he mixes them again as he we
   assert.equal(standing(), 0);
   assert.equal(villains.health, 1);
   const at = boss.position.clone();
-  boss.hurt(17);
+  boss.hurt(boss.full / 4 + 1);
   run(0.05);
   assert.equal(standing(), REFLECTIONS);
   assert.ok(boss.position.distanceTo(at) > 1);
@@ -208,11 +211,11 @@ test('the shield of Barão Eclipse holds until the cores are gone, and comes bac
   for (const c of villains.cores) c.hurt(CORE_HEALTH);
   assert.equal(left(), 0);
   run(0.1);
-  boss.hurt(45);
+  boss.hurt(boss.full / 2);
   assert.equal(villains.health, 0.5);
   run(12, () => { missions.shield = 1; });
   assert.equal(left(), 3);
-  boss.hurt(45);
+  boss.hurt(boss.full / 2);
   assert.equal(villains.health, 0.5);
 });
 
@@ -220,7 +223,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
   for (const kind of VILLAINS) {
     const { missions, villains, boss, combat, run, beacon } = duel(kind), before = beacon.position.clone();
     for (const c of villains.cores) c.hurt(CORE_HEALTH);
-    for (let i = 0; i < 200 && missions.active; i++) { missions.shield = 1; boss.hurt(3); missions.update(DT, false); }
+    for (let i = 0; i < 200 && missions.active; i++) { missions.shield = 1; boss.hurt(boss.full / 10); missions.update(DT, false); }
     assert.equal(missions.active, null);
     assert.equal(missions.done, 1);
     assert.deepEqual([...missions.beaten], [kind]);
@@ -231,16 +234,37 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
   }
 });
 
+test('no villain falls to two of the strongest attacks, even on a weak spot and in the easy level', () => {
+  // A whole beam of Carcará, and the last attack of Estrondo: nothing else takes as much at once.
+  const strongest = Math.max(BEAM_TIME / TICK, STYLE.hands.damage * STYLE.hands.time / TICK);
+  const weak: Partial<Record<Villain, number>> = { ferrugem: WEAK_BACK, noel: DIZZY };
+  setLevel('facil');
+  try {
+    for (const kind of VILLAINS) {
+      const { missions, villains, boss } = duel(kind);
+      for (const c of villains.cores) c.hurt(99);
+      const before = boss.health;
+      boss.hurt(1);
+      assert.equal(boss.health, before - 1, `${kind} takes plain damage here`);
+      const taken = 2 * strongest * (weak[kind] ?? 1);
+      boss.health = Math.max(0, boss.full - taken);
+      assert.equal(missions.update(DT, false), undefined);
+      assert.equal(missions.active, kind, `${kind}: ${boss.full} of health of health against ${taken}`);
+    }
+  } finally { setLevel('medio'); }
+});
+
 test('a present of Noel shot in the air goes back and leaves him dizzy, open to double damage', () => {
-  const { missions, villains, boss, run } = duel('noel'), health = () => Math.round(villains.health! * 110);
+  const { missions, villains, boss, run } = duel('noel'), health = () => Math.round(villains.health! * boss.full);
   const flying = () => villains.gifts.find((g) => g.wait <= 0);
   assert.ok(run(20, () => { missions.shield = 1; return !!flying(); }), 'he never threw one');
   boss.hurt(10);
-  assert.equal(health(), 100);
+  const hit = health();
+  assert.equal(hit, boss.full - 10);
   for (const g of villains.gifts) g.hurt(1);
   assert.ok(run(3, () => { missions.shield = 1; return villains.act === 'stun'; }), 'the present never came back');
   const left = health();
-  assert.ok(left <= 100 - RETURNED);
+  assert.ok(left <= hit - RETURNED);
   boss.hurt(5);
   assert.equal(health(), left - 5 * DIZZY);
 });

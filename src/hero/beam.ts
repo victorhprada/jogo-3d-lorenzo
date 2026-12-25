@@ -8,7 +8,8 @@ import type { Motion } from './movement.ts';
 
 /** Seconds a beam burns, and seconds it then needs to recharge. */
 export const BEAM_TIME = 5, BEAM_RELOAD = 15;
-const RANGE = 320, TICK = 0.1, GROW = 0.12, FADE = 0.25, SEGMENTS = 32, MAX_RAYS = 6;
+export const TICK = 0.1;
+const RANGE = 320, GROW = 0.12, FADE = 0.25, SEGMENTS = 32, MAX_RAYS = 6;
 const KINDS: BeamKind[] = ['chest', 'hands'];
 /** width and weave in metres; glow and flash are the sizes of the light at the origin and at the hit. */
 interface Look {

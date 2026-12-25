@@ -9,7 +9,7 @@ import { createStormArmour } from './storm-armour.ts';
 import { createThunder } from './thunder.ts';
 
 /** 'chest' is the lightning from the axe, 'hands' the last attack with both weapons joined. */
-const STYLE: Style = {
+export const STYLE: Style = {
   chest: { rays: 3, width: 0.09, weave: 0.1, jag: 0.9, hex: 0x8a3cff, glow: 1.1, flash: 3.2, time: 0.35, reload: 1.2, damage: 1, spread: 0, windup: 0 },
   hands: { rays: 6, width: 0.3, weave: 0.5, jag: 1.7, hex: 0x8a3cff, glow: 2.6, flash: 9, time: 3.8, reload: 25, damage: 3, spread: 2.5, windup: 0.8 },
 };
