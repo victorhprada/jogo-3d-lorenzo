@@ -9,7 +9,7 @@ import { vespeira } from './skins/vespeira.ts';
 
 /**
  * parts: materials of the Blender script that the code tells apart, with `is(k_name)`, a dash written as _.
- * code: GLSL that changes `paint` (linear colour), `rough`, `metal` and `height` (metres, for the relief). Parts that glow with 1.5 or more skip it; weaker ones arrive from the file as 1. It reads:
+ * code: GLSL that changes `paint` (linear colour), `rough`, `metal` and `height` (metres, for the relief), and may set `skinGlow`, the light the spot gives off. Parts that glow with 1.5 or more skip it; weaker ones arrive from the file as 1. It reads:
  *   p      point in the part, in metres of the model (about 2 m tall), y up
  *   edge   0..1, on bevels and tight curves
  *   shade  how light this spot was painted against the rest of its material: multiply new colours by it to keep the shadows in the gaps
@@ -23,8 +23,9 @@ export const SKINS: Record<string, Skin | undefined> = { eclipse, ferrugem, mira
 /** For each corner of a mesh: which part of the skin it is, -1 for none, and the usual lightness of that part. */
 export function skinOf(mesh: THREE.Mesh, skins = SKINS): Float32Array {
   const { name } = mesh.material as THREE.Material, dash = name.indexOf('-'), color = mesh.geometry.getAttribute('color');
-  const kind = skins[name.slice(0, dash).toLowerCase()]?.parts.indexOf(name.slice(dash + 1)) ?? -1, n = color.count;
-  const light = Float32Array.from({ length: n }, (_, i) => color.getX(i) * 0.3 + color.getY(i) * 0.6 + color.getZ(i) * 0.1).sort();
+  const kind = skins[name.slice(0, dash).toLowerCase()]?.parts.indexOf(name.slice(dash + 1)) ?? -1, n = mesh.geometry.getAttribute('position').count;
+  // Textured models have no painted corners: their usual lightness is 1.
+  const light = !color ? new Float32Array(n).fill(1) : Float32Array.from({ length: n }, (_, i) => color.getX(i) * 0.3 + color.getY(i) * 0.6 + color.getZ(i) * 0.1).sort();
   const usual = Math.max(light[n >> 1], 1e-4), out = new Float32Array(n * 2);
   for (let i = 0; i < n; i++) { out[i * 2] = kind; out[i * 2 + 1] = usual; }
   return out;
@@ -32,6 +33,7 @@ export function skinOf(mesh: THREE.Mesh, skins = SKINS): Float32Array {
 
 const COMMON = /* glsl */`
 varying vec3 vSpot; varying vec2 vSkin;
+vec3 skinGlow = vec3(0.);
 float hash(vec3 p) { p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
 float noise(vec3 p) {
   vec3 i = floor(p), f = fract(p); f *= f * (3. - 2. * f);
@@ -66,6 +68,7 @@ float skinHeight = 0.;
     smoothstep(6., 30., bend), clamp(dot(diffuseColor.rgb, vec3(.3, .6, .1)) / vSkin.y, .2, 1.4), 1. - smoothstep(.002, .008, step_));
   roughnessFactor = clamp(roughnessFactor, .05, 1.); metalnessFactor = clamp(metalnessFactor, 0., 1.);
 }`)
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += skinGlow;')
       // The relief: the normal leans away from where the height rises on the screen.
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 {

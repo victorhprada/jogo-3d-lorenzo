@@ -23,16 +23,22 @@ export function parentOf(part: string) {
   return parent && side && PARENT[parent] && parent !== 'tronco' ? `${parent}-${side}` : parent;
 }
 
-export interface Part { name: string; at: THREE.Vector3; geometry: THREE.BufferGeometry }
+/** `look`: the material of the file, for the models that come with textures instead of painted corners. */
+export interface Part { name: string; at: THREE.Vector3; geometry: THREE.BufferGeometry; look?: THREE.MeshStandardMaterial }
 /** The parts of a model, each with its joint at the origin of the geometry and `at` in the body. */
 export function bodyParts(model: THREE.Object3D): Part[] {
   model.updateWorldMatrix(true, true);
   return model.children.map((o) => {
     const at = o.getWorldPosition(new THREE.Vector3());
     const geometry = join([o], true).translate(-at.x, -at.y, -at.z), skin: number[] = [];
-    o.traverse((mesh) => { if (mesh instanceof THREE.Mesh) for (const v of skinOf(mesh)) skin.push(v); });
+    let look: THREE.MeshStandardMaterial | undefined;
+    o.traverse((mesh) => {
+      if (!(mesh instanceof THREE.Mesh)) return;
+      for (const v of skinOf(mesh)) skin.push(v);
+      if (mesh.material.map) look = mesh.material;
+    });
     geometry.setAttribute('aSkin', new THREE.Float32BufferAttribute(skin, 2));
-    return { name: o.name.slice(o.name.indexOf('-') + 1), at, geometry };
+    return { name: o.name.slice(o.name.indexOf('-') + 1), at, geometry, look };
   });
 }
 
@@ -79,6 +85,12 @@ export function createBody(name: Villain, size: number, material: THREE.Material
   object.add(simple);
 
   function dress(parts: Part[]) {
+    const look = parts.find((p) => p.look)?.look;
+    if (look && material instanceof THREE.MeshStandardMaterial) {
+      // The textures are made for studio light: a stronger relief and less sky keep the shape under the low sun.
+      Object.assign(material, { map: look.map, normalMap: look.normalMap, roughnessMap: look.roughnessMap, metalnessMap: look.metalnessMap, side: look.side, envMapIntensity: 0.6, needsUpdate: true });
+      material.normalScale.setScalar(1.6);
+    }
     for (const { name: part, geometry } of parts) {
       const mesh = new THREE.Mesh(geometry, material);
       mesh.castShadow = shadow;
