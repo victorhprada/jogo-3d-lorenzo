@@ -1,0 +1,12 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Ferrugem: do jogo e gerado</title>
+<!-- Página de teste, só no npm run dev: o jogo inteiro mais os dois Ferrugens. Tecla K põe os dois à frente; ?longe=10 muda a distância , &arquivo=1024 ou 512 troca pela versão leve, &arquivo=partes pela cortada nas juntas (com &ato=walk os dois andam; &giro=50 vira os dois) e &cru mostra o gerado sem o ajuste de material. -->
+<script type="module">
+// shortcut: reuses index.html by rewriting the page, dev only; give it a vite config like prova-realista if it must be built
+const html = await (await fetch('/index.html')).text();
+if (!html.includes('/src/main.ts')) throw new Error('index.html mudou: falta /src/main.ts');
+document.open();
+document.write(html.replace('/src/main.ts', '/src/comparar.ts'));
+document.close();
+</script>
