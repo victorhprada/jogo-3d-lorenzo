@@ -1,0 +1,139 @@
+// Release page: the cast in 3D and the missions, with the names and texts the game itself uses.
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import type { Input, World } from './contracts.ts';
+import { CARCARA, ESTRONDO, loadArmour } from './hero/blender-armour.ts';
+import { createHero } from './hero/hero.ts';
+import { createStorm } from './hero/storm.ts';
+import { isVillain, KINDS } from './missions/missions.ts';
+import type { Kind } from './missions/missions.ts';
+import { createSkin } from './missions/skin.ts';
+import { createBody, VILLAINS } from './missions/villain-body.ts';
+
+const $ = (id: string) => document.getElementById(id)!;
+const css = (color: number) => `#${color.toString(16).padStart(6, '0')}`;
+
+const HEROES = {
+  carcara: { name: 'Carcará', text: 'Soldado de armadura pesada, vermelha e preta, com reator azul no peito. Voa, dispara, lança mísseis e tem o raio do peito e os lasers das mãos.' },
+  estrondo: { name: 'Estrondo', text: 'Deus do trovão de armadura azul-petróleo e cobre. Golpeia e arremessa o Racha-Céu, lança raios e chama a tempestade.' },
+};
+const CAST = [
+  ...Object.entries(HEROES).map(([id, hero]) => ({ id, role: 'Herói', color: 0xffb547, ...hero })),
+  ...VILLAINS.map((id) => ({ id, role: id === 'noel' ? 'Vilão do especial de Natal' : 'Vilão', color: KINDS[id].color, name: KINDS[id].name, text: `Como vencer: ${KINDS[id].brief}.` })),
+];
+
+for (const [kind, { name, brief, color, fight }] of Object.entries(KINDS)) {
+  if (isVillain(kind as Kind)) continue;
+  const item = document.createElement('li');
+  item.style.setProperty('--cor', css(color));
+  item.innerHTML = `<small>${fight ? 'Combate' : 'Voo'}</small><h3>${name}</h3><p>${brief}.</p>`;
+  $('missions').append(item);
+}
+
+// --- The stage: one scene per character, made when first picked. ---
+const stage = $('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+stage.prepend(renderer.domElement);
+const environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+
+/** front: the side the character faces, +1 for +Z. Villains and heroes leave Blender turned opposite ways. */
+function room(front: number) {
+  const scene = new THREE.Scene();
+  scene.environment = environment;
+  scene.environmentIntensity = 0.7;
+  const sun = new THREE.DirectionalLight(0xffd2a0, 4), rim = new THREE.DirectionalLight(0x9fc4ff, 4);
+  sun.position.set(-4, 6, 7 * front);
+  rim.position.set(6, 4, -7 * front);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.normalBias = 0.02;
+  Object.assign(sun.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3 });
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(2.4, 64).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x0b0a1c, roughness: 1, envMapIntensity: 0.3 }));
+  floor.receiveShadow = true;
+  scene.add(sun, rim, floor);
+  return scene;
+}
+
+const up = new THREE.Vector3(0, 1, 0), aim = new THREE.Vector3(0, 0, -1);
+const world: World = {
+  spawn: new THREE.Vector3(),
+  groundHeight: () => 0,
+  collide: () => null,
+  raycast: (origin, dir, max) => {
+    const distance = dir.y < 0 ? -origin.y / dir.y : Infinity;
+    return distance <= max ? { distance, point: origin.clone().addScaledVector(dir, distance), normal: up } : null;
+  },
+  update() {},
+};
+const input: Input = {
+  strafe: 0, forward: 0, up: false, down: false, boost: false,
+  fire: false, dodge: false, slam: false, missiles: false, toggleFlight: false, chestBeam: false, handBeam: false, thunder: false, toggleSuit: false,
+};
+
+interface Show { scene: THREE.Scene; front: number; tick(dt: number): void }
+async function open(id: string): Promise<Show> {
+  if (id in HEROES) {
+    const scene = room(-1), storm = id === 'estrondo';
+    const hero = (storm ? createStorm : createHero)(scene, undefined, await loadArmour(storm ? ESTRONDO : CARCARA));
+    return { scene, front: -1, tick: (dt) => hero.update(dt, input, aim, world) };
+  }
+  const name = VILLAINS.find((v) => v === id)!, scene = room(1), body = createBody(name, 1, createSkin(name));
+  body.object.visible = true;
+  scene.add(body.object);
+  return { scene, front: 1, tick: (dt) => body.pose('idle', dt) };
+}
+
+const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 100), controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 1.1, 0);
+controls.enableZoom = controls.enablePan = false; // the wheel scrolls the page
+controls.autoRotate = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+controls.autoRotateSpeed = 1.5;
+controls.maxPolarAngle = Math.PI / 2;
+
+const shows = new Map<string, Promise<Show>>();
+let showing: Show | null = null, picked = '';
+async function select(id: string) {
+  const who = CAST.find((c) => c.id === id) ?? CAST[0];
+  picked = who.id;
+  for (const b of $('cast').children) b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.id === picked));
+  $('who-role').textContent = who.role;
+  $('who-name').textContent = who.name;
+  $('who-text').textContent = who.text;
+  stage.style.setProperty('--cor', css(who.color));
+  if (!shows.has(picked)) shows.set(picked, open(picked));
+  stage.dataset.estado = 'carregando';
+  const show = await shows.get(picked)!.catch((error) => { console.error(`Modelo ${who.id}:`, error); return null; });
+  if (picked !== who.id) return; // another one was picked meanwhile
+  stage.dataset.estado = show ? 'pronto' : 'erro';
+  if (!show) return;
+  showing = show;
+  camera.position.set(1.6 * show.front, 1.5, 6.4 * show.front);
+}
+for (const { id, name } of CAST) {
+  const button = document.createElement('button');
+  button.textContent = name.split(',')[0];
+  button.dataset.id = id;
+  button.onclick = () => select(id);
+  $('cast').append(button);
+}
+for (const link of document.querySelectorAll<HTMLElement>('[data-ver]')) link.onclick = () => select(link.dataset.ver!);
+select(location.hash.slice(1));
+
+let last = performance.now();
+renderer.setAnimationLoop((now: number) => {
+  const dt = Math.min(Math.max(0, now - last) / 1000, 0.05), { clientWidth: w, clientHeight: h } = stage;
+  last = now;
+  if (!showing || !w) return;
+  if (renderer.domElement.clientWidth !== w || renderer.domElement.clientHeight !== h) {
+    renderer.setSize(w, h);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  showing.tick(dt);
+  controls.update();
+  renderer.render(showing.scene, camera);
+});
