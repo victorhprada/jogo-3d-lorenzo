@@ -58,6 +58,7 @@ test('every part of the island has missions, also after many wins', () => {
       missions.update(1 / 60, true);
       while (missions.active) { missions.update(1 / 60, false); if (missions.target) hero.position.copy(missions.target); }
       assert.equal(missions.done, k + 1);
+      assert.deepEqual(missions.won.splice(0), [{ kind: 'tour', first: false }]);
     }
     check();
   }
