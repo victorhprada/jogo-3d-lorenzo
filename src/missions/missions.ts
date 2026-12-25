@@ -412,8 +412,12 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
     for (const b of bolts) b.life = 0;
     flyBolts(0);
     for (const r of rings) r.visible = false;
-    if (won) missions.done++;
-    if (won && isVillain(here!.kind)) missions.beaten.add(here!.kind);
+    if (won) {
+      const { kind } = here!;
+      missions.done++;
+      missions.won.push({ kind, first: isVillain(kind) && !missions.beaten.has(kind) });
+      if (isVillain(kind)) missions.beaten.add(kind);
+    }
     villains.end(won);
     missions.boss = null;
     if (won) settle(here!);
@@ -525,6 +529,8 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
     hit: 0,
     kills: 0,
     done: 0,
+    /** Missions won since the reader last emptied the list. first: a villain never beaten before. */
+    won: [] as { kind: Kind; first: boolean }[],
     /** Health of the villain in a duel, 0..1. */
     boss: null as number | null,
     /** Villains beaten at least once. */

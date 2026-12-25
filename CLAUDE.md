@@ -8,6 +8,8 @@ Textos do jogo, documentos, commits e scripts do Blender em português; código 
 - `src/hero`, `src/combat`, `src/missions`, `src/city`: herói, naves inimigas, missões e vilões, cidade. `src/post.ts`: imagem final.
 - `src/cover`: capa animada e tutorial. Abrem antes do jogo (`src/start.ts`). As artes de `public/capa` saem de `capas/preparar-capa.py`.
   Mudou um controle? Mude também o tutorial, no `index.html`: teclado, controle e toque.
+- `src/shop`: moedas e loja. Preços e itens em `catalog.ts`, quanto se ganha em `PAY` (`wallet.ts`). As chaves do catálogo ficam salvas no navegador de quem comprou: não renomeie.
+- As skins acham as placas dos heróis pela cor da textura (`src/hero/dye.ts`). Mudou as cores no Blender, confira as skins na loja.
 - `src/quality.ts`: níveis de gráficos (alto, médio, baixo) e a queda automática quando o jogo fica lento. `?graficos=baixo` força um nível.
 
 # Modelos 3D
@@ -61,6 +63,7 @@ O desgaste dos vilões não está no GLB: é um trecho de GLSL em `src/missions/
 | Vilão | 12 mil | 600 kB |
 | Noel, só em dezembro | 60 mil | 2.300 kB |
 | Couraçado / Ferrão / Drone | 12 mil / 6 mil / 950 | 700 / 350 / 80 kB |
+| Moeda, mais de 100 por vez | 700 | 60 kB |
 | Pedestre, de perto / médio / longe | 2.600 / 560 / 130 | 500 kB no total |
 
 Quem manda são os testes em `src/`; `conferir.py` repete os números. Mudar um limite é decisão de quem pediu o modelo: não aumente para passar.

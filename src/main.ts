@@ -19,6 +19,10 @@ import { createPost } from './post.ts';
 import { createWatch, loadChoice, QUALITY_NAMES, saveChoice } from './quality.ts';
 import { createLatch, stick } from './gamepad.ts';
 import { connectSensors, createSensors } from './sensors.ts';
+import { createCoins } from './shop/coins.ts';
+import { createOutfit } from './shop/outfit.ts';
+import { createShop } from './shop/shop.ts';
+import { createWallet, missionPay, PAY } from './shop/wallet.ts';
 import { createTouch } from './touch.ts';
 
 const $ = (id: string) => document.getElementById(id)!;
@@ -47,6 +51,10 @@ const saved = loadProgress();
 missions.done = saved.missions;
 combat.destroyed = saved.drones;
 for (const v of VILLAINS) if (saved.villains.includes(v)) missions.beaten.add(v);
+
+const wallet = createWallet(), coins = createCoins(scene, world, combat);
+const outfit = createOutfit(scene, hero);
+outfit.wear(wallet.look);
 
 const minimap = createMinimap($('minimap') as HTMLCanvasElement);
 
@@ -110,6 +118,15 @@ choices.addEventListener('submit', (e) => {
   e.preventDefault();
   start();
 });
+const shop = createShop(wallet, outfit.wear, () => $('open-shop').focus());
+function openShop() {
+  // Before the first game he has not been placed in the city yet.
+  if (!suited) hero.update(1 / 60, idle, aim.set(0, 0, -1), combat.world);
+  spin = 0;
+  shop.show();
+}
+$('open-shop').addEventListener('click', openShop);
+($('open-shop') as HTMLButtonElement).disabled = false;
 const rows = [...choices.querySelectorAll('fieldset, .actions')].map((row) => [...row.querySelectorAll<HTMLElement>('input, button')]);
 /** Gamepad in the settings: down and up change row, right and left pick an option or a button of it. */
 function moveChoice(right: number, down: number) {
@@ -133,6 +150,7 @@ function start() {
   settings.close();
   tutorial.close();
   closeCover();
+  if (shop.open) shop.close();
   setPlaying(true);
   if (!suited) hero.suitUp();
   suited = true;
@@ -203,6 +221,8 @@ const input: Input = {
   strafe: 0, forward: 0, up: false, down: false, boost: false,
   fire: false, dodge: false, slam: false, missiles: false, toggleFlight: false, chestBeam: false, handBeam: false, thunder: false, toggleSuit: false,
 };
+/** Nothing pressed. */
+const idle = { ...input };
 const held = (...codes: string[]) => codes.some((c) => keys.has(c));
 // Button indexes of the browser's "standard" gamepad layout, with PlayStation names.
 const PAD = { cross: 0, circle: 1, square: 2, triangle: 3, l1: 4, r1: 5, l2: 6, r2: 7, options: 9, l3: 10, r3: 11, up: 12, down: 13, left: 14, right: 15 };
@@ -264,7 +284,14 @@ function readInput(dt: number, now: number) {
     const page = Number(!!hit(PAD.right) || !!hit(PAD.cross)) - Number(!!hit(PAD.left)) || pushX;
     if (page) tutorial.turn(page);
     else if (hit(PAD.circle)) tutorial.close();
-  } else if (!playing && hit(PAD.square)) tutorial.show();
+  } else if (shop.open) {
+    shop.move(Number(!!hit(PAD.right)) - Number(!!hit(PAD.left)) || pushX, Number(!!hit(PAD.down)) - Number(!!hit(PAD.up)) || pushY);
+    if (hit(PAD.l1)) shop.turn(-1);
+    else if (hit(PAD.r1)) shop.turn(1);
+    else if (hit(PAD.cross)) shop.confirm();
+    else if (hit(PAD.circle)) shop.close();
+  } else if (!playing && hit(PAD.triangle)) openShop();
+  else if (!playing && hit(PAD.square)) tutorial.show();
   else if (!playing && hit(PAD.options)) openSettings();
   else if (!playing && hit(PAD.cross)) start();
   const [touchX, touchY] = stick(...touch.axes), moveX = padX + touchX, moveY = padY + touchY;
@@ -323,6 +350,28 @@ function frighten() {
 
 let rumbleUntil = 0;
 let killsFelt = combat.destroyed;
+
+const chest = new THREE.Vector3();
+let dronesPaid = combat.destroyed, foesPaid = 0, gained = 0, gainTime = 0;
+/** Pays for what happened in this frame. */
+function payCoins(dt: number) {
+  let won = coins.update(dt, chest.copy(hero.position).setY(hero.position.y + 1)) * PAY.coin;
+  won += (combat.destroyed - dronesPaid) * PAY.drone + (missions.kills - foesPaid) * PAY.foe;
+  dronesPaid = combat.destroyed;
+  foesPaid = missions.kills;
+  for (const { kind, first } of missions.won) {
+    const pay = missionPay(kind, first, level.name);
+    won += pay;
+    missions.notice += ` Você ganhou ${pay} moedas.`;
+  }
+  missions.won.length = 0;
+  gainTime -= dt;
+  if (gainTime <= 0) gained = 0;
+  if (!won) return;
+  wallet.earn(won);
+  gained += won; // a row of coins adds up in one number
+  gainTime = 1.6;
+}
 function rumble(now: number) {
   // A new effect replaces the current one, so shots wait for a landing or kill to finish.
   const kills = combat.destroyed + missions.kills, killed = kills > killsFelt;
@@ -351,9 +400,33 @@ const pivot = new THREE.Vector3().copy(hero.position);
 const back = new THREE.Vector3();
 const shoulder = new THREE.Vector3();
 let distance = 7;
+let spin = 0;
+/** In the shop the camera goes around the hero, who stands in the part of the screen the panel leaves free. */
+function showHero(dt: number) {
+  spin += dt;
+  // Emblems and trails are on his back.
+  const side = shop.shelf === 'emblem' || shop.shelf === 'trail' ? 0.45 : Math.PI + 0.5, turn = hero.object.rotation.y + side + Math.sin(spin * 0.5) * 0.7;
+  back.set(Math.sin(turn), 0.12, Math.cos(turn)).normalize();
+  pivot.copy(hero.position).setY(hero.position.y + 1.15);
+  // The companion flies at his left, so the view opens to that side.
+  const far = shop.shelf === 'object' ? 4.8 : 4, yawNow = hero.object.rotation.y;
+  if (shop.shelf === 'object') pivot.add(chest.set(-Math.cos(yawNow) * 0.45, 0.15, Math.sin(yawNow) * 0.45));
+  const hit = world.raycast(pivot, back, far + 0.4), away = Math.max(1.6, Math.min(far, (hit?.distance ?? Infinity) - 0.4));
+  camera.position.copy(pivot).addScaledVector(back, away);
+  camera.lookAt(pivot);
+  camera.fov = 50;
+  camera.updateProjectionMatrix();
+  const tall = innerHeight > innerWidth, reach = Math.tan(THREE.MathUtils.degToRad(25)) * away;
+  if (tall) camera.translateY(-reach * 0.55);
+  else camera.translateX(-reach * camera.aspect * Math.min(0.56, 600 / innerWidth));
+  // Moving aside may have put a car or a post in the way.
+  const view = back.subVectors(camera.position, pivot), clear = view.length(), wall = world.raycast(pivot, view.divideScalar(clear), clear + 0.3);
+  if (wall) camera.position.copy(pivot).addScaledVector(view, Math.max(1.2, wall.distance - 0.3));
+}
 /** The presentation video (video/capturar.mjs) places its own cameras through this; the game never sets it. */
 const director: { shot?: (camera: THREE.PerspectiveCamera, yaw: number, pitch: number) => void } = {};
 function updateCamera(dt: number) {
+  if (shop.open) return showHero(dt);
   const speed = hero.velocity.length();
   const fast = THREE.MathUtils.clamp((speed - 15) / 60, 0, 1);
   pivot.x = hero.position.x;
@@ -392,6 +465,8 @@ function updateHud(rawDt: number) {
   $('missiles').textContent = combat.ready < 1 ? 'Recarregando' : combat.locked.length ? `${combat.locked.length} na mira` : 'Prontos';
   $('reload').style.transform = `scaleX(${combat.ready})`;
   $('drones').textContent = String(combat.destroyed);
+  $('coins').textContent = wallet.coins.toLocaleString('pt-BR');
+  $('gain').textContent = gained ? `+${gained}` : '';
   for (const kind of ['chest', 'hands'] as BeamKind[]) {
     const charge = hero.beams.charge[kind];
     $(kind).textContent = hero.beams.active === kind ? 'Disparando' : charge < 1 ? `${Math.ceil((1 - charge) * hero.beams.reload[kind])} s` : 'Pronto';
@@ -483,18 +558,20 @@ renderer.setAnimationLoop((now: number) => {
     hero.update(dt, input, aim, combat.world);
     combat.update(dt, input.missiles && hero.suited && !storm, aim);
     missions.update(dt, act);
+    payCoins(dt);
     frighten();
     rumble(now);
   }
+  if (playing || shop.open) outfit.update(dt);
   world.update(dt, hero.position);
   updateCamera(dt);
   const sunk = camera.position.y < (world.water?.(camera.position.x, camera.position.z) ?? -Infinity) ? 1 : 0;
   post.under.value += (sunk - post.under.value) * (1 - Math.exp(-14 * rawDt));
   updateHud(rawDt);
   updateMissionHud();
-  minimap.update(hero.position, yaw, missions.beacons, missions.active, missions.target);
+  minimap.update(hero.position, yaw, missions.beacons, missions.active, missions.target, coins.rows.filter((row) => row.coins.length).map((row) => row.centre));
   if (rawDt < 0.5) adaptQuality(rawDt);
   post.render(now);
 });
 
-if (import.meta.env.DEV) Object.assign(window, { game: { post, sensors, get watch() { return watch; }, hero, world, combat, missions, renderer, camera, scene, director, look(toYaw: number, toPitch: number) { yaw = toYaw; pitch = toPitch; } } });
+if (import.meta.env.DEV) Object.assign(window, { game: { post, sensors, get watch() { return watch; }, hero, world, combat, missions, wallet, coins, shop, renderer, camera, scene, director, look(toYaw: number, toPitch: number) { yaw = toYaw; pitch = toPitch; } } });

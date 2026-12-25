@@ -143,6 +143,8 @@ async function run(canvas: OffscreenCanvas) {
   shot.since = now = performance.now() / 1000;
 
   function draw() {
+    requestAnimationFrame(draw);
+    if (!size.width || !size.height) return; // hidden
     const before = now;
     now = performance.now() / 1000;
     // The next picture is fetched while this one shows; if it is late or missing, this one stays.
@@ -178,7 +180,6 @@ async function run(canvas: OffscreenCanvas) {
     gl.uniform1f(uniforms.aspect, canvas.width / canvas.height);
     gl.uniform2f(uniforms.pointer, eased.x, eased.y);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    requestAnimationFrame(draw);
   }
   draw();
   postMessage('ready');

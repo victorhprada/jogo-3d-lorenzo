@@ -82,20 +82,32 @@ function createTrails(scene: THREE.Scene) {
   for (const [name, array, n] of [['position', pos, 3], ['dir', dir, 3], ['edge', edge, 2]] as const) {
     geo.setAttribute(name, new THREE.BufferAttribute(array, n).setUsage(THREE.DynamicDrawUsage));
   }
+  const uniforms = { color: { value: new THREE.Color() }, rainbow: { value: 0 }, wide: { value: 1 } };
   const mesh = new THREE.Mesh(geo, new THREE.ShaderMaterial({
-    vertexShader: `attribute vec3 dir; attribute vec2 edge; varying vec2 vEdge;
+    uniforms,
+    vertexShader: `uniform float wide; attribute vec3 dir; attribute vec2 edge; varying vec2 vEdge;
       void main() { vEdge = edge; vec4 p = modelViewMatrix * vec4(position, 1.0);
         vec3 n = cross((modelViewMatrix * vec4(dir, 0.0)).xyz, p.xyz);
-        p.xyz += n / max(length(n), 1e-5) * edge.x * (0.01 + 0.025 * edge.y); gl_Position = projectionMatrix * p; }`,
-    fragmentShader: `varying vec2 vEdge;
-      void main() { gl_FragColor = vec4(vec3(1.0, 0.62, 0.38) * vEdge.y * (1.0 - vEdge.x * vEdge.x), 1.0); }`,
+        p.xyz += n / max(length(n), 1e-5) * edge.x * (0.01 + 0.025 * edge.y) * wide; gl_Position = projectionMatrix * p; }`,
+    fragmentShader: `varying vec2 vEdge; uniform vec3 color; uniform float rainbow;
+      void main() {
+        vec3 bands = clamp(abs(fract((vEdge.x * 0.5 + 0.5) * 0.85 + vec3(0.0, 0.667, 0.333)) * 6.0 - 3.0) - 1.0, 0.0, 1.0);
+        gl_FragColor = vec4(mix(color, bands * 1.4, rainbow) * vEdge.y * (1.0 - vEdge.x * vEdge.x), 1.0); }`,
     side: THREE.DoubleSide, ...additive,
   }));
   mesh.frustumCulled = false;
   scene.add(mesh);
   let wait = 0, started = false;
   const tip = new THREE.Vector3();
-  return (rig: Rig, strength: number, dt: number) => {
+  /** Colour of the ribbons; one from the shop is also wider, so that it shows from behind. */
+  const paint = (color?: number | 'rainbow') => {
+    uniforms.wide.value = color === undefined ? 1 : 3;
+    uniforms.rainbow.value = color === 'rainbow' ? 1 : 0;
+    if (typeof color === 'number') uniforms.color.value.setHex(color).multiplyScalar(1.6);
+    else uniforms.color.value.setRGB(1, 0.62, 0.38);
+  };
+  paint();
+  const draw = (rig: Rig, strength: number, dt: number) => {
     wait += dt;
     const shift = wait >= TRAIL_GAP;
     if (shift) { wait = 0; power.copyWithin(1, 0); }
@@ -119,6 +131,7 @@ function createTrails(scene: THREE.Scene) {
     mesh.visible = power.some((x) => x > 0.01);
     for (const name of ['position', 'dir', 'edge']) geo.getAttribute(name).needsUpdate = true;
   };
+  return { draw, paint };
 }
 
 function flameGeometry() {
@@ -199,6 +212,7 @@ export function createEffects(scene: THREE.Scene, rig: Rig) {
   };
 
   return {
+    paintTrail: trails.paint,
     /** Returns the arm that fired this frame, or -1. */
     update(m: Motion, dt: number, firing: boolean, aim: THREE.Vector3, world: World): number {
       time += dt;
@@ -215,7 +229,7 @@ export function createEffects(scene: THREE.Scene, rig: Rig) {
         flames[i].scale.set(wide, Math.max(power * 1.15 * flicker, 0.01), wide);
       }
       const speed = m.velocity.length();
-      trails(rig, m.state === 'flight' || m.state === 'slam' ? clamp((speed - 22) / 35, 0, 1) : 0, dt);
+      trails.draw(rig, m.state === 'flight' || m.state === 'slam' ? clamp((speed - 22) / 35, 0, 1) : 0, dt);
 
       if (m.slammed) {
         ring(m.position, 11, 0);

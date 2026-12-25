@@ -25,18 +25,20 @@ function animate() {
   const send = (message: CoverMessage, transfer: Transferable[] = []) => worker.postMessage(message, transfer);
   const resize = () => {
     // The pictures are 1536 px wide: more than this only costs time.
-    const scale = Math.min(devicePixelRatio, 1920 / Math.max(innerWidth, innerHeight));
-    send({ width: Math.max(1, Math.round(innerWidth * scale)), height: Math.max(1, Math.round(innerHeight * scale)) });
+    const { clientWidth: width, clientHeight: height } = cover, scale = Math.min(devicePixelRatio, 1920 / Math.max(width, height, 1));
+    send({ width: Math.round(width * scale), height: Math.round(height * scale) });
   };
+  // The shop hides the cover, which then measures zero and stops being drawn.
+  const watch = new ResizeObserver(resize);
   const lean = (e: PointerEvent) => send({ x: (e.clientX / innerWidth) * 2 - 1, y: 1 - (e.clientY / innerHeight) * 2 });
   stop = () => {
     worker.terminate();
-    removeEventListener('resize', resize);
+    watch.disconnect();
     removeEventListener('pointermove', lean);
   };
   worker.addEventListener('message', ({ data }) => { if (data === 'ready') canvas.classList.add('ready'); else stop(); });
   worker.addEventListener('error', () => stop());
-  addEventListener('resize', resize);
+  watch.observe(cover);
   addEventListener('pointermove', lean);
   resize();
   const offscreen = canvas.transferControlToOffscreen();

@@ -21,6 +21,7 @@ export const createHero = (scene: Scene, textureSize?: number, build?: BuildArmo
     object: rig.object,
     beams,
     pods: rig.sides.map((side) => side.pod),
+    outfit: { dye: rig.dye.set, trail: effects.paintTrail, chest: rig.chest, shoulders: rig.sides.map((side) => side.shoulder) },
     suitUp() { rig.nano.start(); },
     update(rawDt, pressed, aim, world) {
       const dt = Math.min(rawDt, 1 / 20);
@@ -53,5 +54,5 @@ export const createHero = (scene: Scene, textureSize?: number, build?: BuildArmo
       if (motion.fired) animator.recoil[arm] = 1;
       beams.draw(motion, dt, aim, world);
     },
-  } satisfies Pick<ReturnType<CreateHero>, 'object' | 'beams' | 'pods' | 'update' | 'suitUp'>);
+  } satisfies Pick<ReturnType<CreateHero>, 'object' | 'beams' | 'pods' | 'outfit' | 'update' | 'suitUp'>);
 };
