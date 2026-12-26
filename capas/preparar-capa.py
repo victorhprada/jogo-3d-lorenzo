@@ -46,19 +46,25 @@ AMPLIADAS.mkdir(parents=True, exist_ok=True)
 
 def amplia(arte):
     alto, largo = arte.shape[:2]
+    comum = cv2.resize(arte, (largo * ESCALA, alto * ESCALA), interpolation=cv2.INTER_LANCZOS4)
     margem = cv2.copyMakeBorder(arte, SOBRA, SOBRA, SOBRA, SOBRA, cv2.BORDER_REFLECT)
     saida = np.zeros((alto * ESCALA, largo * ESCALA, 3), np.float32)
     for y in range(0, alto, BLOCO):
         for x in range(0, largo, BLOCO):
             a, l = min(BLOCO, alto - y), min(BLOCO, largo - x)
-            bloco = margem[y:y + a + 2 * SOBRA, x:x + l + 2 * SOBRA, ::-1].transpose(2, 0, 1).astype(np.float32) / 255
+            # O ncnn.Mat não guarda a memória do numpy: `bloco` precisa continuar vivo até o clone.
+            bloco = np.ascontiguousarray(margem[y:y + a + 2 * SOBRA, x:x + l + 2 * SOBRA, ::-1].transpose(2, 0, 1), np.float32) / 255
+            assert bloco.flags.c_contiguous
             passo = rede.create_extractor()
-            passo.input('data', ncnn.Mat(np.ascontiguousarray(bloco)).clone())
+            passo.input('data', ncnn.Mat(bloco).clone())
             pronto = np.array(passo.extract('output')[1]).transpose(1, 2, 0)[:, :, ::-1]
             s = SOBRA * ESCALA
             saida[y * ESCALA:(y + a) * ESCALA, x * ESCALA:(x + l) * ESCALA] = pronto[s:s + a * ESCALA, s:s + l * ESCALA]
+            onde = np.s_[y * ESCALA:(y + a) * ESCALA, x * ESCALA:(x + l) * ESCALA]
+            desvio = np.abs(saida[onde] - comum[onde] / 255).mean()
+            if not desvio < .06:
+                raise SystemExit(f'Bloco {x},{y} saiu estragado: desvio de {desvio:.3f} da arte original')
     # Um pouco da arte original devolve o grão que o modelo alisa.
-    comum = cv2.resize(arte, (largo * ESCALA, alto * ESCALA), interpolation=cv2.INTER_LANCZOS4)
     return np.uint8(np.clip(saida * 255 * .8 + comum * .2, 0, 255))
 
 
