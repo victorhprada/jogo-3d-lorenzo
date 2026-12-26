@@ -64,6 +64,8 @@ A geração é feita por quem tem a conta do Meshy; o resto é por script.
    `frente.png` na visualização principal, e `cima`, `esquerda`, `tras`, `direita` e `baixo` nos campos de mesmo nome.
    Esquerda e direita são os lados do personagem. Se já houver uma prancha realista (como `imagens/soldado-*.png`), use-a.
 2. **Geração.** No Meshy: multi-vista, com textura, low-poly. Baixe o low-poly em GLB; o modelo inteiro passa de 1 milhão de triângulos.
+   Confira se o low-poly tem a textura de cor. Se veio só com a forma, baixe o modelo inteiro e reduza aqui:
+   `python blender/reduzir.py <inteiro.glb> blender/fontes/<nome>-meshy.glb --triangulos 8000`.
 3. **Fontes.** Antes de trocar, copie o modelo de peças para `blender/fontes/<nome>-gabarito.glb`: dele vêm os nomes das partes,
    as juntas e o tamanho. O gerado vai em `blender/fontes/<nome>-meshy.glb`. Os arquivos brutos do Meshy não vão para o repositório.
 4. **Corte.** `blender/<nome>.py` chama `cortar` de `blender/gerado.py`, como `blender/ferrugem.py`, dizendo o material e os cortes retos.

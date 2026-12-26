@@ -41,8 +41,10 @@ def caixa(objetos):
     return Vector([min(p[i] for p in pontos) for i in range(3)]), Vector([max(p[i] for p in pontos) for i in range(3)])
 
 
-def cortar(nome, material, retos, kb=600):
-    """material: o nome com que o material único sai. retos: os cortes que viram plano. kb: limite do arquivo."""
+def cortar(nome, material, retos, kb=600, no_eixo=True, sem_tampa=()):
+    """material: o nome com que o material único sai. retos: os cortes que viram plano. kb: limite do arquivo.
+    no_eixo: o meio do gerado vai para o eixo do corpo; sem isso, para o meio do gabarito, que é o certo para quem tem cauda ou capa.
+    sem_tampa: pedaços do nome das partes finas (asa, capa), em que tampar o corte deixaria uma mancha escura."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=str(PASTA / f"fontes/{nome}-gabarito.glb"))
     atuais = sorted((o for o in bpy.context.scene.objects if o.type == "MESH"), key=lambda o: o.name)
@@ -73,9 +75,9 @@ def cortar(nome, material, retos, kb=600):
 
     # O gerado fica do tamanho do outro pela altura, com os pés no zero e o meio no eixo.
     escala = (a_max.z - a_min.z) / (g_max.z - g_min.z)
-    meio = (g_min + g_max) / 2
+    meio, alvo = (g_min + g_max) / 2, Vector((0, 0, 0)) if no_eixo else (a_min + a_max) / 2
     for v in gerado.data.vertices:
-        v.co = Vector(((v.co.x - meio.x) * escala, (v.co.y - meio.y) * escala, (v.co.z - g_min.z) * escala + a_min.z))
+        v.co = Vector(((v.co.x - meio.x) * escala + alvo.x, (v.co.y - meio.y) * escala + alvo.y, (v.co.z - g_min.z) * escala + a_min.z))
     # bound_box só se refaz com a cena atualizada: a caixa nova sai dos próprios vértices
     g_min = Vector([min(v.co[i] for v in gerado.data.vertices) for i in range(3)])
     g_max = Vector([max(v.co[i] for v in gerado.data.vertices) for i in range(3)])
@@ -272,7 +274,8 @@ def cortar(nome, material, retos, kb=600):
         peca.from_mesh(o.data)
         camada_uv, marca = peca.loops.layers.uv.active, peca.verts.layers.int["costura"]
         meio_da_peca = sum((v.co for v in peca.verts), Vector()) / len(peca.verts)
-        tampas = bmesh.ops.holes_fill(peca, edges=[e for e in peca.edges if e.is_boundary and not any(v[marca] for v in e.verts)], sides=0)["faces"]
+        fina = any(n in o.name for n in sem_tampa)
+        tampas = [] if fina else bmesh.ops.holes_fill(peca, edges=[e for e in peca.edges if e.is_boundary and not any(v[marca] for v in e.verts)], sides=0)["faces"]
         for k, (a, b, eixo, corte) in enumerate(cortes):
             borda = [v.co.copy() for v in peca.verts if v[marca] & 1 << k] if i in (a, b) else []
             if len(borda) < 3:
