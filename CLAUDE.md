@@ -72,6 +72,9 @@ A geração é feita por quem tem a conta do Meshy; o resto é por script.
    Não coube no limite: peça um low-poly menor ao Meshy ou diminua a textura. O limite não muda para passar.
 6. **Pele.** A textura do gerado é feita para luz de estúdio. O trecho em `src/missions/skins/<nome>.ts` acerta o contraste e acende o que brilha.
 7. **Conferência.** `python blender/conferir.py <nome>`, `npm test`, `vilao.html?nome=<nome>&ato=todos` e uma luta na cidade.
+8. **Antes e depois.** Com a versão antiga e a nova abertas em dois `npm run dev` (a antiga num `git worktree` da main),
+   `node modelos-de-teste/antes-depois.cjs <nome> <antiga> <nova>` grava as imagens de comparação, deitadas e em pé, de frente e de costas.
+   Faça antes de a troca entrar na main: depois, a versão antiga só existe no histórico.
 
 - Asa transparente, capa, halo e outras partes finas ou soltas costumam sair fundidas ao corpo, e o gerado tem um material só.
   Decida antes se a parte fica do modelo de peças ou se vale gerar em separado.
