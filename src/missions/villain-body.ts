@@ -26,7 +26,7 @@ export function parentOf(part: string) {
 /** `look`: the material of the file, for the models that come with textures instead of painted corners. */
 export interface Part { name: string; at: THREE.Vector3; geometry: THREE.BufferGeometry; look?: THREE.MeshStandardMaterial }
 /** The parts of a model, each with its joint at the origin of the geometry and `at` in the body. */
-export function bodyParts(model: THREE.Object3D): Part[] {
+export function bodyParts(model: THREE.Object3D, skins?: Parameters<typeof skinOf>[1]): Part[] {
   model.updateWorldMatrix(true, true);
   return model.children.map((o) => {
     const at = o.getWorldPosition(new THREE.Vector3());
@@ -34,7 +34,7 @@ export function bodyParts(model: THREE.Object3D): Part[] {
     let look: THREE.MeshStandardMaterial | undefined;
     o.traverse((mesh) => {
       if (!(mesh instanceof THREE.Mesh)) return;
-      for (const v of skinOf(mesh)) skin.push(v);
+      for (const v of skinOf(mesh, skins)) skin.push(v);
       if (mesh.material.map) look = mesh.material;
     });
     geometry.setAttribute('aSkin', new THREE.Float32BufferAttribute(skin, 2));

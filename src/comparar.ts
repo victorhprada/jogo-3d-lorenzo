@@ -1,85 +1,83 @@
-// Test page (comparar.html): the game as it is, plus the Ferrugem of the game and the generated one, side by side.
-// K puts both in front of the camera, on the ground, facing it. Nothing here ships: the page is not in the build.
-// ?arquivo=partes loads the generated model cut into the parts of the game's, which then moves like it; ?ato=walk moves both.
-import './main.ts';
+// Test page (comparar.html): the villain of the game beside test files of it, in the studio of vilao.html and with the same options.
+// comparar.html?nome=vespeira&arquivos=vespeira-gerada-partes,vespeira-hibrida-partes reads modelos-de-teste/<arquivo>.glb.
+// Nothing here ships: the page is not in the build. The skins of the test files live here until one of them is chosen.
 import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { createSkin } from './missions/skin.ts';
-import { createBody, loadParts } from './missions/villain-body.ts';
-import type { Act, Part } from './missions/villain-body.ts';
+import { createSkin, SKINS } from './missions/skin.ts';
+import type { Skin } from './missions/skin.ts';
+import { bodyParts, createBody, loadParts, VILLAINS, walks } from './missions/villain-body.ts';
+import type { Act } from './missions/villain-body.ts';
 
-const { scene, camera, world } = (window as unknown as { game: { scene: THREE.Scene; camera: THREE.Camera; world: { groundHeight(x: number, z: number, fromY: number): number } } }).game;
-const SIZE = 2.6; // LOOKS.ferrugem.size in villains.ts
-const query = new URLSearchParams(location.search), APART = 7, AHEAD = Number(query.get('longe') ?? 16);
-const act = (query.get('ato') ?? 'idle') as Act;
+const query = new URLSearchParams(location.search), number = (key: string, other: number) => Number(query.get(key) ?? other);
+const name = VILLAINS.find((v) => v === query.get('nome')) ?? 'vespeira';
+const files = (query.get('arquivos') ?? '').split(',').filter(Boolean);
 
-const current = createBody('ferrugem', SIZE, createSkin('ferrugem'));
-await loadParts('ferrugem');
-const height = new THREE.Box3().setFromObject(current.object).getSize(new THREE.Vector3()).y;
+/** The generated shell: its paint is made for studio light, and the lemon of the eyes gives off light. */
+const SHELL = /* glsl */`
+  float lamp = smoothstep(.0, .06, paint.g - paint.r * .97) * smoothstep(.55, .75, paint.g) * (1. - smoothstep(.35, .6, paint.b));
+  paint = pow(paint, vec3(1.3)) * .9;
+  skinGlow = vec3(.75, 1., .15) * lamp * 2.2;
+`;
+/** By material of the test file: all generated, or generated with parts kept from the model made of pieces, which keep its skin. */
+const TEST: Record<string, Skin> = {
+  gerada: { parts: ['casca'], code: SHELL },
+  hibrida: { parts: ['casca', ...SKINS[name]!.parts], code: `if (is(k_casca)) {${SHELL}} else {${SKINS[name]!.code}}` },
+};
 
-const { scene: made } = await new GLTFLoader().loadAsync(`/modelos-de-teste/ferrugem-gerado-${query.get('arquivo') ?? 'lowpoly'}.glb`);
-made.updateWorldMatrix(true, true);
-let material: THREE.MeshStandardMaterial | undefined;
-made.traverse((o) => {
-  o.castShadow = o.receiveShadow = true;
-  if (!(o instanceof THREE.Mesh)) return;
-  material = o.material as THREE.MeshStandardMaterial;
-  if (query.has('cru')) return;
-  // The file is made for studio light. Under the low orange sun its black turns brown and nothing glows:
-  // more contrast, less sky, and the bright yellow of the eyes and the furnace gives off light.
-  material.normalScale.setScalar(1.6);
-  material.envMapIntensity = 0.6;
-  material.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <map_fragment>', `#include <map_fragment>
-vec3 raw = diffuseColor.rgb;
-float lamp = smoothstep(.45, .6, raw.g) * smoothstep(.75, .9, raw.r) * (1. - smoothstep(.15, .3, raw.b));
-diffuseColor.rgb = pow(raw, vec3(1.35)) * .85;`)
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(1., .72, .2) * lamp * 3.;');
-  };
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+document.body.append(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x6b7580);
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.7;
+const sun = new THREE.DirectionalLight(query.has('fria') ? 0xdfe8ff : 0xffd2a0, 4);
+sun.position.set(-4, 6, 7);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.normalBias = 0.02;
+Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 6, bottom: -6 });
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x59616a, roughness: 1 }));
+floor.receiveShadow = true;
+scene.add(sun, floor);
+
+const APART = number('vao', 3.4), act = (query.get('ato') ?? (walks(name) ? 'idle' : 'idle')) as Act;
+const bodies = [createBody(name, 1, createSkin(name))];
+await loadParts(name);
+for (const file of files) {
+  const kind = file.includes('hibrida') ? 'hibrida' : 'gerada', skins = { [name]: TEST[kind] };
+  const material = createSkin(name, skins);
+  material.customProgramCacheKey = () => `skin ${name} ${kind}`; // or it would reuse the program of the game's skin
+  const body = createBody(name, 1, material);
+  const { scene: made } = await new GLTFLoader().loadAsync(`/modelos-de-teste/${file}.glb`);
+  body.object.clear(); // by now it has dressed itself as the game's villain; the test file takes its place
+  body.dress(bodyParts(made, skins));
+  bodies.push(body);
+}
+bodies.forEach((body, i) => {
+  body.object.visible = true;
+  body.object.position.x = (i - (bodies.length - 1) / 2) * APART;
+  body.object.rotation.y = THREE.MathUtils.degToRad(number('giro', 0));
+  scene.add(body.object);
 });
 
-// A file cut by modelos-de-teste/cortar-ferrugem.py has one mesh per part, named like the game's and with its origin at the joint.
-const cut = made.children.filter((o): o is THREE.Mesh => o instanceof THREE.Mesh && o.name.startsWith('Ferrugem-'));
-const jointed = cut.length > 1 ? createBody('ferrugem', SIZE, material!) : null;
-let generated: THREE.Object3D;
-if (jointed) {
-  await loadParts('ferrugem'); // lets the body dress itself as the game's Ferrugem first, which is then replaced
-  jointed.object.clear();
-  jointed.dress(cut.map((o): Part => ({ name: o.name.slice(o.name.indexOf('-') + 1), at: o.getWorldPosition(new THREE.Vector3()), geometry: o.geometry })));
-  generated = jointed.object;
-} else {
-  const box = new THREE.Box3().setFromObject(made);
-  made.scale.setScalar(height / (box.max.y - box.min.y));
-  made.position.set(0, -box.min.y * made.scale.y, 0);
-  generated = new THREE.Group().add(made);
-}
-generated.visible = false;
-scene.add(current.object, generated);
-
-const hint = Object.assign(document.createElement('div'), { textContent: 'K: pôr os dois Ferrugens à frente (esquerda: do jogo, direita: gerado)' });
-hint.style.cssText = 'position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:9;padding:6px 10px;background:#17181ad9;color:#f0ece2;font:500 13px system-ui';
-document.body.append(hint);
-
-const ahead = new THREE.Vector3(), side = new THREE.Vector3();
-function place() {
-  camera.getWorldDirection(ahead).setY(0).normalize();
-  side.set(-ahead.z, 0, ahead.x);
-  [current.object, generated].forEach((o, i) => {
-    o.position.copy(camera.position).addScaledVector(ahead, AHEAD).addScaledVector(side, (i - 0.5) * APART);
-    o.position.y = world.groundHeight(o.position.x, o.position.z, camera.position.y + 50);
-    o.rotation.y = Math.atan2(-ahead.x, -ahead.z) + THREE.MathUtils.degToRad(Number(query.get('giro') ?? 0));
-    o.visible = true;
-  });
-}
-addEventListener('keydown', (e) => { if (e.code === 'KeyK' && !e.repeat) place(); });
-Object.assign(window, { comparar: { place, current: current.object, generated } });
-
-let last = performance.now();
-(function frame(now: number) {
-  const dt = Math.min((now - last) / 1000, 0.05), phase = now / 2800 % 1, speed = act === 'walk' ? 2.7 : 0;
-  current.pose(act, dt, phase, speed);
-  jointed?.pose(act, dt, phase, speed);
+const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 100), controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 2.2 * number('alto', 0.5), 0);
+camera.position.set(0, controls.target.y + 0.35, (3 + APART * bodies.length * 0.75) / number('perto', 1));
+const LOOP = 2.8;
+let last = performance.now(), clock = 0;
+renderer.setAnimationLoop((now: number) => {
+  const dt = Math.min(Math.max(0, now - last) / 1000, 0.05);
   last = now;
-  requestAnimationFrame(frame);
-})(last);
+  clock += dt;
+  for (const body of bodies) body.pose(act, dt, clock % LOOP / LOOP, act === 'walk' ? 2.7 : act === 'fly' ? 10 : 0);
+  if (renderer.domElement.width !== innerWidth * renderer.getPixelRatio() || renderer.domElement.height !== innerHeight * renderer.getPixelRatio()) renderer.setSize(innerWidth, innerHeight);
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  controls.update();
+  renderer.render(scene, camera);
+});

@@ -18,6 +18,7 @@ from pathlib import Path
 
 import bpy  # antes de bmesh e mathutils, que só existem depois dele quando o Blender é módulo do Python
 import bmesh
+import numpy as np
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 from mathutils.geometry import convex_hull_2d
@@ -41,10 +42,11 @@ def caixa(objetos):
     return Vector([min(p[i] for p in pontos) for i in range(3)]), Vector([max(p[i] for p in pontos) for i in range(3)])
 
 
-def cortar(nome, material, retos, kb=600, no_eixo=True, sem_tampa=()):
+def cortar(nome, material, retos, kb=600, no_eixo=True, sem_tampa=(), do_gabarito=()):
     """material: o nome com que o material único sai. retos: os cortes que viram plano. kb: limite do arquivo.
     no_eixo: o meio do gerado vai para o eixo do corpo; sem isso, para o meio do gabarito, que é o certo para quem tem cauda ou capa.
-    sem_tampa: pedaços do nome das partes finas (asa, capa), em que tampar o corte deixaria uma mancha escura."""
+    sem_tampa: pedaços do nome das partes finas (asa, capa), em que tampar o corte deixaria uma mancha escura.
+    do_gabarito: pedaços do nome das partes que continuam as do modelo de peças, com os materiais dele, no lugar das geradas."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=str(PASTA / f"fontes/{nome}-gabarito.glb"))
     atuais = sorted((o for o in bpy.context.scene.objects if o.type == "MESH"), key=lambda o: o.name)
@@ -219,8 +221,12 @@ def cortar(nome, material, retos, kb=600, no_eixo=True, sem_tampa=()):
         f.material_index = parte[f.index] + 1
     bm.to_mesh(gerado.data)
     bm.free()
-    for o in atuais:
-        bpy.data.objects.remove(o)
+    guardadas = {i: o for i, o in enumerate(atuais) if any(n in o.name for n in do_gabarito)}
+    for i, o in enumerate(atuais):
+        if i in guardadas:
+            o.name, o.hide_render = "_gabarito-" + nomes[i], True
+        else:
+            bpy.data.objects.remove(o)
 
     cena = bpy.context.scene
     cena.render.engine = "BLENDER_WORKBENCH"
@@ -261,10 +267,15 @@ def cortar(nome, material, retos, kb=600, no_eixo=True, sem_tampa=()):
     bpy.ops.mesh.separate(type="MATERIAL")
     bpy.ops.object.mode_set(mode="OBJECT")
     for o in [o for o in cena.objects if o.type == "MESH"]:
+        if o in guardadas.values():
+            continue
         if not o.data.polygons:
             bpy.data.objects.remove(o)
             continue
         i = cores.index(o.data.materials[o.data.polygons[0].material_index])
+        if i in guardadas:
+            bpy.data.objects.remove(o)
+            continue
         o.name = o.data.name = nomes[i]
         o.data.materials.clear()
         o.data.materials.append(textura)
@@ -301,6 +312,31 @@ def cortar(nome, material, retos, kb=600, no_eixo=True, sem_tampa=()):
         print("PARTE", o.name, "junta", [round(v, 3) for v in junta], "faces", len(o.data.polygons), "tampas", len(tampas))
     bpy.data.objects.remove(camera)
     textura.name = material
+    if guardadas:
+        # No jogo o corpo inteiro usa um material só, com a textura do gerado. As partes do gabarito, pintadas nas quinas,
+        # apontam para um canto claro e liso dela, para a textura não mexer na cor nem no relevo delas.
+        quadro = np.array(pixels, np.float32).reshape(altura, largura, 4)[..., :3].mean(2)
+        lado = 32
+        blocos = quadro[:altura // lado * lado, :largura // lado * lado].reshape(altura // lado, lado, largura // lado, lado)
+        nota = blocos.mean((1, 3)) - 6 * blocos.std((1, 3))
+        by, bx = np.unravel_index(nota.argmax(), nota.shape)
+        canto = Vector(((bx + 0.5) * lado / largura, (by + 0.5) * lado / altura))
+        print("CANTO CLARO", [round(v, 3) for v in canto], "claridade", round(float(blocos.mean((1, 3))[by, bx]), 3))
+        for i, o in guardadas.items():
+            junta, mundo = ao_gerado(juntas[i]), o.matrix_world.copy()
+            pontos_da_parte = [ao_gerado(mundo @ v.co) - junta for v in o.data.vertices]
+            raio = max(max(abs(c) for c in q) for q in pontos_da_parte) or 1
+            for v, q in zip(o.data.vertices, pontos_da_parte):
+                v.co = q
+            mapa = o.data.uv_layers.active or o.data.uv_layers.new(name="UVMap")
+            for laco in o.data.loops:
+                q = pontos_da_parte[laco.vertex_index]
+                mapa.data[laco.index].uv = canto + Vector((q.x / raio * 8 / largura, q.z / raio * 8 / altura))
+            o.parent = None
+            o.matrix_world = Matrix.Translation(junta)
+            o.name = o.data.name = nomes[i]
+            o.hide_render = False
+            print("PARTE", o.name, "do gabarito, junta", [round(v, 3) for v in junta], "faces", len(o.data.polygons))
     for imagem in bpy.data.images:
         if imagem.size[0] > LADO.get(imagem.colorspace_settings.name, 0) > 0:
             imagem.scale(*[LADO[imagem.colorspace_settings.name]] * 2)
