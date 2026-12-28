@@ -6,7 +6,7 @@ export interface Version { pull: number; day: string; area: Area; title: string;
 
 export const VERSIONS: Version[] = [
   { pull: 39, day: '2026-12-28', area: 'jogar', title: 'Jogo mais leve, com a mesma imagem', news: [
-    'O jogo agora desenha só o que aparece na tela: árvores, postes, pessoas e carros atrás da câmera ficam de fora.',
+    'O jogo agora desenha só o que aparece na tela: árvores, postes, pessoas, carros e drones atrás da câmera ficam de fora.',
     'Nada muda na imagem, nem nas sombras. Em aparelhos mais simples, o jogo roda mais solto.',
   ] },
   { pull: 38, day: '2026-12-28', area: 'visual', title: 'Uma página para os personagens', news: [

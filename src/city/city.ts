@@ -6,6 +6,8 @@ import { createCityMap, createEnvironment, createNoise, createSigns, FOG, shared
 import { createPhysics } from './physics.ts';
 import { createRoads } from './roads.ts';
 import { createScenery } from './scenery.ts';
+import { createCull } from './sight.ts';
+import type { Sight } from './sight.ts';
 import { createSplashes } from './splash.ts';
 import { waterLevel } from './water.ts';
 
@@ -102,7 +104,7 @@ export const createCity: CreateCity = (scene) => {
   scene.fog.color.copy(FOG.color);
   scene.environment = createEnvironment();
   const { cars } = scenery, nearRoad = createRoads(layout.streets);
-  const sight = { view: new THREE.Frustum(), shadow: null as THREE.Frustum | null }, seen = new THREE.Matrix4();
+  const sight = { view: new THREE.Frustum(), shadow: null as THREE.Frustum | null }, seen = new THREE.Matrix4(), watched: ((sight: Sight) => void)[] = [];
   return {
     ...physics, update, cars, scare: scenery.crowd.scare, water: waterLevel, splash: splashes.splash,
     raycast(origin, dir, max) {
@@ -124,6 +126,12 @@ export const createCity: CreateCity = (scene) => {
       sight.view.setFromProjectionMatrix(seen.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
       sight.shadow = sun.light.castShadow ? sun.box() : null;
       scenery.view(sight);
+      for (const cull of watched) cull(sight);
+    },
+    watch(mesh) {
+      const { send, cull } = createCull(mesh);
+      watched.push(cull);
+      return send;
     },
     detail(shadows, reach) {
       sun.resize(shadows);

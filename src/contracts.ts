@@ -1,4 +1,4 @@
-import type { Camera, Object3D, Scene, Vector3 } from 'three';
+import type { Camera, InstancedMesh, Object3D, Scene, Vector3 } from 'three';
 import type { Finish, TRAILS } from './shop/catalog.ts';
 
 // Units: metres, seconds. Y is up. The hero model faces -Z at yaw 0.
@@ -36,6 +36,8 @@ export interface World {
   update(dt: number, focus: Vector3): void;
   /** Call after update, with the camera as it will draw: what it cannot see is left out of the frame. Never called, all is drawn. */
   view?(camera: Camera): void;
+  /** Has `view` leave out the copies of this mesh too. Call what it returns with how many copies were written, each time they change. */
+  watch?(mesh: InstancedMesh): (count: number) => void;
   /** Graphics level: side of the sun's shadow map in pixels, 0 for none, and a factor on how far away small things are drawn. */
   detail?(shadows: number, reach: number): void;
   /** Height of the water surface over (x, z), or -Infinity where the ground is dry. The bed under it is groundHeight. */
