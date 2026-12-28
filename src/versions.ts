@@ -5,6 +5,11 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 54, day: '2026-12-28', area: 'visual', title: 'Carcará com acabamento novo', news: [
+    'A armadura do Carcará ficou mais parecida com o desenho original: vermelho mais fechado, preto mais escuro e luzes de um azul mais forte.',
+    'Os propulsores das costas ganharam reforços com aletas e luz, e as botas ganharam travas na sola.',
+    'As skins da loja continuam pintando as mesmas placas.',
+  ] },
   { pull: 53, day: '2026-12-28', area: 'jogar', title: 'Página do jogo mais leve', news: [
     'A página do jogo abre sem travar: os personagens e a insígnia em 3D só são buscados quando você rola até perto deles.',
     'Quem só quer ler o começo da página gasta bem menos internet.',
