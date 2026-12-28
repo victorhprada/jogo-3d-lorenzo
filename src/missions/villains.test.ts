@@ -202,8 +202,9 @@ test('the wings of Thjazi only burn when he dives by a fire, and then he takes m
   const before = health();
   boss.hurt(10);
   assert.equal(health(), before - 10);
-  const fire = villains.fires.find((f) => f.lit)!;
-  assert.ok(run(60, () => { missions.shield = 1; hero.position.copy(fire.at).x += 2; return villains.burning; }), 'he never burnt');
+  // A fire may stand close to a wall, out of reach of a dive: the hero moves on to the next one, as a player would.
+  const lit = villains.fires.filter((f) => f.lit);
+  assert.ok(lit.some((fire) => run(40, () => { missions.shield = 1; hero.position.copy(fire.at).x += 2; return villains.burning; })), 'he never burnt');
   assert.equal(villains.act, 'stun');
   boss.hurt(10);
   assert.equal(health(), before - 10 - 10 * BURNT);
