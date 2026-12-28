@@ -5,6 +5,12 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[] }
 
 export const VERSIONS: Version[] = [
+  { pull: 31, day: '2026-12-28', area: 'visual', title: 'Insígnias em 3D e dois vilões de cara nova', news: [
+    'A medalha da temporada ficou mais bonita: borda em degraus, esmalte gravado e uma fita na cor da temporada.',
+    'No Perfil, “Ver de perto” abre a medalha na tela inteira: gire para qualquer lado e aproxime até ver o relevo.',
+    'A loja mostra a medalha em 3D na prateleira Insígnias.',
+    'O Ferrugem e a Vespeira ganharam um corpo novo, com muito mais detalhe.',
+  ] },
   { pull: 30, day: '2026-12-28', area: 'lutas', title: 'Vigília: a antena precisa mesmo de você', news: [
     'Às vezes as naves ficavam paradas atrás de um prédio, e a antena quase não corria perigo. Agora elas passam por cima e atacam.',
   ] },
