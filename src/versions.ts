@@ -8,6 +8,8 @@ export const VERSIONS: Version[] = [
   { pull: 55, day: '2026-12-28', area: 'visual', title: 'Estrondo com acabamento novo', news: [
     'A armadura do Estrondo ficou com cara de mais usada: aço azul-petróleo riscado e cobre envelhecido.',
     'A pele do ombro ficou mais curta e cheia, e o raio do peito agora desce pela couraça.',
+    'As skins da loja continuam pintando as mesmas placas.',
+  ] },
   { pull: 54, day: '2026-12-28', area: 'visual', title: 'Carcará com acabamento novo', news: [
     'A armadura do Carcará ficou mais parecida com o desenho original: vermelho mais fechado, preto mais escuro e luzes de um azul mais forte.',
     'Os propulsores das costas ganharam reforços com aletas e luz, e as botas ganharam travas na sola.',
