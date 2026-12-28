@@ -13,7 +13,7 @@ export interface Season { name: string; until: string; chapters: Chapter[] }
 export const SEASON_LENGTH = 4;
 
 /** Not Nina: the question mark is the clue. */
-const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
+const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
 
 const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
 
@@ -527,6 +527,32 @@ const PORTO: Season[] = [
             kind: 'papao', goal: 'Encare o Bicho-Papão',
             before: [{ who: PAPAO, text: 'Tremam! Eu sou o Bicho-Papão, e hoje eu atendo na rua!' }, 'Ele é do tamanho de um prédio! Procure o X roxo no mapa, herói. Daqui da torre, eu estou com medo. E olhe que eu estou longe!', { who: MAROLA, text: 'Medo é assim mesmo, meu filho. Muita gente foge dele a vida toda e nunca viu a cara que ele tem.' }],
             after: [{ who: PAPAO, text: 'Tá bom, eu conto. Eu tenho medo do claro. Aqui fora não tem cama nenhuma para eu ficar embaixo.' }, 'Ai, que dó! Mas quem não deixa a noite chegar, seu Papão?', { who: PAPAO, text: 'Não posso falar. Só sei que ouvi uma canção de ninar, sem criança nenhuma por perto. Era a minha chefe. Cantando para ela mesma.' }, 'O Bicho-Papão tem CHEFE?', { who: SACI, text: 'Hihi… hi. Olhe só a hora. Quer dizer, não tem hora. Tchau!' }],
+          },
+        ],
+      },
+      {
+        name: 'A Barriga que Fazia Tique-Taque', villain: 'mapinguari',
+        about: 'A Nina encontrou o som de todos os relógios do Porto num lugar só. O problema é que o lugar anda, é peludo e não toma banho faz tempo.',
+        steps: [
+          {
+            kind: 'tour', goal: 'Siga o tique-taque pela ilha',
+            before: ['Herói, os relógios não pararam: eles SUMIRAM! O da igreja, o da estação, até o meu despertador de galinha. Ficaram só os ponteiros pintados na parede.', 'Mas eu estou ouvindo todos eles pelo rádio, juntinhos. E o som está andando! Dê a volta na ilha pelos feixes brancos e ache esse tique-taque.'],
+            after: ['Achei! Quer dizer, perdi. Ele passou por mim, tique-taque, tique-taque, e o cheiro ficou.', { who: MAROLA, text: 'Cheiro de quê, menina?' }, 'De cachorro molhado, com meia, com… floresta?', { who: MAROLA, text: 'Ih. Então eu sei quem é. E não adianta oferecer sabonete.' }],
+          },
+          {
+            kind: 'heavy', goal: 'Desligue o Couraçado amassado',
+            before: ['Tem um Couraçado todo amassado, parecendo uma latinha. Alguém passou por ali e nem percebeu que pisou nele!', 'Só que ele ficou furioso e está atirando em tudo. Desligue-o, no feixe laranja.'],
+            after: ['Tem uma pegada em cima dele. É redonda. O pé é virado? Não sei nem para que lado ele foi!', { who: SACI, text: 'Desta vez não fui eu! Eu só tenho um pé, e é muito mais elegante.' }],
+          },
+          {
+            kind: 'delivery', goal: 'Espalhe os despertadores do Saci',
+            before: [{ who: SACI, text: 'Eu tenho um plano! Despertador nos telhados. Relógio chama relógio, todo mundo sabe. Ele vem atrás do barulho e, pronto, está achado.' }, 'Saci, essa é… uma ideia boa? Você está se sentindo bem?', { who: SACI, text: 'Não espalhe. Eu tenho uma reputação.' }, 'Pegue os despertadores no feixe amarelo, herói. Rápido, que eles já estão tocando!'],
+            after: ['Funcionou! Ele vem vindo! Funcionou MESMO!', { who: MAPINGUARI, text: 'Com licença. Alguém perdeu estes também? Eu guardo. Eu sou muito bom em guardar.' }],
+          },
+          {
+            kind: 'mapinguari', goal: 'Encare o Mapinguari',
+            before: [{ who: MAPINGUARI, text: 'Uma senhora muito educada pediu para eu guardar os relógios. Ela disse "por favor". Ninguém nunca me diz "por favor".' }, 'Seu Mapinguari, a cidade precisa deles de volta! Por favor?', { who: MAPINGUARI, text: 'Ela pediu primeiro. Promessa é promessa.' }, 'Procure o X laranja no mapa, herói. Eu fico escutando a barriga dele daqui. Está um barulhão lá dentro!'],
+            after: ['Os relógios voltaram! Estão um pouco babados. Mas… nenhum anda. Falta uma pecinha em todos eles!', { who: MAPINGUARI, text: 'O último minuto. Esse ela não me deu. Ficou segurando na mão, assim, bem apertado. E bocejava, coitada.' }, { who: MAROLA, text: 'Uma senhora educada, que canta de ninar e não consegue dormir… Ai, minha Nossa Senhora.' }, { who: SACI, text: 'Ih. Agora eu sei quem é. Nina, fale baixo. Fale bem baixinho.' }],
           },
         ],
       },

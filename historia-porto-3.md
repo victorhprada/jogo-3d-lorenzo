@@ -66,6 +66,8 @@ Sem noite, ninguém vai para a cama. As crianças do Porto já brincaram de tudo
 
 A Nina encontrou o som de todos os relógios do Porto num lugar só. O problema é que o lugar anda.
 
+**No jogo:** capítulo 3, para sair na terça, 16 de março. O mostrador fica em volta da boca, com um ponteiro que gira cada vez mais depressa; quando ele chega ao alto, a barriga abre e aparecem os relógios. Ele tem uma bromélia no ombro. Só leva dano de frente, com a boca aberta; quem chega perto demais é mordido e cuspido.
+
 **Vilão: Mapinguari, o gigante da floresta.** Peludo, cor de barro, com um olho só e a boca na barriga, como na lenda amazônica. Desenho nosso, mais engraçado do que assustador, e com um cheiro que a Nina descreve pelo rádio. Uma senhora muito educada pediu que ele guardasse os relógios, e ele guardou no lugar mais seguro que conhece.
 
 | Missão | O que acontece |

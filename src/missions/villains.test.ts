@@ -116,6 +116,24 @@ function treat({ hero, missions, villains, run }: ReturnType<typeof duel>, state
   return sat;
 }
 
+/** Waits in sight of the Mapinguari until the hour comes and his belly opens at somebody. */
+function alarm({ hero, missions, villains, run, boss }: ReturnType<typeof duel>) {
+  const eye = boss.feet.clone(), way = eye.clone();
+  const before = () => {
+    for (let i = 0; i < 16; i++) {
+      const a = boss.yaw + Math.ceil(i / 2) * (i % 2 ? 1 : -1) * Math.PI / 8;
+      eye.copy(boss.feet).setY(boss.feet.y + 2.75);
+      way.set(Math.sin(a), 0, Math.cos(a));
+      if (i < 15 && city.raycast(eye, way, 14)) continue;
+      hero.velocity.set(0, 0, 0);
+      hero.position.set(boss.feet.x + way.x * 12, boss.feet.y + 2, boss.feet.z + way.z * 12);
+      return;
+    }
+  };
+  run(40, () => { missions.shield = 1; if (villains.act !== 'leap') before(); return villains.act === 'stun'; });
+  assert.equal(villains.act, 'stun', 'the alarms never rang');
+  run(1.5, () => { missions.shield = 1; return Math.abs(Math.sin((Math.atan2(hero.position.x - boss.feet.x, hero.position.z - boss.feet.z) - boss.yaw) / 2)) < 0.3; });
+}
 /** Goes right up to the Bicho-Papão, or keeps away from him, until his size has changed. */
 function meet({ hero, missions, villains, run, boss }: ReturnType<typeof duel>, away = 7) {
   run(4, () => { missions.shield = 1; return villains.act === 'walk'; }); // after his entrance
@@ -381,6 +399,33 @@ test('blows get lost in the feathers of Matinta Perera, but she sits down with w
     assert.equal(hit(), 0, 'she is an owl again');
     assert.ok(served() === left - 1 || left === 1 && served() >= 3, `${served()} left, and new ones when the last is over`);
   }
+});
+
+test('the belly of the Mapinguari only opens on the hour, pulls the hero in and only takes blows from the front', () => {
+  const fight = duel('mapinguari'), { hero, missions, villains, run, boss } = fight, hit = () => { const before = boss.health; boss.hurt(1); return Math.round((before - boss.health) * 1000) / 1000; };
+  assert.equal(hit(), 0, 'fur');
+  const start = villains.hour;
+  run(3, () => { missions.shield = 1; return false; });
+  assert.ok(villains.hour > start && villains.hour < 1);
+  alarm(fight);
+  assert.equal(villains.act, 'stun');
+  assert.equal(hit(), 1);
+  missions.update(0, false);
+  assert.match(missions.objective, /abriu/);
+  hero.velocity.set(0, 0, 0);
+  const inwards = boss.position.clone().sub(hero.position);
+  missions.update(1 / 60, false);
+  assert.ok(hero.velocity.dot(inwards) > 0, 'he breathes in');
+  hero.position.x -= Math.sin(boss.yaw) * 24; hero.position.z -= Math.cos(boss.yaw) * 24;
+  missions.update(1 / 60, false);
+  assert.equal(hit(), 0, 'his back');
+  hero.position.set(boss.feet.x + Math.sin(boss.yaw) * 3.5, boss.feet.y + 1.5, boss.feet.z + Math.cos(boss.yaw) * 3.5);
+  missions.shield = 1;
+  missions.update(1 / 60, false);
+  assert.ok(missions.shield < 0.9, 'too close: a bite');
+  assert.ok(run(9, () => { missions.shield = 1; return villains.act !== 'stun'; }));
+  assert.ok(villains.hour < 0.1);
+  assert.equal(hit(), 0);
 });
 
 test('the Bicho-Papão is only as big as the distance, and only the small one is real', () => {
@@ -713,6 +758,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
     if (kind === 'hrym') maim(fight);
     if (kind === 'hel') { sit(fight); missions.update(0, false); }
     if (kind === 'papao') meet(fight);
+    if (kind === 'mapinguari') alarm(fight);
     if (kind === 'matinta' && villains.act !== 'stun') assert.ok(treat(fight), 'she never came down');
     if (kind === 'jormungandr') for (let i = 0; i < BITES; i++) lure(fight);
     if (kind === 'tenaz') boss.hurt(SHELL * 2); // out of his shell
@@ -722,6 +768,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
       if (ring) hero.position.copy(ring.at).y -= 1; // the ribbon ties Fenrir
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
       if (kind === 'papao') meet(fight);
+      if (kind === 'mapinguari') alarm(fight);
       if (kind === 'matinta' && villains.act !== 'stun') assert.ok(treat(fight), 'she never came down');
       boss.hurt(boss.full / 10);
       missions.update(DT, false);
@@ -752,6 +799,7 @@ test('no villain falls to two of the strongest attacks, even on a weak spot and 
       if (kind === 'hrym') maim(fight);
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
       if (kind === 'papao') meet(fight);
+      if (kind === 'mapinguari') alarm(fight);
       if (kind === 'matinta' && villains.act !== 'stun') assert.ok(treat(fight), 'she never came down');
       if (kind === 'tenaz') boss.hurt(SHELL * 2);
       const before = boss.health;
