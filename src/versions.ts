@@ -5,6 +5,11 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 60, day: '2027-03-16', area: 'aventura', title: 'O Dia que Não Acabava: capítulo 3, A Barriga que Fazia Tique-Taque', news: [
+    'Todos os relógios do Porto sumiram, e o tique-taque deles está andando pela ilha.',
+    'Um vilão novo, o Mapinguari, o Guardador de Horas: um olho só, a boca na barriga e uma bromélia no ombro.',
+    'O Saci tem um plano com despertadores. E, para surpresa de todo mundo, é um plano bom.',
+  ] },
   { pull: 59, day: '2027-03-09', area: 'aventura', title: 'O Dia que Não Acabava: capítulo 2, Embaixo da Cama', news: [
     'Sem noite, ninguém vai para a cama. E sombras compridas correm pelos telhados do Porto, sem ninguém na frente delas.',
     'Um vilão novo, o Bicho-Papão, de chinelos trocados e ursinho na mão, que saiu para trabalhar na rua.',
