@@ -9,6 +9,7 @@ import { contains } from '../city/polygon.ts';
 import { GIRTH, LINK } from './bodies/boitata.ts';
 import { GIRTH as THICK, LINK as STEP, TAIL } from './bodies/jormungandr.ts';
 import { SLAB } from './bodies/hrungnir.ts';
+import { BLADE, HELM, OARS } from './bodies/hrym.ts';
 import { LINK as RUNG } from './bodies/nidhogg.ts';
 import { BOX, PLACE, TILT } from './bodies/tenaz.ts';
 import { createBody, loadParts, walks } from './villain-body.ts';
@@ -32,6 +33,7 @@ const LOOKS: Record<Villain, { size: number; middle: number; radius: number; hea
   jormungandr: { size: 3.8, middle: 4.2, radius: 2.8, health: 600 },
   nidhogg: { size: 2.8, middle: 4, radius: 2.4, health: 480 },
   hrungnir: { size: 2.7, middle: 2.8, radius: 2.4, health: 480 },
+  hrym: { size: 3.6, middle: 2.6, radius: 2.4, health: 480 },
 };
 export const WEAK_BACK = 2, CORE_HEALTH = 6, REFLECTIONS = 4, ROUNDS = 4;
 const CORES = 3, SHOWN = 260, FALL = 2.8;
@@ -65,13 +67,16 @@ const COILS = 64, CATCH = 6, CLENCH = 3.2, LUNGE = 40, LUNGE_DAMAGE = 0.2, ASLEE
 /** Hrungnir: his shield stops everything, but he fears whoever comes from below, and climbs on it. What makes him: how low the hero flies (m over his feet), how fast (m/s), how near, and for how long. Seconds he stands on the shield, and those until he can be fooled again. */
 export const PERCHED = 5.5;
 const LOW = 3.6, SWIFT = 12, BELOW = 26, FOOLED = 0.55, WARY = 6, RUSH = 25, RUSH_DAMAGE = 0.2;
+/** Hrym: the hull grows back like a nail, and so do the oars. Without those of one side the ship turns in circles, and the captain, dizzy at the helm, is within reach. What each oar takes; seconds until it grows again, and those the ship spins. */
+export const OAR = 6, ADRIFT = 6.5;
+const REGROW = 11, RAM = 30, RAM_DAMAGE = 0.2;
 /** Nidhogg: he chews whatever hits him. A bite that misses near the ground leaves his teeth stuck in it. Seconds stuck; how far he bites (m) and how fast; where the front teeth are, times his size, with the neck up and with the head down; seconds to dig to another place; pieces of his body. */
 export const STUCK = 5.2;
 const BITE_REACH = 27, GNAW = 43, GNAW_DAMAGE = 0.2, MAW_UP = [0.62, 1.55], MAW_DOWN = [1.21, 0.28], DIG = 2, RUNGS = 34;
 const DASH = 58, DASH_DAMAGE = 0.2, HELPERS = 3, OPEN_TIME = 11;
 
-/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, or a giant in tears. */
-const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir'];
+/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, or the driver of a bus. */
+const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym'];
 
 const rand = (n: number) => (Math.random() - 0.5) * 2 * n;
 const between = (a: number, b: number) => a + Math.random() * (b - a);
@@ -220,7 +225,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
   }
 
   let leapt = false, empty = 0;
-  let form: Villain = 'ferrugem', mask = 0, masked = 0, burning = 0, pace = WALK, bound = 0, home = 0, shell = 0, bare = 0, grip = 0, beats = 0, twirl = 0, still = 0, moved = 0, dark = 0, glare = 0, scorch = 0, bites = 0, bent = 1, slack = 1, bow = 0, depth = 0, tries = 0, below = 0, wary = 0; // form: the body in the duel, which for Loki may be that of another
+  let form: Villain = 'ferrugem', mask = 0, masked = 0, burning = 0, pace = WALK, bound = 0, home = 0, shell = 0, bare = 0, grip = 0, beats = 0, twirl = 0, still = 0, moved = 0, dark = 0, glare = 0, scorch = 0, bites = 0, bent = 1, slack = 1, bow = 0, depth = 0, tries = 0, below = 0, wary = 0, veer = 0; // form: the body in the duel, which for Loki may be that of another
   let who: Villain | null = null, act: Act = 'idle', clock = 0, length = 1, cool = 0, stuck = 0, round = 0, calling = 0, open = 0, spin = 0, hint = 0, volley = 0;
   const velocity = new THREE.Vector3(), from = new THREE.Vector3(), aimed = new THREE.Vector3();
   const wave = { at: new THREE.Vector3(), radius: 0, live: false, struck: false };
@@ -263,6 +268,11 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     if (who === 'hrungnir' && act !== 'stun') {
       puff(spot.copy(f.position).addScaledVector(side.set(Math.sin(f.yaw), 0, Math.cos(f.yaw)), facing > 0 ? 2 : -1), 0xb8b0a4, 4);
       if (hint <= 0) { say(++volley % 2 ? 'Blém! O golpe bateu na porta, e ninguém atendeu.' : 'Pedra por todo lado! E ele não para de espiar os próprios pés…'); hint = 10; }
+      return;
+    }
+    if (who === 'hrym' && act !== 'stun') {
+      puff(f.position, 0xe8cfa8, 3);
+      if (hint <= 0) { say(++round % 2 ? 'O casco cresceu de novo, igualzinho a uma unha!' : 'Não adianta lixar esse casco! Mas alguém está fazendo força para o navio andar…'); hint = 10; }
       return;
     }
     if (who === 'jormungandr') { // it only calls her
@@ -316,6 +326,15 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     combat.burst(c.position, 0.8);
     remove(c);
   }));
+  /** The oars of the Naglfar: three on the left from the bow, then three on the right. `goal.y` counts the seconds until each grows again. */
+  const oars = roster.includes('hrym') ? Array.from({ length: 6 }, () => figure((o, damage) => {
+    puff(o.position, 0xe8cfa8, 3);
+    if ((o.health -= damage) > 0) return;
+    puff(o.position, 0xe8cfa8, 18);
+    remove(o);
+    o.goal.y = REGROW;
+    if (hint <= 0) { say('Crac! Um remo a menos! O navio deu uma guinada, você viu?'); hint = 10; }
+  })) : [];
   const crates: Crate[] = crateMeshes.map((mesh) => {
     const crate: Crate = Object.assign(figure((c, damage) => {
       c.flash = 1;
@@ -345,7 +364,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     const model = parts.find((p) => p.name === 'presente-d')!.geometry.clone().center();
     for (const { mesh } of gifts) Object.assign(mesh, { geometry: model, material: createSkin('noel') });
   }).catch(() => {}); // the body has reported it, and the plain boxes stay
-  combat.foes.push(boss, ...reflections, ...cores, ...gifts, ...crates);
+  combat.foes.push(boss, ...reflections, ...cores, ...gifts, ...crates, ...oars);
 
   /** The act changes, and its clock starts again. */
   function go(next: Act, seconds = 1) { act = next; clock = 0; length = next === 'aim' || next === 'stun' ? seconds * level.opening : seconds; }
@@ -1175,6 +1194,62 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     }
   }
 
+  // --- Hrym: a ship that slides through the mist and rams. Nothing hurts the hull; the oars break, and with one side gone she turns in circles. ---
+  /** A point of the ship, in metres of the model. */
+  const aboard = (f: Figure, [x, y, z]: readonly [number, number, number], out: THREE.Vector3) => { const { size } = LOOKS.hrym, s = Math.sin(f.yaw), c = Math.cos(f.yaw); return out.set(f.feet.x + (x * c + z * s) * size, f.feet.y + y * size, f.feet.z + (z * c - x * s) * size); };
+  function rig(o: Figure) { Object.assign(o, { wait: 0, health: OAR * level.health, radius: 1.3 }); }
+  function skipper(f: Figure, dt: number) {
+    const heading = side.set(Math.sin(f.yaw), 0, Math.cos(f.yaw)), gone = (from: number) => oars.slice(from, from + 3).every((o) => o.wait > 0);
+    if (act === 'stun') {
+      f.yaw += veer * dt * 1.5 * Math.min(1, clock * 2);
+      if (Math.random() < dt * 20) combat.particles.emit(f.feet.x + rand(5), f.feet.y + 0.3, f.feet.z + rand(5), rand(3), 1, rand(3), 1, 1.6, 0xcfe6f0, 0);
+      if (clock < length) aboard(f, HELM, f.position);
+      else {
+        for (const o of oars) { rig(o); puff(o.position, 0xe8cfa8, 4); }
+        middle(f);
+        velocity.set(0, 0, 0);
+        say('Os remos cresceram de novo! “Desculpem a demora! Próxima parada!”');
+        go('fly');
+        cool = pause(1.2, 2);
+      }
+    } else if (gone(0) || gone(3)) {
+      veer = gone(0) ? 1 : -1; // the side that still rows pushes the bow towards the other
+      velocity.set(0, 0, 0);
+      say('O navio está rodando feito pião! O capitão ficou tonto!');
+      go('stun', ADRIFT);
+    } else if (act === 'dash') {
+      f.yaw += THREE.MathUtils.clamp(wrap(Math.atan2(velocity.x, velocity.z) - f.yaw), -4 * dt, 4 * dt);
+      spot.copy(f.position).addScaledVector(velocity, dt);
+      const wall = combat.blocked(spot, 2);
+      if (!wall) f.position.copy(spot);
+      combat.particles.emit(f.feet.x + rand(1.5), f.feet.y + 0.4, f.feet.z + rand(1.5), rand(2), 1, rand(2), 0.8, 1.6, 0xcfe6f0, 0);
+      const hit = f.position.distanceTo(chest) < 4.2;
+      if (hit) { strike(RAM_DAMAGE); puff(chest, 0xcfe6f0, 14); }
+      if (hit || wall || clock >= length) { velocity.multiplyScalar(wall ? 0 : 0.3); go('strike', 0.5); cool = pause(1.4, 2.3); }
+    } else if (act === 'aim') {
+      face(f, dt, 1.8);
+      if (clock >= length) {
+        if (++volley % 2 && sees(f)) {
+          velocity.subVectors(chest, f.position);
+          const far = velocity.length();
+          velocity.setLength(RAM * level.speed);
+          go('dash', Math.min(2, (far + 10) / (RAM * level.speed)));
+        } else { fan(f, 7, 0.16, 0.1, 2); go('strike', 0.5); cool = pause(1.4, 2.3); } // hail, with gaps to slip through
+      }
+    } else {
+      if (act === 'strike' && clock >= length) go('fly');
+      glide(f, dt, 9, 15, 30);
+      if (velocity.lengthSq() > 4) f.yaw += THREE.MathUtils.clamp(wrap(Math.atan2(velocity.x, velocity.z) - f.yaw), -1.3 * dt, 1.3 * dt); // she drifts, as on ice
+      else f.yaw += dt * 0.2 * Math.sign(heading.x * (chest.z - f.position.z) - heading.z * (chest.x - f.position.x));
+      if ((cool -= dt) <= 0) { if (sees(f)) go('aim', 1.1); else cool = 0.4; }
+    }
+    if (act !== 'stun') f.feet.copy(f.position).y -= LOOKS.hrym.middle;
+    oars.forEach((o, i) => {
+      if (o.wait > 0 && act !== 'stun' && (o.goal.y -= dt) <= 0) { rig(o); puff(o.position, 0xe8cfa8, 6); }
+      aboard(f, [i < 3 ? BLADE : -BLADE, 0.28, OARS[i % 3]], o.position);
+    });
+  }
+
   // --- Vespeira: stings from afar, calls Ferrões and dives; after a dive she is dizzy. ---
   function queen(f: Figure, dt: number) {
     const eagle = form === 'thjazi';
@@ -1290,7 +1365,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     placeCores(dt);
   }
 
-  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry };
+  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper };
 
   function place(body: Body, feet: THREE.Vector3, yaw: number) {
     body.object.visible = true;
@@ -1299,7 +1374,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
   }
 
   const villains = {
-    boss, reflections, cores, gifts, roster, fires, loops, crates,
+    boss, oars, reflections, cores, gifts, roster, fires, loops, crates,
     /** The container Tenaz lives in, 1 to 3, or 0 when he has none. */
     get home() { return home; },
     /** Whether the Boto has lost his hat. */
@@ -1368,6 +1443,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
           hang(boss);
       }
       if (name === 'tenaz') { home = 1; shell = SHELL * level.health; crates.forEach(berth); }
+      if (name === 'hrym') oars.forEach(rig);
       if (name === 'miragem') shuffle();
       if (name === 'eclipse') { open = OPEN_TIME; charge(); }
     },
@@ -1397,7 +1473,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
         if (!GENTLE.includes(who)) combat.burst(boss.position, 1);
         for (const g of reflections) if (g.wait <= 0) puff(g.position, 0x6ff5ee);
       }
-      for (const f of [boss, ...reflections, ...cores, ...gifts, ...crates]) remove(f);
+      for (const f of [boss, ...reflections, ...cores, ...gifts, ...crates, ...oars]) remove(f);
       wave.live = false;
       who = null;
     },
@@ -1415,6 +1491,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
           else if (falling.name === 'tenaz' || falling.name === 'boto') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0x9fd8ff, 40);
           else if (falling.name === 'jormungandr') for (const p of coils) puff(p, 0x9fe8f0, 3);
           else if (falling.name === 'nidhogg') for (let i = 0; i < 40; i++) combat.particles.emit(falling.feet.x + rand(1.5), falling.feet.y + 1 + rand(1), falling.feet.z + rand(1.5), rand(5), 5 + rand(3), rand(5), 1.6, 0.5, i % 3 ? 0x7fae3a : 0xc9781f, 1);
+          else if (falling.name === 'hrym') for (let i = 0; i < 6; i++) puff(spot.copy(falling.feet).add(to.set(rand(5), 1 + rand(1), rand(5))), 0xcfe6f0, 14);
           else if (falling.name === 'hrungnir') puff(spot.copy(falling.feet).setY(falling.feet.y + 1.5), 0xc9c0b2, 50);
           else if (falling.name === 'boitata') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xffb43a, 40);
           else combat.burst(spot.copy(falling.feet).setY(falling.feet.y + 1.5), 1.6);
@@ -1504,6 +1581,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
         f.body.object.scale.setScalar(LOOKS[form].size * (1 + f.flash * 0.05 + (who === 'fenrir' ? bound * 0.1 : 0)));
         f.body.pose(f === boss ? act : f.reload < 0.6 ? 'aim' : f.reload > 1.7 ? 'strike' : 'fly', dt, clock / length, act === 'walk' ? pace : velocity.length());
       }
+      bodies.hrym?.row((i) => who !== 'hrym' || oars[i].wait <= 0);
       // Hrungnir stands on his shield, and sits down on it when he is beaten.
       const sits = falling.left > 0 && falling.name === 'hrungnir';
       if (slab.visible = who === 'hrungnir' && act === 'stun' || sits) {

@@ -34,6 +34,7 @@ export const KINDS = {
   boitata: { name: 'Boitatá, a Cobra de Fogo', brief: 'Enxergo tudo o que corre. O resto, para mim, é escuridão', color: 0xb8ff4a, fight: true },
   nidhogg: { name: 'Nidhogg, o Dragão Roedor', brief: 'Mordo antes de pensar. Pensar, só quando não consigo mais abrir a boca', color: 0xff8f3a, fight: true },
   hrungnir: { name: 'Hrungnir, o Gigante de Pedra', brief: 'Meu escudo para qualquer golpe. Só preciso saber de onde ele vem', color: 0xe6d3a3, fight: true },
+  hrym: { name: 'Hrym, o Capitão do Naglfar', brief: 'Cortam, e eu cresço. Só perco a paciência quando ando em círculos', color: 0xb87a45, fight: true },
   jormungandr: { name: 'Jörmungandr, a Serpente do Mundo', brief: 'Dei a volta no mundo inteiro e só encontrei a mim mesma', color: 0xa45cff, fight: true },
 } as const;
 export type Kind = keyof typeof KINDS;
@@ -54,6 +55,7 @@ const LINES: Record<Villain, [string, string]> = {
   boitata: ['Fogo contra fogo. Ninguém passa.', 'O Boitatá baixou a cabeça. Ele não era o inimigo.'],
   nidhogg: ['Quem foi que me chamou de minhoca?', 'O Nidhogg largou a raiz! Ele só queria um pedido de desculpas.'],
   hrungnir: ['Pedra não chora!', 'O Hrungnir sentou no escudo e… está chorando?'],
+  hrym: ['Todos a bordo! Não é pergunta.', 'O Naglfar encalhou, e o capitão cruzou os braços!'],
   jormungandr: ['Onde está o meu irmão?', 'O círculo se fechou! A serpente dormiu em volta da ilha.'],
   boto: ['Tire o pé do chão, meu bem, e não toque no chapéu.', 'Fim do baile! O Boto devolveu a lâmpada do farol.'],
   eclipse: ['O sol desta cidade se apaga hoje!', 'O Barão Eclipse foi derrotado! O sol volta a brilhar.'],
@@ -354,7 +356,8 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
       if (noel && i < NOEL_TRIES) { const a = rand(Math.PI), d = between(NOEL_NEAR, NOEL_FAR); x = hero.position.x + Math.cos(a) * d; z = hero.position.z + Math.sin(a) * d; }
       const p = flat(x, z, 0);
       if (!p || Math.hypot(hero.position.x - p.x, hero.position.z - p.z) < 100) continue;
-      if (isVillain(b.kind) && combat.blocked(spot.copy(p).setY(p.y + 4.5), 4.5)) continue; // villains are tall and wide
+      const berth = b.kind === 'hrym' ? 8 : 4.5; // villains are tall and wide, and one of them is a ship
+      if (isVillain(b.kind) && combat.blocked(spot.copy(p).setY(p.y + 4.5), berth)) continue;
       if (isVillain(b.kind) && (p.y > 1 || city.nearRoad?.(p.x, p.z, OFF_ROAD))) continue; // on the ground, away from the cars
       if (isVillain(b.kind) && (city.crownGap?.(p.x, p.z) ?? Infinity) < CLEAR) continue; // no leaves may hide them
       found++;
@@ -541,6 +544,7 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
         : missions.active === 'fenrir' && villains.loops.some((l) => l.on) ? `Ele está sem fôlego! Fita: ${villains.loops.filter((l) => l.done).length} de ${villains.loops.length}`
         : missions.active === 'tenaz' && !villains.home ? 'Ele está sem casa!'
         : missions.active === 'jormungandr' && villains.act === 'stun' ? 'O círculo se fechou!'
+        : missions.active === 'hrym' && villains.act === 'stun' ? 'O capitão ficou tonto!'
         : missions.active === 'hrungnir' && villains.act === 'stun' ? 'O coração dele está à mostra!'
         : missions.active === 'nidhogg' && villains.act === 'stun' ? 'Os dentes dele estão presos!'
         : missions.active === 'nidhogg' && villains.act === 'leap' ? 'Ele sumiu! O chão está tremendo…'

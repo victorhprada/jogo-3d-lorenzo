@@ -15,7 +15,7 @@ export const SEASON_LENGTH = 4;
 /** Not Nina: the question mark is the clue. */
 const FAKE = 'Nina, da torre de rádio?', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
 
-const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HEL = 'Um bilhete com letra bonita';
+const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', HEL = 'Um bilhete com letra bonita';
 
 // The whole season is planned in historia-asgard.md.
 const ASGARD: Season[] = [
@@ -180,6 +180,32 @@ const ASGARD: Season[] = [
             kind: 'hrungnir', goal: 'Vença o duelo com o Hrungnir',
             before: [{ who: HRUNGNIR, text: 'Trouxe o meu escudo. Era a porta da minha casa. Agora entra vento, mas EU NÃO SINTO.' }, 'Ele está no X cor de areia do mapa. Bater de frente naquela porta não vai adiantar. Pense no que ele teme, herói!'],
             after: [{ who: HRUNGNIR, text: 'É só um cisco. Um cisco grande. Nos dois olhos.' }, { who: HRUNGNIR, text: 'O Balder passava aqui toda manhã e dizia bom-dia. Ele era o único. Tragam ele de volta, e podem passar quantas vezes quiserem.' }, 'Oh, grandão… Bom dia! Pronto, agora somos dois.', { who: HRUNGNIR, text: 'Uma moça deixou isto para vocês. Pediu para eu não amassar.' }, { who: HEL, text: '“Prezados: se quiserem a luz de volta, venham buscar. Todos. Atenciosamente, H.”' }, { who: HERMOD, text: 'Que letra linda. E que frio nas costas. Repararam que ela escreveu “todos” duas vezes maior?' }],
+          },
+        ],
+      },
+      {
+        name: 'O Navio de Unhas', villain: 'hrym',
+        about: 'O rio do mundo de baixo congelou, e um navio enorme subiu por ele até Asgard. É todo feito de unhas cortadas, e o capitão tem uma lista de nomes.',
+        steps: [
+          {
+            kind: 'delivery', goal: 'Leve tesourinhas para os telhados',
+            before: ['UM NAVIO! De UNHAS! Cada unha comprida vira mais um pedaço dele! Ninguém aqui corta as unhas desde o verão!', { who: HERMOD, text: 'Eu cortei as minhas. Ontem. Só as da mão esquerda.' }, 'Leve estas tesourinhas de telhado em telhado, antes que o navio fique maior do que a cidade! Siga o feixe amarelo!'],
+            after: ['Tec, tec, tec! Asgard inteira cortando as unhas. Que barulho lindo.', { who: HEIMDALL, text: 'Ouço outra coisa. Remos. Já estão no nevoeiro.' }],
+          },
+          {
+            kind: 'guard', goal: 'Proteja o farol do Heimdall',
+            before: [{ who: HEIMDALL, text: 'O navio procura a Bifröst no meio do nevoeiro. Enquanto o meu farol estiver aceso, eu vejo por onde ele anda.' }, 'E ele mandou gente para apagar o farol! O feixe anil mostra onde é. Corra!'],
+            after: [{ who: HEIMDALL, text: 'O farol ficou de pé. E vi uma coisa estranha: os bancos do navio têm almofadas. Uma para cada um.' }, 'Almofadas? Num navio de guerra?'],
+          },
+          {
+            kind: 'chase', goal: 'Alcance o mensageiro do navio',
+            before: ['Um mensageiro do navio passou voando com um rolo de papel. É uma lista! Tem nomes nela!', { who: HERMOD, text: 'Uma lista de prisioneiros, aposto. Alcance ele, herói, e não o perca de vista. Ele sai do feixe verde-limão.' }],
+            after: [{ who: HERMOD, text: 'Vamos ver… Odin, Thor, Loki, Balder. Eu também. E o seu nome, herói! Do lado de cada um está escrito: “confirmar presença”.' }, 'Prisioneiro confirma presença?'],
+          },
+          {
+            kind: 'hrym', goal: 'Pare o Naglfar',
+            before: [{ who: HRYM, text: 'Atenção, senhores passageiros! Embarque imediato! Todos os lugares são na janela!' }, 'Ele está no X marrom do mapa. Lixar aquele casco não adianta, cresce tudo de novo. Mas ninguém empurra um navio desse tamanho sozinho…'],
+            after: [{ who: HRYM, text: 'Encalhei. Vou chegar atrasado outra vez. Ela já pôs a mesa, sabiam?' }, 'Que mesa? Isto não é um navio de guerra?', { who: HRYM, text: 'Guerra? Isto é a condução da festa! A senhora Hel convidou todo mundo. Eu venho buscar, e todo mundo sai correndo.' }, { who: HERMOD, text: 'Então a luz do Balder… era o convite. E nós fugimos.' }, 'Acho que devemos uma visita a ela, herói. E desta vez vamos pela porta da frente.'],
           },
         ],
       },

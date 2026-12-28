@@ -2,7 +2,7 @@
 
 Aprovada para fevereiro de 2027: quatro capítulos, um por semana. Continua o final da temporada 2 de Porto Áureo: uma voz calma e gelada pergunta pelo rádio se esqueceram de chamá-la.
 
-**No jogo:** capítulo 1, para sair na terça, 2 de fevereiro. O Nidhogg luta de dentro de uma toca: o pescoço sai do chão, e, quando o herói se afasta, ele cava e aparece perto dele. Contra um herói lá no alto ele só morde o vento: os dentes só prendem perto do chão. No capítulo 2, para terça, 9 de fevereiro, o escudo do Hrungnir é a porta da casa dele: quando ele sobe nela, aparece o coração de três pontas, e no fim ele se senta ali mesmo para chorar. Quem terminar até 7 de março ganha a insígnia da temporada, A Cadeira da Hel.
+**No jogo:** capítulo 1, para sair na terça, 2 de fevereiro. O Nidhogg luta de dentro de uma toca: o pescoço sai do chão, e, quando o herói se afasta, ele cava e aparece perto dele. Contra um herói lá no alto ele só morde o vento: os dentes só prendem perto do chão. No capítulo 2, para terça, 9 de fevereiro, o escudo do Hrungnir é a porta da casa dele: quando ele sobe nela, aparece o coração de três pontas, e no fim ele se senta ali mesmo para chorar. No capítulo 3, para terça, 16 de fevereiro, o Naglfar desliza no nevoeiro e avança de proa. Os remos são seis alvos separados e crescem de novo, como o casco; sem os de um lado, o navio roda e o Hrym fica tonto no leme. Quem terminar até 7 de março ganha a insígnia da temporada, A Cadeira da Hel.
 
 **A história em uma frase:** Balder, o deus mais querido de Asgard, dorme e não acorda, e o herói precisa descer até o mundo da Hel para pedir a luz dele de volta.
 

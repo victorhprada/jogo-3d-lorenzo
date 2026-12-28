@@ -5,6 +5,11 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 42, day: '2027-02-16', area: 'aventura', title: 'O Convite da Hel: capítulo 3, O Navio de Unhas', news: [
+    'Um navio enorme, feito de unhas cortadas, subiu o rio congelado até Asgard.',
+    'Uma batalha contra um navio inteiro: o Naglfar, com o Hrym, o capitão de barba de gelo, no leme.',
+    'A lista do capitão tem muitos nomes. O do herói também está nela.',
+  ] },
   { pull: 41, day: '2027-02-09', area: 'aventura', title: 'O Convite da Hel: capítulo 2, O Coração de Pedra', news: [
     'O caminho para o mundo de baixo passa pelo campo dos gigantes, e o dono do campo exige um duelo.',
     'Um vilão novo, o Hrungnir, o Gigante de Pedra, que usa a porta de casa como escudo e jura que não sente nada.',
