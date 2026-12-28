@@ -5,7 +5,7 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
-  { pull: 42, day: '2027-02-16', area: 'aventura', title: 'O Convite da Hel: capítulo 3, O Navio de Unhas', news: [
+  { pull: 46, day: '2027-02-16', area: 'aventura', title: 'O Convite da Hel: capítulo 3, O Navio de Unhas', news: [
     'Um navio enorme, feito de unhas cortadas, subiu o rio congelado até Asgard.',
     'Uma batalha contra um navio inteiro: o Naglfar, com o Hrym, o capitão de barba de gelo, no leme.',
     'A lista do capitão tem muitos nomes. O do herói também está nela.',
