@@ -1,6 +1,6 @@
 # Campanha de Porto Áureo: temporada 3, "O Dia que Não Acabava"
 
-**Proposta, à espera de aprovação.** Para março de 2027: quatro capítulos, um por semana. Continua o final de Asgard: a Nina avisa pelo rádio que todos os relógios do Porto pararam, na mesma hora.
+Aprovada para março de 2027: quatro capítulos, um por semana. Continua o final de Asgard: a Nina avisa pelo rádio que todos os relógios do Porto pararam, na mesma hora.
 
 **A história em uma frase:** os relógios pararam às 17h47, o sol não se põe mais, e o herói precisa descobrir quem não quer que a noite chegue.
 
