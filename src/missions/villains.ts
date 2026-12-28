@@ -64,7 +64,7 @@ export const BITES = 3;
 const COILS = 64, CATCH = 6, CLENCH = 3.2, LUNGE = 40, LUNGE_DAMAGE = 0.2, ASLEEP = 11, RAINBOW = [0xff4a4a, 0xff9a3a, 0xffe04a, 0x5ae06a, 0x4ab8ff, 0x7a6aff, 0xc86aff];
 /** Hrungnir: his shield stops everything, but he fears whoever comes from below, and climbs on it. What makes him: how low the hero flies (m over his feet), how fast (m/s), how near, and for how long. Seconds he stands on the shield, and those until he can be fooled again. */
 export const PERCHED = 8;
-const LOW = 2.4, SWIFT = 12, BELOW = 26, FOOLED = 1, WARY = 6, RUSH = 25, RUSH_DAMAGE = 0.2;
+const LOW = 3, SWIFT = 12, BELOW = 26, FOOLED = 0.8, WARY = 6, RUSH = 25, RUSH_DAMAGE = 0.2;
 /** Nidhogg: he chews whatever hits him. A bite that misses near the ground leaves his teeth stuck in it. Seconds stuck; how far he bites (m) and how fast; where the front teeth are, times his size, with the neck up and with the head down; seconds to dig to another place; pieces of his body. */
 export const STUCK = 5.2;
 const BITE_REACH = 27, GNAW = 43, GNAW_DAMAGE = 0.2, MAW_UP = [0.62, 1.55], MAW_DOWN = [1.21, 0.28], DIG = 2, RUNGS = 34;
