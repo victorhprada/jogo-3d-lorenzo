@@ -9,7 +9,7 @@ const RADIUS = 275, NEARBY = 600;
 /** The city image: pixels per metre (about one per screen pixel at 160 px and density 2) and half its side in metres. */
 const DETAIL = 0.6, REACH = BRIDGE.end;
 const INK = '#16143a', IVORY = '#f6ead4', AMBER = '#ffb547', COIN = '#ffd84a';
-const WATER = '#1f5078', STREET = NATAL ? '#e4ebf3' : '#a9a3b4', BLOCK = '#3d3c62', GREEN = NATAL ? '#bcd6cc' : '#3f7d56', PROMENADE = '#75708a';
+const PAINTS = { water: '#1f5078', street: NATAL ? '#e4ebf3' : '#a9a3b4', block: '#3d3c62', green: NATAL ? '#bcd6cc' : '#3f7d56', promenade: '#75708a' };
 
 /** Offset from the hero in metres -> offset from the map centre (y down, camera direction up), kept within rim. */
 export function project(dx: number, dz: number, yaw: number, scale: number, rim: number): [number, number] {
@@ -17,23 +17,24 @@ export function project(dx: number, dz: number, yaw: number, scale: number, rim:
   return [dx * c - dz * s, dx * s + dz * c];
 }
 
-function drawCity() {
+/** The whole island from above, with its centre in the middle. The release page draws it with colours of its own. */
+export function drawCity({ water, street, block, green, promenade } = PAINTS, detail = DETAIL) {
   const { grounds, bridges } = createLayout(), city = document.createElement('canvas'), ctx = city.getContext('2d')!;
-  city.width = city.height = 2 * REACH * DETAIL;
-  ctx.setTransform(DETAIL, 0, 0, DETAIL, REACH * DETAIL, REACH * DETAIL);
+  city.width = city.height = 2 * REACH * detail;
+  ctx.setTransform(detail, 0, 0, detail, REACH * detail, REACH * detail);
   const fill = (p: Poly, color: string) => {
     ctx.beginPath();
     for (let i = 0; i < p.length; i += 2) ctx.lineTo(p[i], p[i + 1]);
     ctx.fillStyle = color;
     ctx.fill();
   };
-  fill(COAST, STREET); // the streets are what the grounds leave uncovered
-  for (const { p, style } of grounds) fill(p, style === GROUND.park || style === GROUND.lawn ? GREEN : style === GROUND.promenade ? PROMENADE : BLOCK);
+  fill(COAST, street); // the streets are what the grounds leave uncovered
+  for (const { p, style } of grounds) fill(p, style === GROUND.park || style === GROUND.lawn ? green : style === GROUND.promenade ? promenade : block);
   ctx.beginPath();
   ctx.ellipse(LAKE.x, LAKE.z, LAKE.rx, LAKE.rz, 0, 0, Math.PI * 2);
-  ctx.fillStyle = WATER;
+  ctx.fillStyle = water;
   ctx.fill();
-  ctx.fillStyle = STREET;
+  ctx.fillStyle = street;
   for (const { side, z } of bridges) ctx.fillRect(side > 0 ? BRIDGE.start : -BRIDGE.end, z - BRIDGE.half, BRIDGE.end - BRIDGE.start, BRIDGE.half * 2);
   return city;
 }
@@ -71,7 +72,7 @@ export function createMinimap(canvas: HTMLCanvasElement) {
 
       // The round clip is the canvas's own border-radius.
       ctx.setTransform(density, 0, 0, density, pixels / 2, pixels / 2);
-      ctx.fillStyle = WATER;
+      ctx.fillStyle = PAINTS.water;
       ctx.fillRect(-half, -half, size, size);
       ctx.save();
       ctx.rotate(yaw);
@@ -121,7 +122,8 @@ export function createMinimap(canvas: HTMLCanvasElement) {
         ctx.beginPath();
         ctx.arc(x, y, away * scale > rim ? 3 : 4.5, 0, Math.PI * 2);
         paint(colors[kind]);
-      } else if (target) {
+      }
+      if (target) {
         const [x, y] = project(target.x - at.x, target.z - at.z, yaw, scale, rim);
         ctx.beginPath();
         ctx.moveTo(x, y - 7);

@@ -34,6 +34,7 @@ const skin = createSkin(name, query.has('liso') ? {} : undefined), wide = acts.l
 const bodies = acts.map((act, i) => {
   const body = createBody(name, 1, skin);
   body.object.visible = true;
+  if (query.has('racha')) loadParts(name).then(() => body.crack(true));
   body.object.position.set(wide ? (i % 4 - 1.5) * 3.2 : 0, 0, wide ? (i < 4 ? -2.5 : 2.5) : 0);
   body.object.rotation.y = THREE.MathUtils.degToRad(number('giro', 0));
   return { act, body };

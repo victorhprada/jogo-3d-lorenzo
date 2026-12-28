@@ -36,7 +36,9 @@ test('rows of coins appear around the hero, out of the walls and the water, on s
 test('each coin is taken once, also at full speed, and a finished row comes back', () => {
   const { at, coins, run } = setup();
   run(900);
-  const row = coins.rows.find((r, i) => i % 3 === 0 && r.coins.length)!, spots = row.coins.map((c) => c.at.clone()), way = spots[1].clone().sub(spots[0]).normalize();
+  // Another row may lie across the way by chance, and its coins would count too: takes one with nothing else around.
+  const alone = (r: typeof coins.rows[number]) => coins.rows.every((o) => o === r || o.coins.every((c) => r.coins.every((d) => c.at.distanceTo(d.at) > 40)));
+  const row = coins.rows.find((r, i) => i % 3 === 0 && r.coins.length && alone(r))!, spots = row.coins.map((c) => c.at.clone()), way = spots[1].clone().sub(spots[0]).normalize();
   // A jump across the map takes nothing on the way.
   at.copy(spots[0]).addScaledVector(way, -8);
   run(1);

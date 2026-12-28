@@ -3,20 +3,26 @@ import type { BeamKind, Input } from './contracts.ts';
 import { createCombat } from './combat/combat.ts';
 import { attract, chooseLevel, level, loadLevel, setLevel } from './difficulty.ts';
 import { createCity } from './city/city.ts';
+import { closeCover } from './cover/cover.ts';
+import { tutorial } from './cover/tutorial.ts';
 import { ASGARD, NATAL } from './city/layout.ts';
 import { SUN } from './city/materials.ts';
 import { CARCARA, ESTRONDO, loadArmour } from './hero/blender-armour.ts';
 import { createHero } from './hero/hero.ts';
 import { createStorm } from './hero/storm.ts';
 import { createMinimap } from './minimap.ts';
+import { createCampaign } from './missions/campaign.ts';
 import { createMissions, isVillain, KINDS } from './missions/missions.ts';
 import { VILLAINS } from './missions/villain-body.ts';
 import { loadProgress, saveProgress } from './progress.ts';
 import { createPadLog } from './pad-log.ts';
+import { createProfile } from './profile/profile.ts';
 import { createPost } from './post.ts';
 import { createWatch, loadChoice, QUALITY_NAMES, saveChoice } from './quality.ts';
 import { createLatch, stick } from './gamepad.ts';
 import { connectSensors, createSensors } from './sensors.ts';
+import { awardBadges, badgeState, badgeOf, seasonOf, spoken, type Steps } from './shop/badges.ts';
+import { itemsOn, type ItemId } from './shop/catalog.ts';
 import { createCoins } from './shop/coins.ts';
 import { createOutfit } from './shop/outfit.ts';
 import { createShop } from './shop/shop.ts';
@@ -40,11 +46,6 @@ setLevel(loadLevel(new URLSearchParams(location.search).get('dificuldade')));
 const model = loadArmour(storm ? ESTRONDO : CARCARA);
 const world = createCity(scene);
 const hero = (storm ? createStorm : createHero)(scene, undefined, await model);
-if (storm) for (const el of document.querySelectorAll<HTMLElement>('[data-estrondo]')) {
-  if (el.dataset.estrondo) el.textContent = el.dataset.estrondo;
-  else el.hidden = true;
-}
-for (const el of document.querySelectorAll<HTMLElement>('[data-so-estrondo]')) el.hidden = !storm;
 if (ASGARD) $('place').textContent = 'Asgard';
 $('natal').hidden = $('natal-dica').hidden = !NATAL;
 hero.position.copy(world.spawn);
@@ -54,8 +55,13 @@ const saved = loadProgress();
 missions.done = saved.missions;
 combat.destroyed = saved.drones;
 for (const v of VILLAINS) if (saved.villains.includes(v)) missions.beaten.add(v);
+// Each world has its own story, and the browser remembers both.
+const story = ASGARD ? 'saga' : 'campaign', campaign = createCampaign(ASGARD ? 'asgard' : 'porto', saved[story]);
 
 const wallet = createWallet(), coins = createCoins(scene, world, combat);
+/** Steps won in both worlds, also those of this game. */
+const stepsWon = (): Steps => ({ ...saved, [story]: campaign.done });
+awardBadges(wallet, stepsWon());
 const outfit = createOutfit(scene, hero);
 outfit.wear(wallet.look);
 
@@ -91,10 +97,19 @@ let suited = false;
 let yaw = 0;
 let pitch = -0.08;
 
+/** In the menu, how far the story has gone. */
+function showCampaign() {
+  $('campaign').textContent = campaign.step ? `Campanha, temporada ${campaign.season}. ${campaign.title}. ${campaign.goal}${campaign.goal.endsWith('!') ? '' : '.'}` : 'Campanha: você completou todos os capítulos. O próximo chega em breve.';
+  const badges = itemsOn('badge'), here = badges.find((id) => badgeOf(id).world === (ASGARD ? 'asgard' : 'porto') && badgeOf(id).season === campaign.season);
+  $('prize').textContent = badges.some((id) => badgeState(id, wallet) === 'ready') ? 'Você ganhou uma insígnia! Pegue na loja, sem pagar nada.'
+    : here && badgeState(here, wallet) === 'open' ? `Termine a temporada até ${spoken(seasonOf(here).until)} e ganhe a insígnia “${badgeOf(here).name}”.` : '';
+}
+showCampaign();
 function setPlaying(on: boolean) {
   playing = on;
   $('menu').hidden = on;
   $('touch').hidden = !on;
+  if (!on) showCampaign();
   if (!on) { touch.reset(); keys.clear(); pressed.clear(); firing = false; }
 }
 const settings = $('settings') as HTMLDialogElement, choices = settings.querySelector('form')!;
@@ -105,6 +120,7 @@ function openSettings() {
   choices.querySelector<HTMLElement>(':checked')!.focus();
 }
 $('open-settings').addEventListener('click', openSettings);
+($('open-settings') as HTMLButtonElement).disabled = false;
 $('close-settings').addEventListener('click', () => settings.close());
 // The level and the graphics change at once; a new hero or world submits the form, which reloads the page with it in the address.
 choices.addEventListener('submit', (e) => {
@@ -120,14 +136,18 @@ choices.addEventListener('submit', (e) => {
   e.preventDefault();
   start();
 });
-const shop = createShop(wallet, outfit.wear, () => $('open-shop').focus());
-function openShop() {
+const shop = createShop(wallet, outfit.wear, () => { showCampaign(); $('open-shop').focus(); });
+function openShop(id?: ItemId) {
   // Before the first game he has not been placed in the city yet.
   if (!suited) hero.update(1 / 60, idle, aim.set(0, 0, -1), combat.world);
   spin = 0;
-  shop.show();
+  shop.show(id);
 }
-$('open-shop').addEventListener('click', openShop);
+$('open-shop').addEventListener('click', () => openShop());
+($('open-shop') as HTMLButtonElement).disabled = false;
+const profile = createProfile(wallet, () => [['Missões', missions.done], ['Vilões vencidos', missions.beaten.size], ['Drones derrubados', combat.destroyed], ['Passos da campanha', stepsWon().campaign + stepsWon().saga]], openShop, () => outfit.wear(wallet.look));
+$('open-profile').addEventListener('click', () => profile.show());
+($('open-profile') as HTMLButtonElement).disabled = false;
 const rows = [...choices.querySelectorAll('fieldset, .actions')].map((row) => [...row.querySelectorAll<HTMLElement>('input, button')]);
 /** Gamepad in the settings: down and up change row, right and left pick an option or a button of it. */
 function moveChoice(right: number, down: number) {
@@ -149,7 +169,10 @@ function confirmChoice() {
 
 function start() {
   settings.close();
+  tutorial.close();
+  closeCover();
   if (shop.open) shop.close();
+  if (profile.open) profile.close();
   setPlaying(true);
   if (!suited) hero.suitUp();
   suited = true;
@@ -162,7 +185,10 @@ function start() {
   // Without pointer lock (embedded browsers) the camera still turns by dragging.
   renderer.domElement.requestPointerLock?.()?.catch?.(() => {});
 }
-$('play').addEventListener('click', start);
+const playButton = $('play') as HTMLButtonElement;
+playButton.addEventListener('click', start);
+playButton.disabled = false;
+playButton.textContent = 'Jogar';
 document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement) setPlaying(false); });
 addEventListener('blur', () => setPlaying(false));
 addEventListener('keydown', (e) => {
@@ -240,7 +266,7 @@ function thunderStatus() {
   return blocked ? `bloqueada: ${blocked}` : charge >= 1 ? 'cheia, esperando soltar' : charge > 0 ? 'carregando' : 'pronta';
 }
 let act = false; // start or quit a mission
-let guide = true; // marker to the nearest mission
+let guide: 'story' | 'near' | 'off' = campaign.step ? 'story' : 'near'; // marker to the campaign or to the nearest mission
 const findPad = () => navigator.getGamepads().find((p) => p?.mapping === 'standard');
 
 const sensors = createSensors();
@@ -276,13 +302,23 @@ function readInput(dt: number, now: number) {
     if (hit(PAD.cross)) confirmChoice();
     else if (hit(PAD.circle)) settings.close();
     else if (hit(PAD.options)) start();
+  } else if (tutorial.open) {
+    const page = Number(!!hit(PAD.right) || !!hit(PAD.cross)) - Number(!!hit(PAD.left)) || pushX;
+    if (page) tutorial.turn(page);
+    else if (hit(PAD.circle)) tutorial.close();
   } else if (shop.open) {
     shop.move(Number(!!hit(PAD.right)) - Number(!!hit(PAD.left)) || pushX, Number(!!hit(PAD.down)) - Number(!!hit(PAD.up)) || pushY);
     if (hit(PAD.l1)) shop.turn(-1);
     else if (hit(PAD.r1)) shop.turn(1);
     else if (hit(PAD.cross)) shop.confirm();
     else if (hit(PAD.circle)) shop.close();
-  } else if (!playing && hit(PAD.triangle)) openShop();
+  } else if (profile.open) {
+    profile.move(Number(!!hit(PAD.right)) - Number(!!hit(PAD.left)) || pushX, Number(!!hit(PAD.down)) - Number(!!hit(PAD.up)) || pushY);
+    if (hit(PAD.cross)) profile.confirm();
+    else if (hit(PAD.circle)) profile.close();
+  } else if (!playing && hit(PAD.r1)) profile.show();
+  else if (!playing && hit(PAD.triangle)) openShop();
+  else if (!playing && hit(PAD.square)) tutorial.show();
   else if (!playing && hit(PAD.options)) openSettings();
   else if (!playing && hit(PAD.cross)) start();
   const [touchX, touchY] = stick(...touch.axes), moveX = padX + touchX, moveY = padY + touchY;
@@ -324,7 +360,7 @@ function readInput(dt: number, now: number) {
   input.thunder = held('Digit3') || padThunder;
   input.toggleSuit = pressed.has('KeyV') || !!hit(PAD.r3);
   act = pressed.has('KeyT') || !!hit(PAD.up);
-  if (pressed.has('KeyM') || hit(PAD.down)) guide = !guide;
+  if (pressed.has('KeyM') || hit(PAD.down)) guide = guide === 'story' ? 'near' : guide === 'near' ? 'off' : campaign.step ? 'story' : 'near';
   padLog.update(navigator.getGamepads(), pad, thunderStatus());
   padBefore = buttons;
   pressed.clear();
@@ -354,6 +390,13 @@ function payCoins(dt: number) {
     const pay = missionPay(kind, first, level.name);
     won += pay;
     missions.notice += ` Você ganhou ${pay} moedas.`;
+    const step = campaign.win(kind);
+    if (step) guide = 'story'; // also when the player had put the story aside
+    if (step === 'chapter') {
+      won += PAY.chapter;
+      missions.notice += ` E mais ${PAY.chapter} por completar o capítulo!`;
+      if (awardBadges(wallet, stepsWon()).length) missions.notice += ' Temporada completa: sua insígnia está na loja, de graça!';
+    }
   }
   missions.won.length = 0;
   gainTime -= dt;
@@ -479,6 +522,7 @@ function updateHud(rawDt: number) {
 
 const text = (id: string, value: string) => { if ($(id).textContent !== value) $(id).textContent = value; };
 const mark = new THREE.Vector3();
+let quest: THREE.Vector3 | null = null; // where the campaign goes on, for the minimap
 function updateMissionHud() {
   const { active, offer } = missions;
   $('mission').hidden = !active;
@@ -490,6 +534,15 @@ function updateMissionHud() {
     $('boss-row').hidden = missions.boss === null;
     $('boss').style.transform = `scaleX(${missions.boss ?? 0})`;
   }
+  const telling = !active && guide === 'story' && !!(campaign.step || campaign.line);
+  $('story').hidden = !telling;
+  if (telling) {
+    text('story-title', campaign.title);
+    text('story-goal', campaign.goal);
+    text('story-speaker', campaign.speaker);
+    text('story-line', campaign.line);
+    $('story-talk').hidden = !campaign.line;
+  }
   text('notice', offer ? `${KINDS[offer.kind].name}: ${isVillain(offer.kind) ? 'aceita o duelo?' : `${KINDS[offer.kind].brief}.`} ${byTouch ? 'Toque em Missão' : 'Aperte T ou a seta para cima'} para começar.` : missions.notice);
   text('missions-done', String(missions.done));
   text('villains-done', `${missions.roster.filter((v) => missions.beaten.has(v)).length} de ${missions.roster.length}`);
@@ -497,15 +550,19 @@ function updateMissionHud() {
     saved.missions = missions.done;
     saved.drones = combat.destroyed;
     saved.villains = [...missions.beaten];
+    saved[story] = campaign.done;
     saveProgress(saved);
   }
   $('hurt').style.opacity = String(missions.hit * 0.8);
 
   let to = missions.target, label = '';
-  if (!active && guide && !offer) {
-    const near = missions.beacons.reduce((a, b) => (a.position.distanceTo(hero.position) < b.position.distanceTo(hero.position) ? a : b));
+  quest = null;
+  if (!active && guide !== 'off' && !offer) {
+    const step = guide === 'story' && campaign.step;
+    const near = (step ? missions.beacons.filter((b) => b.kind === step.kind) : missions.beacons).reduce((a, b) => (a.position.distanceTo(hero.position) < b.position.distanceTo(hero.position) ? a : b));
     to = near.position;
     label = KINDS[near.kind].name;
+    if (step) quest = near.position;
   }
   $('marker').hidden = !to || !playing;
   if (!to) return;
@@ -536,11 +593,13 @@ function adaptQuality(rawDt: number) {
 }
 
 let last = performance.now();
+let warmUp = 3; // frames drawn behind the cover, so the first one of the game does not stall
 renderer.setAnimationLoop((now: number) => {
   const rawDt = Math.max(0, (now - last) / 1000);
   last = now;
   const dt = Math.min(rawDt, 0.05);
   readInput(dt, now);
+  if ($('cover').checkVisibility() && warmUp-- <= 0) return; // nothing of the game shows
   if (playing) swayView(dt);
   aim.set(-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
   if (playing) {
@@ -548,6 +607,7 @@ renderer.setAnimationLoop((now: number) => {
     combat.update(dt, input.missiles && hero.suited && !storm, aim);
     missions.update(dt, act);
     payCoins(dt);
+    if (!missions.active && guide === 'story') campaign.update(dt);
     frighten();
     rumble(now);
   }
@@ -558,9 +618,9 @@ renderer.setAnimationLoop((now: number) => {
   post.under.value += (sunk - post.under.value) * (1 - Math.exp(-14 * rawDt));
   updateHud(rawDt);
   updateMissionHud();
-  minimap.update(hero.position, yaw, missions.beacons, missions.active, missions.target, coins.rows.filter((row) => row.coins.length).map((row) => row.centre));
+  minimap.update(hero.position, yaw, missions.beacons, missions.active, missions.target ?? quest, coins.rows.filter((row) => row.coins.length).map((row) => row.centre));
   if (rawDt < 0.5) adaptQuality(rawDt);
   post.render(now);
 });
 
-if (import.meta.env.DEV) Object.assign(window, { game: { post, sensors, get watch() { return watch; }, hero, world, combat, missions, wallet, coins, shop, renderer, camera, scene, director, look(toYaw: number, toPitch: number) { yaw = toYaw; pitch = toPitch; } } });
+if (import.meta.env.DEV) Object.assign(window, { game: { post, sensors, get watch() { return watch; }, hero, world, combat, missions, campaign, wallet, coins, shop, profile, renderer, camera, scene, director, look(toYaw: number, toPitch: number) { yaw = toYaw; pitch = toPitch; } } });

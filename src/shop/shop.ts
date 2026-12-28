@@ -1,5 +1,7 @@
 // The shop window: a panel on the left, while the hero on the right tries on whatever is selected.
 import { CATALOG, itemOf, itemsOn, SHELVES, type ItemId, type Shelf } from './catalog.ts';
+import { badgeState, howToEarn, seasonOf, spoken } from './badges.ts';
+import { moveFocus } from './focus.ts';
 import { picture } from './picture.ts';
 import type { Look, Wallet } from './wallet.ts';
 
@@ -18,29 +20,30 @@ export function createShop(wallet: Wallet, wear: (look: Look) => void, closed: (
   const cards = [...goods.querySelectorAll<HTMLButtonElement>('button')], tabs = [...shelves.querySelectorAll<HTMLButtonElement>('button')];
 
   function draw() {
-    const item = itemOf(picked), missing = item.price - wallet.coins, worn = wallet.look[item.shelf] === picked;
+    const medal = shelf === 'badge' ? badgeState(picked, wallet) : null, item = itemOf(picked), missing = item.price - wallet.coins, worn = wallet.look[item.shelf] === picked;
     $('shop-coins').textContent = wallet.coins.toLocaleString('pt-BR');
     for (const tab of tabs) tab.setAttribute('aria-pressed', String(tab.dataset.shelf === shelf));
     for (const card of cards) {
       const id = card.dataset.item as ItemId, { price } = itemOf(id), owned = wallet.owns(id);
       card.hidden = itemOf(id).shelf !== shelf;
       card.setAttribute('aria-pressed', String(id === picked));
-      card.classList.toggle('dear', !owned && price > wallet.coins);
-      card.lastElementChild!.textContent = wallet.look[shelf] === id ? 'Em uso' : owned ? 'Já é seu' : `${price.toLocaleString('pt-BR')} moedas`;
+      const state = shelf === 'badge' && itemOf(id).shelf === 'badge' ? badgeState(id, wallet) : null;
+      card.classList.toggle('dear', !owned && (state ? state !== 'ready' : price > wallet.coins));
+      card.lastElementChild!.textContent = wallet.look[shelf] === id ? 'Em uso' : owned ? 'Já é seu' : state === 'ready' ? 'Grátis: é sua!' : state === 'open' ? `Até ${spoken(seasonOf(id).until)}` : state === 'over' ? 'Encerrada' : `${price.toLocaleString('pt-BR')} moedas`;
     }
-    $('item-about').textContent = item.about;
-    act.textContent = worn ? 'Tirar' : wallet.owns(picked) ? 'Usar' : missing > 0 ? `Faltam ${missing.toLocaleString('pt-BR')} moedas` : `Comprar por ${item.price.toLocaleString('pt-BR')}`;
+    $('item-about').textContent = medal === 'open' ? `${howToEarn(picked)} Não custa moedas.` : medal === 'mine' ? `${item.about} Veja de perto no Perfil, no menu.` : item.about;
+    act.textContent = worn ? 'Tirar' : wallet.owns(picked) ? 'Usar' : medal === 'ready' ? 'Pegar de graça' : medal ? (medal === 'open' ? 'Termine a temporada' : 'Temporada encerrada') : missing > 0 ? `Faltam ${missing.toLocaleString('pt-BR')} moedas` : `Comprar por ${item.price.toLocaleString('pt-BR')}`;
     // Not `disabled`, which would throw the focus away under the player's finger.
-    act.setAttribute('aria-disabled', String(!wallet.owns(picked) && missing > 0));
+    act.setAttribute('aria-disabled', String(!wallet.owns(picked) && (medal ? medal !== 'ready' : missing > 0)));
   }
   function pick(id: ItemId) {
     picked = id;
     wear({ ...wallet.look, [shelf]: id });
     draw();
   }
-  function browse(to: Shelf) {
+  function browse(to: Shelf, id = wallet.look[to] ?? itemsOn(to)[0]) {
     shelf = to;
-    pick(wallet.look[to] ?? itemsOn(to)[0]);
+    pick(id);
     goods.scrollTop = 0;
   }
   function trade() {
@@ -60,26 +63,17 @@ export function createShop(wallet: Wallet, wear: (look: Look) => void, closed: (
   return {
     get open() { return dialog.open; },
     get shelf() { return shelf; },
-    show() {
+    /** id: opens on that item. */
+    show(id?: ItemId) {
       document.body.classList.add('shopping');
       dialog.showModal();
-      browse(shelf);
+      if (id) browse(itemOf(id).shelf, id); else browse(shelf);
       focusPicked();
     },
     close() { dialog.close(); },
     /** Gamepad: goes to the closest button on that side. */
     move(right: number, down: number) {
-      if (!right && !down) return;
-      const from = (document.activeElement ?? act).getBoundingClientRect(), middle = (r: DOMRect) => [r.x + r.width / 2, r.y + r.height / 2];
-      const [x, y] = middle(from);
-      let best: HTMLElement | null = null, least = Infinity;
-      for (const button of dialog.querySelectorAll<HTMLElement>('button')) {
-        const [u, v] = middle(button.getBoundingClientRect()), along = down ? (v - y) * down : (u - x) * right, aside = Math.abs(down ? u - x : v - y);
-        if (button.hidden || along < 4 || (!down && aside > 20) || along + aside * 0.6 >= least) continue;
-        best = button;
-        least = along + aside * 0.6;
-      }
-      best?.focus();
+      moveFocus(dialog, right, down);
     },
     /** Gamepad: L1 and R1 change shelf. */
     turn(step: number) {
