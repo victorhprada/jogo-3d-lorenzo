@@ -18,6 +18,9 @@ export const VERSIONS: Version[] = [
     'Quem vence a missão durante a festa ganha a insígnia Virada 2027, que depois não volta.',
     'Contagem regressiva até a meia-noite, com um grande show quando o ano começa.',
   ] },
+  { pull: 20, day: '2026-12-28', area: 'visual', title: 'Capa mais nítida', news: [
+    'As artes da abertura agora são em Full HD, e em 4K nas telas grandes.',
+  ] },
   { pull: 30, day: '2026-12-28', area: 'lutas', title: 'Vigília: a antena precisa mesmo de você', news: [
     'Às vezes as naves ficavam paradas atrás de um prédio, e a antena quase não corria perigo. Agora elas passam por cima e atacam.',
   ] },
