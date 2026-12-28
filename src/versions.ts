@@ -9,6 +9,11 @@ export const VERSIONS: Version[] = [
     'Na página dos personagens, com a internet lenta, aparecia uma cápsula cinza no lugar do vilão. Agora a página avisa que está carregando e só mostra o personagem certo.',
     'Se a internet falhar no meio, o jogo e a página tentam buscar o vilão de novo sozinhos.',
   ] },
+  { pull: 50, day: '2026-12-28', area: 'aventura', title: 'O livro do Carcará', news: [
+    'O herói ganhou o livro dele, na página dos personagens, com ilustrações no estilo dos folhetos de cordel do Nordeste.',
+    'A primeira parte conta o dia em que as naves chegaram. A segunda apresenta a ave de verdade, o carcará do sertão brasileiro.',
+    'Quem abre um livro uma vez com internet pode reler depois sem ela. Os outros livros não ocupam espaço no aparelho.',
+  ] },
   { pull: 48, day: '2026-12-28', area: 'jogar', title: 'Sempre na versão mais nova', news: [
     'O jogo e as páginas se atualizam sozinhos quando sai uma versão nova, sem precisar fechar e abrir de novo.',
     'Se você estiver jogando, nada é interrompido: um botão no menu avisa que a versão nova está pronta.',
