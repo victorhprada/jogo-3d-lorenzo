@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { detail } from './detail.ts';
 import { ASGARD, BIFROST, BRIDGE, COAST, CRAFTS, CURB, DIAGONAL, GROUND, LAKE, PARK, SEA_BED, SEA_LEVEL, STYLE, lifted, random } from './layout.ts';
 import type { Craft, Layout, Prism, Thing } from './layout.ts';
+import { createCull } from './sight.ts';
+import type { Sight } from './sight.ts';
 import { LAKE_LEVEL } from './water.ts';
 import { createFacadeMaterial, createGrassMaterial, createGroundMaterial, createLeafMaterial, createLeaves, createNorseDepthMaterial, createPeopleMaterial, createPropMaterial, GRASS_REACH, createScreenMaterial, createSkyMaterial, createSteamMaterial, createWaterMaterial } from './materials.ts';
 import { area, bounds, centre, clip, inset, outset, planes, rect, regular } from './polygon.ts';
@@ -191,7 +193,10 @@ function bridgeGeometry(bridges: Layout['bridges']) {
 const matrix = new THREE.Matrix4();
 const place = (t: Thing) => matrix.makeRotationY(t.turn).scale(new THREE.Vector3(t.scale, t.scale, t.scale)).setPosition(t.x, t.y, t.z);
 
-function instanced(geometry: THREE.BufferGeometry, material: THREE.Material, capacity: number, shadow: boolean) {
+/** How each instanced mesh of the city leaves out the copies that cannot show. */
+const culls = new WeakMap<THREE.Object3D, (sight: Sight) => void>();
+/** loose: all copies are always drawn, because the shader takes them far from where the model is. */
+function instanced(geometry: THREE.BufferGeometry, material: THREE.Material, capacity: number, shadow: boolean, loose = false) {
   const g = new THREE.BufferGeometry().setIndex(geometry.index);
   for (const k in geometry.attributes) g.setAttribute(k, geometry.attributes[k]);
   const tint = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 3).fill(1), 3);
@@ -202,17 +207,14 @@ function instanced(geometry: THREE.BufferGeometry, material: THREE.Material, cap
   mesh.frustumCulled = false;
   mesh.castShadow = shadow;
   mesh.receiveShadow = true;
-  const send = (count: number) => {
-    mesh.count = count;
-    mesh.visible = count > 0;
-    for (const [a, size] of [[mesh.instanceMatrix, 16], [tint, 3]] as const) { a.clearUpdateRanges(); a.addUpdateRange(0, count * size); a.needsUpdate = true; }
-  };
+  const { send, cull } = createCull(mesh);
+  if (!loose) culls.set(mesh, cull);
   return { mesh, tint, send };
 }
 
 /** Copies of a model, only those between near and far metres from the focus; one draw call however many there are. */
-function createRing(geometry: THREE.BufferGeometry, material: THREE.Material, things: Thing[], near: number, far: number, shadow = false) {
-  const n = things.length, { mesh, tint, send } = instanced(geometry, material, Math.max(1, n), shadow);
+function createRing(geometry: THREE.BufferGeometry, material: THREE.Material, things: Thing[], near: number, far: number, shadow = false, loose = false) {
+  const n = things.length, { mesh, tint, send } = instanced(geometry, material, Math.max(1, n), shadow, loose);
   const matrices = new Float32Array(n * 16), tints = new Float32Array(n * 3);
   things.forEach((t, i) => { place(t).toArray(matrices, i * 16); color.set(t.tint).toArray(tints, i * 3); });
   const m = mesh.instanceMatrix.array, c = tint.array;
@@ -427,7 +429,7 @@ export function createScenery(layout: Layout) {
     createRing(models.unit, props, layout.units, 0, 320), createRing(models.rock, props, layout.rocks, 0, 420, true),
     createRing(models.rail, props, layout.rails, 0, 260), createRing(models.bench, props, layout.benches, 0, 180),
     createRing(models.manhole, props, layout.steam, 0, 130),
-    createRing(new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0), createSteamMaterial(), layout.steam, 0, 300),
+    createRing(new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0), createSteamMaterial(), layout.steam, 0, 300, false, true),
   ];
   for (const { mesh } of rings) group.add(mesh);
   rings[rings.length - 1].mesh.renderOrder = 2;
@@ -445,7 +447,7 @@ export function createScenery(layout: Layout) {
   const norse = layout.crafts && createNorseModels();
   if (norse) for (const kind of CRAFTS) {
     const smoke = kind === 'smoke', [far, shadow] = CRAFT_REACH[kind] ?? [200, true];
-    const ring = createRing(smoke ? new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0) : norse[kind], smoke ? createSteamMaterial() : props, layout.crafts![kind], 0, far, shadow);
+    const ring = createRing(smoke ? new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0) : norse[kind], smoke ? createSteamMaterial() : props, layout.crafts![kind], 0, far, shadow, smoke);
     if (smoke) ring.mesh.renderOrder = 2;
     group.add(ring.mesh);
     rings.push(ring);
@@ -468,6 +470,8 @@ export function createScenery(layout: Layout) {
   }, (error) => console.error('Yggdrasil:', error));
   return {
     group, cars, crowd,
+    /** Call after update, once the camera is in place: leaves out what cannot show in this frame. */
+    view(sight: Sight) { for (const o of group.children) culls.get(o)?.(sight); },
     /** Fills the rings again on the next update, after detail.reach changed. */
     refill() { filled.setX(Infinity); },
     update(dt: number, focus: THREE.Vector3) {

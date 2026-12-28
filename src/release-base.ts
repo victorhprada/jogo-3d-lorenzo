@@ -2,6 +2,20 @@
 const $ = (id: string) => document.getElementById(id)!;
 export const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/** Calls tick on every frame while the element is on screen. */
+export function whileSeen(element: Element, tick: (dt: number) => void) {
+  let frame = 0, last = 0;
+  const run = (now: number) => {
+    tick(Math.min(Math.max(0, now - last) / 1000, 0.05));
+    last = now;
+    frame = requestAnimationFrame(run);
+  };
+  new IntersectionObserver(([{ isIntersecting }]) => {
+    cancelAnimationFrame(frame);
+    if (isIntersecting) { last = performance.now(); frame = requestAnimationFrame(run); }
+  }).observe(element);
+}
+
 /** A row of buttons with a dark pill that slides under the pressed one. */
 function pills(row: HTMLElement) {
   const thumb = document.createElement('i');

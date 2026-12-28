@@ -4,7 +4,8 @@ import type { Foe, Hero, World } from '../contracts.ts';
 import type { createCombat } from '../combat/combat.ts';
 import { createShipMaterial, dressShip } from '../combat/ships.ts';
 import { level } from '../difficulty.ts';
-import { INNER, NATAL, VIRADA } from '../city/layout.ts';
+import { EVENT, INNER, NATAL } from '../city/layout.ts';
+import type { EventId } from '../events.ts';
 import { contains, inset } from '../city/polygon.ts';
 import { rosterOf, VILLAINS } from './villain-body.ts';
 import type { Villain } from './villain-body.ts';
@@ -20,6 +21,7 @@ export const KINDS = {
   guard: { name: 'Vigília', brief: 'Proteja a antena até o sinal ser enviado', color: 0x6a7dff, fight: true },
   tour: { name: 'Volta à Ilha', brief: 'Voe pelos feixes brancos, de uma ponta da cidade à outra', color: 0xf2f4ff, fight: false },
   fireworks: { name: 'Fogos da Virada', brief: 'Desça em cada feixe dourado e acenda os fogos antes do tempo acabar', color: 0xffc21a, fight: false },
+  kites: { name: 'Pipas ao Vento', brief: 'Alcance no ar cada pipa que se soltou antes que o vento leve', color: 0xff6fb5, fight: false },
   ferrugem: { name: 'Ferrugem, o Esmagador', brief: 'Carrego fogo comigo, mas nunca vi a minha própria fogueira', color: 0xff6a1f, fight: true },
   vespeira: { name: 'Vespeira, a Rainha do Enxame', brief: 'Quem tem pressa de picar perde o rumo quando erra', color: 0xffc400, fight: true },
   miragem: { name: 'Miragem, o Ilusionista', brief: 'Somos cinco iguais, mas só quatro têm sono', color: 0x1ff0d8, fight: true },
@@ -35,8 +37,15 @@ export const KINDS = {
   jormungandr: { name: 'Jörmungandr, a Serpente do Mundo', brief: 'Dei a volta no mundo inteiro e só encontrei a mim mesma', color: 0xa45cff, fight: true },
 } as const;
 export type Kind = keyof typeof KINDS;
-/** Missions of a party, on the island only while it lasts. */
-export const PARTY: Kind[] = ['fireworks'];
+/** The mission of an event, on the island only while it lasts. */
+export const PARTY: Partial<Record<EventId, Kind>> = { virada: 'fireworks', pipas: 'kites' };
+const ONLY = Object.values(PARTY);
+/** Said when the game starts. */
+const HELLO: Record<EventId, string> = {
+  natal: 'O Noel Malandro está à solta! Siga o gorro vermelho no mapa.',
+  virada: 'É noite de virada! Siga o feixe dourado e acenda os fogos da festa.',
+  pipas: 'É o Festival de Pipas! Siga o feixe rosa: algumas se soltaram, e o vento está levando.',
+};
 export const isVillain = (kind: Kind): kind is Villain => (VILLAINS as readonly string[]).includes(kind);
 /** What each villain says at the start and when beaten. */
 const LINES: Record<Villain, [string, string]> = {
@@ -66,7 +75,7 @@ const OFF_ROAD = 4; // room between a waiting villain and the road
 const CLEAR = 4; // and the leaves
 const NOEL_NEAR = 160, NOEL_FAR = 420; // how far from the hero Noel hides
 const TOUR_ROWS = 4, TOUR_REACH = 14, TOUR_PACE = 42;
-const DROPS = 5, DROP_PACE = 11, FUSES = 6, FUSE_PACE = 17, FUSE_REACH = 9, FUSE_HIGH = 14, GUARD_TIME = 75, CORE_HEIGHT = 7, CORE_DAMAGE = 0.035;
+const DROPS = 5, DROP_PACE = 11, FUSES = 6, FUSE_PACE = 17, FUSE_REACH = 9, FUSE_HIGH = 14, KITES = 6, KITE_SPEED = 7, KITE_PACE = 17, KITE_REACH = 6, GUARD_TIME = 75, CORE_HEIGHT = 7, CORE_DAMAGE = 0.035;
 
 interface Enemy extends Foe { velocity: THREE.Vector3; goal: THREE.Vector3; health: number; /** Health at the start. */ full: number; size: number; reload: number; hidden: number; flash: number; /** What it shoots at. */ prey: THREE.Vector3 }
 export interface Beacon { kind: Kind; position: THREE.Vector3; mesh: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> }
@@ -127,7 +136,7 @@ const antennaGeometry = () => weld([
 export const stingGlow = () => mergeGeometries([box(0.24, 0.045, 0.04, 0, 0.02, 1.19), ...[1, -1].flatMap((s) => [box(0.05, 0.05, 0.3, s * 0.36, 0.09, 0.72), tube(0.11, 0.11, 0.03, s * 0.36, 0.04, -0.92)])].map((g) => g.toNonIndexed()));
 export const heavyGlow = () => mergeGeometries([box(0.6, 0.05, 0.05, 0, 0.05, 1.08), box(0.3, 0.04, 0.05, 0, -0.07, 1.08), ...[1, -1].flatMap((s) => [tube(0.16, 0.16, 0.03, s * 0.4, 0.06, -1.29), tube(0.05, 0.05, 0.03, s * 1.12, -0.08, 1.06), tube(0.12, 0.12, 0.03, s * 1.12, 0, -0.84)])].map((g) => g.toNonIndexed()));
 
-export function createMissions(scene: THREE.Scene, hero: Hero, city: World, combat: ReturnType<typeof createCombat>, natal = NATAL, roster = rosterOf(natal), virada = VIRADA) {
+export function createMissions(scene: THREE.Scene, hero: Hero, city: World, combat: ReturnType<typeof createCombat>, natal = NATAL, roster = rosterOf(natal), event = EVENT) {
   const chest = new THREE.Vector3(), to = new THREE.Vector3(), spot = new THREE.Vector3(), matrix = new THREE.Matrix4();
   const quat = new THREE.Quaternion(), scale = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), FORWARD = new THREE.Vector3(0, 0, 1);
   const instanced = (geo: THREE.BufferGeometry, material: THREE.Material, n: number) => {
@@ -292,7 +301,7 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
   }
 
   const beaconGeo = new THREE.CylinderGeometry(4, 4, 170, 28, 1, true).translate(0, 85, 0);
-  const common = (Object.keys(KINDS) as Kind[]).filter((kind) => !isVillain(kind) && (virada || !PARTY.includes(kind)));
+  const common = (Object.keys(KINDS) as Kind[]).filter((kind) => !isVillain(kind) && (!ONLY.includes(kind) || kind === PARTY[event!]));
   // Villains first: they get the best places, one in each quarter of the island.
   const beacons: Beacon[] = [...roster, ...Array.from({ length: COPIES }, () => common).flat()].map((kind) => {
     const mesh = new THREE.Mesh(beaconGeo, new THREE.ShaderMaterial({
@@ -395,8 +404,8 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
     return best;
   }
 
-  let here: Beacon | null = null, wave = 0, pause = 0, left = 0, next = 0, heavy: Enemy | null = null, runner: Enemy | null = null, power = 1;
-  let route: THREE.Vector3[] = [], noticeTime = 0, warn = natal || virada; // Noel and the party are announced when the game starts, not over the menu
+  let here: Beacon | null = null, wave = 0, pause = 0, left = 0, next = 0, heavy: Enemy | null = null, runner: Enemy | null = null, power = 1, leg = 1; // leg: 1 when the kite goes down the wind, 0 when it comes back
+  let route: THREE.Vector3[] = [], noticeTime = 0, warn = !!event; // announced when the game starts, not over the menu
   const say = (text: string, seconds = 5) => { missions.notice = text; noticeTime = seconds; };
   const villains = createVillains(scene, { hero, chest, city, combat, around, shoot: launch, strike, send, helpers: () => alive().length, say }, roster);
 
@@ -405,6 +414,7 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
     missions.active = b.kind;
     missions.shield = 1;
     rest = 0;
+    missions.caught = 0;
     if (b.kind === 'swarm') { wave = 0; send(WAVES[0]); }
     if (b.kind === 'heavy') { send(1, HEAVY_SIZE); heavy = alive()[0]; send(2); }
     if (b.kind === 'race') {
@@ -431,6 +441,13 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
       route = plotFuses(b.position);
       next = 0;
       left = HEAD_START + lengthOf(route, b.position) / FUSE_PACE;
+    }
+    if (b.kind === 'kites') {
+      // Each kite goes back and forth on one leg of the route, which is known to be clear.
+      route = plotRoute(b.position, KITES * 2 + 1);
+      next = 0;
+      left = HEAD_START + lengthOf(route, b.position) / KITE_PACE;
+      release(0);
     }
     if (b.kind === 'tour') {
       route = plotTour(b.position);
@@ -467,10 +484,18 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
     missions.boss = null;
     if (won) settle(here!);
     else here!.mesh.position.copy(here!.position);
-    here = heavy = runner = missions.active = missions.target = null;
+    here = heavy = runner = missions.active = missions.target = missions.kite = null;
+    if (!won) missions.caught = 0;
     missions.shield = 1;
     missions.objective = '';
     say(text);
+  }
+
+  /** The next loose kite. */
+  function release(i: number) {
+    next = i;
+    missions.kite = route[i * 2 + 1].clone();
+    leg = 1;
   }
 
   function flee(e: Enemy, dt: number) {
@@ -518,6 +543,18 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
       if (left <= 0) return end(false, 'O tempo acabou. O feixe continua lá se quiser repetir.');
       here!.mesh.position.copy(route[next]);
       missions.objective = `Fogos ${next + 1} de ${route.length}: ${Math.ceil(left)} s`;
+    } else if (missions.active === 'kites') {
+      const count = Math.floor((route.length - 1) / 2), at = missions.kite!, goal = route[next * 2 + 1 + leg], step = KITE_SPEED * dt;
+      left -= dt;
+      if (to.subVectors(goal, at).length() > step) at.addScaledVector(to.normalize(), step); else leg = 1 - leg;
+      if (at.distanceTo(chest) < KITE_REACH) {
+        missions.caught++;
+        for (let k = 0; k < 30; k++) combat.particles.emit(at.x + rand(2), at.y + rand(2), at.z + rand(2), rand(9), rand(9), rand(9), 0.9, 0.5, [0xff2f7a, 0xffe03a, 0x18d0e0][k % 3], 0);
+        if (next + 1 === count) return end(true, `Todas as pipas a salvo, com ${left.toFixed(1)} s de sobra!`);
+        release(next + 1);
+      }
+      if (left <= 0) return end(false, 'O vento levou a pipa. O feixe continua lá se quiser repetir.');
+      missions.objective = `Pipa ${next + 1} de ${count}: ${Math.ceil(left)} s`;
     } else if (missions.active === 'tour') {
       const p = route[next];
       left -= dt;
@@ -573,7 +610,7 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
       missions.target = missions.active === 'miragem' ? null : villains.loops.find((l) => l.on && !l.done)?.at ?? core?.position ?? villains.boss.position;
       return;
     }
-    missions.target = missions.active === 'race' || missions.active === 'delivery' || missions.active === 'tour' || missions.active === 'fireworks' ? route[next]
+    missions.target = missions.active === 'kites' ? missions.kite : missions.active === 'race' || missions.active === 'delivery' || missions.active === 'tour' || missions.active === 'fireworks' ? route[next]
       : heavy?.position ?? runner?.position ?? foes.reduce<Enemy | null>((a, b) => (a && a.position.distanceTo(chest) < b.position.distanceTo(chest) ? a : b), null)?.position ?? (missions.active === 'guard' ? core : null);
   }
 
@@ -596,6 +633,9 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
     won: [] as { kind: Kind; first: boolean }[],
     /** Places where fireworks were set off since the reader last emptied the list. */
     lit: [] as THREE.Vector3[],
+    /** The loose kite to catch now, and how many the hero already carries. They stay after the mission is won. */
+    kite: null as THREE.Vector3 | null,
+    caught: 0,
     /** Health of the villain in a duel, 0..1. */
     boss: null as number | null,
     /** Villains beaten at least once. */
@@ -608,7 +648,7 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
       chest.copy(hero.position);
       chest.y += 1;
       missions.hit = Math.max(0, missions.hit - 2.5 * dt);
-      if (warn) { warn = false; say(virada ? 'É noite de virada! Siga o feixe dourado e acenda os fogos da festa.' : 'O Noel Malandro está à solta! Siga o gorro vermelho no mapa.', 12); }
+      if (warn) { warn = false; say(HELLO[event!], 12); }
       if ((noticeTime -= dt) <= 0) missions.notice = '';
       const offered = missions.active ? null : beacons.find((b) => Math.hypot(b.position.x - chest.x, b.position.z - chest.z) < (isVillain(b.kind) ? DUEL_REACH : REACH) && chest.y > b.position.y && chest.y < b.position.y + 60);
       missions.offer = offered ?? null;
