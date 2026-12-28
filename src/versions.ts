@@ -5,6 +5,9 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 47, day: '2026-12-28', area: 'jogar', title: 'Pipas longe das paredes', news: [
+    'No Festival de Pipas, as pipas soltas agora voam só por caminhos abertos, sem encostar nos prédios.',
+  ] },
   { pull: 43, day: '2026-12-28', area: 'aventura', title: 'Calendário de eventos', news: [
     'Uma página nova mostra quando cada evento especial acontece, com a contagem para o próximo.',
     'De 16 a 24 de janeiro tem Festival de Pipas: o céu fica colorido nos dois mundos.',
