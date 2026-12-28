@@ -14,9 +14,9 @@ import { createRoads } from '../city/roads.ts';
 import { createCombat } from '../combat/combat.ts';
 import { createMotion, stepMotion } from '../hero/movement.ts';
 import { createMissions } from './missions.ts';
-import { bodyParts, createBody, parentOf, VILLAINS, walks } from './villain-body.ts';
+import { bodyParts, createBody, HAND_MADE, parentOf, rosterOf, VILLAINS, walks } from './villain-body.ts';
 import type { Act, Part, Villain } from './villain-body.ts';
-import { CORE_HEALTH, DIZZY, REFLECTIONS, RETURNED, WEAK_BACK } from './villains.ts';
+import { CORE_HEALTH, CRACKED, DIZZY, REFLECTIONS, RETURNED, WEAK_BACK } from './villains.ts';
 import { setLevel } from '../difficulty.ts';
 import { BEAM_TIME, TICK } from '../hero/beam.ts';
 import { STYLE } from '../hero/storm.ts';
@@ -25,7 +25,7 @@ const city = createCity(new Scene()), DT = 1 / 60;
 
 function duel(kind: Villain) {
   const hero = { position: city.spawn.clone(), velocity: new Vector3(), shake: 0, state: 'hover', pods: [new Object3D(), new Object3D()] } as unknown as Hero;
-  const combat = createCombat(new Scene(), hero, city), missions = createMissions(new Scene(), hero, city, combat, true), { villains } = missions;
+  const combat = createCombat(new Scene(), hero, city), missions = createMissions(new Scene(), hero, city, combat, true, rosterOf(true, true)), { villains } = missions;
   const run = (seconds: number, each: () => unknown = () => {}) => { for (let t = 0; t < seconds; t += DT) { combat.update(DT, false, new Vector3(0, 0, -1)); missions.update(DT, false); if (each() === true) return true; } return false; };
   const beacon = missions.beacons.find((b) => b.kind === kind)!;
   hero.position.copy(beacon.position).z += 4; // the ground is clear and flat up to here
@@ -34,7 +34,8 @@ function duel(kind: Villain) {
   return { hero, combat, missions, villains, run, beacon, boss: villains.boss };
 }
 
-const models: Record<string, { file: Buffer; parts: Part[] }> = Object.fromEntries(await Promise.all(VILLAINS.map(async (name) => {
+const models: Record<string, { file: { length: number }; parts: Part[] }> = Object.fromEntries(await Promise.all(VILLAINS.map(async (name) => {
+  if (HAND_MADE[name]) return [name, { file: '', parts: bodyParts(HAND_MADE[name]!()) }];
   const file = readFileSync(new URL(`../../public/modelos/${name}.glb`, import.meta.url));
   return [name, { file, parts: bodyParts((await new GLTFLoader().parseAsync(new Uint8Array(file).buffer, '')).scene) }];
 })));
@@ -99,7 +100,7 @@ test('each villain waits in its own quarter of the island, and Noel near the her
     const noel = beacons.filter((b) => b.kind === 'noel');
     assert.equal(noel.length, i % 2 === 0 ? 1 : 0);
     if (noel.length) { const d = Math.hypot(noel[0].position.x - hero.position.x, noel[0].position.z - hero.position.z); assert.ok(d > 100 && d < 425, `${d} m away`); }
-    const quarters = VILLAINS.filter((v) => v !== 'noel').map((v) => { const own = beacons.filter((b) => b.kind === v); assert.equal(own.length, 1); return `${Math.sign(own[0].position.x)} ${Math.sign(own[0].position.z)}`; });
+    const quarters = rosterOf(false, false).map((v) => { const own = beacons.filter((b) => b.kind === v); assert.equal(own.length, 1); return `${Math.sign(own[0].position.x)} ${Math.sign(own[0].position.z)}`; });
     assert.equal(new Set(quarters).size, 4);
   }
 });
@@ -166,6 +167,26 @@ test('the wave of Ferrugem passes under a flying hero, and his furnace takes dou
   run(12, () => { hero.position.y = ground + 5; if (last === 'strike' && villains.act === 'stun') stomps++; last = villains.act; });
   assert.ok(stomps > 0);
   assert.equal(missions.shield, 1);
+});
+
+test('the ice of Thrym only cracks after he hits the ground, and only from the front', () => {
+  const { hero, missions, villains, run, boss } = duel('thrym'), health = () => Math.round(villains.health! * boss.full);
+  boss.hurt(10);
+  assert.equal(health(), boss.full - 10, 'closed at the start');
+  assert.ok(run(20, () => { missions.shield = 1; return villains.act === 'stun'; }), 'he never cracked');
+  assert.match(missions.objective, /rachou/);
+  boss.hurt(10);
+  assert.equal(health(), boss.full - 10 - 10 * CRACKED);
+  hero.position.addScaledVector(boss.position.clone().sub(hero.position).setY(0), 2);
+  missions.update(0, false);
+  boss.hurt(10);
+  assert.equal(health(), boss.full - 20 - 10 * CRACKED, 'his back is whole');
+  assert.ok(run(5, () => { missions.shield = 1; return villains.act !== 'stun'; }), 'it freezes again');
+});
+
+test('Thrym never leaves Asgard', () => {
+  assert.ok(rosterOf(true, true).includes('thrym'));
+  assert.ok(!rosterOf(true, false).includes('thrym'));
 });
 
 test('Ferrugem follows the hero onto roofs', () => {
@@ -237,7 +258,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
 test('no villain falls to two of the strongest attacks, even on a weak spot and in the easy level', () => {
   // A whole beam of Carcará, and the last attack of Estrondo: nothing else takes as much at once.
   const strongest = Math.max(BEAM_TIME / TICK, STYLE.hands.damage * STYLE.hands.time / TICK);
-  const weak: Partial<Record<Villain, number>> = { ferrugem: WEAK_BACK, noel: DIZZY };
+  const weak: Partial<Record<Villain, number>> = { ferrugem: WEAK_BACK, noel: DIZZY, thrym: CRACKED };
   setLevel('facil');
   try {
     for (const kind of VILLAINS) {
@@ -281,7 +302,7 @@ for (const asgard of [false, true]) test(`no villain waits under a tree, on a ro
   const world = { ...city, ...physics, crownGap: (x: number, z: number) => Math.min(...trees.map((t) => Math.hypot(t.x - x, t.z - z) - 4.2 * t.scale)), nearRoad: createRoads(layout.streets) };
   const hero = { position: physics.spawn.clone(), velocity: new Vector3(), shake: 0, pods: [] } as unknown as Hero;
   for (let i = 0; i < 8; i++) {
-    const { beacons } = createMissions(new Scene(), hero, world, createCombat(new Scene(), hero, world), true);
+    const { beacons } = createMissions(new Scene(), hero, world, createCombat(new Scene(), hero, world), true, rosterOf(true, asgard));
     for (const { kind, position: p } of beacons.filter((b) => (VILLAINS as readonly string[]).includes(b.kind))) {
       assert.ok(Number.isFinite(p.x), `${kind} found no place`);
       const gap = Math.min(...trees.map((t) => Math.hypot(t.x - p.x, t.z - p.z) - 4.2 * t.scale));

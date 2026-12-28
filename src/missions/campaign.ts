@@ -15,6 +15,43 @@ export const SEASON_LENGTH = 4;
 /** Not Nina: the question mark is the clue. */
 const FAKE = 'Nina, da torre de rádio?', BARON = 'Barão Eclipse';
 
+const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', NINA = 'Nina, da torre de rádio';
+
+// The whole season is planned in historia-asgard.md; a chapter comes in every week.
+const ASGARD: Season[] = [
+  {
+    name: 'O Lobo Acordou',
+    chapters: [
+      {
+        name: 'O Ladrão da Trombeta', villain: 'thrym',
+        about: 'A trombeta que avisa Asgard do perigo sumiu. O ladrão só devolve se ganhar uma noiva, e o casamento já tem data.',
+        steps: [
+          {
+            kind: 'tour', goal: 'Dê uma volta por Asgard',
+            before: [{ who: NINA, text: 'Krrr… alô? Herói? Ouvi um trovão enorme, e ele veio daí, de Asgard! Procure o Ratatosk, ele sabe de tudo… krrr…' }, 'Sei mesmo! Ratatosk, o esquilo mais rápido da Yggdrasil, ao seu dispor. Levo recados. E fofocas. Mais fofocas.', 'Siga os feixes brancos e dê uma volta pela ilha comigo!'],
+            after: ['Bonita, a minha casa, não é? Mas você reparou no silêncio?', 'Todo dia, a esta hora, o Heimdall toca a Gjallarhorn, a trombeta que avisa do perigo. Hoje, nada!'],
+          },
+          {
+            kind: 'guard', goal: 'Proteja a antena do Heimdall',
+            before: [{ who: HEIMDALL, text: 'Roubaram a minha trombeta. Sem ela, ninguém ouve o inimigo chegar.' }, 'A Nina mandou uma antena de Porto Áureo. Com ela, o Heimdall escuta a ilha inteira.', 'Só que os Ferrões vieram atrás, pela ponte do arco-íris! Defenda a antena até ele achar o ladrão.'],
+            after: [{ who: HEIMDALL, text: 'Ouço gelo rachando. Passos muito pesados. E alguém ensaiando… uma valsa?' }, 'Uma valsa? Ih! Eu conheço um gigante que está doido para se casar.'],
+          },
+          {
+            kind: 'chase', goal: 'Pegue o mensageiro do gigante',
+            before: ['Tem um mensageiro saindo com uma carta, e não sou eu! Que ofensa!', 'Alcance o feixe verde e pegue a carta antes que ele escape.'],
+            after: ['Deixa eu ler… “Devolvo a trombeta quando me trouxerem uma noiva. Assinado: Thrym, rei dos gigantes de gelo.”', 'Ele já pôs até a coroa de flores! Tive uma ideia: quem vai a esse casamento é você.'],
+          },
+          {
+            kind: 'thrym', goal: 'Vença o Thrym',
+            before: [{ who: THRYM, text: 'Que entre a noiva! Tem bolo, tem música e tem eu, que sou lindo!' }, 'Procure o X azul-claro no mapa. O gelo do Thrym é duro, mas racha no peito quando ele bate no chão.', 'Então voe, espere a pancada e acerte a rachadura antes que ela congele de novo!'],
+            after: [{ who: HEIMDALL, text: 'A Gjallarhorn voltou. Asgard ouve de novo. Obrigado, herói.' }, { who: THRYM, text: 'Buá! Eu só guardei! Quem pegou a trombeta foi um amigo meu, muito simpático, muito sorridente…' }, 'Um amigo simpático? Não gostei disso. E, herói… aquele trovão da Nina? Aqui o céu estava limpo.'],
+          },
+        ],
+      },
+    ],
+  },
+];
+
 const PORTO: Season[] = [
   {
     name: 'A Voz no Rádio',
@@ -146,7 +183,7 @@ const PORTO: Season[] = [
 export const CAMPAIGNS = {
   porto: { place: 'Porto Áureo', speaker: 'Nina, da torre de rádio', seasons: PORTO },
   /** Still to be written: a story of its own, not the one of Porto Áureo told again. */
-  asgard: { place: 'Asgard', speaker: '', seasons: [] as Season[] },
+  asgard: { place: 'Asgard', speaker: 'Ratatosk, o esquilo mensageiro', seasons: ASGARD },
 };
 export type WorldName = keyof typeof CAMPAIGNS;
 

@@ -1,21 +1,25 @@
-// Bodies of the villains made in Blender (scripts in blender/, files in public/modelos): one mesh per joint, turned by code.
+// Bodies of the villains, made in Blender (scripts in blender/, files in public/modelos) or in code (bodies/): one mesh per joint, turned by code.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { join } from '../combat/ships.ts';
+import { ASGARD } from '../city/layout.ts';
+import { buildThrym } from './bodies/thrym.ts';
 import { skinOf } from './skin.ts';
 
-export const VILLAINS = ['ferrugem', 'vespeira', 'miragem', 'eclipse', 'noel'] as const;
+export const VILLAINS = ['ferrugem', 'vespeira', 'miragem', 'eclipse', 'noel', 'thrym'] as const;
 export type Villain = (typeof VILLAINS)[number];
+/** Villains who never leave Asgard. */
+const NORSE: readonly Villain[] = ['thrym'];
 /** Who is on the island: Noel only comes for the Christmas special. */
-export const rosterOf = (natal: boolean): Villain[] => VILLAINS.filter((v) => natal || v !== 'noel');
+export const rosterOf = (natal: boolean, asgard = ASGARD): Villain[] => VILLAINS.filter((v) => (natal || v !== 'noel') && (asgard || !NORSE.includes(v)));
 /** Those that go on foot; the others hover. */
-export const walks = (name: Villain | null) => name === 'ferrugem' || name === 'noel';
+export const walks = (name: Villain | null) => name === 'ferrugem' || name === 'noel' || name === 'thrym';
 /** What the body is doing. */
 export type Act = 'idle' | 'walk' | 'fly' | 'aim' | 'strike' | 'dash' | 'leap' | 'stun' | 'down';
 
 /** Which part each part hangs from; limbs keep their side, -e (left, +X) or -d. */
 const PARENT: Record<string, string> = {
-  tronco: 'quadril', cauda: 'quadril', coxa: 'quadril', cabeca: 'tronco', halo: 'tronco', capa: 'tronco',
+  tronco: 'quadril', cauda: 'quadril', coxa: 'quadril', cabeca: 'tronco', halo: 'tronco', capa: 'tronco', racha: 'tronco',
   asa: 'tronco', asinha: 'tronco', braco: 'tronco', antebraco: 'braco', canela: 'coxa', presente: 'antebraco',
 };
 export function parentOf(part: string) {
@@ -36,9 +40,11 @@ export function bodyParts(model: THREE.Object3D): Part[] {
   });
 }
 
+/** Villains made in code, without a file to download. */
+export const HAND_MADE: Partial<Record<Villain, () => THREE.Object3D>> = { thrym: buildThrym };
 const files = new Map<Villain, Promise<Part[]>>();
 export const loadParts = (name: Villain) => {
-  if (!files.has(name)) files.set(name, new GLTFLoader().loadAsync(`/modelos/${name}.glb`).then(({ scene }) => bodyParts(scene)));
+  if (!files.has(name)) files.set(name, HAND_MADE[name] ? Promise.resolve().then(() => bodyParts(HAND_MADE[name]!())) : new GLTFLoader().loadAsync(`/modelos/${name}.glb`).then(({ scene }) => bodyParts(scene)));
   return files.get(name)!;
 };
 
@@ -92,6 +98,8 @@ export function createBody(name: Villain, size: number, material: THREE.Material
       rest.set(part, place);
       (from ? joints.get(parent!)! : object).add(joints.get(part)!);
     }
+    const gap = joints.get('racha');
+    if (gap) gap.visible = false; // closed until a blow opens it
     object.remove(simple);
     simple.geometry.dispose();
   }
@@ -128,12 +136,17 @@ export function createBody(name: Villain, size: number, material: THREE.Material
       const gift = joints.get('presente-d');
       if (gift) gift.visible = on;
     },
+    /** Opens or closes the crack in the ice of Thrym. */
+    crack(on: boolean) {
+      const gap = joints.get('racha');
+      if (gap) gap.visible = on;
+    },
     /** t: 0..1 through the act, where it has an end. speed: metres per second over the ground. */
     pose(act: Act, dt: number, t = 0, speed = 0) {
       time += dt;
       stride += (speed / size) * dt * 2.2;
       const breath = Math.sin(time * 1.9), sway = Math.sin(time * 1.1);
-      const heavy = name === 'ferrugem', noel = name === 'noel', floats = !walks(name);
+      const heavy = name === 'ferrugem' || name === 'thrym', noel = name === 'noel', floats = !walks(name);
       // Standing, the starting point of every act.
       set('quadril', 0);
       set('tronco', (heavy ? 0.16 : 0) + breath * 0.02, sway * 0.04);
@@ -214,6 +227,11 @@ export function createBody(name: Villain, size: number, material: THREE.Material
         both('coxa', -0.9 + t * 0.5, 0, 0.12);
         both('canela', 1.3 - t * 0.8);
         set('tronco', t < 0.75 ? -0.1 : 0.5);
+      } else if (act === 'stun' && name === 'thrym') { // reels back, with the crack in his chest in plain sight
+        set('tronco', -0.22 + breath * 0.05, Math.sin(time * 3) * 0.12);
+        set('cabeca', -0.35, Math.sin(time * 4) * 0.25);
+        both('braco', 0.15, 0, 0.75 + Math.sin(time * 5) * 0.08);
+        both('antebraco', -0.35);
       } else if (act === 'stun') {
         set('tronco', 0.5 + breath * 0.06, Math.sin(time * 3) * 0.1);
         set('cabeca', 0.45, Math.sin(time * 4) * 0.3);
