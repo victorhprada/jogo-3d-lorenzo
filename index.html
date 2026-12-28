@@ -127,7 +127,7 @@
   #shop button:focus { outline: 3px solid var(--ivory); outline-offset: 2px; }
   @media (max-width: 480px) { #shelves { gap: 5px; } #shelves button { padding: 8px 7px; font-size: 13px; } }
   @media (orientation: portrait) { #shop { inset: auto 0 0; width: 100%; max-width: none; height: 58%; padding: 18px; gap: 12px; } #shop .about { flex-direction: row; align-items: center; } #shop #shop-medal { width: 92px; height: 92px; } }
-  @media (max-height: 480px) { #shop { padding: 14px 20px; gap: 8px; } #goods svg { width: 40px; height: 40px; } #goods i { margin: 14px 0; } #shop .actions button { padding: 8px 24px; } #shop .about { flex-direction: row; align-items: center; } #shop #shop-medal { width: 84px; height: 84px; } }
+  @media (max-height: 480px) { #shop { padding: 14px 20px; gap: 8px; } #goods svg { width: 40px; height: 40px; } #goods i { margin: 14px 0; } #shop .actions button { padding: 8px 24px; } #shop #shop-medal { display: none; } }
   #prize { color: var(--amber); font-weight: 700; }
   #prize:empty { display: none; }
   #profile { margin: auto; padding: 28px 32px; border: 0; width: min(760px, 94vw); max-height: 94vh; overflow: auto; background: var(--ink); color: var(--ivory); }
@@ -354,7 +354,7 @@
   <div id="shelves" role="group" aria-label="Prateleiras"></div>
   <div id="goods"></div>
   <div class="about"><canvas id="shop-medal" hidden role="img" aria-label="Insígnia em 3D: arraste para girar"></canvas><p id="item-about" role="status"></p></div>
-  <div class="actions"><button type="button" id="item-act">Comprar</button><button type="button" id="close-shop" class="quiet">Voltar</button></div>
+  <div class="actions"><button type="button" id="item-act">Comprar</button><button type="button" id="item-view" class="quiet" hidden>Ver em 3D</button><button type="button" id="close-shop" class="quiet">Voltar</button></div>
   <p class="no-touch">No controle: L1 e R1 trocam de prateleira, X compra ou usa, Círculo volta.</p>
 </dialog>
 <dialog id="profile" aria-labelledby="profile-title">
