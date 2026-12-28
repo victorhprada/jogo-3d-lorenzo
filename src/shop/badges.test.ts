@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Box3, Mesh, Vector3 } from 'three';
 import { CAMPAIGNS, SEASON_LENGTH, seasonsDone } from '../missions/campaign.ts';
-import { awardBadges, badgeOf, badgeState, dayOf, howToEarn, seasonOf } from './badges.ts';
+import { awardBadges, awardParty, badgeOf, badgeState, dayOf, howToEarn, seasonOf } from './badges.ts';
 import { itemsOn } from './catalog.ts';
 import { createMedal, outlines } from './medal.ts';
 import { createWallet } from './wallet.ts';
@@ -43,10 +43,23 @@ test('every insignia belongs to a season with a last day, and a season still bei
   for (const id of itemsOn('badge')) {
     assert.equal(badgeOf(id).price, 0);
     assert.match(seasonOf(id).until, /^\d{4}-\d\d-\d\d$/);
-    assert.match(howToEarn(id), /até \d+ de [a-zç]+\.$/);
+    assert.match(howToEarn(id), badgeOf(id).party ? /em 31 de dezembro ou 1 de janeiro\.$/ : /até \d+ de [a-zç]+\.$/);
   }
   for (const world of ['porto', 'asgard'] as const) CAMPAIGNS[world].seasons.forEach(({ chapters }, i) => assert.equal(seasonsDone(world, 999).includes(i + 1), chapters.length === SEASON_LENGTH));
   assert.equal(dayOf(new Date(2027, 0, 5, 23, 59)), '2027-01-05');
+});
+
+test('the insignia of the party is won only in its two days, and finishing a season does not give it', () => {
+  text = null;
+  const wallet = createWallet(), id = 'insignia-virada-2027';
+  assert.ok(!awardBadges(wallet, { campaign: 999, saga: 999 }, '2026-12-31').includes(id));
+  for (const day of ['2026-12-30', '2027-01-02', '2027-12-31']) assert.equal(awardParty(wallet, day), false, day);
+  assert.equal(badgeState(id, wallet, '2027-01-01'), 'open');
+  assert.equal(badgeState(id, wallet, '2027-01-02'), 'over');
+  assert.equal(awardParty(wallet, '2027-01-01'), true);
+  assert.equal(awardParty(wallet, '2027-01-01'), false);
+  assert.ok(createWallet().buy(id));
+  assert.match(createWallet().prize(id)!.code, /^VIRADA-2027-[A-Z2-9]{6}$/);
 });
 
 test('the medals are light, one metre across and carry their whole drawing', () => {

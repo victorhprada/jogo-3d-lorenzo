@@ -9,9 +9,9 @@ import type { Kind } from './missions.ts';
 
 const city = createCity(new Scene()), north = new Vector3(0, 0, -1);
 
-function setup() {
+function setup(virada = false) {
   const hero = { position: city.spawn.clone(), velocity: new Vector3(), shake: 0, state: 'hover', pods: [new Object3D(), new Object3D()] } as unknown as Hero;
-  const combat = createCombat(new Scene(), hero, city), missions = createMissions(new Scene(), hero, city, combat);
+  const combat = createCombat(new Scene(), hero, city), missions = createMissions(new Scene(), hero, city, combat, undefined, undefined, virada);
   const run = (seconds: number, each = () => {}) => { for (let t = 0; t < seconds; t += 1 / 60) { combat.update(1 / 60, false, north); missions.update(1 / 60, false); each(); } };
   const foes = () => combat.foes.filter((f) => f.wait <= 0);
   const start = (kind: Kind) => {
@@ -195,4 +195,25 @@ test('the antenna suffers when ignored and survives when defended', () => {
   let t = 0;
   run(76, () => { missions.shield = 1; if (++t % 90 === 0) foes()[0]?.hurt(3); });
   assert.equal(missions.done, 1);
+});
+
+test('the fireworks are there only in the party, and leave time to fly down to each one', () => {
+  assert.ok(!setup().missions.beacons.some((b) => b.kind === 'fireworks'));
+  for (let i = 0; i < 6; i++) {
+    const { hero, missions, run, start } = setup(true);
+    start('fireworks');
+    let high = true, target: Vector3 | null = null;
+    run(300, () => {
+      if (!missions.target || !missions.active) return;
+      if (target !== missions.target) { target = missions.target; high = true; assert.ok(target.y < 60 && Math.abs(city.groundHeight(target.x, target.z, 500) - target.y) < 0.01); }
+      // Over the roofs, then straight down, at a calm pace.
+      const flat = Math.hypot(target.x - hero.position.x, target.z - hero.position.z), goal = target.clone().setY(high && flat > 6 ? 90 : target.y + 3);
+      if (flat <= 6) high = false;
+      const step = goal.sub(hero.position), d = step.length();
+      hero.position.addScaledVector(step, Math.min(1, 35 / 60 / Math.max(d, 0.01)));
+    });
+    assert.equal(missions.done, 1, missions.notice);
+    assert.equal(missions.lit.length, 6);
+    assert.deepEqual(missions.won, [{ kind: 'fireworks', first: false }]);
+  }
 });

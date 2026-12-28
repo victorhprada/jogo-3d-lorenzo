@@ -1,7 +1,7 @@
 // The hero's profile: the player's name, what they have done and the insignias, with the chosen one turning in 3D.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { badgeOf, badgeState, howToEarn, seasonOf, spoken } from '../shop/badges.ts';
+import { badgeOf, badgeState, howItEnded, howToEarn, spoken } from '../shop/badges.ts';
 import { itemsOn, type ItemId } from '../shop/catalog.ts';
 import { moveFocus } from '../shop/focus.ts';
 import { createMedal } from '../shop/medal.ts';
@@ -76,7 +76,7 @@ export function createProfile(wallet: Wallet, figures: () => [string, number][],
     wall.innerHTML = all.map((id) => `<button type="button" data-badge="${id}" aria-pressed="${id === picked}" class="${wallet.owns(id) ? '' : 'locked'}">${picture(badgeOf(id))}<b>${badgeOf(id).name}</b></button>`).join('');
     $('badge-name').textContent = item.name;
     $('badge-text').textContent = state === 'mine' ? `${item.about} Conquistada em ${spoken(prize!.day)} de ${prize!.day.slice(0, 4)}. Código ${prize!.code}.`
-      : state === 'ready' ? 'Você conquistou esta insígnia! Pegue na loja, sem pagar nada.' : state === 'open' ? howToEarn(picked) : `A temporada “${seasonOf(picked).name}” terminou em ${spoken(seasonOf(picked).until)}.`;
+      : state === 'ready' ? 'Você conquistou esta insígnia! Pegue na loja, sem pagar nada.' : state === 'open' ? howToEarn(picked) : howItEnded(picked);
     use.hidden = state !== 'mine' && state !== 'ready';
     use.textContent = state === 'ready' ? 'Pegar na loja' : wallet.look.badge === picked ? 'Tirar da armadura' : 'Usar na armadura';
     keep.hidden = state !== 'mine';
