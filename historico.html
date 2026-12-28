@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Carcará: Porto Áureo — histórico de versões</title>
+<meta name="description" content="Tudo o que mudou no jogo Carcará: Porto Áureo, versão por versão.">
+<link rel="icon" href="/icone-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/icone.png">
+<meta name="theme-color" content="#eef0f1">
+<script>
+  // Before the first paint, so that the page never flashes in the other theme: what was chosen here, or what the device uses.
+  { let tema = null; try { tema = localStorage.getItem('carcara-tema'); } catch { /* storage blocked */ }
+    document.documentElement.dataset.tema = tema === 'claro' || tema === 'escuro' ? tema : matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro'; }
+</script>
+<link rel="stylesheet" href="/src/release.css">
+</head>
+<body>
+<div class="menu">
+  <nav class="pills loose" aria-label="Páginas"><a href="/release.html">O jogo</a><a href="/historico.html" aria-current="page">Histórico<span class="long">&nbsp;de versões</span></a></nav>
+  <div class="pills loose" id="themes" role="group" aria-label="Aparência da página"></div>
+</div>
+
+<section class="past">
+  <div class="top">
+    <h1>Histórico de versões</h1>
+    <p class="lead">O que cada atualização trouxe de melhor para o jogo, da mais nova para a mais antiga.</p>
+  </div>
+  <nav class="pills loose" id="areas" aria-label="Assuntos"></nav>
+  <div id="versions" aria-live="polite"></div>
+</section>
+
+<footer>Carcará: Porto Áureo. Feito com three.js, TypeScript e Vite.</footer>
+<script type="module" src="/src/history.ts"></script>
+</body>
+</html>

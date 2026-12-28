@@ -7,171 +7,165 @@
 <meta name="description" content="Jogo 3D no navegador, com ou sem internet: uma campanha em capítulos para cada mundo, heróis e vilões em 3D, loja de moedas e o especial de Natal.">
 <link rel="icon" href="/icone-192.png" type="image/png">
 <link rel="apple-touch-icon" href="/icone.png">
-<style>
-  :root { --ivory: #f6ead4; --amber: #ffb547; --ink: #16143a; }
-  * { box-sizing: border-box; margin: 0; }
-  html { scroll-behavior: smooth; }
-  body { background: var(--ink); color: var(--ivory); font: 500 17px/1.5 "Avenir Next", "Segoe UI", system-ui, sans-serif; }
-  section, header { padding: clamp(48px, 9vw, 112px) 6vw; }
-  header { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 24px; min-height: 86vh;
-    background: linear-gradient(160deg, #16143a 30%, #4a2a6b 70%, #ff8a3d 130%); }
-  header img { width: 96px; height: 96px; border-radius: 22px; }
-  h1 { font-size: clamp(56px, 11vw, 136px); line-height: .92; letter-spacing: -.03em; }
-  [hidden] { display: none !important; }
-  h2 { margin-bottom: 12px; font-size: clamp(34px, 5vw, 60px); line-height: 1; letter-spacing: -.02em; }
-  h3 { font-size: 22px; line-height: 1.2; }
-  small { color: var(--amber); font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-  .lead { max-width: 46ch; font-size: clamp(18px, 2.2vw, 24px); }
-  .actions, #cast { display: flex; flex-wrap: wrap; gap: 12px; }
-  a.button, button { padding: 14px 32px; border: 0; background: var(--amber); color: var(--ink); font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
-  a.button:hover, button:hover { background: var(--ivory); color: var(--ink); }
-  a.quiet, #cast button { background: none; box-shadow: inset 0 0 0 2px var(--amber); color: var(--ivory); }
-  #cast button { padding: 10px 18px; }
-  #cast button[aria-pressed=true] { background: var(--amber); color: var(--ink); }
-  :focus-visible { outline: 3px solid var(--ivory); outline-offset: 3px; }
-
-  #viewer { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 32px; align-items: center; margin-top: 32px; }
-  #stage { position: relative; height: min(70vh, 640px); background: radial-gradient(circle at 50% 62%, color-mix(in srgb, var(--cor, var(--amber)) 38%, transparent), transparent 62%), #0e0d2a; }
-  #stage canvas { display: block; cursor: grab; }
-  #stage::after { position: absolute; inset: auto 0 16px; text-align: center; font-size: 14px; opacity: .7; content: "Arraste para girar"; pointer-events: none; }
-  #stage[data-estado=carregando]::after { content: "Carregando o modelo…"; }
-  #stage[data-estado=erro]::after { content: "Não deu para carregar este modelo. Recarregue a página."; }
-  #who { display: grid; gap: 12px; }
-  #who-name { font-size: clamp(28px, 3.4vw, 44px); line-height: 1.05; }
-  #who-text { font-size: 15px; opacity: .8; }
-  @media (max-width: 760px) { #viewer { grid-template-columns: minmax(0, 1fr); } #stage { height: 56vh; } }
-
-  #missions, .chapters { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; margin-top: 32px; padding: 0; list-style: none; }
-  #missions li, .chapters li { display: grid; gap: 6px; align-content: start; padding: 20px; border-top: 6px solid var(--cor); background: #ffffff0f; }
-  #missions small, .chapters small { color: var(--cor); }
-
-  #seasons { margin-bottom: 32px; }
-  #seasons h3 { margin-top: 32px; font-size: 32px; }
-  #seasons h4 { margin-top: 8px; font-size: 18px; color: var(--amber); }
-  .chapters { margin-block: 16px 32px; }
-  #seasons li h3 { margin: 0; font-size: 22px; }
-  .chapters .soon { border-top-style: dashed; opacity: .7; }
-  .chapters a { color: var(--amber); font-weight: 700; }
-
-  #loja, #campanha { background: #1e1b4d; }
-  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 32px; margin: 32px 0 48px; padding: 0; list-style: none; counter-reset: passo; }
-  .steps li { counter-increment: passo; }
-  .steps li::before { content: counter(passo); font-size: 40px; font-weight: 700; line-height: 1.2; color: var(--amber); }
-  #earn { max-width: 640px; margin-bottom: 48px; }
-  table { width: 100%; margin: 12px 0; border-collapse: collapse; }
-  th, td { padding: 10px 0; border-bottom: 1px solid #ffffff2e; text-align: left; font-weight: 500; }
-  td { padding-left: 16px; text-align: right; font-weight: 700; color: var(--amber); }
-  #goods h3 { margin-top: 28px; }
-  #goods ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin: 12px 0; padding: 0; list-style: none; }
-  #goods li > * { display: grid; justify-items: center; gap: 4px; width: 100%; height: 100%; padding: 16px 8px; background: #ffffff0f; color: var(--ivory); line-height: 1.25; text-align: center; }
-  #goods button:hover { background: #ffffff26; }
-  #goods [aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--amber); }
-  #goods svg { width: 72px; height: 72px; }
-  #goods i { width: 100px; height: 12px; margin: 30px 0; border-radius: 6px; }
-  #goods span { font-size: 15px; font-weight: 700; color: var(--amber); }
-  #loja > .actions { margin-top: 32px; }
-
-  #natal { background: linear-gradient(180deg, #7a1420, #2a0d1c); }
-  #natal ul { display: grid; gap: 8px; max-width: 60ch; margin: 20px 0 28px; padding-left: 1.2em; }
-  footer { padding: 32px 6vw; font-size: 14px; opacity: .7; }
-</style>
+<meta name="theme-color" content="#eef0f1">
+<script>
+  // Before the first paint, so that the page never flashes in the other theme: what was chosen here, or what the device uses.
+  { let tema = null; try { tema = localStorage.getItem('carcara-tema'); } catch { /* storage blocked */ }
+    document.documentElement.dataset.tema = tema === 'claro' || tema === 'escuro' ? tema : matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro'; }
+</script>
+<link rel="stylesheet" href="/src/release.css">
 </head>
 <body>
+<div class="menu">
+  <nav class="pills loose" aria-label="Páginas"><a href="/release.html" aria-current="page">O jogo</a><a href="/historico.html">Histórico<span class="long">&nbsp;de versões</span></a></nav>
+  <div class="pills loose" id="themes" role="group" aria-label="Aparência da página"></div>
+</div>
+
 <header>
-  <img src="/icone.png" alt="">
-  <small>Lançamento</small>
-  <h1>Carcará:<br>Porto Áureo</h1>
-  <p class="lead">Vista a armadura, decole e defenda a ilha. Um jogo 3D de voo e combate que roda direto no navegador, com teclado, controle ou toque.</p>
-  <div class="actions"><a class="button" href="/">Jogar agora</a><a class="button quiet" href="#campanha">Novidade: a campanha de Asgard</a><a class="button quiet" href="#offline">Novidade: jogar sem internet</a><a class="button quiet" href="#personagens">Ver os personagens</a></div>
+  <div class="hello">
+    <img src="/icone-192.png" alt="">
+    <h1>Carcará:<br>Porto Áureo</h1>
+    <p class="lead">Vista a armadura, decole e defenda a ilha. Um jogo 3D de voo e combate que roda direto no navegador, com teclado, controle ou toque.</p>
+    <div class="actions"><a class="button dark" href="/">Jogar agora</a><a class="button" href="#campanha" data-mundo="asgard">Novidade: a campanha de Asgard</a></div>
+  </div>
+  <div class="stack">
+    <div class="card" id="map-card">
+      <div class="map">
+        <canvas id="map" role="img" aria-label="Mapa da ilha de Porto Áureo, com o herói voando de feixe em feixe"></canvas>
+        <ol><li id="map-after"></li><li><span id="map-next"></span><span id="map-left"></span></li><li>Você</li></ol>
+      </div>
+      <div class="under"><h3>Volta à Ilha</h3><button type="button" class="link" id="map-zoom" aria-pressed="false">Ver a ilha inteira</button></div>
+    </div>
+    <div class="card" id="radio">
+      <button type="button" id="radio-play"></button>
+      <div><header><span>Rádio da Nina</span><span class="soft" id="radio-count"></span></header><div id="radio-wave" aria-hidden="true"></div></div>
+      <p id="radio-text"></p>
+    </div>
+  </div>
 </header>
 
-<section id="campanha">
-  <small>Novidade</small>
-  <h2>A campanha</h2>
-  <p class="lead">Cada mundo tem a sua história. Em Porto Áureo, naves estranhas tomaram o céu, e quem guia você é a Nina, da torre de rádio. Em Asgard, alguém está roubando os tesouros dos deuses, e quem traz as notícias é Ratatosk, o esquilo mensageiro.</p>
-  <p>Cada temporada tem quatro capítulos. Completar um capítulo paga <b id="chapter-pay"></b> a mais.</p>
-  <div id="seasons"></div>
-  <div class="actions"><a class="button" href="/?mundo=asgard">Jogar em Asgard</a><a class="button quiet" href="/?mundo=porto">Jogar em Porto Áureo</a><a class="button quiet" href="#personagens" data-ver="fenrir">Ver o Fenrir em 3D</a></div>
-</section>
-
-<section id="personagens">
-  <small>Personagens</small>
-  <h2>Heróis e vilões em 3D</h2>
-  <p class="lead">Os mesmos modelos do jogo. Escolha um e gire para ver de todos os lados. Cada vilão guarda um ponto fraco, e a única dica é uma charada.</p>
-  <div id="viewer">
-    <div id="stage" role="img" aria-label="Modelo 3D do personagem escolhido"></div>
-    <div id="who">
-      <small id="who-role"></small>
-      <h3 id="who-name"></h3>
-      <p id="who-story" aria-live="polite"></p>
-      <p id="who-text"></p>
-      <nav id="cast" aria-label="Personagens"></nav>
-      <div class="actions"><button id="undress" hidden>Tirar os itens da loja</button></div>
+<section id="natal" class="event">
+  <div class="card">
+    <canvas id="snow" aria-hidden="true"></canvas>
+    <div class="top">
+      <h2>Especial de Natal</h2>
+      <p class="lead">Durante todo o mês de dezembro neva nos dois mundos, e mais um vilão aparece na ilha.</p>
+      <ul>
+        <li>Porto Áureo e Asgard ficam cobertos de neve.</li>
+        <li>O Noel Malandro se esconde na ilha: siga o gorro vermelho no mapa.</li>
+        <li>Os presentes dele são bombas. E ele não gosta nada de devolução.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 id="noel-when"></h3>
+      <div id="noel-clock" role="timer"><div><b></b><span>dias</span></div><div><b></b><span>horas</span></div><div><b></b><span>min</span></div><div><b></b><span>s</span></div></div>
+      <div class="actions"><a class="button dark" href="/?natal=1">Jogar o especial</a><a class="button" href="#personagens" data-ver="noel">Ver o Noel em 3D</a></div>
     </div>
   </div>
 </section>
 
-<section id="missoes">
-  <small>Missões</small>
-  <h2>Siga os feixes de luz</h2>
-  <p class="lead">Cada feixe na cidade marca uma missão opcional. Elas valem em Porto Áureo e em Asgard, com qualquer herói, e as concluídas ficam salvas.</p>
-  <ul id="missions"></ul>
-</section>
-
-<section id="loja">
-  <small>Loja</small>
-  <h2>Moedas e loja</h2>
-  <p class="lead">Junte moedas jogando e troque por skins, emblemas, rastros e objetos. Tudo se compra só com as moedas do jogo, menos as insígnias, que se conquistam.</p>
-  <ol class="steps">
-    <li><h3>Junte moedas</h3><p>Há fileiras de oito moedas nas ruas, nos telhados e no ar: é só passar por elas. Os pontinhos dourados do minimapa mostram onde estão.</p></li>
-    <li><h3>Abra a loja</h3><p>Ela fica no menu, no botão Loja. No controle do PS5, aperte Triângulo no menu. Escolha um item e o herói veste na hora, antes de comprar.</p></li>
-    <li><h3>Compre e use</h3><p>O item comprado é seu para sempre neste navegador e serve nos dois heróis. Use um de cada tipo ao mesmo tempo e troque quando quiser.</p></li>
-  </ol>
-  <div id="earn">
-    <h3>Quanto vale cada coisa</h3>
-    <table><tbody id="pay"></tbody></table>
-    <p id="pay-level"></p>
+<section id="campanha">
+  <div class="top">
+    <h2>A campanha</h2>
+    <p class="lead">Cada mundo tem a sua história. Em Porto Áureo, naves estranhas tomaram o céu, e quem guia você é a Nina, da torre de rádio. Em Asgard, alguém está roubando os tesouros dos deuses, e quem traz as notícias é Ratatosk, o esquilo mensageiro.</p>
   </div>
-  <h3 id="goods-title">O que tem na loja</h3>
-  <p>Toque em um item para o herói experimentar em 3D. Toque de novo para tirar.</p>
-  <div id="goods"></div>
-  <div class="actions"><a class="button" href="/">Jogar e juntar moedas</a></div>
+  <nav class="pills loose" id="worlds" aria-label="Mundos"></nav>
+  <div id="seasons" aria-live="polite"></div>
+  <div class="foot"><p class="soft">Cada temporada tem quatro capítulos. Completar um capítulo paga <span id="chapter-pay"></span> a mais.</p><a class="button dark" id="play-world" href="/"></a></div>
 </section>
 
 <section id="insignias">
-  <small>Novidade</small>
-  <h2>Insígnias e perfil de herói</h2>
-  <p class="lead">Termine os quatro capítulos de uma temporada no prazo e ganhe a medalha dela, em 3D. Não custa nenhuma moeda.</p>
-  <ol class="steps">
-    <li><h3>Termine a temporada</h3><p>Cada mundo tem a sua história e a sua insígnia. O menu mostra até que dia vale. Quem já terminou recebe ao abrir o jogo.</p></li>
-    <li><h3>Pegue na loja</h3><p>Ela espera por você na prateleira Insígnias, de graça. Depois do prazo, ninguém mais consegue aquela.</p></li>
-    <li><h3>Mostre para todo mundo</h3><p>Prenda no peito da armadura, gire no seu Perfil e guarde um cartão com o seu nome de herói, a data e um código só seu.</p></li>
-  </ol>
-  <div class="actions"><a class="button" href="/">Jogar a temporada</a></div>
+  <div class="top">
+    <h2>Insígnias e perfil de herói</h2>
+    <p class="lead">Termine os quatro capítulos de uma temporada no prazo e ganhe a medalha dela, em 3D. Não custa nenhuma moeda.</p>
+  </div>
+  <div class="two even">
+    <ul class="card" id="medals"></ul>
+    <ol class="card steps">
+      <li><h3>Termine a temporada</h3><p>Cada mundo tem a sua história e a sua insígnia. O menu mostra até que dia vale. Quem já terminou recebe ao abrir o jogo.</p></li>
+      <li><h3>Pegue na loja</h3><p>Ela espera por você na prateleira Insígnias, de graça. Depois do prazo, ninguém mais consegue aquela.</p></li>
+      <li><h3>Mostre para todo mundo</h3><p>Prenda no peito da armadura, gire no seu Perfil e guarde um cartão com o seu nome de herói, a data e um código só seu.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section id="personagens">
+  <div class="top">
+    <h2>Heróis e vilões em 3D</h2>
+    <p class="lead">Os mesmos modelos do jogo. Escolha um e gire para ver de todos os lados. Cada vilão guarda um ponto fraco, e a única dica é uma charada.</p>
+  </div>
+  <div id="viewer" class="card">
+    <div id="stage" role="img" aria-label="Modelo 3D do personagem escolhido"></div>
+    <div id="who">
+      <span id="who-role" class="role soft"></span>
+      <h3 id="who-name"></h3>
+      <p id="who-story" aria-live="polite"></p>
+      <p id="who-text" class="soft"></p>
+      <nav id="cast" class="pills" aria-label="Personagens"></nav>
+      <div class="actions"><button type="button" class="button" id="undress" hidden>Tirar os itens da loja</button></div>
+    </div>
+  </div>
+  <div id="mirage" class="card">
+    <div><h3>Ache o Miragem</h3><p id="mirage-says" class="soft" aria-live="polite"></p><button type="button" class="link" id="mirage-again" hidden>Jogar de novo</button></div>
+    <div id="faces"></div>
+  </div>
+</section>
+
+<section id="missoes">
+  <div class="top">
+    <h2>Siga os feixes de luz</h2>
+    <p class="lead">Cada feixe na cidade marca uma missão opcional. Elas valem em Porto Áureo e em Asgard, com qualquer herói, e as concluídas ficam salvas.</p>
+  </div>
+  <div class="two">
+    <div class="card" id="pay-card">
+      <h3>Quanto a missão paga</h3>
+      <p class="big" id="pay-now" aria-live="polite"></p>
+      <p class="soft" id="pay-name"></p>
+      <div id="pay-dots" aria-hidden="true"></div>
+      <div class="pills" id="pay-level" role="group" aria-label="Dificuldade"></div>
+    </div>
+    <ul class="card" id="missions"></ul>
+  </div>
+</section>
+
+<section id="loja">
+  <div class="top">
+    <h2>Moedas e loja</h2>
+    <p class="lead">Junte moedas jogando e troque por skins, emblemas, rastros e objetos. Tudo se compra só com as moedas do jogo, menos as insígnias, que se conquistam.</p>
+  </div>
+  <div class="two even">
+    <div class="stack">
+      <div class="card" id="purse-card">
+        <div id="ring"><span id="ring-text"></span></div>
+        <div><h3>Suas moedas neste navegador</h3><p class="big" id="purse"></p><div class="wish"><span id="wish-picture"></span><p class="soft" id="wish"></p></div></div>
+      </div>
+      <div class="card"><h3>Quanto vale cada coisa</h3><table><tbody id="pay"></tbody></table><p class="soft" id="pay-more"></p></div>
+    </div>
+    <ol class="card steps">
+      <li><h3>Junte moedas</h3><p>Há fileiras de oito moedas nas ruas, nos telhados e no ar: é só passar por elas. Os pontinhos dourados do minimapa mostram onde estão.</p></li>
+      <li><h3>Abra a loja</h3><p>Ela fica no menu, no botão Loja. No controle do PS5, aperte Triângulo no menu. Escolha um item e o herói veste na hora, antes de comprar.</p></li>
+      <li><h3>Compre e use</h3><p>O item comprado é seu para sempre neste navegador e serve nos dois heróis. Use um de cada tipo ao mesmo tempo e troque quando quiser.</p></li>
+    </ol>
+  </div>
+  <div class="card" id="goods-card">
+    <div class="goods-top"><div><h3>O que tem na loja</h3><p class="soft" id="goods-about"></p></div><nav class="pills" id="shelves" aria-label="Prateleiras"></nav></div>
+    <ul id="goods"></ul>
+  </div>
 </section>
 
 <section id="offline">
-  <small>Novidade</small>
-  <h2>Jogue sem internet</h2>
-  <p class="lead">No carro, no avião ou no sítio: depois da primeira vez, o jogo abre mesmo sem conexão.</p>
-  <ol class="steps">
-    <li><h3>Abra uma vez com internet</h3><p>O jogo se guarda no aparelho enquanto você joga. São cerca de 15 MB.</p></li>
-    <li><h3>Espere o aviso</h3><p>Quando o menu mostrar “Pronto para jogar sem internet”, pode desligar a conexão.</p></li>
-    <li><h3>Instale, se quiser</h3><p>O botão Instalar aparece no menu quando o navegador permite. No iPhone e no iPad, use Compartilhar e “Adicionar à Tela de Início”. O ícone é novo: o Carcará em 3D, com o pôr do sol atrás.</p></li>
-  </ol>
-  <p>Moedas, itens e capítulos ficam salvos no aparelho, com ou sem internet.</p>
-</section>
-
-<section id="natal">
-  <small>Só em dezembro</small>
-  <h2>❄ Especial de Natal</h2>
-  <p class="lead">Durante todo o mês de dezembro neva nos dois mundos, e mais um vilão aparece na ilha.</p>
-  <ul>
-    <li>Porto Áureo e Asgard ficam cobertos de neve.</li>
-    <li>O Noel Malandro se esconde na ilha: siga o gorro vermelho no mapa.</li>
-    <li>Os presentes dele são bombas. E ele não gosta nada de devolução.</li>
-  </ul>
-  <div class="actions"><a class="button" href="/?natal=1">Jogar o especial</a><a class="button quiet" href="#personagens" data-ver="noel">Ver o Noel em 3D</a></div>
+  <div class="top">
+    <h2>Jogue sem internet</h2>
+    <p class="lead">No carro, no avião ou no sítio: depois da primeira vez, o jogo abre mesmo sem conexão.</p>
+  </div>
+  <div class="two">
+    <div class="card" id="wifi-card"><button type="button" id="wifi" aria-pressed="true" aria-label="Internet"></button><h3 id="wifi-title">Com internet</h3><p class="soft" id="wifi-text" aria-live="polite">O jogo se guarda no aparelho enquanto você joga.</p></div>
+    <ol class="card steps">
+      <li><h3>Abra uma vez com internet</h3><p>O jogo se guarda no aparelho enquanto você joga. São cerca de 15 MB.</p></li>
+      <li><h3>Espere o aviso</h3><p>Quando o menu mostrar “Pronto para jogar sem internet”, pode desligar a conexão.</p></li>
+      <li><h3>Instale, se quiser</h3><p>O botão Instalar aparece no menu quando o navegador permite. No iPhone e no iPad, use Compartilhar e “Adicionar à Tela de Início”. O ícone é novo: o Carcará em 3D, com o pôr do sol atrás.</p></li>
+    </ol>
+  </div>
 </section>
 
 <footer>Carcará: Porto Áureo. Feito com three.js, TypeScript e Vite.</footer>
