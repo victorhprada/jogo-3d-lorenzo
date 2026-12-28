@@ -16,6 +16,6 @@ test('every book belongs to a character, and every page has its picture and few 
   assert.deepEqual(readdirSync(folder).sort(), [...used].map((picture) => `${picture}.webp`).sort());
 });
 
-test('the pictures stay light: they are kept to be read without internet', () => {
+test('the pictures stay light: a whole book is fetched when it is opened, and kept', () => {
   for (const file of readdirSync(folder)) assert.ok(statSync(new URL(file, folder)).size <= 320_000, file);
 });

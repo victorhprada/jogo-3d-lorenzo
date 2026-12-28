@@ -8,7 +8,7 @@ import { EVENTS, inOrder, turnOf } from './events.ts';
 import { CAMPAIGNS, SEASON_LENGTH, type WorldName } from './missions/campaign.ts';
 import { KINDS } from './missions/missions.ts';
 import { watchVersion } from './offline/offline.ts';
-import { choices } from './release-base.ts';
+import { choices, whenNear } from './release-base.ts';
 import { coins, css, startCards } from './release-cards.ts';
 import { itemOf, SHELVES, type ItemId, type Shelf } from './shop/catalog.ts';
 import { badgeOf, dayOf, seasonOf, shownOn, spoken } from './shop/badges.ts';
@@ -49,7 +49,9 @@ visit(worlds[0][0]);
 for (const link of document.querySelectorAll<HTMLElement>('[data-mundo]')) link.onclick = () => visit(link.dataset.mundo!);
 
 // --- The main characters in 3D; everybody and their stories are in personagens.html. ---
-const cast = CAST.filter(({ id }) => MAIN.includes(id)), stand = createCastStage($('stage'));
+// The stage, its model and its shaders are only made when the page gets near them: the top of the page opens without that weight.
+const cast = CAST.filter(({ id }) => MAIN.includes(id));
+let stand: ReturnType<typeof createCastStage> | null = null, onStage = '';
 let model = 'carcara', look: Look = {}; // the hero who tries things on
 function select(id: string) {
   const who = cast.find((c) => c.id === id) ?? cast[0];
@@ -62,7 +64,8 @@ function select(id: string) {
   $('who-more').setAttribute('href', `/personagens.html#${who.id}`);
   $('who-book').hidden = !(who.id in BOOKS);
   $('who-book').setAttribute('href', `/personagens.html#livro-${who.id}`);
-  stand(who.id, look);
+  onStage = who.id;
+  stand?.(who.id, look);
 }
 const pressCast = choices($('cast'), cast.map(({ id, name }) => [id, name.split(',')[0]]), select);
 
@@ -81,17 +84,21 @@ const deadline = (id: ItemId) => { const { until } = seasonOf(id); return dayOf(
 {
   const list = $('medals'), canvas = $('medal-3d') as HTMLCanvasElement, badges = shownOn('badge').filter((id) => !badgeOf(id).party);
   list.innerHTML = badges.map((id) => `<li><button type="button" data-medal="${id}" aria-pressed="false">${picture(itemOf(id))}<b>${itemOf(id).name}</b><span class="soft">${deadline(id)}</span></button></li>`).join('');
-  let stage: ReturnType<typeof createStage> | null = null;
-  try { stage = createStage(canvas, false, true); } catch { canvas.hidden = true; /* no 3D here: the drawings stay */ }
+  let stage: ReturnType<typeof createStage> | null = null, chosen = badges[0];
   const choose = (id: ItemId) => {
+    chosen = id;
     for (const b of list.querySelectorAll<HTMLElement>('[data-medal]')) b.setAttribute('aria-pressed', String(b.dataset.medal === id));
     canvas.setAttribute('aria-label', `Insígnia ${itemOf(id).name} em 3D: arraste para girar`);
     stage?.show(id, true);
   };
   list.addEventListener('click', (e) => { const id = (e.target as HTMLElement).closest<HTMLElement>('[data-medal]')?.dataset.medal; if (id) choose(id as ItemId); });
-  choose(badges[0]);
-  // It only draws while it is on the screen.
-  new IntersectionObserver(([{ isIntersecting }]) => stage?.run(isIntersecting)).observe(canvas);
+  choose(chosen);
+  // Made when the page gets near it, and it only draws while it is on the screen.
+  whenNear(canvas, () => {
+    try { stage = createStage(canvas, false, true); } catch { canvas.hidden = true; return; /* no 3D here: the drawings stay */ }
+    stage.show(chosen, true);
+    new IntersectionObserver(([{ isIntersecting }]) => stage?.run(isIntersecting)).observe(canvas);
+  });
 }
 /** Pale drawings, lost on a light card. */
 const PALE: ItemId[] = ['emblema-carcara', 'objeto-drone'];
@@ -121,3 +128,4 @@ $('goods').onclick = (e) => {
 };
 $('undress').onclick = () => tryOn({});
 select(model);
+whenNear($('stage'), () => { stand = createCastStage($('stage')); stand(onStage, look); });
