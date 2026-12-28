@@ -1,8 +1,8 @@
 // The hero's profile: the player's name, what they have done and the insignias, with the chosen one turning in 3D.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { badgeOf, badgeState, howItEnded, howToEarn, spoken } from '../shop/badges.ts';
-import { itemsOn, type ItemId } from '../shop/catalog.ts';
+import { badgeOf, badgeState, howItEnded, howToEarn, shownOn, spoken } from '../shop/badges.ts';
+import type { ItemId } from '../shop/catalog.ts';
 import { moveFocus } from '../shop/focus.ts';
 import { createMedal } from '../shop/medal.ts';
 import { picture } from '../shop/picture.ts';
@@ -64,7 +64,7 @@ function createStage(canvas: HTMLCanvasElement) {
 /** figures: what the player has done, as [name, value]. */
 export function createProfile(wallet: Wallet, figures: () => [string, number][], openShop: (id: ItemId) => void, worn: () => void) {
   const dialog = $('profile') as HTMLDialogElement, name = $('hero-name') as HTMLInputElement, wall = $('badges'), use = $('badge-use') as HTMLButtonElement, keep = $('badge-keep') as HTMLButtonElement;
-  const all = itemsOn('badge');
+  const all = shownOn('badge');
   let stage: ReturnType<typeof createStage> | null = null, picked = all[0];
 
   name.value = loadName();

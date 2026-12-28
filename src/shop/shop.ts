@@ -1,6 +1,6 @@
 // The shop window: a panel on the left, while the hero on the right tries on whatever is selected.
 import { CATALOG, itemOf, itemsOn, SHELVES, type ItemId, type Shelf } from './catalog.ts';
-import { badgeOf, badgeState, howToEarn, seasonOf, spoken } from './badges.ts';
+import { badgeOf, shownOn, badgeState, howToEarn, seasonOf, spoken } from './badges.ts';
 import { moveFocus } from './focus.ts';
 import { picture } from './picture.ts';
 import type { Look, Wallet } from './wallet.ts';
@@ -13,7 +13,7 @@ export function createShop(wallet: Wallet, wear: (look: Look) => void, closed: (
   let shelf: Shelf = 'skin', picked: ItemId = itemsOn(shelf)[0];
 
   shelves.innerHTML = Object.entries(SHELVES).map(([id, name]) => `<button type="button" data-shelf="${id}">${name}</button>`).join('');
-  goods.innerHTML = (Object.keys(CATALOG) as ItemId[]).map((id) => {
+  goods.innerHTML = (Object.keys(CATALOG) as ItemId[]).filter((id) => shownOn(itemOf(id).shelf).includes(id)).map((id) => {
     const item = itemOf(id);
     return `<button type="button" data-item="${id}">${picture(item)}<b>${item.name}</b><span></span></button>`;
   }).join('');

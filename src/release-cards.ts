@@ -277,14 +277,13 @@ function countdown(event: HTMLElement, end: Date) {
 
 /** What each event has to say today. Out of season an event goes to the end of the page. */
 function calendar() {
-  const now = new Date(), year = now.getFullYear(), december = now.getMonth() === 11, foot = document.querySelector('footer')!;
-  if (!NATAL) foot.before($('natal'));
-  $('noel-when').textContent = december ? 'O Noel vai embora em' : 'O Noel chega em';
-  countdown($('natal'), december ? new Date(year + 1, 0, 1) : new Date(year, 11, 1));
+  const now = new Date(), year = now.getFullYear(), december = now.getMonth() === 11, on = partyOn(now), eve = on && december, noel = december && !on, foot = document.querySelector('footer')!;
+  // One event at a time: while Christmas lasts, nothing is said about the party.
+  $('virada').hidden = NATAL;
+  foot.before(...(VIRADA ? [$('natal')] : NATAL ? [] : [$('natal'), $('virada')]));
+  $('noel-when').textContent = noel ? 'O Noel vai embora em' : 'O Noel chega em';
+  countdown($('natal'), noel ? new Date(year, 11, 31) : new Date(december ? year + 1 : year, 11, 1));
 
-  // The party is announced as soon as Christmas is over.
-  const on = partyOn(now), eve = on && december;
-  if (!VIRADA && !(december && now.getDate() >= 26)) foot.before($('virada'));
   $('virada-when').textContent = eve ? `${midnight(now).year} chega em` : on ? 'A festa acaba em' : 'A festa começa em';
   countdown($('virada'), eve ? midnight(now).at : on ? new Date(year, 0, 2) : new Date(year, 11, 31));
   ($('virada-play') as HTMLAnchorElement).textContent = on ? 'Ir para a festa' : 'Espiar a festa';

@@ -2,7 +2,7 @@
 // A party, like New Year's Eve, has one too, for whoever wins its mission on the day.
 import { CAMPAIGNS, seasonsDone } from '../missions/campaign.ts';
 import type { Progress } from '../progress.ts';
-import { CATALOG, itemsOn, type Badge, type ItemId } from './catalog.ts';
+import { CATALOG, itemsOn, type Badge, type ItemId, type Shelf } from './catalog.ts';
 import type { Wallet } from './wallet.ts';
 
 export type Steps = Pick<Progress, 'campaign' | 'saga'>;
@@ -12,6 +12,8 @@ const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'jul
 export const spoken = (day: string) => { const [, month, date] = day.split('-').map(Number); return `${date} de ${MONTHS[month - 1]}`; };
 
 export const badgeOf = (id: ItemId) => CATALOG[id] as Badge;
+/** What the player sees on a shelf: the insignia of a party stays a secret until its first day. */
+export const shownOn = (shelf: Shelf, day = dayOf()) => itemsOn(shelf).filter((id) => shelf !== 'badge' || day >= (badgeOf(id).party?.from ?? ''));
 /** The season or the party of an insignia. */
 export const seasonOf = (id: ItemId): { name: string; until: string } => { const badge = badgeOf(id); return badge.party ?? CAMPAIGNS[badge.world].seasons[badge.season - 1]; };
 const doneIn = (world: 'porto' | 'asgard', { campaign, saga }: Steps) => seasonsDone(world, world === 'asgard' ? saga : campaign);

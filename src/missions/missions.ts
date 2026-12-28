@@ -359,7 +359,8 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
       const side = i < TOUR_ROWS ? -1 : 1, row = i < TOUR_ROWS ? i : TOUR_ROWS * 2 - 1 - i;
       for (let tries = 0; tries < 300; tries++) {
         const p = flat(side * between(120, 520), -1100 + ((row + between(0.2, 0.8)) * 2200) / TOUR_ROWS, 0);
-        if (p) { stops.push(p); break; }
+        // One on top of the beacon would be done before the tour starts.
+        if (p && p.distanceTo(from) > TOUR_REACH * 2) { stops.push(p); break; }
       }
     }
     const first = stops.reduce((a, p, i) => (p.distanceTo(from) < stops[a].distanceTo(from) ? i : a), 0);

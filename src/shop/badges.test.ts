@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Box3, Mesh, Vector3 } from 'three';
 import { CAMPAIGNS, SEASON_LENGTH, seasonsDone } from '../missions/campaign.ts';
-import { awardBadges, awardParty, badgeOf, badgeState, dayOf, howToEarn, seasonOf } from './badges.ts';
+import { shownOn, awardBadges, awardParty, badgeOf, badgeState, dayOf, howToEarn, seasonOf } from './badges.ts';
 import { itemsOn } from './catalog.ts';
 import { createMedal, outlines } from './medal.ts';
 import { createWallet } from './wallet.ts';
@@ -54,6 +54,7 @@ test('the insignia of the party is won only in its two days, and finishing a sea
   const wallet = createWallet(), id = 'insignia-virada-2027';
   assert.ok(!awardBadges(wallet, { campaign: 999, saga: 999 }, '2026-12-31').includes(id));
   for (const day of ['2026-12-30', '2027-01-02', '2027-12-31']) assert.equal(awardParty(wallet, day), false, day);
+  assert.deepEqual(['2026-12-30', '2026-12-31', '2027-03-01'].map((day) => shownOn('badge', day).includes(id)), [false, true, true]);
   assert.equal(badgeState(id, wallet, '2027-01-01'), 'open');
   assert.equal(badgeState(id, wallet, '2027-01-02'), 'over');
   assert.equal(awardParty(wallet, '2027-01-01'), true);

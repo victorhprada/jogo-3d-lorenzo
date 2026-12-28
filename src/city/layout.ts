@@ -7,14 +7,14 @@ import { buildAsgard } from './asgard.ts'; // circular: asgard.ts reads this mod
 /** The second world, picked by the address: ?mundo=asgard. Same island, park and physics; everything on it is Norse. */
 export const ASGARD = typeof location !== 'undefined' && /[?&]mundo=asgard\b/.test(location.search);
 
-const natal = typeof location !== 'undefined' && /[?&]natal=([01])/.exec(location.search);
-/** Christmas special: snow in both worlds for the whole of December. ?natal=1 or ?natal=0 forces it, to preview either look. */
-export const NATAL = natal ? natal[1] === '1' : new Date().getMonth() === 11;
-
 const virada = typeof location !== 'undefined' && /[?&]virada=([01])/.exec(location.search);
 /** New Year's Eve party, on December 31 and January 1: night, fireworks and a mission of its own. ?virada=1 or ?virada=0 forces it. */
 export const partyOn = (d: Date) => (d.getMonth() === 11 && d.getDate() === 31) || (d.getMonth() === 0 && d.getDate() === 1);
 export const VIRADA = virada ? virada[1] === '1' : partyOn(new Date());
+
+const natal = typeof location !== 'undefined' && /[?&]natal=([01])/.exec(location.search);
+/** Christmas special: snow in both worlds in December, until the party below takes its place. ?natal=1 or ?natal=0 forces it, to preview either look. */
+export const NATAL = natal ? natal[1] === '1' : new Date().getMonth() === 11 && !VIRADA;
 
 /** Wall and roof looks of the facade shader. */
 export const STYLE = { brownstone: 0, walkup: 1, prewar: 2, deco: 3, glass: 4, modern: 5, plain: 6, metal: 7, roof: 8, timber: 9, shingle: 10, turf: 11, shield: 12 } as const;

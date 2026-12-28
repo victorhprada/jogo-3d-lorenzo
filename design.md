@@ -40,8 +40,8 @@ Já saíram da página, por não contarem nada: a contagem de heróis, vilões e
 O evento em cartaz é a novidade mais importante da página.
 
 - Vem logo depois da abertura. Na primeira tela do computador aparece a borda dele, ou o título inteiro; evite o título cortado ao meio, que parece coberto por outro bloco.
-- É uma `<section class="event">` com um cartão só, de fora a fora. Na época, fica depois do `header`; fora dela, o código o leva para o fim. Um evento curto, como a virada, sobe alguns dias antes, para ser anunciado (`calendar`, em `src/release-cards.ts`).
-- É o único bloco com fundo colorido: uma cor, a do evento. Dois eventos ao mesmo tempo: cada um com a sua cor, um logo depois do outro; em cima, o que está para começar ou acabar.
+- É uma `<section class="event">` com um cartão só, de fora a fora. Na época, fica depois do `header`; fora dela, o código o leva para o fim. Um evento só aparece quando o outro acaba: até 30 de dezembro, nada fala da virada, nem na loja (`calendar`, em `src/release-cards.ts`).
+- É o único bloco com fundo colorido: uma cor, a do evento. Nunca há dois eventos em cartaz ao mesmo tempo.
 - Tem um efeito próprio atrás do texto (no Natal, neve que cai, se junta embaixo e segue o vento do ponteiro; na virada, fogos, e um toque solta mais um). O efeito nunca passa na frente das letras e fica mais fraco atrás delas.
 - Mostra quanto tempo falta para acabar ou para começar, e um botão que abre o jogo já no evento.
 - Para ver fora de época: `release.html?natal=1`; para ver sem ele: `?natal=0`. A virada usa `?virada=1` e `?virada=0`.
