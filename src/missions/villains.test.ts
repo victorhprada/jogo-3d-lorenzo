@@ -211,6 +211,21 @@ test('the wings of Thjazi only burn when he dives by a fire, and then he takes m
   assert.ok(run(6, () => { missions.shield = 1; return !villains.burning; }), 'the fire goes out');
 });
 
+test('a flying villain gets away from the wall that stopped its dive', () => {
+  for (const kind of ['thjazi', 'vespeira'] as const) for (let i = 0; i < 6; i++) {
+    const { hero, combat, missions, villains, run, boss } = duel(kind);
+    // Pressed against the nearest wall, closer than it ever flies by itself.
+    const at = boss.position.clone().setY(hero.position.y + 6), way = new Vector3();
+    const walls = Array.from({ length: 16 }, (_, k) => { way.set(Math.cos(k * Math.PI / 8), 0, Math.sin(k * Math.PI / 8)); const hit = city.raycast(at, way, 200); return hit && { way: way.clone(), distance: hit.distance }; }).filter((w) => !!w).sort((a, b) => a.distance - b.distance);
+    if (!walls.length) continue;
+    boss.position.copy(at).addScaledVector(walls[0].way, walls[0].distance - 1.4);
+    hero.position.copy(boss.position).addScaledVector(walls[0].way, -12);
+    const from = boss.position.clone();
+    assert.ok(combat.blocked(from, 2));
+    assert.ok(run(12, () => { missions.shield = 1; return villains.act !== 'stun' && boss.position.distanceTo(from) > 6; }), `${kind} is stuck`);
+  }
+});
+
 test('Loki borrows two faces, and only their weak spots tear the mask off', () => {
   const { hero, missions, villains, run, boss } = duel('loki'), ground = hero.position.y, seen = new Set<string>();
   boss.hurt(10);
