@@ -195,9 +195,9 @@ test('the villains of Asgard never leave it, and Tenaz never goes there', () => 
 test('the wings of Thjazi only burn when he dives by a fire, and then he takes more', () => {
   const { hero, missions, villains, run, boss } = duel('thjazi'), health = () => Math.round(villains.health! * boss.full), high = hero.position.y + 16;
   assert.ok(villains.fires.filter((f) => f.lit).length >= 2, 'fires to choose from');
-  // Far above the fires, dives do nothing to him.
+  // Far above the fires, dives do nothing to him. They go 16 m past the hero, so he has to be well over that.
   let dives = 0, last = '';
-  run(40, () => { missions.shield = 1; hero.position.y = high + 6; if (villains.act === 'dash' && last !== 'dash') dives++; last = villains.act; assert.ok(!villains.burning); });
+  run(40, () => { missions.shield = 1; hero.position.y = high + 24; if (villains.act === 'dash' && last !== 'dash') dives++; last = villains.act; assert.ok(!villains.burning); });
   assert.ok(dives > 1, `${dives} dives`);
   const before = health();
   boss.hurt(10);

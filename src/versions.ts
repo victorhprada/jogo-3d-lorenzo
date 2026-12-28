@@ -1,0 +1,99 @@
+// What each approved pull request brought to the game, newest first, for historico.html. Pure data, written for who plays.
+export const AREAS = { aventura: 'Aventura', lutas: 'Lutas', visual: 'Visual', jogar: 'Jeito de jogar' } as const;
+export type Area = keyof typeof AREAS;
+/** pull: number of the pull request on GitHub. day: when it was approved, in Brazil. news: what got better, one thing in each line. */
+export interface Version { pull: number; day: string; area: Area; title: string; news: string[] }
+
+export const VERSIONS: Version[] = [
+  { pull: 26, day: '2026-12-28', area: 'aventura', title: 'Insígnias e perfil de herói', news: [
+    'Quem termina uma temporada no prazo ganha uma medalha em 3D, de graça.',
+    'A insígnia vai no peito da armadura.',
+    'O Perfil mostra as suas insígnias e guarda um cartão com o seu nome de herói.',
+  ] },
+  { pull: 25, day: '2026-12-28', area: 'visual', title: 'Página de release nova', news: [
+    'Cartões que reagem ao toque: o mapa da ilha, o rádio da Nina, os olhos do Miragem e quanto cada missão paga.',
+    'Tema claro e escuro.',
+    'O especial de Natal fica logo no começo, com neve caindo.',
+    'Este histórico de versões.',
+  ] },
+  { pull: 24, day: '2026-12-27', area: 'aventura', title: 'Asgard completa a primeira temporada', news: [
+    'Capítulos 2, 3 e 4: As Maçãs de Iduna, O Homem de Mil Caras e A Fita Impossível.',
+    'Três vilões novos, cada um com um jeito próprio de lutar: Thjazi, Loki e Fenrir.',
+    'Os vilões agora falam por charadas: descobrir como vencer faz parte do duelo.',
+  ] },
+  { pull: 23, day: '2026-12-27', area: 'visual', title: 'Ícone novo, em 3D', news: [
+    'O ícone do jogo agora é o próprio Carcará em 3D, com o pôr do sol atrás e reflexos no visor.',
+  ] },
+  { pull: 22, day: '2026-12-27', area: 'aventura', title: 'Começa a campanha de Asgard', news: [
+    'Capítulo 1, O Ladrão da Trombeta, contado por Ratatosk, o esquilo mensageiro.',
+    'Um vilão que só aparece em Asgard: Thrym, o Rei do Gelo.',
+  ] },
+  { pull: 21, day: '2026-12-27', area: 'aventura', title: 'A primeira campanha e o jogo sem internet', news: [
+    'Porto Áureo ganhou uma história em quatro capítulos, A Voz no Rádio, contada pela Nina entre as missões.',
+    'Cada capítulo completo paga 300 moedas.',
+    'Depois da primeira visita, o jogo abre sem internet e pode ser instalado como aplicativo.',
+    'O marcador do mapa pode seguir a campanha ou a missão mais próxima.',
+  ] },
+  { pull: 16, day: '2026-12-25', area: 'jogar', title: 'Capa animada e tutorial', news: [
+    'O jogo abre com uma capa em movimento, com raios, brasas e cinco artes para cada herói.',
+    'Um tutorial de quatro páginas ensina a mover, voar, lutar e fazer missões, no teclado, no controle e no toque.',
+  ] },
+  { pull: 17, day: '2026-12-25', area: 'aventura', title: 'A história de cada personagem', news: [
+    'Heróis e vilões ganharam uma mini história na página de release.',
+    'A página não escapa mais para o lado em telas estreitas.',
+  ] },
+  { pull: 15, day: '2026-12-25', area: 'lutas', title: 'Duelos mais longos', news: [
+    'Os vilões aguentam bem mais: um ou dois golpes fortes não acabam mais com a luta.',
+  ] },
+  { pull: 14, day: '2026-12-25', area: 'aventura', title: 'Moedas e loja', news: [
+    'Moedas nas ruas, nos telhados e no ar. Missões, drones e vilões também pagam.',
+    'Uma loja com skins, emblemas, rastros e objetos, tudo comprado só com as moedas do jogo.',
+    'O herói experimenta o item antes da compra.',
+  ] },
+  { pull: 13, day: '2026-12-25', area: 'visual', title: 'A primeira página de release', news: [
+    'Uma página para conhecer o jogo, com os heróis e os vilões em 3D para girar.',
+  ] },
+  { pull: 12, day: '2026-12-24', area: 'visual', title: 'Vilões com os pés no chão', news: [
+    'Os vilões não atravessam mais o chão, em nenhum golpe ou queda.',
+    'O Estrondo ganhou uma armadura mais escura e um pelo mais cheio no ombro.',
+  ] },
+  { pull: 10, day: '2026-12-24', area: 'jogar', title: 'Mais fluidez em aparelhos simples', news: [
+    'Três níveis de gráficos: alto, médio e baixo.',
+    'Quando o jogo fica lento, ele baixa os gráficos sozinho.',
+  ] },
+  { pull: 11, day: '2026-12-24', area: 'visual', title: 'Propulsores apagados na água', news: [
+    'A armadura não acende mais os propulsores enquanto o herói nada.',
+  ] },
+  { pull: 9, day: '2026-12-24', area: 'lutas', title: 'Fácil, Médio e Difícil', news: [
+    'Três níveis de dificuldade, que mudam os inimigos e o controle do herói.',
+    'No Fácil, a mira ajuda e a esquiva protege de tudo. No Difícil, a mira treme ao atirar.',
+  ] },
+  { pull: 7, day: '2026-12-23', area: 'jogar', title: 'Jogo no celular e no tablet', news: [
+    'Controles de toque translúcidos: o joystick aparece onde o polegar encosta.',
+    'Os botões das armas se enchem de cor enquanto recarregam.',
+  ] },
+  { pull: 8, day: '2026-12-23', area: 'visual', title: 'Água de verdade', news: [
+    'Dá para entrar, nadar e mergulhar no lago do parque e no rio em volta da ilha.',
+    'Respingos, ondas e espuma em tudo o que toca a água.',
+    'Debaixo d’água, a vista fica turva e o painel mostra a profundidade.',
+  ] },
+  { pull: 6, day: '2026-12-23', area: 'visual', title: 'Árvores com folhas de verdade', news: [
+    'As árvores de Porto Áureo têm folhas e casca feitas com fotos, e copas mais cheias.',
+  ] },
+  { pull: 5, day: '2026-12-23', area: 'visual', title: 'Fim de tarde em Porto Áureo', news: [
+    'Sol baixo no fim da avenida, sombras compridas, névoa dourada e mais janelas acesas.',
+    'Raios de luz e a sensação de velocidade no voo rápido.',
+  ] },
+  { pull: 4, day: '2026-12-23', area: 'jogar', title: 'Um botão só para a Tempestade', news: [
+    'No controle, a Tempestade do Estrondo fica só no L3, e a seta para baixo volta a cuidar do marcador de missões.',
+  ] },
+  { pull: 3, day: '2026-12-23', area: 'jogar', title: 'Ajuda para achar problemas no controle', news: [
+    'O jogo passa a mostrar os botões que recebe do controle, para descobrir por que um deles falha.',
+  ] },
+  { pull: 2, day: '2026-12-23', area: 'jogar', title: 'Tempestade com um toque', news: [
+    'No controle, um toque começa a carregar a Tempestade e outro solta, sem precisar segurar o botão.',
+  ] },
+  { pull: 1, day: '2026-12-23', area: 'lutas', title: 'A Tempestade do Estrondo', news: [
+    'Um golpe novo: o Estrondo junta forças por 7 segundos e faz cair um raio em cada inimigo em volta.',
+  ] },
+];

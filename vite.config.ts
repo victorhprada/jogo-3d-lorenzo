@@ -25,5 +25,5 @@ function offline(): Plugin {
   };
 }
 
-// The published version has the game and its release page; the other .html files are test pages.
-export default defineConfig({ plugins: [offline()], build: { rollupOptions: { input: ['index.html', 'release.html'] } } });
+// The published version has the game, its release page and the history of versions; the other .html files are test pages.
+export default defineConfig({ plugins: [offline()], build: { rollupOptions: { input: ['index.html', 'release.html', 'historico.html'] } } });
