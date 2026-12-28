@@ -28,6 +28,8 @@
   .bar #thunder-charge { background: #a866ff; }
   #minimap { left: 32px; top: 24px; width: 160px; height: 160px; border-radius: 50%; }
   #natal { left: 32px; top: 192px; width: 160px; text-align: center; font-size: 14px; font-weight: 700; }
+  #party-count { left: 50%; top: 30%; transform: translate(-50%, -50%); font-size: min(34vh, 40vw); font-weight: 800; line-height: 1; color: var(--amber); text-shadow: 0 6px 40px #16143a; }
+  #party-count.year { font-size: min(18vh, 15vw); white-space: nowrap; }
   #arms { right: 32px; bottom: 28px; width: 230px; }
   @media (max-width: 560px) { #arms { right: auto; left: 32px; bottom: 150px; } }
   #pad-log { right: 20px; top: 44px; z-index: 1; max-width: min(460px, 60vw); padding: 12px; background: #16143ae6; font-size: 13px; white-space: pre-wrap; }
@@ -222,6 +224,7 @@
 <div class="hud" id="purse"><svg class="coin" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#ffc23a"/><circle cx="50" cy="50" r="38" fill="#c47a12"/><path fill="#ffe08a" d="M50 20c-16 0-24 10-24 24v13l7 14 8 6h18l8-6 7-14V44c0-14-8-24-24-24z"/><path fill="#6b3a08" d="M29 45h42v9l-9 8H38l-9-8z"/></svg><span id="coins" aria-label="Moedas">0</span> <b id="gain"></b></div>
 <canvas class="hud" id="minimap" role="img" aria-label="Minimapa com as missões"></canvas>
 <div class="hud" id="natal" hidden>❄ Especial de Natal</div>
+<div class="hud" id="party-count" hidden></div>
 <div class="hud" id="hurt"></div>
 <div class="hud" id="mission" hidden>
   <div id="mission-name"></div>
@@ -267,7 +270,7 @@
 <main id="menu">
   <div id="cover" aria-hidden="true"><img alt=""><canvas></canvas></div>
   <h1 data-estrondo="Estrondo">Carcará</h1>
-  <p>Decole, enfrente os vilões e defenda <span id="place">Porto Áureo</span>.<span id="natal-dica" hidden> No especial de Natal apareceu mais um, o Noel Malandro: siga o gorro vermelho no mapa.</span></p>
+  <p>Decole, enfrente os vilões e defenda <span id="place">Porto Áureo</span>.<span id="natal-dica" hidden> No especial de Natal apareceu mais um, o Noel Malandro: siga o gorro vermelho no mapa.</span><span id="virada-dica" hidden> É noite de virada: siga o feixe dourado e acenda os fogos.</span></p>
   <div class="actions"><button id="play" disabled>Carregando…</button><button id="open-tutorial" class="quiet">Tutorial</button><button id="open-shop" class="quiet" disabled>Loja</button><button id="open-profile" class="quiet" disabled>Perfil</button><button id="open-settings" class="quiet" disabled>Configurações</button><button id="install" class="quiet" hidden>Instalar</button><a href="/release.html">Conheça o jogo</a></div>
   <p id="campaign"></p>
   <p id="prize"></p>

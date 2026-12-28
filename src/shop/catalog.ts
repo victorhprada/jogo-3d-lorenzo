@@ -12,8 +12,10 @@ export interface Emblem extends Goods { shelf: 'emblem'; path: string; color: nu
 export interface Trail extends Goods { shelf: 'trail'; color: number | 'rainbow' }
 /** A small copy of an enemy ship that flies beside the hero. size: metres from side to side. */
 export interface Companion extends Goods { shelf: 'object'; ship: ShipName; size: number }
-/** The medal of a season, never for sale: see badges.ts. art: solid outlines in a box of 100, from back to front, with their colours. enamel: the ground. */
-export interface Badge extends Goods { shelf: 'badge'; world: 'porto' | 'asgard'; season: number; art: [path: string, color: number][]; enamel: number }
+/** A party with a medal of its own, from one day to another. how: what the player does to earn it. */
+export interface Party { name: string; from: string; until: string; how: string; code: string }
+/** The medal of a season or of a party, never for sale: see badges.ts. art: solid outlines in a box of 100, from back to front, with their colours. enamel: the ground. */
+export type Badge = Goods & { shelf: 'badge'; art: [path: string, color: number][]; enamel: number } & ({ world: 'porto' | 'asgard'; season: number; party?: undefined } | { party: Party; world?: undefined; season?: undefined })
 export type Item = Skin | Emblem | Trail | Companion | Badge;
 
 /** The keys are saved in the browser: renaming one takes it away from whoever bought it. */
@@ -57,6 +59,12 @@ export const CATALOG = {
     ['M14 70C32 50 68 50 86 70 68 90 32 90 14 70Z', 0xffc23a],
     ['M50 55C57 62 57 78 50 85 43 78 43 62 50 55Z', 0x10242c],
   ] },
+  'insignia-virada-2027': { shelf: 'badge', name: 'Virada 2027', price: 0, about: 'Para quem acendeu o céu na noite em que 2027 chegou.', enamel: 0x1b1450,
+    party: { name: 'Festa da Virada', from: '2026-12-31', until: '2027-01-01', how: 'Vença a missão Fogos da Virada em 31 de dezembro ou 1 de janeiro.', code: 'VIRADA-2027' }, art: [
+      ['M48 2H52V20H48ZM48 38H52V54H48ZM24 26H42V30H24ZM58 26H76V30H58ZM31 8 44 21 41 24 28 11ZM69 8 72 11 59 24 56 21ZM28 45 41 32 44 35 31 48ZM59 32 72 45 69 48 56 35Z', 0xffc23a],
+      ['M50 18 53 25 60 28 53 31 50 38 47 31 40 28 47 25ZM16 14 18 19 23 21 18 23 16 28 14 23 9 21 14 19ZM84 14 86 19 91 21 86 23 84 28 82 23 77 21 82 19Z', 0xff5d7a],
+      ['M4 60H24V79H11V85H24V92H4V73H17V67H4ZM28 60H35V92H28ZM41 60H48V92H41ZM35 60H41V67H35ZM35 85H41V92H35ZM52 60H72V79H59V85H72V92H52V73H65V67H52ZM76 60H96V67L87 92H79L88 67H76Z', 0xf6ead4],
+    ] },
 } satisfies Record<string, Item>;
 export type ItemId = keyof typeof CATALOG;
 export const isItem = (id: unknown): id is ItemId => typeof id === 'string' && Object.hasOwn(CATALOG, id);

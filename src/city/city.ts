@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { CreateCity } from '../contracts.ts';
 import { detail } from './detail.ts';
-import { ASGARD, createLayout, NATAL } from './layout.ts';
+import { ASGARD, createLayout, NATAL, VIRADA } from './layout.ts';
 import { createCityMap, createEnvironment, createNoise, createSigns, FOG, shared, SUN } from './materials.ts';
 import { createPhysics } from './physics.ts';
 import { createRoads } from './roads.ts';
@@ -13,7 +13,7 @@ const SHADOW_SIZE = 200;
 const CROWN = 4.2; // metres from the trunk to the outermost leaves of a tree of scale 1
 
 function createSun() {
-  const light = ASGARD ? new THREE.DirectionalLight(0xffc98a, 4.6) : new THREE.DirectionalLight(0xffb070, 9.5);
+  const light = VIRADA ? new THREE.DirectionalLight(0x9db6ff, 1.5) : ASGARD ? new THREE.DirectionalLight(0xffc98a, 4.6) : new THREE.DirectionalLight(0xffb070, 9.5);
   light.shadow.normalBias = 0.12;
   light.shadow.bias = -0.0004;
   const camera = light.shadow.camera;
@@ -63,7 +63,7 @@ void main() {
     fragmentShader: /* glsl */`
 void main() {
   float d = length(gl_PointCoord - .5);
-  gl_FragColor = vec4(1., 1., 1., .85 * smoothstep(.5, .2, d));
+  gl_FragColor = vec4(${VIRADA ? '.62, .68, .9, .5' : '1., 1., 1., .85'} * smoothstep(.5, .2, d));
 }`,
   }));
   snow.frustumCulled = false;
@@ -89,6 +89,8 @@ export const createCity: CreateCity = (scene) => {
   update(0, physics.spawn);
   scene.add(scenery.group, sun.light, sun.light.target);
   if (NATAL) scene.add(createSnow());
+  // Without it the hero and the enemies are only shapes in the dark.
+  if (VIRADA) scene.add(new THREE.HemisphereLight(0xa9b8ff, 0xffb27a, 0.8));
   scene.fog = new THREE.FogExp2(0, FOG.density);
   scene.fog.color.copy(FOG.color);
   scene.environment = createEnvironment();

@@ -1,10 +1,10 @@
 /* The look of the release pages: release.html and historico.html. The guidelines are in design.md. */
 :root { color-scheme: light; --solid: linear-gradient(#36383a, #0a0a0b 70%); --on-solid: #fff; --tile: #ebedee; --face: #0d0d0f; --mute: #c6cbce; --faint: #d6dadc; --hover: #f5f6f7; --dash: #9aa1a6;
   --stage: radial-gradient(circle at 50% 45%, #fff, #dfe3e6 75%); --shade: 0 1px 2px #1011120d, 0 12px 32px -12px #1011121f; }
-:root[data-tema=escuro] { color-scheme: dark; --paper: #0c0d0e; --card: #191b1d; --well: #282b2e; --ink: #f3f4f5; --soft: #a5abb0; --blue: #6d8aff; --red: #a31826;
+:root[data-tema=escuro] { color-scheme: dark; --paper: #0c0d0e; --card: #191b1d; --well: #282b2e; --ink: #f3f4f5; --soft: #a5abb0; --blue: #6d8aff; --red: #a31826; --night: #1d1658;
   --solid: linear-gradient(#fff, #d5d9dc); --on-solid: #101112; --tile: #434a51; --face: #43494f; --mute: #565d63; --faint: #353a3e; --hover: #202325; --dash: #656c72;
   --stage: radial-gradient(circle at 50% 45%, #59616a, #202428 75%); --shade: inset 0 1px 0 #ffffff0f, 0 12px 32px -12px #000; }
-:root { --paper: #eef0f1; --card: #fff; --well: #ebedee; --ink: #101112; --soft: #62676b; --blue: #1747ff; --red: #c8202f; --round: 28px;
+:root { --paper: #eef0f1; --card: #fff; --well: #ebedee; --ink: #101112; --soft: #62676b; --blue: #1747ff; --red: #c8202f; --night: #17114d; --round: 28px;
   --spring: linear(0, .009, .035 2.1%, .141, .281 6.7%, .723 12.9%, .938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, .991, .977 51%, .974 53.8%, .975 57.1%, .997 69.8%, 1.003 76.9%, 1); }
 * { box-sizing: border-box; margin: 0; }
 html { scroll-behavior: smooth; }
@@ -172,17 +172,23 @@ td { padding-left: 16px; text-align: right; white-space: nowrap; }
 .steps b { color: var(--ink); }
 
 /* Christmas */
-#natal .card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; padding: clamp(24px, 5vw, 64px); background: var(--red); color: #fff; }
-#natal .card { position: relative; overflow: hidden; padding-bottom: clamp(72px, 8vw, 104px); }
-#natal .card > :not(canvas) { position: relative; }
-#snow { position: absolute; inset: 0; width: 100%; height: 100%; }
-#natal .top { margin: 0; align-content: start; }
+.event .card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; padding: clamp(24px, 5vw, 64px); background: var(--red); color: #fff; }
+#virada .card { background: var(--night); }
+#virada .lead, #virada .soft { color: #d9d6ff; }
+#virada-prize { display: flex; align-items: center; gap: 20px; margin-bottom: 28px; }
+#virada-prize svg { flex: none; width: 112px; }
+.event + .event { padding-top: 0; }
+.event .card { position: relative; overflow: hidden; }
+#natal .card { padding-bottom: clamp(72px, 8vw, 104px); }
+.event .card > :not(canvas) { position: relative; }
+#snow, #sparks { position: absolute; inset: 0; width: 100%; height: 100%; }
+.event .top { margin: 0; align-content: start; }
 #natal .lead, #natal .soft { color: #ffe9e6; }
-#natal ul { display: grid; gap: 12px; padding-left: 1.1em; }
-#noel-clock { display: flex; gap: 8px; margin: 12px 0 28px; }
-#noel-clock div { flex: 1; max-width: 104px; padding: 16px 4px 12px; border-radius: 20px; overflow: hidden; background: var(--card); color: var(--ink); text-align: center; }
-#noel-clock b { display: block; font-size: clamp(28px, 4vw, 44px); line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-#noel-clock span { font-size: 14px; color: var(--soft); }
+.event ul { display: grid; gap: 12px; padding-left: 1.1em; }
+.clock { display: flex; gap: 8px; margin: 12px 0 28px; }
+.clock div { flex: 1; max-width: 104px; padding: 16px 4px 12px; border-radius: 20px; overflow: hidden; background: var(--card); color: var(--ink); text-align: center; }
+.clock b { display: block; font-size: clamp(28px, 4vw, 44px); line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.clock span { font-size: 14px; color: var(--soft); }
 footer { padding-block: 72px 40px; font-size: 15px; color: var(--soft); }
 
 @media (max-width: 1080px) {
@@ -195,7 +201,7 @@ footer { padding-block: 72px 40px; font-size: 15px; color: var(--soft); }
   :root { --round: 24px; }
   header, section, footer, .menu { width: calc(100% - 32px); }
   .menu .long { display: none; }
-  .chapters, .two, .even, #viewer, #mirage, #natal .card { grid-template-columns: minmax(0, 1fr); }
+  .chapters, .two, .even, #viewer, #mirage, .event .card { grid-template-columns: minmax(0, 1fr); }
   .chapters li { min-height: 0; }
   .chapters .steps-line { margin-top: 8px; }
   #stage { height: 56vh; }
