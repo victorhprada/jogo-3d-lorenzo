@@ -8,6 +8,7 @@ import { INNER } from '../city/layout.ts';
 import { contains } from '../city/polygon.ts';
 import { GIRTH, LINK } from './bodies/boitata.ts';
 import { GIRTH as THICK, LINK as STEP, TAIL } from './bodies/jormungandr.ts';
+import { LINK as RUNG } from './bodies/nidhogg.ts';
 import { BOX, PLACE, TILT } from './bodies/tenaz.ts';
 import { createBody, loadParts, walks } from './villain-body.ts';
 import type { Act, Body, Villain } from './villain-body.ts';
@@ -28,6 +29,7 @@ const LOOKS: Record<Villain, { size: number; middle: number; radius: number; hea
   boto: { size: 2.3, middle: 2.6, radius: 1.9, health: 480 },
   boitata: { size: 2.6, middle: 3.3, radius: 2.3, health: 480 },
   jormungandr: { size: 3.8, middle: 4.2, radius: 2.8, health: 600 },
+  nidhogg: { size: 2.8, middle: 4, radius: 2.4, health: 480 },
 };
 export const WEAK_BACK = 2, CORE_HEALTH = 6, REFLECTIONS = 4, ROUNDS = 4;
 const CORES = 3, SHOWN = 260, FALL = 2.8;
@@ -58,10 +60,13 @@ const DARK = 6.5, WARN = 1.3, GLARE = 2.5, STARTLE = 0.6, FLARE = 10, FLARE_DAMA
 /** Jörmungandr: no blow brings her down, but she bites whatever is before her, and her own tail closes the circle. Bites it takes; pieces of her body; how close to the end of the tail her mouth must pass the first time (m), one less each time; seconds she holds it. */
 export const BITES = 3;
 const COILS = 64, CATCH = 6, CLENCH = 3.2, LUNGE = 40, LUNGE_DAMAGE = 0.2, ASLEEP = 11, RAINBOW = [0xff4a4a, 0xff9a3a, 0xffe04a, 0x5ae06a, 0x4ab8ff, 0x7a6aff, 0xc86aff];
+/** Nidhogg: he chews whatever hits him. A bite that misses near the ground leaves his teeth stuck in it. Seconds stuck; how far he bites (m) and how fast; where the front teeth are, times his size, with the neck up and with the head down; seconds to dig to another place; pieces of his body. */
+export const STUCK = 5.2;
+const BITE_REACH = 27, GNAW = 43, GNAW_DAMAGE = 0.2, MAW_UP = [0.62, 1.55], MAW_DOWN = [1.21, 0.28], DIG = 2, RUNGS = 34;
 const DASH = 58, DASH_DAMAGE = 0.2, HELPERS = 3, OPEN_TIME = 11;
 
-/** Nobody blows up a puppy, a crab who gave in, a dolphin, or a snake who bows or falls asleep. */
-const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr'];
+/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, or a dragon who only wants an apology. */
+const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg'];
 
 const rand = (n: number) => (Math.random() - 0.5) * 2 * n;
 const between = (a: number, b: number) => a + Math.random() * (b - a);
@@ -162,6 +167,20 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     const skin = createSkin('jormungandr');
     ['gomo', 'recife', 'navio', 'leque'].forEach((name, k) => { hide[k].geometry = parts.find((p) => p.name === name)!.geometry; hide[k].material = skin; });
   }).catch(() => {});
+  // The body of Nidhogg, between the burrow and the neck, and the burrow, which stays where he dug it.
+  const rungs = add(new THREE.InstancedMesh<THREE.BufferGeometry, THREE.Material>(new THREE.CapsuleGeometry(0.23, RUNG, 3, 8).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x46301f }), RUNGS));
+  rungs.frustumCulled = false;
+  const burrow = add(new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(new THREE.TorusGeometry(0.55, 0.2, 6, 16).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x3b281b, roughness: 1 })));
+  burrow.scale.setScalar(LOOKS.nidhogg.size);
+  rungs.castShadow = burrow.castShadow = burrow.receiveShadow = true;
+  let sill = 0; // from the ground to the origin of the burrow
+  if (roster.includes('nidhogg') && typeof document !== 'undefined') loadParts('nidhogg').then((parts) => {
+    const hole = parts.find((p) => p.name === 'rolo')!;
+    rungs.geometry = parts.find((p) => p.name === 'gomo')!.geometry;
+    burrow.geometry = hole.geometry;
+    sill = hole.at.y * LOOKS.nidhogg.size;
+    rungs.material = burrow.material = createSkin('nidhogg');
+  }).catch(() => {});
   /** Her family, who come for her at the end: made when the duel begins. */
   let kin: Body[] = [];
   const waveMesh = add(new THREE.Mesh(new THREE.CylinderGeometry(1, 1.03, 1, 48, 1, true).translate(0, 0.5, 0), glow(0xff8a2a, 2.2, 0.55)));
@@ -191,10 +210,11 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
   }
 
   let leapt = false, empty = 0;
-  let form: Villain = 'ferrugem', mask = 0, masked = 0, burning = 0, pace = WALK, bound = 0, home = 0, shell = 0, bare = 0, grip = 0, beats = 0, twirl = 0, still = 0, moved = 0, dark = 0, glare = 0, scorch = 0, bites = 0, bent = 1, slack = 1; // form: the body in the duel, which for Loki may be that of another
+  let form: Villain = 'ferrugem', mask = 0, masked = 0, burning = 0, pace = WALK, bound = 0, home = 0, shell = 0, bare = 0, grip = 0, beats = 0, twirl = 0, still = 0, moved = 0, dark = 0, glare = 0, scorch = 0, bites = 0, bent = 1, slack = 1, bow = 0, depth = 0, tries = 0; // form: the body in the duel, which for Loki may be that of another
   let who: Villain | null = null, act: Act = 'idle', clock = 0, length = 1, cool = 0, stuck = 0, round = 0, calling = 0, open = 0, spin = 0, hint = 0, volley = 0;
   const velocity = new THREE.Vector3(), from = new THREE.Vector3(), aimed = new THREE.Vector3();
   const wave = { at: new THREE.Vector3(), radius: 0, live: false, struck: false };
+  const aimedAt = new THREE.Vector3(), ahead = new THREE.Vector3();
   const falling = { left: 0, time: FALL, yaw: 0, body: null as Body | null, name: 'ferrugem' as Villain, feet: new THREE.Vector3(), ground: 0 };
 
   const boss = figure((f, damage) => {
@@ -222,6 +242,12 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     if (who === 'boitata' && !dark) { // wood for its fire
       puff(f.position, 0xffa030, 4);
       if (hint <= 0) { say('O golpe virou lenha: o fogo dele só cresceu!'); hint = 10; }
+      return;
+    }
+    if (who === 'nidhogg' && act !== 'stun') {
+      if (act === 'leap') return; // under the ground
+      puff(f.position, 0xb98a5a, 3);
+      if (hint <= 0) { say('Croc! Ele mastigou o golpe. Esse aí morde qualquer coisa!'); hint = 10; }
       return;
     }
     if (who === 'jormungandr') { // it only calls her
@@ -901,6 +927,118 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     if (Math.random() < dt * 20) combat.particles.emit(tail.x + rand(0.5), tail.y + rand(0.5), tail.z + rand(0.5), rand(0.8), 0.6, rand(0.8), 0.9, 0.5, 0x62ffe6, 0);
   }
 
+  // --- Nidhogg: a neck that comes out of a burrow, bites and digs his way to another. He bites where the hero is, and whoever is no longer there leaves him with his teeth in the ground. ---
+  const den = new THREE.Vector3(), maw = new THREE.Vector3();
+  /** The body goes where the front teeth are. */
+  function hang(f: Figure) {
+    const { size } = LOOKS.nidhogg, ahead = THREE.MathUtils.lerp(MAW_UP[0], MAW_DOWN[0], bow) * size;
+    f.feet.set(maw.x - Math.sin(f.yaw) * ahead, maw.y - THREE.MathUtils.lerp(MAW_UP[1], MAW_DOWN[1], bow) * size, maw.z - Math.cos(f.yaw) * ahead);
+    f.position.set(maw.x - Math.sin(f.yaw) * 0.35 * size, maw.y + THREE.MathUtils.lerp(-0.2, 0.62, bow) * size, maw.z - Math.cos(f.yaw) * 0.35 * size);
+  }
+  /** Room for the head, whose teeth are there: its middle is as far from the walls as the others keep. */
+  const tight = (f: Figure, at: THREE.Vector3, room: number) => city.collide(side.set(at.x - Math.sin(f.yaw) * LOOKS.nidhogg.size * 0.35, Math.max(at.y - 0.4, 0.2), at.z - Math.cos(f.yaw) * LOOKS.nidhogg.size * 0.35), room, 2.4) !== null;
+  /** Straight up from the burrow. */
+  const rise = (out: THREE.Vector3) => out.copy(den).setY(den.y + 1.9 * LOOKS.nidhogg.size);
+  function dig(f: Figure) {
+    // Here `aimed` is the next burrow: one from which he sees the hero, if there is any, and not behind a house.
+    let place = landing();
+    for (let i = 0; i < 12 && place; i++, place = landing()) {
+      const d = to.subVectors(chest, spot.copy(place).setY(place.y + 1.9 * LOOKS.nidhogg.size)).length();
+      if (!city.raycast(spot, to.divideScalar(d), d - 0.5)) break;
+    }
+    if (!place) return false;
+    velocity.set(0, 0, 0);
+    puff(spot.copy(den).setY(den.y + 1), 0x6a4a30, 24);
+    f.radius = 0;
+    stuck = tries = 0;
+    go('leap', DIG);
+    return true;
+  }
+  function gnawer(f: Figure, dt: number) {
+    const low = act === 'dash' || act === 'stun';
+    bow += ((low ? 1 : 0) - bow) * (1 - Math.exp(-(low ? 13 : 7) * dt));
+    if (act === 'leap') { // down one hole, and up another
+      const before = clock - dt, half = length * 0.35, out = length - 0.35;
+      depth = clock < half ? clock / half : 1 - THREE.MathUtils.clamp((clock - out) / 0.35, 0, 1);
+      if (before < half && clock >= half) {
+        den.copy(aimed);
+        bow = 0;
+        f.yaw = Math.atan2(chest.x - den.x, chest.z - den.z);
+        rise(maw);
+      }
+      if (clock >= half && clock < out) for (let i = 0; i < 2; i++) combat.particles.emit(den.x + rand(1.4), den.y + 0.2, den.z + rand(1.4), rand(2), 3 + rand(2), rand(2), 0.6, 0.9, 0x6a4a30, 1); // the ground trembles where he comes out
+      if (before < out && clock >= out) { quake(den); velocity.set(0, 0, 0); }
+      if (clock >= length) { depth = 0; f.radius = LOOKS.nidhogg.radius; go('fly'); cool = pause(0.9, 1.6); }
+      hang(f);
+      return;
+    }
+    const flat = Math.hypot(chest.x - den.x, chest.z - den.z), up = hero.position.y - den.y;
+    if (act === 'stun') { // he pulls and pulls
+      if (Math.random() < dt * 16) combat.particles.emit(maw.x + rand(0.8), maw.y + 0.3, maw.z + rand(0.8), rand(3), 4, rand(3), 0.6, 0.6, 0x6a4a30, 1);
+      hang(f);
+      if (clock < length) return;
+      puff(maw, 0x6a4a30, 30);
+      say('Ploc! Ele soltou os dentes.');
+      if (!dig(f)) go('strike', 0.6);
+      return;
+    }
+    if (act === 'dash') {
+      velocity.y -= clock > length * 0.55 ? 95 * dt : 0; // the neck is long, and it falls
+      spot.copy(maw).addScaledVector(velocity, dt);
+      const ground = floor(spot.x, spot.z, Math.max(spot.y, maw.y) + 0.6), wall = tight(f, spot, 1.1);
+      if (!wall) maw.copy(spot);
+      if (!wall && maw.distanceTo(chest) < 2.5) { // got him: nothing left to bite the ground with
+        strike(GNAW_DAMAGE);
+        puff(maw, 0xf2dfb0, 10);
+        velocity.set(0, 0, 0);
+        go('strike', 0.5);
+        cool = pause(1.6, 2.4);
+      } else if (!wall && maw.y <= ground + 0.3) {
+        maw.y = ground;
+        velocity.set(0, 0, 0);
+        hero.shake = Math.max(hero.shake, 0.35);
+        puff(maw, 0x6a4a30, 24);
+        say('Crec! Os dentes dele ficaram presos no chão!');
+        go('stun', STUCK);
+      } else if (wall && dig(f)) { // a wall in the way from here: he tries another place
+        puff(maw, 0xf2dfb0, 10);
+      } else if (wall || clock >= length * 1.8) { velocity.set(0, 0, 0); go('strike', 0.4); cool = pause(1.2, 2); }
+      hang(f);
+      return;
+    }
+    face(f, dt, act === 'aim' ? 7 : 4);
+    if (act === 'aim') {
+      if (clock < 0.3) { spot.copy(maw).addScaledVector(to.set(-Math.sin(f.yaw), 0.6, -Math.cos(f.yaw)), 7 * dt); if (!tight(f, spot, 1.3)) maw.copy(spot); } // takes aim, and a run-up
+      if (clock >= length) {
+        // Where the hero will be if he goes on as he does.
+        const speed = GNAW * level.speed;
+        velocity.copy(chest).addScaledVector(hero.velocity, (maw.distanceTo(chest) / speed) * 0.7 * level.lead).sub(maw);
+        const far = velocity.length();
+        velocity.setLength(speed);
+        tries++;
+        go('dash', Math.min(1.1, (far + 3) / speed));
+      }
+    } else {
+      if (act === 'strike') { if (clock >= length) go('fly'); }
+      // Sways over the burrow, leaning towards the hero and as high as he is, up to a point.
+      const lean = Math.min(5, flat * 0.3);
+      rise(spot).y = den.y + THREE.MathUtils.clamp(up + 4, 5.4, 15) + Math.sin(clock * 1.7) * 0.5;
+      spot.x += Math.sin(f.yaw) * lean + Math.cos(f.yaw) * Math.sin(clock * 1.1) * 1.6;
+      spot.z += Math.cos(f.yaw) * lean - Math.sin(f.yaw) * Math.sin(clock * 1.1) * 1.6;
+      to.subVectors(spot, maw);
+      spot.copy(maw).addScaledVector(to, 1 - Math.exp(-3 * dt));
+      if (!tight(f, spot, 1.3)) maw.copy(spot);
+      else if (!tight(f, spot.copy(maw).lerp(rise(aimed), 1 - Math.exp(-3 * dt)), 1.3)) maw.copy(spot);
+      const seen = sees(f), near = maw.distanceTo(chest) < BITE_REACH && seen;
+      stuck = near ? 0 : stuck + dt; // here: how long he has been out of reach
+      cool -= dt;
+      if (act === 'fly' && near && cool <= 0 && tries < 3) { go('aim', f.health < f.full / 2 ? 0.65 : 0.85); }
+      else if (act === 'fly' && (stuck > 2.6 || flat > 45 || tries >= 3) && dig(f)) { hang(f); return; }
+      else if ((f.reload -= dt) <= 0 && seen && act === 'fly') { fan(f, 3, 0.12, 0.06, 1.6); go('strike', 0.4); f.reload = pause(2, 3.2); } // splinters
+    }
+    hang(f);
+  }
+
   /** A clear place on the ground, street or roof, next to the hero. */
   function landing() {
     for (let i = 0; i < 40; i++) {
@@ -1081,7 +1219,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     placeCores(dt);
   }
 
-  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus };
+  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer };
 
   function place(body: Body, feet: THREE.Vector3, yaw: number) {
     body.object.visible = true;
@@ -1099,6 +1237,8 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     get unlit() { return dark > 0; },
     /** The end of the tail of Jörmungandr, and how many times she has bitten it. */
     tail, get bites() { return bites; },
+    /** The burrow of Nidhogg, and where his front teeth are. */
+    den, maw,
     /** The body in the duel: Loki wears that of others. */
     get form() { return form; },
     get burning() { return burning > 0; },
@@ -1109,7 +1249,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       falling.left = 0;
       if (falling.body) falling.body.object.visible = false;
       who = form = name;
-      burning = bound = bare = grip = beats = twirl = still = moved = dark = scorch = bites = 0;
+      burning = bound = bare = grip = beats = twirl = still = moved = dark = scorch = bites = bow = depth = tries = 0;
       mask = 4;
       bodies[name].bind(0);
       put();
@@ -1151,6 +1291,11 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
         tip();
         if (typeof document !== 'undefined' && !kin.length) kin = (['fenrir', 'loki'] as const).map((v) => { const body = createBody(v, LOOKS[v].size, createSkin(v)); scene.add(body.object); return body; });
       }
+      if (name === 'nidhogg') { // out of the hole under the beacon
+        den.copy(at);
+        rise(maw);
+          hang(boss);
+      }
       if (name === 'tenaz') { home = 1; shell = SHELL * level.health; crates.forEach(berth); }
       if (name === 'miragem') shuffle();
       if (name === 'eclipse') { open = OPEN_TIME; charge(); }
@@ -1172,6 +1317,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       put();
       loose();
       if (who === 'loki' && form !== 'loki') { form = 'loki'; boss.body!.object.visible = false; }
+      if (who === 'nidhogg') { boss.feet.copy(den); puff(spot.copy(den).setY(den.y + 1.5), 0x6a4a30, 40); }
       if (won) {
         const time = who === 'jormungandr' ? ASLEEP : FALL;
         Object.assign(falling, { left: time, time, body: bodies[who], name: who }).feet.copy(boss.feet);
@@ -1197,6 +1343,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
           if (falling.name === 'fenrir') { puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xff9df0, 40); falling.body!.puppy(0); falling.body!.bind(0); }
           else if (falling.name === 'tenaz' || falling.name === 'boto') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0x9fd8ff, 40);
           else if (falling.name === 'jormungandr') for (const p of coils) puff(p, 0x9fe8f0, 3);
+          else if (falling.name === 'nidhogg') for (let i = 0; i < 40; i++) combat.particles.emit(falling.feet.x + rand(1.5), falling.feet.y + 1 + rand(1), falling.feet.z + rand(1.5), rand(5), 5 + rand(3), rand(5), 1.6, 0.5, i % 3 ? 0x7fae3a : 0xc9781f, 1);
           else if (falling.name === 'boitata') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xffb43a, 40);
           else combat.burst(spot.copy(falling.feet).setY(falling.feet.y + 1.5), 1.6);
         }
@@ -1252,6 +1399,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
         body.pose('idle', dt);
       });
       twirl = Math.max(0, twirl - dt * 2.2);
+      bodies.nidhogg?.burrow(who !== 'nidhogg');
       if (hat.visible = who === 'boto' && bare > 0) { hat.rotation.y += dt * 5; hat.rotation.z = Math.sin(clock * 2.4) * 0.35; }
       bodies.thrym?.crack(!!who && form === 'thrym' && act === 'stun');
       bodies.tenaz?.shell(who === 'tenaz' ? home : falling.left > 0 && falling.name === 'tenaz' ? 0 : 1, who === 'tenaz' ? 2 - Math.floor(Math.min(0.99, shell / (SHELL * level.health)) * 3) : 0);
@@ -1283,6 +1431,24 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
         place(f.body, f.feet, f.yaw + (1 - (1 - twirl) ** 2) * Math.PI * 2);
         f.body.object.scale.setScalar(LOOKS[form].size * (1 + f.flash * 0.05 + (who === 'fenrir' ? bound * 0.1 : 0)));
         f.body.pose(f === boss ? act : f.reload < 0.6 ? 'aim' : f.reload > 1.7 ? 'strike' : 'fly', dt, clock / length, act === 'walk' ? pace : velocity.length());
+      }
+      if (rungs.visible = burrow.visible = who === 'nidhogg') {
+        const { size } = LOOKS.nidhogg, { object } = bodies.nidhogg;
+        burrow.position.copy(den).y += sill;
+        object.position.y -= depth * (boss.feet.y - den.y + 2.4 * size);
+        // A loose curve from the hole, straight up, to the back of the neck.
+        const end = bodies.nidhogg.root(aimedAt), up = Math.max(2, den.distanceTo(end) * 0.45);
+        const from = spot.copy(den).setY(den.y - 1.2), neck = to.set(-Math.sin(boss.yaw), -0.7 + bow * 1.2, -Math.cos(boss.yaw)).normalize().multiplyScalar(up).add(end);
+        const at = (t: number, out: THREE.Vector3) => { const s = 1 - t; return out.set(0, 0, 0).addScaledVector(from, s * s * s).addScaledVector(from, 3 * s * s * t).setY(from.y * s * s * s + (from.y + up) * 3 * s * s * t).addScaledVector(neck, 3 * s * t * t).addScaledVector(end, t * t * t); };
+        for (let i = 0; i < RUNGS; i++) {
+          at((i + 0.5) / RUNGS, bead.position);
+          bead.lookAt(at((i + 1) / RUNGS, ahead));
+          bead.scale.setScalar(size * (0.86 + 0.14 * (i / RUNGS)));
+          bead.scale.z = Math.max(bead.scale.x * 0.55, (bead.position.distanceTo(ahead) * 2) / RUNG);
+          bead.updateMatrix();
+          rungs.setMatrixAt(i, bead.matrix);
+        }
+        rungs.instanceMatrix.needsUpdate = true;
       }
       for (const { lit, at, mesh, tongues } of fires) {
         if (!(mesh.visible = lit)) continue;

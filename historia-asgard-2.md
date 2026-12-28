@@ -2,6 +2,8 @@
 
 Aprovada para fevereiro de 2027: quatro capítulos, um por semana. Continua o final da temporada 2 de Porto Áureo: uma voz calma e gelada pergunta pelo rádio se esqueceram de chamá-la.
 
+**No jogo:** capítulo 1, para sair na terça, 2 de fevereiro. O Nidhogg luta de dentro de uma toca: o pescoço sai do chão, e, quando o herói se afasta, ele cava e aparece perto dele. Contra um herói lá no alto ele só morde o vento: os dentes só prendem perto do chão. Quem terminar até 7 de março ganha a insígnia da temporada, A Cadeira da Hel.
+
 **A história em uma frase:** Balder, o deus mais querido de Asgard, dorme e não acorda, e o herói precisa descer até o mundo da Hel para pedir a luz dele de volta.
 
 **O segredo da temporada:** a Hel não quer conquistar nada. Ela é a irmã do Fenrir e da Jörmungandr, e foi a única que ninguém chamou para o reencontro da família. Pegou a luz do Balder para que alguém, enfim, fosse visitá-la.

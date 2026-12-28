@@ -15,7 +15,7 @@ export const SEASON_LENGTH = 4;
 /** Not Nina: the question mark is the clue. */
 const FAKE = 'Nina, da torre de rádio?', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
 
-const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio';
+const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor';
 
 // The whole season is planned in historia-asgard.md.
 const ASGARD: Season[] = [
@@ -123,6 +123,37 @@ const ASGARD: Season[] = [
             kind: 'fenrir', goal: 'Acalme o Fenrir',
             before: [{ who: HEIMDALL, text: 'É agora. Toque de trombeta em Asgard inteira! O lobo é o X cor-de-rosa no mapa.' }, 'Força só deixa ele cansado. E, quando ele cansar, a fita está com você. Dê muitas voltas, como eu faço na árvore!'],
             after: ['Ele está encolhendo! Olhe o tamanho da pata! Olhe a orelhinha! É um filhote!', { who: LOKI, text: 'Fenrir… Deixem que eu cuido dele. Desta vez, sem corrente e sem mentira.' }, { who: HEIMDALL, text: 'Está bem, Loki. Mas eu fico de olho nos dois. Eu fico sempre de olho.' }, 'Asgard está a salvo, e eu tenho fofoca para mil anos! Obrigado, herói!', { who: NINA, text: 'Krrr… herói? É a Nina. O mar daqui do Porto está subindo. E tem uma coisa muito comprida se mexendo lá embaixo… krrr…' }],
+          },
+        ],
+      },
+    ],
+  },
+  { // planned in historia-asgard-2.md
+    name: 'O Convite da Hel', until: '2027-03-07',
+    chapters: [
+      {
+        name: 'O Dragão na Raiz', villain: 'nidhogg',
+        about: 'As folhas da Yggdrasil estão caindo, e o Balder não acordou para o café. Alguma coisa rói a árvore por baixo, e não gostou nada dos recados que recebeu.',
+        steps: [
+          {
+            kind: 'tour', goal: 'Descubra onde a árvore está doente',
+            before: ['Herói! Caiu uma folha na minha cabeça. E outra. E mais quarenta! A Yggdrasil não perde folha desde que o mundo é mundo!', { who: HEIMDALL, text: 'E o Balder não acordou para o café. O Balder, que acorda até o sol. Chamamos, cantamos, e ele nem se mexe.' }, 'Uma coisa de cada vez! Siga os feixes brancos e olhe bem para os galhos.'],
+            after: ['Você viu? Lá em cima está tudo verde. Embaixo está seco. A doença sobe de baixo para cima!', { who: HERMOD, text: 'Bom dia! Hermod, mensageiro dos deuses, com sua licença. Vim avisar que as folhas vão começar a cair. Cheguei tarde, não é?' }],
+          },
+          {
+            kind: 'delivery', goal: 'Leve água da fonte à árvore',
+            before: [{ who: HERMOD, text: 'Peço mil desculpas pelo atraso, meu cavalo tem oito patas e tropeça em todas. Mas trouxe água da fonte de Urd, que cura qualquer raiz.' }, 'A árvore se apoia nos telhados. Vá até o feixe amarelo e regue um por um, antes que a água esquente!'],
+            after: ['Olhe, um brotinho! E… murchou. Ué.', 'Espere. Encoste o ouvido no chão. Croc, croc, croc. Tem alguém mastigando!'],
+          },
+          {
+            kind: 'swarm', goal: 'Acalme quem ficou sem casa',
+            before: ['Tudo o que morava nas folhas ficou sem casa, e pôs a culpa em quem? No herói! Vá até o feixe rosa e se defenda.'],
+            after: [{ who: HEIMDALL, text: 'Ouço melhor agora. Alguma coisa comprida vem subindo pela raiz. E vem reclamando. Ratatosk, ela disse o seu nome.' }, 'O meu? Que coincidência! Deve ser outro Ratatosk. Existem tantos por aí…'],
+          },
+          {
+            kind: 'nidhogg', goal: 'Enfrente o Nidhogg',
+            before: ['Está bem, eu conto! No pé da árvore mora um dragão, o Nidhogg. Eu levo uns recadinhos lá do alto para ele. Uns desaforos. Coisa pouca. Há mil anos.', { who: NIDHOGG, text: 'MINHOCA! Mil anos roendo quieto no meu canto, e me chamam de MINHOCA! Quem foi?' }, { who: HERMOD, text: 'Com todo o respeito, herói: ele está no X laranja do mapa, e me parece do tipo que morde primeiro e pergunta depois.' }],
+            after: [{ who: NIDHOGG, text: 'Ai, os meus dentes… Eu só roía a casca, juro! A casca cresce de novo. A luz que descia pela raiz não era minha.' }, { who: HEIMDALL, text: 'Que luz?' }, { who: NIDHOGG, text: 'A do Balder. Quentinha, dourada. A moça lá de baixo me pediu para abrir caminho. Pediu por favor. Ninguém nunca me pede por favor.' }, 'A moça lá de baixo? Ih… E, senhor Nidhogg, sobre a minhoca: desculpe. Fui eu que aumentei um pouquinho.', { who: HERMOD, text: 'Então a luz do Balder está no mundo da Hel. Alguém precisa descer até lá. Eu iria agora mesmo, mas perdi o mapa.' }],
           },
         ],
       },

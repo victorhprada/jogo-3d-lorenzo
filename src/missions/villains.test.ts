@@ -62,6 +62,22 @@ function lure({ hero, missions, villains }: ReturnType<typeof duel>) {
   assert.equal(villains.bites, before + 1, 'she never bit it');
 }
 
+/** Stands before Nidhogg and steps aside when he bites, until his teeth are stuck in the ground. */
+function jam({ hero, missions, villains, run, boss }: ReturnType<typeof duel>) {
+  let side = 1;
+  assert.ok(run(60, () => {
+    missions.shield = 1;
+    const x = Math.cos(boss.yaw), z = -Math.sin(boss.yaw), chest = hero.position.clone().setY(hero.position.y + 1.2);
+    if (villains.act === 'aim') side = city.raycast(chest, new Vector3(x, 0, z), 8) ? -1 : 1; // the side without a wall
+    if (villains.act === 'dash') { // runs, and the walls stop him as in the game
+      hero.position.x += x * side * 16 * DT;
+      hero.position.z += z * side * 16 * DT;
+      city.collide(hero.position, 0.5, 1.8);
+    }
+    return villains.act === 'stun';
+  }), 'his teeth never got stuck');
+}
+
 const models: Record<string, { file: { length: number }; parts: Part[] }> = Object.fromEntries(await Promise.all(VILLAINS.map(async (name) => {
   if (HAND_MADE[name]) return [name, { file: '', parts: bodyParts(HAND_MADE[name]!()) }];
   const file = readFileSync(new URL(`../../public/modelos/${name}.glb`, import.meta.url));
@@ -74,7 +90,7 @@ for (const name of VILLAINS) test(`the ${name} model is light, stands on its fee
   t.diagnostic(`${triangles} triangles, ${parts.length} parts, ${Math.round(file.length / 1024)} kB`);
   // Noel, the star of the special, is sculpted in more detail; he is only downloaded in December.
   assert.ok(name === 'noel' ? triangles < 60_000 && file.length < 2_300_000 : triangles < 12_000 && file.length < 600_000);
-  for (const part of ['quadril', 'tronco', 'cabeca', ...(name === 'boitata' || name === 'jormungandr' ? ['mandibula', 'rolo', 'gomo'] : ['braco-e', 'braco-d', 'antebraco-e', 'antebraco-d'])]) assert.ok(names.includes(part), part);
+  for (const part of ['quadril', 'tronco', 'cabeca', ...(['boitata', 'jormungandr', 'nidhogg'].includes(name) ? ['mandibula', 'rolo', 'gomo'] : ['braco-e', 'braco-d', 'antebraco-e', 'antebraco-d'])]) assert.ok(names.includes(part), part);
   for (const p of names) if (p !== 'quadril') assert.ok(names.includes(parentOf(p)), `${p} hangs from ${parentOf(p)}`);
   for (const { geometry, name: part } of parts) for (const key of ['position', 'normal', 'color', 'aMat']) assert.ok(geometry.attributes[key].array.every(Number.isFinite), `${part} ${key}`);
   const body = createBody(name, 2, new MeshBasicMaterial());
@@ -216,7 +232,7 @@ test('the ice of Thrym only cracks after he hits the ground, and only from the f
 
 test('the villains of Asgard never leave it, and those of the tide never go there', () => {
   for (const name of TIDE) assert.ok(rosterOf(false, false).includes(name) && !rosterOf(true, true).includes(name));
-  for (const name of ['thrym', 'thjazi', 'loki', 'fenrir'] as const) {
+  for (const name of ['thrym', 'thjazi', 'loki', 'fenrir', 'nidhogg'] as const) {
     assert.ok(rosterOf(true, true).includes(name));
     assert.ok(!rosterOf(true, false).includes(name));
   }
@@ -431,6 +447,40 @@ test('no blow brings Jörmungandr down: only her own tail, three times, and neve
   assert.ok(missions.beaten.has('jormungandr'));
 });
 
+test('Nidhogg chews every blow until he bites the ground, and only a hero who gets out of the way makes him', () => {
+  const fight = duel('nidhogg'), { hero, missions, villains, run, boss } = fight, up = () => { missions.shield = 1; }, ground = hero.position.y;
+  boss.hurt(500);
+  assert.equal(boss.health, boss.full);
+  // Whoever stands there is bitten, and there is no ground left for his teeth. Nor is there any in the air.
+  assert.ok(!run(20, () => { up(); return villains.act === 'stun'; }), 'he bit the ground through the hero');
+  assert.ok(run(10, () => { up(); return villains.act === 'fly'; }), 'he ends that bite');
+  assert.ok(!run(20, () => { up(); hero.position.y = ground + 60; return villains.act === 'stun'; }), 'he bit the ground from up there');
+  hero.position.y = ground;
+  for (let n = 0; n < 3; n++) {
+    jam(fight);
+    const before = boss.health;
+    boss.hurt(10);
+    assert.equal(boss.health, before - 10);
+    missions.update(DT, false);
+    assert.match(missions.objective, /presos/);
+    const { x, y, z } = villains.maw;
+    assert.ok(Math.abs(y - city.groundHeight(x, z, y + 1)) < 0.1, `teeth ${y - city.groundHeight(x, z, y + 1)} m over the ground`);
+    assert.ok(boss.position.y - y > 1 && boss.position.y - y < 3, 'within reach of the hero');
+    assert.ok(run(9, () => { up(); return villains.act !== 'stun'; }), 'he gets loose');
+    boss.hurt(10);
+    assert.equal(boss.health, before - 10);
+  }
+});
+
+test('Nidhogg digs his way to a hero who has gone far, or behind a wall', () => {
+  const { hero, missions, villains, run } = duel('nidhogg'), places = missions.beacons.filter((b) => b.kind !== 'nidhogg').map((b) => b.position.clone());
+  for (let i = 0; i < 5; i++) {
+    const there = places.splice(places.findIndex((p) => p.distanceTo(villains.den) > 70), 1)[0];
+    hero.position.copy(there);
+    assert.ok(run(12, () => { missions.shield = 1; return villains.den.distanceTo(there) < 32 && villains.act === 'fly'; }), 'he never came');
+  }
+});
+
 test('no riddle or line at the start of a duel gives the weak spot away', () => {
   for (const name of VILLAINS) assert.doesNotMatch(KINDS[name].brief, /dano|acerte|atire|destrua|esquive|voe |mire/i, name);
 });
@@ -492,6 +542,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
     for (const c of villains.cores) c.hurt(CORE_HEALTH);
     if (kind === 'boto') gust(fight);
     if (kind === 'boitata') hush(fight);
+    if (kind === 'nidhogg') jam(fight);
     if (kind === 'jormungandr') for (let i = 0; i < BITES; i++) lure(fight);
     if (kind === 'tenaz') boss.hurt(SHELL * 2); // out of his shell
     for (let i = 0; i < 400 && missions.active; i++) {
@@ -522,6 +573,7 @@ test('no villain falls to two of the strongest attacks, even on a weak spot and 
       for (const c of villains.cores) c.hurt(99);
       if (kind === 'boto') gust(fight);
       if (kind === 'boitata') hush(fight);
+      if (kind === 'nidhogg') jam(fight);
       if (kind === 'tenaz') boss.hurt(SHELL * 2);
       const before = boss.health;
       boss.hurt(1);
