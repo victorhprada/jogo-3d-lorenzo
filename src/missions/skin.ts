@@ -2,6 +2,7 @@
 // The files stay small and the detail stays sharp up close. Each villain has a file in skins/.
 import * as THREE from 'three';
 import { createShipMaterial } from '../combat/ships.ts';
+import { boto } from './skins/boto.ts';
 import { eclipse } from './skins/eclipse.ts';
 import { fenrir } from './skins/fenrir.ts';
 import { ferrugem } from './skins/ferrugem.ts';
@@ -23,7 +24,7 @@ import { vespeira } from './skins/vespeira.ts';
  */
 export interface Skin { parts: string[]; code: string }
 
-export const SKINS: Record<string, Skin | undefined> = { eclipse, fenrir, ferrugem, loki, miragem, tenaz, thjazi, thrym, vespeira };
+export const SKINS: Record<string, Skin | undefined> = { boto, eclipse, fenrir, ferrugem, loki, miragem, tenaz, thjazi, thrym, vespeira };
 
 /** For each corner of a mesh: which part of the skin it is, -1 for none, and the usual lightness of that part. */
 export function skinOf(mesh: THREE.Mesh, skins = SKINS): Float32Array {

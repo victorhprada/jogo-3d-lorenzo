@@ -23,6 +23,7 @@ const LOOKS: Record<Villain, { size: number; middle: number; radius: number; hea
   loki: { size: 2.3, middle: 2.6, radius: 1.9, health: 480 },
   fenrir: { size: 2.3, middle: 2.7, radius: 2.5, health: 600 },
   tenaz: { size: 2.6, middle: 2.7, radius: 2.5, health: 480 },
+  boto: { size: 2.3, middle: 2.6, radius: 1.9, health: 480 },
 };
 export const WEAK_BACK = 2, CORE_HEALTH = 6, REFLECTIONS = 4, ROUNDS = 4;
 const CORES = 3, SHOWN = 260, FALL = 2.8;
@@ -44,6 +45,9 @@ const LOOPS = 5, LOOP_REACH = 3.4, BREATH = 15, BITE = 0.18;
 /** Tenaz: what his shell takes, and each container he can move to; how many there are, and the seconds until another one is washed ashore. */
 export const SHELL = 160, CRATE = 30;
 const CRATES = 4, ASHORE = 24, SCUTTLE = 8, CHARGE = 26, PINCH = 0.2;
+/** Boto: how fast the hero flies to raise a wind (m/s), and how close he passes; seconds without the hat, those in which he holds it with his hand afterwards, and those of a beat of his music. */
+export const GUST = 30, WHISK = 7;
+const BARE = 7, HOLD = 5, BEAT = 0.55, SPIN = 40, SPIN_DAMAGE = 0.14, LYING = 1;
 const DASH = 58, DASH_DAMAGE = 0.2, HELPERS = 3, OPEN_TIME = 11;
 
 const rand = (n: number) => (Math.random() - 0.5) * 2 * n;
@@ -87,6 +91,9 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     combat.solids.push({ object, radius: radius - 0.5, height: 2 * size });
   }
 
+  /** The Boto as something to bump into: lower without his hat. */
+  const lying = combat.solids.find(({ object }) => object.name === 'boto') ?? { height: 0 };
+
   const glow = (hex: number, power: number, opacity = 1) => new THREE.MeshBasicMaterial({ color: new THREE.Color(hex).multiplyScalar(power), transparent: opacity < 1, opacity, depthWrite: opacity === 1, side: opacity < 1 ? THREE.DoubleSide : THREE.FrontSide });
   const add = <T extends THREE.Object3D>(o: T) => { o.visible = false; scene.add(o); return o; };
   // Fires around the duel with Thjazi.
@@ -112,6 +119,10 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     const skin = createSkin('tenaz');
     for (const mesh of crateMeshes) mesh.material = skin;
   }).catch(() => {});
+  // The hat of the Boto, blown about by the wind.
+  const hat = add(new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(new THREE.CylinderGeometry(0.22, 0.24, 0.08, 12), new THREE.MeshStandardMaterial({ color: 0xf1eee4 })));
+  hat.scale.setScalar(LOOKS.boto.size);
+  if (roster.includes('boto') && typeof document !== 'undefined') loadParts('boto').then((parts) => { hat.geometry = parts.find((p) => p.name === 'chapeu')!.geometry; hat.material = createSkin('boto'); }).catch(() => {});
   const waveMesh = add(new THREE.Mesh(new THREE.CylinderGeometry(1, 1.03, 1, 48, 1, true).translate(0, 0.5, 0), glow(0xff8a2a, 2.2, 0.55)));
   const dome = add(new THREE.Mesh(new THREE.IcosahedronGeometry(1, 3), glow(0xff3a2a, 1.2, 0.09)));
   const coreMeshes = Array.from({ length: CORES }, () => {
@@ -139,7 +150,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
   }
 
   let leapt = false, empty = 0;
-  let form: Villain = 'ferrugem', mask = 0, masked = 0, burning = 0, pace = WALK, bound = 0, home = 0, shell = 0; // form: the body in the duel, which for Loki may be that of another
+  let form: Villain = 'ferrugem', mask = 0, masked = 0, burning = 0, pace = WALK, bound = 0, home = 0, shell = 0, bare = 0, grip = 0, beats = 0, twirl = 0; // form: the body in the duel, which for Loki may be that of another
   let who: Villain | null = null, act: Act = 'idle', clock = 0, length = 1, cool = 0, stuck = 0, round = 0, calling = 0, open = 0, spin = 0, hint = 0, volley = 0;
   const velocity = new THREE.Vector3(), from = new THREE.Vector3(), aimed = new THREE.Vector3();
   const wave = { at: new THREE.Vector3(), radius: 0, live: false, struck: false };
@@ -159,6 +170,12 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       puff(f.position, 0xc9a27a, 3);
       if ((shell -= damage) <= 0) evict();
       else if (hint <= 0) { say('A casa dele aguenta tudo! Mas ouviu esse estalo?'); hint = 10; }
+      return;
+    }
+    if (who === 'boto' && !bare) { // he turns on his heels, and the blow goes by
+      if (twirl <= 0.4) { twirl = 1; velocity.addScaledVector(side.set(Math.cos(f.yaw), 0, -Math.sin(f.yaw)), Math.random() < 0.5 ? 13 : -13); }
+      puff(f.position, 0xffd3e6, 2);
+      if (hint <= 0) { say('Ele girou, e o golpe passou direto! Reparou que ele não larga o chapéu?'); hint = 10; }
       return;
     }
     if (who === 'fenrir') {
@@ -574,6 +591,80 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     }
   }
 
+  // --- The Boto: every blow meets a pirouette. Only the wind of a hero who flies past at full speed takes his hat off, and without it he is a dolphin out of the water. ---
+  function whisk(f: Figure) {
+    bare = BARE * level.opening;
+    twirl = 0;
+    hat.position.copy(f.feet).y += 1.8 * LOOKS.boto.size;
+    aimed.copy(hero.velocity).setLength(9).setY(9); // here: the way the hat flies
+    velocity.set(0, 0, 0);
+    puff(f.position, 0xffa9d0, 40);
+    say('O chapéu voou! E ele virou… um boto?!');
+    go('stun', BARE);
+    lying.height = 2.6;
+  }
+  /** Down to the ground, street, roof or water, where he flaps about. */
+  function flop(f: Figure, dt: number) {
+    const ground = Math.max(city.groundHeight(f.feet.x, f.feet.z, f.feet.y + 1.2), city.water?.(f.feet.x, f.feet.z) ?? -Infinity), hop = Math.abs(Math.sin(clock * 5.5)) * 0.7;
+    f.feet.y = Math.max(ground + (f.feet.y - ground < 1 ? hop : 0), f.feet.y - 20 * dt);
+    if (Math.random() < dt * 14) combat.particles.emit(f.feet.x + rand(1.5), f.feet.y + 0.6, f.feet.z + rand(1.5), rand(3), 4 + rand(2), rand(3), 0.6, 0.35, 0x9fd8ff, 1);
+    // The hat goes up, glides about and comes back to him at the end.
+    if (bare < 1.4) hat.position.lerp(spot.copy(f.feet).setY(f.feet.y + 2.5), 1 - Math.exp(-5 * dt));
+    else {
+      aimed.multiplyScalar(Math.exp(-1.1 * dt)).y = Math.max(aimed.y - 7 * dt, hat.position.y > ground + 4 ? -1.6 : 0);
+      spot.copy(hat.position).addScaledVector(aimed, dt).x += Math.sin(clock * 2.4) * 2 * dt;
+      if (!combat.blocked(spot, 0.5)) hat.position.copy(spot);
+    }
+    if ((bare -= dt) > 0) return;
+    bare = 0;
+    lying.height = 2 * LOOKS.boto.size;
+    grip = HOLD;
+    middle(f);
+    f.goal.copy(f.position).y += 8;
+    puff(f.position, 0xffa9d0, 40);
+    say('Ele recuperou o chapéu e a pose.');
+    go('fly');
+    beats = 0;
+  }
+  function dancer(f: Figure, dt: number) {
+    if (bare) { flop(f, dt); f.position.copy(f.feet).y += bare ? LYING : LOOKS.boto.middle; return; }
+    grip = Math.max(0, grip - dt);
+    if (!grip && hero.velocity.length() > GUST && f.position.distanceTo(chest) < WHISK) { whisk(f); return; }
+    const before = Math.floor(beats);
+    beats += dt / (BEAT * level.pause);
+    const now = Math.floor(beats), step = now % 4, bar = Math.floor(now / 4) % 3, hit = now > before;
+    if (hit) for (let i = 0; i < 8; i++) { const a = i * 0.785; combat.particles.emit(f.feet.x + Math.cos(a), f.feet.y + 0.2, f.feet.z + Math.sin(a), Math.cos(a) * 5, 0.6, Math.sin(a) * 5, 0.45, 0.5, step ? 0xffffff : 0xff9cc8, 0); } // the beat, in foam under his feet
+    if (act === 'dash') { // the pirouette, straight at where the hero was
+      spot.copy(f.position).addScaledVector(velocity, dt);
+      const wall = combat.blocked(spot, 1.6);
+      if (!wall) f.position.copy(spot);
+      f.yaw += dt * 16;
+      combat.particles.emit(f.position.x + rand(1), f.feet.y + 0.5, f.position.z + rand(1), rand(2), rand(1), rand(2), 0.7, 0.9, 0xffe3ef, 0);
+      if (!cool && f.position.distanceTo(chest) < 3.4) { cool = 1; strike(SPIN_DAMAGE); }
+      if (wall || clock >= length) { velocity.set(0, 0, 0); f.goal.copy(f.position); f.yaw = wrap(f.yaw); go('fly'); }
+    } else if (act === 'aim') {
+      face(f, dt, 9);
+      if (clock >= length) {
+        const speed = SPIN * level.speed, far = velocity.subVectors(chest, f.position).length();
+        velocity.setLength(speed);
+        cool = 0; // here: whether he has struck already
+        go('dash', Math.min(1.5, (far + 9) / speed));
+      }
+    } else {
+      face(f, dt);
+      glide(f, dt, 9, 11, 24);
+      if (act === 'strike' && clock >= length) go('fly');
+      if (Math.random() < dt * 20) combat.particles.emit(f.feet.x + rand(0.6), f.feet.y, f.feet.z + rand(0.6), rand(0.5), -0.5, rand(0.5), 1.1, 0.6, 0xffe3ef, 0);
+      // Always on the beat: one, two, three and a rest; a pirouette; a fan and its echo.
+      if (hit && now > 3 && sees(f)) {
+        if (bar === 0 && step < 3) { fan(f, 1, 0, 0.055, 1.5); go('strike', 0.3); }
+        else if (bar === 1 && step === 0) go('aim', BEAT * 2);
+        else if (bar === 2 && step % 2 === 0) { fan(f, step ? 5 : 4, 0.13, 0.055, 1.5); go('strike', 0.4); }
+      }
+    }
+    middleToFeet(f);
+  }
+
   /** A clear place on the ground, street or roof, next to the hero. */
   function landing() {
     for (let i = 0; i < 40; i++) {
@@ -754,7 +845,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     placeCores(dt);
   }
 
-  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant };
+  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer };
 
   function place(body: Body, feet: THREE.Vector3, yaw: number) {
     body.object.visible = true;
@@ -766,6 +857,8 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     boss, reflections, cores, gifts, roster, fires, loops, crates,
     /** The container Tenaz lives in, 1 to 3, or 0 when he has none. */
     get home() { return home; },
+    /** Whether the Boto has lost his hat. */
+    get hatless() { return bare > 0; },
     /** The body in the duel: Loki wears that of others. */
     get form() { return form; },
     get burning() { return burning > 0; },
@@ -776,11 +869,12 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       falling.left = 0;
       if (falling.body) falling.body.object.visible = false;
       who = form = name;
-      burning = bound = 0;
+      burning = bound = bare = grip = beats = twirl = 0;
       mask = 4;
       bodies[name].bind(0);
       put();
       loose();
+      lying.height = 2 * LOOKS.boto.size;
       if (name === 'fenrir') bodies.fenrir.object.scale.setScalar(LOOKS.fenrir.size);
       boss.body = bodies[name];
       boss.radius = LOOKS[name].radius;
@@ -803,6 +897,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       for (const g of reflections) g.radius = LOOKS.miragem.radius;
       go(walks(name) ? 'idle' : 'fly');
       if (name === 'thjazi') kindle(chest);
+      if (name === 'boto') grip = HOLD; // nobody starts the duel by winning it
       if (name === 'tenaz') { home = 1; shell = SHELL * level.health; crates.forEach(berth); }
       if (name === 'miragem') shuffle();
       if (name === 'eclipse') { open = OPEN_TIME; charge(); }
@@ -827,7 +922,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       if (won) {
         Object.assign(falling, { left: FALL, body: bodies[who], name: who }).feet.copy(boss.feet);
         falling.ground = Math.max(0, city.groundHeight(boss.feet.x, boss.feet.z, boss.feet.y + 1));
-        if (who !== 'fenrir' && who !== 'tenaz') combat.burst(boss.position, 1); // nobody blows up a puppy, or a crab who gave in
+        if (who !== 'fenrir' && who !== 'tenaz' && who !== 'boto') combat.burst(boss.position, 1); // nobody blows up a puppy, a crab who gave in or a dolphin
         for (const g of reflections) if (g.wait <= 0) puff(g.position, 0x6ff5ee);
       }
       for (const f of [boss, ...reflections, ...cores, ...gifts, ...crates]) remove(f);
@@ -845,10 +940,14 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
         if (falling.left <= 0) {
           falling.body!.object.visible = false;
           if (falling.name === 'fenrir') { puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xff9df0, 40); falling.body!.puppy(0); falling.body!.bind(0); }
-          else if (falling.name === 'tenaz') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0x9fd8ff, 40);
+          else if (falling.name === 'tenaz' || falling.name === 'boto') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0x9fd8ff, 40);
           else combat.burst(spot.copy(falling.feet).setY(falling.feet.y + 1.5), 1.6);
         }
       }
+      bodies.boto?.hatless(who === 'boto' ? bare > 0 : falling.left > 0 && falling.name === 'boto');
+      bodies.boto?.dance(who === 'boto' ? beats : performance.now() / 1000 / BEAT);
+      twirl = Math.max(0, twirl - dt * 2.2);
+      if (hat.visible = who === 'boto' && bare > 0) { hat.rotation.y += dt * 5; hat.rotation.z = Math.sin(clock * 2.4) * 0.35; }
       bodies.thrym?.crack(!!who && form === 'thrym' && act === 'stun');
       bodies.tenaz?.shell(who === 'tenaz' ? home : falling.left > 0 && falling.name === 'tenaz' ? 0 : 1, who === 'tenaz' ? 2 - Math.floor(Math.min(0.99, shell / (SHELL * level.health)) * 3) : 0);
       for (const c of crates) {
@@ -876,7 +975,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       for (const f of [boss, ...reflections]) {
         if (f.wait > 0 || !f.body) continue;
         f.flash = Math.max(0, f.flash - 5 * dt);
-        place(f.body, f.feet, f.yaw);
+        place(f.body, f.feet, f.yaw + (1 - (1 - twirl) ** 2) * Math.PI * 2);
         f.body.object.scale.setScalar(LOOKS[form].size * (1 + f.flash * 0.05 + (who === 'fenrir' ? bound * 0.1 : 0)));
         f.body.pose(f === boss ? act : f.reload < 0.6 ? 'aim' : f.reload > 1.7 ? 'strike' : 'fly', dt, clock / length, act === 'walk' ? pace : velocity.length());
       }
