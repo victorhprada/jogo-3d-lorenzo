@@ -13,6 +13,7 @@ import { coins, css, startCards } from './release-cards.ts';
 import { itemOf, itemsOn, SHELVES, type ItemId, type Shelf } from './shop/catalog.ts';
 import { dayOf, seasonOf, spoken } from './shop/badges.ts';
 import { createOutfit } from './shop/outfit.ts';
+import { createStage } from './shop/medal-stage.ts';
 import { picture } from './shop/picture.ts';
 import { PAY, type Look } from './shop/wallet.ts';
 import { createSkin } from './missions/skin.ts';
@@ -170,7 +171,22 @@ $('pay').innerHTML = [
 const more = (factor: number) => `${Math.round((factor - 1) * 100)}%`;
 $('pay-more').textContent = `Missões e vilões pagam ${more(PAY.level.medio)} a mais no Médio e ${more(PAY.level.dificil)} a mais no Difícil.`;
 const deadline = (id: ItemId) => { const { until } = seasonOf(id); return dayOf() <= until ? `Grátis até ${spoken(until)}` : 'Prazo encerrado'; };
-$('medals').innerHTML = itemsOn('badge').map((id) => `<li>${picture(itemOf(id))}<h3>${itemOf(id).name}</h3><p class="soft">${deadline(id)}</p></li>`).join('');
+// The insignias: the chosen one turns in 3D, as in the profile of the game; the others wait as drawings.
+{
+  const list = $('medals'), canvas = $('medal-3d') as HTMLCanvasElement, badges = itemsOn('badge');
+  list.innerHTML = badges.map((id) => `<li><button type="button" data-medal="${id}" aria-pressed="false">${picture(itemOf(id))}<b>${itemOf(id).name}</b><span class="soft">${deadline(id)}</span></button></li>`).join('');
+  let stage: ReturnType<typeof createStage> | null = null;
+  try { stage = createStage(canvas, false, true); } catch { canvas.hidden = true; /* no 3D here: the drawings stay */ }
+  const choose = (id: ItemId) => {
+    for (const b of list.querySelectorAll<HTMLElement>('[data-medal]')) b.setAttribute('aria-pressed', String(b.dataset.medal === id));
+    canvas.setAttribute('aria-label', `Insígnia ${itemOf(id).name} em 3D: arraste para girar`);
+    stage?.show(id, true);
+  };
+  list.addEventListener('click', (e) => { const id = (e.target as HTMLElement).closest<HTMLElement>('[data-medal]')?.dataset.medal; if (id) choose(id as ItemId); });
+  choose(badges[0]);
+  // It only draws while it is on the screen.
+  new IntersectionObserver(([{ isIntersecting }]) => stage?.run(isIntersecting)).observe(canvas);
+}
 /** Pale drawings, lost on a light card. */
 const PALE: ItemId[] = ['emblema-carcara', 'objeto-drone'];
 const dress = () => { for (const b of $('goods').querySelectorAll<HTMLElement>('[data-item]')) b.setAttribute('aria-pressed', String(Object.values(look).includes(b.dataset.item as ItemId))); };

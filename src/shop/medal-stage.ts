@@ -10,8 +10,9 @@ const TALL = 1.78, WIDE = 1.12, MIDDLE = 0.3; // medal and ribbon together, in m
 const FRONT = { turn: -0.28, lean: 0.08 }; // how it poses for a picture
 
 /** It only lives while its panel is open: phones allow few of these at a time. Call close() when done; the canvas cannot be used again.
- *  small: for a little window, the medal without its ribbon, swaying with its face to the player instead of turning all the way. */
-export function createStage(canvas: HTMLCanvasElement, small = false) {
+ *  small: for a little window, the medal without its ribbon, swaying with its face to the player instead of turning all the way.
+ *  paged: on a page that scrolls, the wheel is left for the page. */
+export function createStage(canvas: HTMLCanvasElement, small = false, paged = false) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }), scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, 0.1, 20);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -39,7 +40,7 @@ export function createStage(canvas: HTMLCanvasElement, small = false) {
     lean = THREE.MathUtils.clamp(lean + dy * 0.012, -TILT, TILT);
     push = dx * 0.5;
   };
-  canvas.onwheel = (e) => { e.preventDefault(); zoom(Math.exp(e.deltaY * 0.0015)); };
+  if (!paged) canvas.onwheel = (e) => { e.preventDefault(); zoom(Math.exp(e.deltaY * 0.0015)); };
   canvas.onkeydown = (e) => {
     const step = { ArrowLeft: [-0.25, 0], ArrowRight: [0.25, 0], ArrowUp: [0, -0.2], ArrowDown: [0, 0.2] }[e.key];
     if (step) { turn += step[0]; lean = THREE.MathUtils.clamp(lean + step[1], -TILT, TILT); idle = 0; } else if (e.key === '+' || e.key === '=') zoom(0.85); else if (e.key === '-') zoom(1 / 0.85); else return;
@@ -57,7 +58,7 @@ export function createStage(canvas: HTMLCanvasElement, small = false) {
     renderer.render(scene, camera);
   }
   let last = performance.now();
-  renderer.setAnimationLoop((now: number) => {
+  const frame = (now: number) => {
     const dt = Math.min(0.05, (now - last) / 1000), held = fingers.size > 0;
     last = now;
     idle += dt;
@@ -72,7 +73,8 @@ export function createStage(canvas: HTMLCanvasElement, small = false) {
       if (idle > 4) lean += (FRONT.lean - lean) * Math.min(1, dt * 1.5);
     }
     draw(canvas.clientWidth || 260, canvas.clientHeight || 260, turn, lean, far);
-  });
+  };
+  renderer.setAnimationLoop(frame);
   return {
     /** lit: one not earned yet is only a shape in the dark. */
     show(id: ItemId, lit: boolean) {
@@ -89,6 +91,8 @@ export function createStage(canvas: HTMLCanvasElement, small = false) {
       push = 0;
       idle = 9;
     },
+    /** Stops drawing while nobody can see it, and starts again. */
+    run(on: boolean) { last = performance.now(); renderer.setAnimationLoop(on ? frame : null); },
     /** Holds a pose: angles in radians and how close, 1 for the whole thing in view. It stays until the player touches it. */
     pose(yaw: number, pitch: number, close = 1) { turn = yaw; lean = pitch; far = THREE.MathUtils.clamp(close, CLOSE, 1); push = 0; idle = -Infinity; },
     /** Draws the front of the medal on a card. */
