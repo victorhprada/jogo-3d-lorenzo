@@ -126,8 +126,8 @@
   #item-act[aria-disabled=true] { background: #ffffff26; color: var(--ivory); cursor: default; }
   #shop button:focus { outline: 3px solid var(--ivory); outline-offset: 2px; }
   @media (max-width: 480px) { #shelves { gap: 5px; } #shelves button { padding: 8px 7px; font-size: 13px; } }
-  @media (orientation: portrait) { #shop { inset: auto 0 0; width: 100%; max-width: none; height: 58%; padding: 18px; gap: 12px; } }
-  @media (max-height: 480px) { #shop { padding: 14px 20px; gap: 8px; } #goods svg { width: 40px; height: 40px; } #goods i { margin: 14px 0; } #shop .actions button { padding: 8px 24px; } }
+  @media (orientation: portrait) { #shop { inset: auto 0 0; width: 100%; max-width: none; height: 58%; padding: 18px; gap: 12px; } #shop .about { flex-direction: row; align-items: center; } #shop #shop-medal { width: 92px; height: 92px; } }
+  @media (max-height: 480px) { #shop { padding: 14px 20px; gap: 8px; } #goods svg { width: 40px; height: 40px; } #goods i { margin: 14px 0; } #shop .actions button { padding: 8px 24px; } #shop .about { flex-direction: row; align-items: center; } #shop #shop-medal { width: 84px; height: 84px; } }
   #prize { color: var(--amber); font-weight: 700; }
   #prize:empty { display: none; }
   #profile { margin: auto; padding: 28px 32px; border: 0; width: min(760px, 94vw); max-height: 94vh; overflow: auto; background: var(--ink); color: var(--ivory); }
@@ -141,7 +141,15 @@
   #figures dt { font-size: 14px; }
   #figures dd { margin: 0; font-size: 28px; font-weight: 700; line-height: 1.1; }
   .prize { display: grid; grid-template-columns: 230px 1fr; gap: 24px; align-items: center; }
-  #medal { width: 230px; height: 230px; cursor: grab; touch-action: none; }
+  #medal { display: block; width: 230px; height: 280px; cursor: grab; touch-action: none; }
+  .medal-box { display: grid; justify-items: center; gap: 8px; }
+  #medal-near { padding: 8px 18px; font-size: 14px; }
+  #profile.near #medal { position: fixed; inset: 0; z-index: 1; width: 100vw; height: 100vh; height: 100dvh; background: radial-gradient(circle at 50% 45%, #2b2760, #0b0a1f 75%); }
+  #profile.near #medal-near { position: fixed; z-index: 2; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 12px 28px; font-size: 16px; background: var(--amber); color: var(--ink); }
+  .about { display: flex; flex-direction: column; gap: 12px; flex: none; }
+  .about p { margin: 0; }
+  #shop-medal { display: block; width: 100%; height: 190px; cursor: grab; touch-action: none; flex: none; }
+  #shop-medal[hidden] { display: none; }
   #badge-name { font-size: 26px; line-height: 1.1; }
   .prize p { margin: 8px 0 16px; }
   .prize button { padding: 12px 22px; }
@@ -151,7 +159,7 @@
   #badges svg { width: 56px; height: 56px; }
   #badges .locked svg { filter: grayscale(1) brightness(.55); }
   #profile button:focus, #hero-name:focus { outline: 3px solid var(--ivory); outline-offset: 2px; }
-  @media (max-width: 640px) { #profile { padding: 18px; } .prize { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 8px; } .prize .actions { justify-content: center; } #medal { width: 200px; height: 200px; } }
+  @media (max-width: 640px) { #profile { padding: 18px; } .prize { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 8px; } .prize .actions { justify-content: center; } #medal { width: 200px; height: 250px; } }
   .actions { display: flex; flex-wrap: wrap; gap: 12px; }
   button.quiet, .actions a { background: none; box-shadow: inset 0 0 0 2px var(--amber); color: var(--ivory); }
   button.quiet:hover, .actions a:hover { background: var(--ivory); color: var(--ink); }
@@ -345,7 +353,7 @@
   <div class="shop-top"><h2 id="shop-title">Loja</h2><p><svg class="coin" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#ffc23a"/><circle cx="50" cy="50" r="38" fill="#c47a12"/><path fill="#ffe08a" d="M50 20c-16 0-24 10-24 24v13l7 14 8 6h18l8-6 7-14V44c0-14-8-24-24-24z"/><path fill="#6b3a08" d="M29 45h42v9l-9 8H38l-9-8z"/></svg><span id="shop-coins">0</span> moedas</p></div>
   <div id="shelves" role="group" aria-label="Prateleiras"></div>
   <div id="goods"></div>
-  <p id="item-about" role="status"></p>
+  <div class="about"><canvas id="shop-medal" hidden role="img" aria-label="Insígnia em 3D: arraste para girar"></canvas><p id="item-about" role="status"></p></div>
   <div class="actions"><button type="button" id="item-act">Comprar</button><button type="button" id="close-shop" class="quiet">Voltar</button></div>
   <p class="no-touch">No controle: L1 e R1 trocam de prateleira, X compra ou usa, Círculo volta.</p>
 </dialog>
@@ -354,7 +362,7 @@
   <div class="who"><label class="name">Nome de herói <input id="hero-name" maxlength="18" autocomplete="off" spellcheck="false" placeholder="Escolha um apelido"></label>
   <dl id="figures"></dl></div>
   <div class="prize">
-    <canvas id="medal" role="img" aria-label="Insígnia em 3D: arraste para girar"></canvas>
+    <div class="medal-box"><canvas id="medal" tabindex="0" role="img" aria-label="Insígnia em 3D: arraste para girar para qualquer lado; role ou afaste dois dedos para aproximar"></canvas><button type="button" id="medal-near" class="quiet" aria-pressed="false">Ver de perto</button></div>
     <div><h3 id="badge-name"></h3><p id="badge-text" role="status"></p><div class="actions"><button type="button" id="badge-use"></button><button type="button" id="badge-keep" class="quiet">Guardar cartão</button></div></div>
   </div>
   <div id="badges" role="group" aria-label="Insígnias"></div>

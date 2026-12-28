@@ -11,6 +11,12 @@ export const VERSIONS: Version[] = [
     'Um vilão novo, o Mestre Tenaz, o Eremita.',
     'Uma insígnia nova, a Olho do Mar, para quem terminar os quatro capítulos até 7 de fevereiro.',
   ] },
+  { pull: 31, day: '2026-12-28', area: 'visual', title: 'Insígnias em 3D e dois vilões de cara nova', news: [
+    'A medalha da temporada ficou mais bonita: borda em degraus, esmalte gravado e uma fita na cor da temporada.',
+    'No Perfil, “Ver de perto” abre a medalha na tela inteira: gire para qualquer lado e aproxime até ver o relevo.',
+    'A loja mostra a medalha em 3D na prateleira Insígnias.',
+    'O Ferrugem e a Vespeira ganharam um corpo novo, com muito mais detalhe.',
+  ] },
   { pull: 32, day: '2026-12-28', from: '2026-12-31', area: 'aventura', title: 'Festa da Virada', news: [
     'Em 31 de dezembro o especial de Natal se despede, e a festa toma o lugar dele até 1 de janeiro.',
     'Anoitece em Porto Áureo e em Asgard, com janelas acesas, lua, estrelas e fogos no céu.',

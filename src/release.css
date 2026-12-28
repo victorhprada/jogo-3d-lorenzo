@@ -143,8 +143,16 @@ table { width: 100%; border-collapse: collapse; }
 th, td { padding: 9px 0; border-bottom: 1px solid var(--well); text-align: left; }
 tr:last-child > * { border: 0; }
 td { padding-left: 16px; text-align: right; white-space: nowrap; }
-#medals { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); align-items: center; gap: 20px; list-style: none; text-align: center; }
-#medals svg { width: min(100%, 200px); margin-bottom: 16px; }
+.medal-card { display: grid; gap: 16px; }
+#medal-3d { display: block; width: 100%; height: clamp(260px, 34vw, 380px); cursor: grab; touch-action: pan-y; }
+#medal-3d[hidden] { display: none; }
+#medals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+#medals button { display: grid; grid-template-columns: 56px 1fr; column-gap: 14px; align-items: center; width: 100%; padding: 12px 14px; border: 0; border-radius: 16px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+#medals button[aria-pressed="true"] { background: var(--well); }
+#medals svg { grid-row: span 2; width: 56px; }
+#medals b { font-weight: 400; align-self: end; }
+#medals span { font-size: 15px; align-self: start; }
+@media (max-width: 520px) { #medals { grid-template-columns: 1fr; } }
 #goods-card { margin-top: 20px; }
 .goods-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
 #goods { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-top: 20px; padding: 0; list-style: none; }
