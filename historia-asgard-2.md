@@ -1,6 +1,6 @@
 # Campanha de Asgard: temporada 2, "O Convite da Hel"
 
-**Proposta para fevereiro de 2027, à espera de aprovação.** Quatro capítulos, um por semana. Continua o final da temporada 2 de Porto Áureo: uma voz calma e gelada pergunta pelo rádio se esqueceram de chamá-la.
+Aprovada para fevereiro de 2027: quatro capítulos, um por semana. Continua o final da temporada 2 de Porto Áureo: uma voz calma e gelada pergunta pelo rádio se esqueceram de chamá-la.
 
 **A história em uma frase:** Balder, o deus mais querido de Asgard, dorme e não acorda, e o herói precisa descer até o mundo da Hel para pedir a luz dele de volta.
 

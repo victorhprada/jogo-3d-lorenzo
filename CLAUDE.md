@@ -10,8 +10,8 @@ Textos do jogo, documentos, commits e scripts do Blender em português; código 
   Mudou um controle? Mude também o tutorial, no `index.html`: teclado, controle e toque.
 - Ícone do jogo: cena 3D em `src/icon.ts` (veja em `icone.html?versao=capacete`), gravada em `public/` por `capas/icone.mjs --usar <versao>`. O `icone.svg` antigo fica só como referência da moeda.
 - `src/missions/campaign.ts`: uma campanha para cada mundo, em temporadas: uma por mês, com quatro capítulos, cada um com falas, missões em ordem e um vilão no fim. A tela de release lista os capítulos sozinha. O navegador guarda quantos passos foram vencidos em cada mundo: passos novos, só no fim.
-- **Duas cidades, duas histórias.** Porto Áureo e Asgard têm cada uma a sua campanha, com temporadas próprias: não deixe nenhuma para trás. Só os eventos especiais (Natal, Virada) valem nas duas ao mesmo tempo.
-- A história de Asgard está planejada em `historia-asgard.md`: cada capítulo entra com o vilão dele. A proposta da temporada 2 está em `historia-asgard-2.md`. Vilões só de Asgard ficam em `NORSE` (`villain-body.ts`).
+- **Duas cidades, duas histórias.** Porto Áureo e Asgard têm cada uma a sua campanha, com temporadas próprias, um mês para cada uma: janeiro do Porto, fevereiro de Asgard, e assim por diante. Só os eventos especiais (Natal, Virada) valem nas duas ao mesmo tempo.
+- A história de Asgard está planejada em `historia-asgard.md`: cada capítulo entra com o vilão dele. A temporada 2, para fevereiro de 2027, está em `historia-asgard-2.md`. Vilões só de Asgard ficam em `NORSE` (`villain-body.ts`).
 - A temporada 2 de Porto Áureo está em `historia-porto-2.md`, um capítulo por semana. Vilões só do Porto, a partir dela, ficam em `TIDE`.
 - **Toda melhoria nova entra também na tela de release** (`release.html` e `src/release.ts`), na mesma entrega. Sem contagem de heróis, vilões ou itens.
 - **Não conte como vencer os vilões**, nem no jogo nem na release: o `brief` deles é uma charada, e as falas só dão pistas. A resposta fica nos comentários de `villains.ts`.
