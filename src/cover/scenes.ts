@@ -17,5 +17,6 @@ export const SCENES: Record<'carcara' | 'estrondo', Scene[]> = {
   ],
 };
 
-export const picture = (name: string) => `/capa/${name}.webp`;
+/** Full HD, or 4K when `large`. */
+export const picture = (name: string, large = false) => `/capa/${name}${large ? '-4k' : ''}.webp`;
 export const depth = (name: string) => `/capa/${name}-profundidade.webp`;
