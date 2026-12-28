@@ -1,8 +1,8 @@
 # Design das páginas de release
 
-Diretrizes do visual de `release.html` e `historico.html`. Valem para tudo o que entrar nelas. O jogo, a capa e a loja de dentro do jogo têm outro visual.
+Diretrizes do visual de `release.html`, `personagens.html` e `historico.html`. Valem para tudo o que entrar nelas. O jogo, a capa e a loja de dentro do jogo têm outro visual.
 
-Os valores vivem nas variáveis do `:root`, em `src/release.css`, que as duas páginas usam. Se este texto e o código discordarem, corrija um dos dois.
+Os valores vivem nas variáveis do `:root`, em `src/release.css`, que as três páginas usam. Se este texto e o código discordarem, corrija um dos dois.
 
 ## A ideia
 
@@ -18,9 +18,16 @@ Já saíram da página, por não contarem nada: a contagem de heróis, vilões e
 
 ## Menu do topo
 
-- Fica no alto das duas páginas: à esquerda, para onde ir; à direita, o botão sol/lua. A página aberta fica na pílula escura.
-- Página nova entra no menu das outras, com um nome curto: no celular o menu cabe em uma linha.
+- Fica no alto das três páginas: à esquerda, para onde ir; à direita, o botão sol/lua. A página aberta fica na pílula escura.
+- Página nova entra no menu das outras, com um nome curto: no celular o menu cabe em uma linha, e o botão sol/lua mostra só o outro tema.
 - Rola junto com a página, para não cobrir os cartões.
+
+## Personagens
+
+- A página principal mostra só os principais: os heróis e o vilão que fecha a última temporada completa de cada mundo. O código escolhe (`MAIN`, em `src/cast.ts`).
+- Todos os outros, e a história de cada um, moram em `personagens.html`. Personagem novo entra lá sozinho, com a história em `STORIES`.
+- Lá, um palco 3D só fica parado enquanto as histórias passam, e mostra quem está sendo lido. No celular, ele fica no alto.
+- Link para um personagem: `/personagens.html#ferrugem`.
 
 ## Histórico de versões
 
@@ -32,7 +39,7 @@ Já saíram da página, por não contarem nada: a contagem de heróis, vilões e
 
 1. **Abertura:** nome, uma frase, dois botões e os cartões do mapa e do rádio. Mais nada.
 2. **Evento especial**, só durante a época dele.
-3. Campanha, personagens, missões, loja, jogar sem internet.
+3. Campanha, personagens principais, missões, loja, jogar sem internet.
 4. Evento fora de época, antes do rodapé.
 
 ## Eventos especiais
