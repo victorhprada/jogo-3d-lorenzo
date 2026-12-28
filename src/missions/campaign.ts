@@ -12,6 +12,9 @@ export interface Chapter { name: string; villain: Villain; about: string; steps:
 export interface Season { name: string; chapters: Chapter[] }
 export const SEASON_LENGTH = 4;
 
+/** Not Nina: the question mark is the clue. */
+const FAKE = 'Nina, da torre de rádio?', BARON = 'Barão Eclipse';
+
 const PORTO: Season[] = [
   {
     name: 'A Voz no Rádio',
@@ -70,6 +73,68 @@ const PORTO: Season[] = [
             kind: 'vespeira', goal: 'Vença a Vespeira',
             before: ['A Vespeira acha que a cidade é a colmeia dela. Procure o X amarelo no mapa.', 'Quando ela mergulhar, esquive! Ela fica tonta por alguns segundos, e essa é a sua chance.'],
             after: ['A rainha caiu, e o enxame ficou sem saber para onde voar!', 'Achei um bilhete na colmeia: “Se a rainha falhar, chamem o ilusionista.” É a mesma voz do rádio.', 'Fique de olho, herói. De agora em diante, nem tudo o que você vê é verdade.'],
+          },
+        ],
+      },
+      {
+        name: 'Nada É o que Parece', villain: 'miragem',
+        about: 'Uma voz igual à da Nina dá ordens erradas pelo rádio. Em quem acreditar quando até os amigos podem ser truque?',
+        steps: [
+          {
+            kind: 'tour', goal: 'Dê uma volta bem longa',
+            before: [{ who: FAKE, text: 'Alô, alô, herói! Está tudo calmo hoje. Que tal dar uma volta bem longa pela ilha?' }, { who: FAKE, text: 'Siga os feixes brancos. E não precisa passar perto da torre, viu?' }],
+            after: ['Herói! Aqui é a Nina de verdade! Quem mandou você voar não fui eu!', 'Enquanto você estava longe, alguém entrou na torre e levou as minhas chaves.'],
+          },
+          {
+            kind: 'guard', goal: 'Defenda a antena da torre',
+            before: ['A voz falsa quer desligar a minha antena para falar sozinha com a cidade.', 'Vá até o feixe azul-escuro e não deixe os Ferrões chegarem perto dela!'],
+            after: ['Antena salva! Vamos combinar uma senha: quando for eu de verdade, vou dizer “farofa”.'],
+          },
+          {
+            kind: 'chase', goal: 'Recupere as chaves da torre',
+            before: [{ who: FAKE, text: 'Herói, é a Nina! Pode ir para casa, já achei as chaves.' }, 'Farofa! Farofa! Não achei nada! Um mensageiro está fugindo com elas. Siga o feixe verde!'],
+            after: ['As chaves voltaram! E olhe o que caiu junto: um ingresso de teatro.', 'Está escrito “O Grande Miragem, o maior ilusionista do porto”. Então é ele!'],
+          },
+          {
+            kind: 'delivery', goal: 'Leve os refletores aos telhados',
+            before: ['Farofa! O Miragem se esconde entre reflexos, e truque nenhum gosta de luz forte.', 'Pegue meus refletores no feixe amarelo e pouse em cada telhado marcado.'],
+            after: ['Luzes acesas! Agora eu estou vendo… um Miragem. Não, dois. Não, um monte deles!'],
+          },
+          {
+            kind: 'miragem', goal: 'Vença o Miragem',
+            before: ['Farofa! Só um deles é de verdade. Procure o X verde-água no mapa.', 'Olhe com calma: os reflexos piscam. Acerte o que não pisca!'],
+            after: ['Farofa, farofa, farofa! O espetáculo acabou!', 'O Miragem contou de quem é a voz no rádio: do Barão Eclipse, que não suporta a luz.', 'E contou o plano dele também. Herói… o Barão quer apagar o sol.'],
+          },
+        ],
+      },
+      {
+        name: 'O Dia sem Sol', villain: 'eclipse',
+        about: 'O dono da voz enfim aparece. O Barão Eclipse quer apagar o sol de Porto Áureo, e o tempo está acabando.',
+        steps: [
+          {
+            kind: 'swarm', goal: 'Proteja as ruas do último enxame',
+            before: [{ who: BARON, text: 'Porto Áureo, aqui fala o Barão Eclipse. Aproveitem o sol: é a última vez que vão vê-lo.' }, 'Ele soltou os Ferrões que sobraram em cima das pessoas! Corra até o feixe rosa!'],
+            after: ['Todo mundo a salvo! Mas o enxame era só para distrair a gente.'],
+          },
+          {
+            kind: 'tour', goal: 'Procure os núcleos pela ilha',
+            before: ['O Barão escondeu alguma coisa que está puxando a luz do sol.', 'Siga os feixes brancos de uma ponta da ilha à outra e olhe tudo lá de cima.'],
+            after: ['São três núcleos de energia! São eles que alimentam o escudo do Barão.'],
+          },
+          {
+            kind: 'heavy', goal: 'Pare o Couraçado que leva energia',
+            before: ['Um Couraçado está carregando energia para os núcleos. Ele está no feixe laranja.', 'Se ele não chegar, o escudo do Barão vai poder cair!'],
+            after: [{ who: BARON, text: 'Você está começando a me irritar, herói.' }, 'Ouviu isso? Ele está com medo!'],
+          },
+          {
+            kind: 'race', goal: 'Voe até o esconderijo do Barão',
+            before: ['Marquei com anéis o caminho mais rápido até o esconderijo. Vá até o feixe azul-claro.', 'O sol está enfraquecendo. Voe como você nunca voou!'],
+            after: ['Você chegou a tempo! Daqui da torre eu vejo a capa escura dele.'],
+          },
+          {
+            kind: 'eclipse', goal: 'Vença o Barão Eclipse',
+            before: ['É ele, o dono da voz. Procure o X vermelho no mapa.', 'Destrua os três núcleos para derrubar o escudo e ataque logo. Se o escudo voltar, faça tudo de novo!', 'A cidade inteira está torcendo por você, herói.'],
+            after: [{ who: BARON, text: 'Não… A luz… Tanta luz…' }, 'O sol voltou! Está todo mundo na rua, olhando para o céu e gritando o seu nome!', 'Obrigada, herói. A voz no rádio se calou, e Porto Áureo pode dormir em paz.', 'Espere. O rádio ligou sozinho. Isso é… um trovão? Parece vir de outro mundo. Parece vir de Asgard.'],
           },
         ],
       },
