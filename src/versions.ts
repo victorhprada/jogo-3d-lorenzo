@@ -5,6 +5,11 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 46, day: '2026-12-28', area: 'aventura', title: 'O livro do Carcará', news: [
+    'O herói ganhou o livro dele, com ilustrações: abra na página dos personagens.',
+    'A primeira parte conta o dia em que as naves chegaram. A segunda apresenta a ave de verdade, o carcará do sertão brasileiro.',
+    'Quem abre um livro uma vez com internet pode reler depois sem ela. Os outros livros não ocupam espaço no aparelho.',
+  ] },
   { pull: 43, day: '2026-12-28', area: 'aventura', title: 'Calendário de eventos', news: [
     'Uma página nova mostra quando cada evento especial acontece, com a contagem para o próximo.',
     'De 16 a 24 de janeiro tem Festival de Pipas: o céu fica colorido nos dois mundos.',

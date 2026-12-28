@@ -34,6 +34,7 @@ Já saíram da página, por não contarem nada: a contagem de heróis, vilões e
 - Um livro por personagem, aberto em tela cheia pelo botão “Abrir o livro” de `personagens.html`. Link direto: `/personagens.html#livro-fenrir`.
 - Capa e páginas duplas: ilustração à esquerda, texto curto à direita. No celular, a ilustração fica em cima.
 - Duas partes: a história no jogo e o mito ou fato real de onde o personagem veio, com “o que mudamos” no fim. Tudo aberto desde o começo.
+- Personagem que é segredo no jogo continua segredo no livro: o rosto de quem veste a armadura do Carcará não aparece.
 - O papel (`--page`) continua claro no tema escuro, só mais apagado. A letra é a mesma das outras páginas.
 - As ilustrações são gravuras: tinta azul-escura, dois tons de cinza e cor só no que brilha (olhos, fita, fogo).
 - As folhas viram porque alguém virou. Com menos movimento no aparelho, a troca é direta.

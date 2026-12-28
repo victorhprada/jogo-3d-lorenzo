@@ -3,6 +3,8 @@
 // background, only what changed, and takes over the next time the page is opened (src/offline/offline.ts).
 const FILES = __FILES__, VERSION = '__VERSION__';
 const PREFIX = 'carcara-', CACHE = PREFIX + VERSION, LIST = '/offline-list.json';
+/** Pictures of the books somebody opened. Its name has no PREFIX, so that it outlives the versions. */
+const BOOKS = 'livros';
 
 /** Copies from the version in use what did not change. */
 async function reuse(cache) {
@@ -31,6 +33,18 @@ async function activate() {
   await self.clients.claim();
 }
 
+/** From the internet when there is some, so that a picture recorded again arrives; otherwise what was kept. */
+async function bookPicture(request) {
+  const cache = await caches.open(BOOKS);
+  try {
+    const file = await fetch(request);
+    if (file.ok) await cache.put(request.url, file.clone()).catch(() => {}); // no room left: the book still opens
+    return file;
+  } catch {
+    return (await cache.match(request.url)) ?? Response.error();
+  }
+}
+
 addEventListener('install', (e) => e.waitUntil(install()));
 addEventListener('activate', (e) => e.waitUntil(activate()));
 addEventListener('message', (e) => { if (e.data === 'use') self.skipWaiting(); });
@@ -41,6 +55,7 @@ addEventListener('fetch', (e) => {
     e.respondWith(fetch(e.request).catch(() => caches.open(CACHE).then((cache) => cache.match(path.replace('-4k', '')))).then((file) => file ?? Response.error()));
     return;
   }
+  if (e.request.method === 'GET' && url.origin === location.origin && path.startsWith('/livros/')) { e.respondWith(bookPicture(e.request)); return; }
   if (e.request.method !== 'GET' || url.origin !== location.origin || !Object.hasOwn(FILES, path)) return;
   e.respondWith(caches.open(CACHE).then((cache) => cache.match(path)).then((file) => file ?? fetch(e.request)));
 });
