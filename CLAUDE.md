@@ -8,7 +8,7 @@ Textos do jogo, documentos, commits e scripts do Blender em português; código 
 - `src/hero`, `src/combat`, `src/missions`, `src/city`: herói, naves inimigas, missões e vilões, cidade. `src/post.ts`: imagem final.
 - `src/cover`: capa animada e tutorial. Abrem antes do jogo (`src/start.ts`). As artes de `public/capa` saem de `capas/preparar-capa.py`.
   Mudou um controle? Mude também o tutorial, no `index.html`: teclado, controle e toque.
-- `src/missions/campaign.ts`: campanha, com capítulos, falas e a ordem das missões. O navegador guarda quantos passos foram vencidos: passos novos, só no fim.
+- `src/missions/campaign.ts`: campanha em temporadas: uma por mês, com quatro capítulos, cada um com falas, missões em ordem e um vilão no fim. A tela de release lista os capítulos sozinha. O navegador guarda quantos passos foram vencidos: passos novos, só no fim.
 - `src/offline`: jogo sem internet. O `npm run build` lista todos os arquivos em `dist/sw.js`; no `npm run dev` fica desligado.
 - `src/shop`: moedas e loja. Preços e itens em `catalog.ts`, quanto se ganha em `PAY` (`wallet.ts`). As chaves do catálogo ficam salvas no navegador de quem comprou: não renomeie.
 - As skins acham as placas dos heróis pela cor da textura (`src/hero/dye.ts`). Mudou as cores no Blender, confira as skins na loja.

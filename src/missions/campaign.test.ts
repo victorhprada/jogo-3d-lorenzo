@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { CHAPTERS, createCampaign, STEPS } from './campaign.ts';
+import { createCampaign, SEASON_LENGTH, SEASONS, STEPS } from './campaign.ts';
 import { rosterOf } from './villain-body.ts';
 import { isVillain } from './missions.ts';
 
-const steps = CHAPTERS.flatMap((c) => c.steps);
+const CHAPTERS = SEASONS.flatMap((s) => s.chapters), steps = CHAPTERS.flatMap((c) => c.steps);
 
 test('the campaign goes on only with the mission of the story, in order, to the end', () => {
   const campaign = createCampaign(0);
@@ -41,4 +41,19 @@ test('it picks up where the browser left it, also when finished or beyond the en
 
 test('no step depends on a villain who is only here in December', () => {
   for (const { kind } of steps) if (isVillain(kind)) assert.ok(rosterOf(false).includes(kind));
+});
+
+test('the end of a chapter is told under its own title, before the next one opens', () => {
+  const [first, second] = CHAPTERS, campaign = createCampaign(first.steps.length - 1), last = first.steps.at(-1)!;
+  assert.equal(campaign.win(last.kind), 'chapter');
+  for (const line of last.after) {
+    assert.deepEqual([campaign.line, campaign.title, campaign.goal], [line, `Capítulo 1: ${first.name}`, 'Capítulo completo!']);
+    campaign.update(60);
+  }
+  assert.deepEqual([campaign.line, campaign.title], [second.steps[0].before[0], `Capítulo 2: ${second.name}`]);
+});
+
+test('each chapter ends in its villain, and only the season being written may be short', () => {
+  for (const chapter of CHAPTERS) assert.equal(chapter.steps.at(-1)!.kind, chapter.villain);
+  SEASONS.forEach(({ chapters }, i) => assert.ok(i < SEASONS.length - 1 ? chapters.length === SEASON_LENGTH : chapters.length <= SEASON_LENGTH));
 });

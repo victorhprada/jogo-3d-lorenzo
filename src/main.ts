@@ -94,7 +94,7 @@ let pitch = -0.08;
 /** In the menu, how far the story has gone. */
 function showCampaign() {
   $('campaign').textContent = !campaign ? 'A campanha se passa em Porto Áureo: troque de mundo nas configurações para jogar.'
-    : campaign.step ? `Campanha. ${campaign.title}. ${campaign.goal}.` : 'Campanha: capítulo 1 completo. A história continua em breve.';
+    : campaign.step ? `Campanha, temporada ${campaign.season}. ${campaign.title}. ${campaign.goal}${campaign.goal.endsWith('!') ? '' : '.'}` : 'Campanha: você completou todos os capítulos. O próximo chega em breve.';
 }
 showCampaign();
 function setPlaying(on: boolean) {
