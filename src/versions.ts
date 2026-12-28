@@ -9,6 +9,16 @@ export const VERSIONS: Version[] = [
     'O minimapa só é desenhado de novo quando algo nele muda de lugar. Parado, ou com o menu aberto, ele descansa.',
     'Ele também parou de fazer o navegador medir a tela inteira a cada instante. O mapa continua igual.',
   ] },
+  { pull: 43, day: '2026-12-28', area: 'aventura', title: 'Calendário de eventos', news: [
+    'Uma página nova mostra quando cada evento especial acontece, com a contagem para o próximo.',
+    'De 16 a 24 de janeiro tem Festival de Pipas: o céu fica colorido nos dois mundos.',
+    'O festival traz uma missão só dele, Pipas ao Vento, e uma insígnia para quem vencer.',
+  ] },
+  { pull: 42, day: '2026-12-28', area: 'aventura', title: 'O livro do Fenrir', news: [
+    'O primeiro livro ilustrado de um personagem, na página dele: vire as folhas com o dedo, o teclado ou o controle.',
+    'A primeira parte conta a história do Fenrir no jogo. A segunda conta o mito nórdico de onde ele veio, e o que mudamos.',
+    'As ilustrações são gravuras feitas com os próprios personagens do jogo.',
+  ] },
   { pull: 39, day: '2026-12-28', area: 'jogar', title: 'Jogo mais leve, com a mesma imagem', news: [
     'O jogo agora desenha só o que aparece na tela: árvores, postes, pessoas, carros e drones atrás da câmera ficam de fora.',
     'Nada muda na imagem, nem nas sombras. Em aparelhos mais simples, o jogo roda mais solto.',
@@ -24,6 +34,9 @@ export const VERSIONS: Version[] = [
     'Cada rastro risca o céu de um jeito: cometa, aurora, pôr do sol, poeira de ouro e arco-íris.',
     'Os companheiros foram repintados e voam sobre um anel de luz.',
     'Comprou um item? Abra a lembrança dele em 3D no seu aparelho: no celular, ela aparece pela câmera, em cima da mesa.',
+  ] },
+  { pull: 34, day: '2026-12-28', area: 'jogar', title: 'Loja arrumada no celular deitado', news: [
+    'Com o celular deitado, a medalha grande escondia a lista de insígnias da loja. Agora a lista aparece inteira.',
   ] },
   { pull: 31, day: '2026-12-28', area: 'visual', title: 'Insígnias em 3D e dois vilões de cara nova', news: [
     'A medalha da temporada ficou mais bonita: borda em degraus, esmalte gravado e uma fita na cor da temporada.',

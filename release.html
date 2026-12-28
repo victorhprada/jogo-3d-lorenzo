@@ -17,7 +17,7 @@
 </head>
 <body>
 <div class="menu">
-  <nav class="pills loose" aria-label="Páginas"><a href="/release.html" aria-current="page">O jogo</a><a href="/personagens.html">Personagens</a><a href="/historico.html">Histórico<span class="long">&nbsp;de versões</span></a></nav>
+  <nav class="pills loose" aria-label="Páginas"><a href="/release.html" aria-current="page">O jogo</a><a href="/personagens.html">Personagens</a><a href="/eventos.html">Eventos</a><a href="/historico.html">Histórico<span class="long">&nbsp;de versões</span></a></nav>
   <div class="pills loose" id="themes" role="group" aria-label="Aparência da página"></div>
 </div>
 
@@ -44,46 +44,7 @@
   </div>
 </header>
 
-<section id="virada" class="event">
-  <div class="card">
-    <canvas id="sparks" aria-hidden="true"></canvas>
-    <div class="top">
-      <h2>Festa da Virada</h2>
-      <p class="lead">Em 31 de dezembro e 1 de janeiro anoitece nos dois mundos, e o ano novo chega com fogos sobre a cidade.</p>
-      <ul>
-        <li>Janelas acesas, lua, estrelas e fogos no céu de Porto Áureo e de Asgard.</li>
-        <li>Fogos da Virada, uma missão só da festa: desça em cada feixe dourado e acenda os fogos antes do tempo acabar.</li>
-        <li>À meia-noite, contagem regressiva e um grande show.</li>
-      </ul>
-    </div>
-    <div>
-      <h3 id="virada-when"></h3>
-      <div class="clock" role="timer"><div><b></b><span>dias</span></div><div><b></b><span>horas</span></div><div><b></b><span>min</span></div><div><b></b><span>s</span></div></div>
-      <div id="virada-prize"></div>
-      <div class="actions"><a class="button" id="virada-play" href="/?virada=1"></a></div>
-    </div>
-  </div>
-</section>
-
-<section id="natal" class="event">
-  <div class="card">
-    <canvas id="snow" aria-hidden="true"></canvas>
-    <div class="top">
-      <h2>Especial de Natal</h2>
-      <p class="lead">De 1 a 30 de dezembro neva nos dois mundos, e mais um vilão aparece na ilha.</p>
-      <ul>
-        <li>Porto Áureo e Asgard ficam cobertos de neve.</li>
-        <li>O Noel Malandro se esconde na ilha: siga o gorro vermelho no mapa.</li>
-        <li>Os presentes dele são bombas. E ele não gosta nada de devolução.</li>
-      </ul>
-    </div>
-    <div>
-      <h3 id="noel-when"></h3>
-      <div class="clock" role="timer"><div><b></b><span>dias</span></div><div><b></b><span>horas</span></div><div><b></b><span>min</span></div><div><b></b><span>s</span></div></div>
-      <div class="actions"><a class="button dark" href="/?natal=1">Jogar o especial</a><a class="button" href="/personagens.html#noel">Ver o Noel em 3D</a></div>
-    </div>
-  </div>
-</section>
+<section id="event" class="event" hidden></section>
 
 <section id="campanha">
   <div class="top">
@@ -113,7 +74,7 @@
 <section id="personagens">
   <div class="top">
     <h2>Heróis e vilões</h2>
-    <p class="lead">Os mesmos modelos do jogo, em 3D. Estes são os principais: os heróis e quem fecha a história de cada mundo.</p>
+    <p class="lead">Os mesmos modelos do jogo, em 3D. Estes são os principais: os heróis e quem fecha a história de cada mundo. O Fenrir já tem um livro ilustrado, com a história dele no jogo e o mito que o inspirou.</p>
   </div>
   <div id="viewer" class="card">
     <div id="stage" role="img" aria-label="Modelo 3D do personagem escolhido"></div>
@@ -123,7 +84,7 @@
       <p id="who-text" aria-live="polite"></p>
       <a class="link" id="who-more" href="/personagens.html">Ler a história completa</a>
       <nav id="cast" class="pills" aria-label="Personagens"></nav>
-      <div class="actions"><a class="button dark" href="/personagens.html">Conhecer todos</a><button type="button" class="button" id="undress" hidden>Tirar os itens da loja</button></div>
+      <div class="actions"><a class="button dark" href="/personagens.html">Conhecer todos</a><a class="button" id="who-book" href="/personagens.html" hidden>Abrir o livro</a><button type="button" class="button" id="undress" hidden>Tirar os itens da loja</button></div>
     </div>
   </div>
 </section>
@@ -179,10 +140,17 @@
   <div class="two">
     <div class="card" id="wifi-card"><button type="button" id="wifi" aria-pressed="true" aria-label="Internet"></button><h3 id="wifi-title">Com internet</h3><p class="soft" id="wifi-text" aria-live="polite">O jogo se guarda no aparelho enquanto você joga.</p></div>
     <ol class="card steps">
-      <li><h3>Abra uma vez com internet</h3><p>O jogo se guarda no aparelho enquanto você joga. São cerca de 15 MB.</p></li>
+      <li><h3>Abra uma vez com internet</h3><p>O jogo se guarda no aparelho enquanto você joga. São cerca de 19 MB.</p></li>
       <li><h3>Espere o aviso</h3><p>Quando o menu mostrar “Pronto para jogar sem internet”, pode desligar a conexão.</p></li>
       <li><h3>Instale, se quiser</h3><p>O botão Instalar aparece no menu quando o navegador permite. No iPhone e no iPad, use Compartilhar e “Adicionar à Tela de Início”. O ícone é novo: o Carcará em 3D, com o pôr do sol atrás.</p></li>
     </ol>
+  </div>
+</section>
+
+<section id="next">
+  <div class="card next">
+    <div><h3 id="next-name"></h3><p id="next-when" class="soft"></p></div>
+    <a class="button dark" href="/eventos.html">Ver o calendário</a>
   </div>
 </section>
 

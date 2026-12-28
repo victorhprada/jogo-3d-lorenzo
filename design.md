@@ -1,8 +1,8 @@
 # Design das páginas de release
 
-Diretrizes do visual de `release.html`, `personagens.html` e `historico.html`. Valem para tudo o que entrar nelas. O jogo, a capa e a loja de dentro do jogo têm outro visual.
+Diretrizes do visual de `release.html`, `personagens.html`, `eventos.html` e `historico.html`. Valem para tudo o que entrar nelas. O jogo, a capa e a loja de dentro do jogo têm outro visual.
 
-Os valores vivem nas variáveis do `:root`, em `src/release.css`, que as três páginas usam. Se este texto e o código discordarem, corrija um dos dois.
+Os valores vivem nas variáveis do `:root`, em `src/release.css`, que as quatro páginas usam. Se este texto e o código discordarem, corrija um dos dois.
 
 ## A ideia
 
@@ -18,8 +18,8 @@ Já saíram da página, por não contarem nada: a contagem de heróis, vilões e
 
 ## Menu do topo
 
-- Fica no alto das três páginas: à esquerda, para onde ir; à direita, o botão sol/lua. A página aberta fica na pílula escura.
-- Página nova entra no menu das outras, com um nome curto: no celular o menu cabe em uma linha, e o botão sol/lua mostra só o outro tema.
+- Fica no alto das quatro páginas: à esquerda, para onde ir; à direita, o botão sol/lua. A página aberta fica na pílula escura.
+- Página nova entra no menu das outras, com um nome curto: no celular as páginas ocupam a linha inteira, e o botão sol/lua desce para o canto do título, mostrando só o outro tema.
 - Rola junto com a página, para não cobrir os cartões.
 
 ## Personagens
@@ -28,6 +28,15 @@ Já saíram da página, por não contarem nada: a contagem de heróis, vilões e
 - Todos os outros, e a história de cada um, moram em `personagens.html`. Personagem novo entra lá sozinho, com a história em `STORIES`.
 - Lá, um palco 3D só fica parado enquanto as histórias passam, e mostra quem está sendo lido. No celular, ele fica no alto.
 - Link para um personagem: `/personagens.html#ferrugem`.
+
+## Livros dos personagens
+
+- Um livro por personagem, aberto em tela cheia pelo botão “Abrir o livro” de `personagens.html`. Link direto: `/personagens.html#livro-fenrir`.
+- Capa e páginas duplas: ilustração à esquerda, texto curto à direita. No celular, a ilustração fica em cima.
+- Duas partes: a história no jogo e o mito ou fato real de onde o personagem veio, com “o que mudamos” no fim. Tudo aberto desde o começo.
+- O papel (`--page`) continua claro no tema escuro, só mais apagado. A letra é a mesma das outras páginas.
+- As ilustrações são gravuras: tinta azul-escura, dois tons de cinza e cor só no que brilha (olhos, fita, fogo).
+- As folhas viram porque alguém virou. Com menos movimento no aparelho, a troca é direta.
 
 ## Histórico de versões
 
@@ -40,18 +49,19 @@ Já saíram da página, por não contarem nada: a contagem de heróis, vilões e
 1. **Abertura:** nome, uma frase, dois botões e os cartões do mapa e do rádio. Mais nada.
 2. **Evento especial**, só durante a época dele.
 3. Campanha, personagens principais, missões, loja, jogar sem internet.
-4. Evento fora de época, antes do rodapé.
+4. Uma linha com o próximo evento e o caminho para o calendário, antes do rodapé.
 
 ## Eventos especiais
 
 O evento em cartaz é a novidade mais importante da página.
 
 - Vem logo depois da abertura. Na primeira tela do computador aparece a borda dele, ou o título inteiro; evite o título cortado ao meio, que parece coberto por outro bloco.
-- É uma `<section class="event">` com um cartão só, de fora a fora. Na época, fica depois do `header`; fora dela, o código o leva para o fim. Um evento só aparece quando o outro acaba: até 30 de dezembro, nada fala da virada, nem na loja (`calendar`, em `src/release-cards.ts`).
+- É uma `<section class="event">` com um cartão só, de fora a fora, feito por `showEvent` (`src/event-card.ts`). Na página principal, só aparece na época, depois do `header`.
+- `eventos.html` é o calendário: o mês, a lista do que vem e o cartão do evento escolhido. Os dias usam a cor do evento, e um contorno azul marca hoje. A insígnia fica como surpresa até o evento começar.
 - É o único bloco com fundo colorido: uma cor, a do evento. Nunca há dois eventos em cartaz ao mesmo tempo.
-- Tem um efeito próprio atrás do texto (no Natal, neve que cai, se junta embaixo e segue o vento do ponteiro; na virada, fogos, e um toque solta mais um). O efeito nunca passa na frente das letras e fica mais fraco atrás delas.
+- Tem um efeito próprio atrás do texto (no Natal, neve que cai, se junta embaixo e segue o vento do ponteiro; na virada, fogos, e um toque solta mais um; no festival, pipas que seguem o ponteiro). O efeito nunca passa na frente das letras e fica mais fraco atrás delas.
 - Mostra quanto tempo falta para acabar ou para começar, e um botão que abre o jogo já no evento.
-- Para ver fora de época: `release.html?natal=1`; para ver sem ele: `?natal=0`. A virada usa `?virada=1` e `?virada=0`.
+- Para ver fora de época: `release.html?natal=1`; para ver sem ele: `?natal=0`. Os outros seguem igual: `?virada=1`, `?pipas=1`.
 
 ## Cores
 
@@ -65,8 +75,10 @@ O evento em cartaz é a novidade mais importante da página.
 | `--soft` | `#62676b` | `#a5abb0` | texto de apoio |
 | `--solid` | preto em degradê | branco em degradê | botão principal e pílula escolhida |
 | `--blue` | `#1747ff` | `#6d8aff` | o único destaque |
-| `--red` | `#c8202f` | `#a31826` | só o cartão de Natal |
-| `--night` | `#17114d` | `#1d1658` | fundo da Festa da Virada |
+| `--red` | `#c8202f` | `#a31826` | só o Natal |
+| `--night` | `#17114d` | `#1d1658` | só a Festa da Virada |
+| `--sky` | `#0b6787` | `#0c5570` | só o Festival de Pipas |
+| `--page` | `#f4ecdc` | `#e4dac6` | papel dos livros dos personagens |
 
 - **O azul quer dizer “ativo agora”:** progresso, valor escolhido, link, rota. Não serve de enfeite.
 - As cores dos vilões aparecem só em pontos pequenos, ao lado do nome ou no fim da linha de missões.
