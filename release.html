@@ -14,10 +14,10 @@
     document.documentElement.dataset.tema = tema === 'claro' || tema === 'escuro' ? tema : matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro'; }
 </script>
 <style>
-  :root { color-scheme: light; --solid: linear-gradient(#36383a, #0a0a0b 70%); --on-solid: #fff; --tile: #ebedee; --night: #0d0d0f; --face: #0d0d0f; --mute: #c6cbce; --faint: #d6dadc; --hover: #f5f6f7; --dash: #9aa1a6;
+  :root { color-scheme: light; --solid: linear-gradient(#36383a, #0a0a0b 70%); --on-solid: #fff; --tile: #ebedee; --face: #0d0d0f; --mute: #c6cbce; --faint: #d6dadc; --hover: #f5f6f7; --dash: #9aa1a6;
     --stage: radial-gradient(circle at 50% 45%, #fff, #dfe3e6 75%); --shade: 0 1px 2px #1011120d, 0 12px 32px -12px #1011121f; }
   :root[data-tema=escuro] { color-scheme: dark; --paper: #0c0d0e; --card: #191b1d; --well: #282b2e; --ink: #f3f4f5; --soft: #a5abb0; --blue: #6d8aff; --red: #a31826;
-    --solid: linear-gradient(#fff, #d5d9dc); --on-solid: #101112; --tile: #434a51; --night: #26292d; --face: #43494f; --mute: #565d63; --faint: #353a3e; --hover: #202325; --dash: #656c72;
+    --solid: linear-gradient(#fff, #d5d9dc); --on-solid: #101112; --tile: #434a51; --face: #43494f; --mute: #565d63; --faint: #353a3e; --hover: #202325; --dash: #656c72;
     --stage: radial-gradient(circle at 50% 45%, #59616a, #202428 75%); --shade: inset 0 1px 0 #ffffff0f, 0 12px 32px -12px #000; }
   :root { --paper: #eef0f1; --card: #fff; --well: #ebedee; --ink: #101112; --soft: #62676b; --blue: #1747ff; --red: #c8202f; --round: 28px;
     --spring: linear(0, .009, .035 2.1%, .141, .281 6.7%, .723 12.9%, .938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, .991, .977 51%, .974 53.8%, .975 57.1%, .997 69.8%, 1.003 76.9%, 1); }
@@ -55,7 +55,8 @@
   .card.pills, .loose { background: var(--card); box-shadow: var(--shade); }
 
   /* Opening */
-  header { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr); gap: 56px; align-items: center; min-height: 100svh; padding-block: 40px; }
+  header { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr); gap: 56px; align-items: center; min-height: calc(100svh - 90px); padding-block: 96px 32px; }
+  header + .event { padding-top: 12px; } /* on season it follows the opening, and its edge shows on the first screen */
   header { position: relative; }
   #themes { position: absolute; top: 20px; right: 0; z-index: 1; }
   #themes button { display: grid; place-items: center; width: 48px; padding: 0; }
@@ -63,12 +64,11 @@
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .25s; }
   .hello { display: grid; gap: 28px; justify-items: start; }
   .hello img { width: 68px; height: 68px; border-radius: 18px; }
-  .board { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; align-items: center; }
 
   #map-card { padding: 10px; }
-  .map { position: relative; height: 270px; border-radius: 20px; overflow: hidden; }
+  .map { position: relative; height: clamp(280px, 40vh, 420px); border-radius: 20px; overflow: hidden; }
   .map canvas { display: block; width: 100%; height: 100%; }
-  .map ol { position: absolute; inset: 0 auto 0 0; display: flex; flex-direction: column; justify-content: space-between; width: 62%; padding: 24px 0 24px 16px; list-style: none; background: linear-gradient(90deg, var(--card) 35%, transparent); font-size: 15px; line-height: 1.25; pointer-events: none; }
+  .map ol { position: absolute; inset: 0 auto 0 0; display: flex; flex-direction: column; justify-content: space-between; width: min(62%, 260px); padding: 24px 0 24px 16px; list-style: none; background: linear-gradient(90deg, var(--card) 35%, transparent); font-size: 15px; line-height: 1.25; pointer-events: none; }
   .map ol::before { position: absolute; inset: 32px auto 32px 21px; border-left: 2px dotted var(--dash); content: ""; }
   .map li { position: relative; padding-left: 26px; }
   .map li::before { position: absolute; top: 3px; left: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 0 4px #1747ff26; content: ""; }
@@ -82,25 +82,13 @@
   #radio-play:active { transform: scale(.88); }
   #radio-play::before { width: 16px; height: 18px; background: var(--on-solid); clip-path: polygon(12% 0, 100% 50%, 100% 50%, 12% 100%); content: ""; }
   #radio-play.talking::before { clip-path: polygon(0 0, 34% 0, 34% 100%, 66% 100%, 66% 0, 100% 0, 100% 100%, 0 100%); }
-  #radio-wave { display: flex; align-items: center; gap: 2px; height: 26px; margin-top: 6px; }
-  #radio-wave i { flex: 1; border-radius: 2px; background: var(--mute); transition: background .15s; }
+  #radio-wave { display: flex; align-items: center; justify-content: space-between; height: 26px; margin-top: 6px; }
+  #radio-wave i { width: 3px; border-radius: 2px; background: var(--mute); transition: background .15s; }
   #radio-wave .on { background: var(--blue); }
-  #radio-text { grid-column: 1 / -1; min-height: 5.8em; font-size: 15px; }
+  #radio-text { grid-column: 1 / -1; min-height: 2.9em; }
   .unsaid { opacity: 0; }
 
-  #pile { position: relative; display: block; width: 78%; aspect-ratio: 1; margin: 26px auto 34px; padding: 0; border: 0; background: none; }
-  #pile img { position: absolute; inset: 0; width: 100%; height: 100%; border: 6px solid #fff; border-radius: 26px; object-fit: cover; box-shadow: 0 10px 26px -10px #10111259; z-index: calc(9 - var(--at)); transform: translate(calc(var(--at) * -5%), calc(var(--at) * 2%)) rotate(calc(6deg - var(--at) * 6deg)) scale(calc(1 - var(--at) * .04)); transition: transform .6s var(--spring); }
-  #pile img.leaving { transform: translate(72%, -8%) rotate(20deg); transition: transform .26s ease-in; }
 
-  #storm { position: relative; display: grid; gap: 2px; width: 100%; padding: 20px 24px; border: 0; overflow: hidden; text-align: left; background: var(--night); color: #fff; user-select: none; -webkit-user-select: none; touch-action: none; transition: transform .5s var(--spring); }
-  #storm::before { position: absolute; inset: 0; background: #1747ff; transform: scaleX(var(--charge, 0)); transform-origin: left; content: ""; }
-  #storm > * { position: relative; }
-  #storm:active { transform: scale(.98); }
-  #storm small { font-size: 15px; opacity: .8; }
-  #storm.struck { animation: struck .5s steps(2, jump-none); }
-  #storm svg { position: absolute; top: 14px; right: 18px; width: 38px; height: 60px; fill: #fff; transform-origin: 50% 0; transition: transform .4s var(--spring); }
-  #storm.struck svg { transform: scale(1.5); }
-  @keyframes struck { 0%, 50% { filter: invert(1); } 100% { filter: none; } }
 
   /* Campaign */
   .chapters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; margin-top: 20px; padding: 0; list-style: none; }
@@ -195,6 +183,9 @@
 
   /* Christmas */
   #natal .card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; padding: clamp(24px, 5vw, 64px); background: var(--red); color: #fff; }
+  #natal .card { position: relative; overflow: hidden; padding-bottom: clamp(72px, 8vw, 104px); }
+  #natal .card > :not(canvas) { position: relative; }
+  #snow { position: absolute; inset: 0; width: 100%; height: 100%; }
   #natal .top { margin: 0; align-content: start; }
   #natal .lead, #natal .soft { color: #ffe9e6; }
   #natal ul { display: grid; gap: 12px; padding-left: 1.1em; }
@@ -205,7 +196,7 @@
   footer { padding-block: 72px 40px; font-size: 15px; color: var(--soft); }
 
   @media (max-width: 1080px) {
-    header { grid-template-columns: minmax(0, 1fr); gap: 48px; padding-top: 64px; }
+    header { grid-template-columns: minmax(0, 1fr); gap: 48px; }
     .chapters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .chapters li { min-height: 270px; }
     #goods { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -213,11 +204,11 @@
   @media (max-width: 760px) {
     :root { --round: 24px; }
     header, section, footer { width: calc(100% - 32px); }
-    .board, .chapters, .two, .even, #viewer, #mirage, #natal .card { grid-template-columns: minmax(0, 1fr); }
+    .chapters, .two, .even, #viewer, #mirage, #natal .card { grid-template-columns: minmax(0, 1fr); }
     .chapters li { min-height: 0; }
     .chapters .steps-line { margin-top: 8px; }
-    #pile { width: 62%; }
     #stage { height: 56vh; }
+    #radio-text { min-height: 5.8em; }
     #who { padding: 14px; }
     #mirage { padding: 24px; }
     #mirage-says { min-height: 3em; }
@@ -243,32 +234,41 @@
     <p class="lead">Vista a armadura, decole e defenda a ilha. Um jogo 3D de voo e combate que roda direto no navegador, com teclado, controle ou toque.</p>
     <div class="actions"><a class="button dark" href="/">Jogar agora</a><a class="button" href="#personagens">Ver os personagens</a></div>
   </div>
-  <div class="board">
-    <div class="stack">
-      <div class="card" id="map-card">
-        <div class="map">
-          <canvas id="map" role="img" aria-label="Mapa da ilha de Porto Áureo, com o herói voando de feixe em feixe"></canvas>
-          <ol><li id="map-after"></li><li><span id="map-next"></span><span id="map-left"></span></li><li>Você</li></ol>
-        </div>
-        <div class="under"><h3>Volta à Ilha</h3><button type="button" class="link" id="map-zoom" aria-pressed="false">Ver a ilha inteira</button></div>
+  <div class="stack">
+    <div class="card" id="map-card">
+      <div class="map">
+        <canvas id="map" role="img" aria-label="Mapa da ilha de Porto Áureo, com o herói voando de feixe em feixe"></canvas>
+        <ol><li id="map-after"></li><li><span id="map-next"></span><span id="map-left"></span></li><li>Você</li></ol>
       </div>
-      <div class="card" id="radio">
-        <button type="button" id="radio-play"></button>
-        <div><header><span>Rádio da Nina</span><span class="soft" id="radio-count"></span></header><div id="radio-wave" aria-hidden="true"></div></div>
-        <p id="radio-text"></p>
-      </div>
+      <div class="under"><h3>Volta à Ilha</h3><button type="button" class="link" id="map-zoom" aria-pressed="false">Ver a ilha inteira</button></div>
     </div>
-    <div class="stack">
-      <button type="button" id="pile" aria-label="Trocar a imagem do jogo">
-        <img src="/capa/voo.webp" alt="" style="object-position: 50% 50%"><img src="/capa/trovao.webp" alt="" style="object-position: 48% 50%"><img src="/capa/dupla.webp" alt="" style="object-position: 45% 50%"><img src="/capa/bifrost.webp" alt="">
-      </button>
-      <button type="button" class="card" id="storm">
-        <svg viewBox="18 2 64 96" aria-hidden="true"><path d="M62 2 18 56H44L34 98 82 40H54Z"/></svg>
-        <small>Tempestade do Estrondo</small><span class="big" id="storm-time">0,0 s</span><span id="storm-label">Segure para chamar</span>
-      </button>
+    <div class="card" id="radio">
+      <button type="button" id="radio-play"></button>
+      <div><header><span>Rádio da Nina</span><span class="soft" id="radio-count"></span></header><div id="radio-wave" aria-hidden="true"></div></div>
+      <p id="radio-text"></p>
     </div>
   </div>
 </header>
+
+<section id="natal" class="event">
+  <div class="card">
+    <canvas id="snow" aria-hidden="true"></canvas>
+    <div class="top">
+      <h2>Especial de Natal</h2>
+      <p class="lead">Durante todo o mês de dezembro neva nos dois mundos, e um quinto vilão aparece na ilha.</p>
+      <ul>
+        <li>Porto Áureo e Asgard ficam cobertos de neve.</li>
+        <li>O Noel Malandro se esconde na ilha: siga o gorro vermelho no mapa.</li>
+        <li>Os presentes dele são bombas. Atire neles no ar para devolver: ele fica tonto e leva dano dobrado.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 id="noel-when"></h3>
+      <div id="noel-clock" role="timer"><div><b></b><span>dias</span></div><div><b></b><span>horas</span></div><div><b></b><span>min</span></div><div><b></b><span>s</span></div></div>
+      <div class="actions"><a class="button dark" href="/?natal=1">Jogar o especial</a><a class="button" href="#personagens" data-ver="noel">Ver o Noel em 3D</a></div>
+    </div>
+  </div>
+</section>
 
 <section id="campanha">
   <div class="top">
@@ -356,25 +356,6 @@
       <li><h3>Espere o aviso</h3><p>Quando o menu mostrar “Pronto para jogar sem internet”, pode desligar a conexão.</p></li>
       <li><h3>Instale, se quiser</h3><p>O botão Instalar aparece no menu quando o navegador permite. No iPhone e no iPad, use Compartilhar e “Adicionar à Tela de Início”.</p></li>
     </ol>
-  </div>
-</section>
-
-<section id="natal">
-  <div class="card">
-    <div class="top">
-      <h2>Especial de Natal</h2>
-      <p class="lead">Durante todo o mês de dezembro neva nos dois mundos, e um quinto vilão aparece na ilha.</p>
-      <ul>
-        <li>Porto Áureo e Asgard ficam cobertos de neve.</li>
-        <li>O Noel Malandro se esconde na ilha: siga o gorro vermelho no mapa.</li>
-        <li>Os presentes dele são bombas. Atire neles no ar para devolver: ele fica tonto e leva dano dobrado.</li>
-      </ul>
-    </div>
-    <div>
-      <h3 id="noel-when"></h3>
-      <div id="noel-clock" role="timer"><div><b></b><span>dias</span></div><div><b></b><span>horas</span></div><div><b></b><span>min</span></div><div><b></b><span>s</span></div></div>
-      <div class="actions"><a class="button dark" href="/?natal=1">Jogar o especial</a><a class="button" href="#personagens" data-ver="noel">Ver o Noel em 3D</a></div>
-    </div>
   </div>
 </section>
 

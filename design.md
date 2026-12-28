@@ -1,0 +1,102 @@
+# Design da página de release
+
+Diretrizes do visual de `release.html`. Valem para tudo o que entrar nela. O jogo, a capa e a loja de dentro do jogo têm outro visual.
+
+Os valores vivem nas variáveis do `:root`, no `release.html`. Se este texto e o código discordarem, corrija um dos dois.
+
+## A ideia
+
+Um quadro calmo, com cartões que reagem ao toque. A página é neutra, e quem traz a cor são os personagens, a loja e os eventos.
+
+1. **Cada cartão mostra algo de verdade do jogo:** o mapa, as falas, os preços, as moedas de quem visita. Os dados vêm do código, nunca digitados.
+2. **Se só enfeita, sai.** Antes de criar um cartão, responda: o que a pessoa descobre sobre o jogo ao mexer nele?
+3. **Uma coisa forte por vez.** Poucos cartões grandes ganham de muitos pequenos.
+4. **O texto explica, o cartão mostra.** Nada importante fica escondido atrás de um toque.
+
+Já saíram da página, por não contarem nada: a contagem de heróis, vilões e itens, a pilha de fotos e o botão de carregar a tempestade.
+
+## Ordem da página
+
+1. **Abertura:** nome, uma frase, dois botões e os cartões do mapa e do rádio. Mais nada.
+2. **Evento especial**, só durante a época dele.
+3. Campanha, personagens, missões, loja, jogar sem internet.
+4. Evento fora de época, antes do rodapé.
+
+## Eventos especiais
+
+O evento em cartaz é a novidade mais importante da página.
+
+- Vem logo depois da abertura, e a borda dele aparece na primeira tela do computador.
+- É uma `<section class="event">` com um cartão só, de fora a fora. Na época, fica depois do `header`; fora dela, o código o leva para o fim (`calendar`, em `src/release-cards.ts`).
+- É o único bloco com fundo colorido: uma cor, a do evento. Dois eventos ao mesmo tempo: só o que acaba antes ganha a cor.
+- Tem um efeito próprio atrás do texto (no Natal, neve que cai, se junta embaixo e segue o vento do ponteiro). O efeito nunca passa na frente das letras e fica mais fraco atrás delas.
+- Mostra quanto tempo falta para acabar ou para começar, e um botão que abre o jogo já no evento.
+- Para ver fora de época: `release.html?natal=1`; para ver sem ele: `?natal=0`.
+
+## Cores
+
+| Variável | Claro | Escuro | Uso |
+|---|---|---|---|
+| `--paper` | `#eef0f1` | `#0c0d0e` | fundo da página |
+| `--card` | `#fff` | `#191b1d` | cartões |
+| `--well` | `#ebedee` | `#282b2e` | área funda dentro do cartão: pílulas, linha escolhida |
+| `--tile` | `#ebedee` | `#434a51` | fundo dos itens da loja, para as skins escuras aparecerem |
+| `--ink` | `#101112` | `#f3f4f5` | texto |
+| `--soft` | `#62676b` | `#a5abb0` | texto de apoio |
+| `--solid` | preto em degradê | branco em degradê | botão principal e pílula escolhida |
+| `--blue` | `#1747ff` | `#6d8aff` | o único destaque |
+| `--red` | `#c8202f` | `#a31826` | só o cartão de Natal |
+
+- **O azul quer dizer “ativo agora”:** progresso, valor escolhido, link, rota. Não serve de enfeite.
+- As cores dos vilões aparecem só em pontos pequenos, ao lado do nome ou no fim da linha de missões.
+- Sem degradê colorido, brilho neon ou roxo de fundo.
+- Cor nova entra nos **dois** `:root`. As cores do mapa ficam em `looks`, em `src/release-cards.ts`.
+
+## Claro e escuro
+
+- A página começa no tema do aparelho. Quem escolhe no botão sol/lua fica com a escolha, guardada no navegador.
+- O tema é definido no `<head>`, antes de a página aparecer, para não piscar.
+- No escuro, o que era preto vira branco (`--solid`), e os cartões se separam do fundo pela cor, não pela sombra.
+
+## Letras
+
+- `"Helvetica Neue", Helvetica, Arial`, sempre no peso normal. A hierarquia vem do **tamanho**, não do negrito.
+- Título da página de 50 a 100 px; de seção, de 36 a 64 px; de cartão, 21 px; texto, 17 px; apoio, 15 px. Nada abaixo de 14 px.
+- Títulos grandes com as letras mais juntas (`-.035em` a `-.045em`). Números que mudam usam `tabular-nums`, para não tremer.
+- Sem rótulo pequeno em maiúsculas em cima dos títulos.
+- Frases curtas, em português simples: uma criança lê esta página.
+
+## Formas e espaço
+
+- Largura máxima de 1240 px. Entre seções, de 80 a 150 px; entre cartões, 20 px; dentro do cartão, 24 px.
+- Cantos: cartão 28 px (24 no celular), área interna 20 px, pílula 16 px, botão totalmente redondo. O de dentro é sempre menor que o de fora.
+- Uma sombra só, larga e fraca (`--shade`). Sem contorno nos cartões.
+- Até 1080 px a abertura vira uma coluna; até 760 px, tudo vira uma coluna.
+
+## Peças prontas
+
+| Peça | Como usar |
+|---|---|
+| Cartão | `class="card"` |
+| Botão | `class="button"`; o principal, `button dark`. Um principal por bloco |
+| Escolha com pílula que desliza | `class="pills"` e `choices()`; fora de um cartão, `pills loose` |
+| Texto de apoio, número grande, link | `soft`, `big`, `link` |
+| Lista de passos | `<ol class="card steps">` |
+| Desenho animado | `whileSeen()`, que só gasta quando está na tela |
+
+Cartão novo: uma função em `src/release-cards.ts`, chamada em `startCards`.
+
+## Movimento
+
+- O movimento responde a alguém ou mostra algo acontecendo. Nada de seções que surgem ao rolar a página.
+- O que muda de lugar usa a mola `--spring`, por volta de meio segundo. Cor e opacidade, de 0,2 a 0,3 s.
+- Ao apertar, o botão encolhe um pouco.
+- Quem pede menos movimento no aparelho (`calm`) vê tudo parado, mas completo.
+
+## Antes de enviar
+
+- [ ] Claro e escuro, em 1440, 900 e 390 px de largura, sem rolagem para o lado.
+- [ ] Funciona pelo teclado, com o contorno azul visível, e os botões só de ícone têm nome (`aria-label`).
+- [ ] Alvos de toque com 44 px ou mais; o texto se lê bem sobre o fundo.
+- [ ] Com `?natal=1` e `?natal=0`.
+- [ ] `npm run build` e `npm test`.

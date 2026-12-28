@@ -1,7 +1,7 @@
 // The living cards of the release page. Each one plays with something real of the game: its map, its radio, its prices.
 import * as THREE from 'three';
+import { NATAL } from './city/layout.ts';
 import { LEVELS, type LevelName } from './difficulty.ts';
-import { THUNDER_TIME } from './hero/thunder.ts';
 import { drawCity } from './minimap.ts';
 import { CAMPAIGNS } from './missions/campaign.ts';
 import { isVillain, KINDS, type Kind } from './missions/missions.ts';
@@ -209,55 +209,6 @@ function radio() {
   });
 }
 
-// --- A pile of pictures: the top one leaves and goes to the bottom. ---
-function pile() {
-  const deck = $('pile'), cards = [...deck.children] as HTMLElement[];
-  const place = () => cards.forEach((card, i) => card.style.setProperty('--at', String(i)));
-  place();
-  deck.onclick = () => {
-    const top = cards[0];
-    if (deck.dataset.busy) return;
-    if (calm) { cards.push(cards.shift()!); return place(); }
-    deck.dataset.busy = '1';
-    top.classList.add('leaving');
-    setTimeout(() => {
-      cards.push(cards.shift()!);
-      place();
-      top.classList.remove('leaving');
-      delete deck.dataset.busy;
-    }, 260);
-  };
-}
-
-// --- The storm of Estrondo: hold for as long as in the game, then let go. ---
-function storm() {
-  const button = $('storm'), label = $('storm-label'), time = $('storm-time');
-  let held = false, charge = 0, rest = 0;
-  const hold = (e: Event) => { e.preventDefault(); if (rest <= 0) held = true; };
-  const drop = () => {
-    if (!held) return;
-    held = false;
-    if (charge < 1) return;
-    rest = 1.6;
-    button.classList.add('struck');
-  };
-  button.addEventListener('pointerdown', (e) => { button.focus(); try { button.setPointerCapture(e.pointerId); } catch { /* the pointer is already gone */ } hold(e); });
-  for (const end of ['pointerup', 'pointercancel', 'blur']) button.addEventListener(end, drop);
-  button.addEventListener('contextmenu', (e) => e.preventDefault());
-  button.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') hold(e); });
-  button.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') drop(); });
-  let said = '';
-  whileSeen(button, (dt) => {
-    if (rest > 0 && (rest -= dt) <= 0) { charge = 0; button.classList.remove('struck'); }
-    if (held) charge = Math.min(1, charge + dt / THUNDER_TIME);
-    else if (rest <= 0) charge = Math.max(0, charge - dt * 2.5); // letting go early loses it
-    button.style.setProperty('--charge', String(charge));
-    const now = rest > 0 ? 'Que tempestade!' : charge >= 1 ? 'Solte agora!' : held ? 'Continue segurando…' : 'Segure para chamar';
-    if (now !== said) label.textContent = said = now;
-    time.textContent = `${(charge * THUNDER_TIME).toFixed(1).replace('.', ',')} s`;
-  });
-}
-
 // --- Miragem: the reflections blink, the real one does not. ---
 function mirage() {
   const row = $('faces'), says = $('mirage-says'), again = $('mirage-again');
@@ -364,6 +315,7 @@ function connection() {
 
 // --- Christmas: how long until Noel leaves, or until he comes. ---
 function calendar() {
+  if (!NATAL) document.querySelector('footer')!.before($('natal')); // out of season an event goes to the end of the page
   const here = new Date().getMonth() === 11, year = new Date().getFullYear(), end = here ? new Date(year + 1, 0, 1) : new Date(year, 11, 1);
   $('noel-when').textContent = here ? 'O Noel vai embora em' : 'O Noel chega em';
   const boxes = [...$('noel-clock').querySelectorAll('b')];
@@ -373,13 +325,58 @@ function calendar() {
       const text = String(n).padStart(2, '0');
       if (boxes[i].textContent === text) return;
       boxes[i].textContent = text;
-      if (!calm) boxes[i].animate([{ transform: 'translateY(-35%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 220, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+      if (!calm) boxes[i].animate([{ transform: 'translateY(-25%)', opacity: 0.4 }, { transform: 'none', opacity: 1 }], { duration: 220, easing: 'cubic-bezier(.2, .8, .2, 1)' });
     });
   };
   tick();
   setInterval(tick, 1000);
 }
 
+/** Snow falling behind the words of the Christmas card, and what has piled up at its foot. */
+function snow() {
+  const canvas = $('snow') as HTMLCanvasElement, ctx = canvas.getContext('2d')!;
+  // near: 0 far away, 1 close by, which is bigger, faster and clearer. x and y are shares of the card.
+  const flakes = Array.from({ length: 170 }, () => ({ x: Math.random(), y: Math.random(), near: Math.random() ** 2, sway: Math.random() * 6.3 }));
+  let time = 0, wind = 0, gust = 0;
+  const draw = (dt: number) => {
+    const ratio = Math.min(devicePixelRatio, 2), w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w) return;
+    if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) { canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio); }
+    time += dt;
+    wind += (gust - wind) * (1 - Math.exp(-2 * dt));
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#ffffff';
+    // Behind the words the flakes are faint: a clear one between two letters reads as an accent.
+    const words = canvas.nextElementSibling as HTMLElement, right = words.offsetLeft + words.offsetWidth, foot = words.offsetTop + words.offsetHeight;
+    for (const f of flakes.slice(0, Math.round(Math.min(flakes.length, (w * h) / 3200)))) {
+      f.y += ((22 + 60 * f.near) * dt) / h;
+      f.x += ((wind * (0.3 + f.near) + Math.sin(time * 0.9 + f.sway) * 9) * dt) / w;
+      if (f.y > 1.02) { f.y = -0.02; f.x = Math.random(); }
+      f.x -= Math.floor(f.x);
+      ctx.globalAlpha = (0.35 + 0.55 * f.near) * (f.x * w < right && f.y * h > words.offsetTop && f.y * h < foot ? 0.3 : 1);
+      ctx.beginPath();
+      ctx.arc(f.x * w, f.y * h, 1.1 + 2.6 * f.near, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    for (const [alpha, height, step, from] of [[0.35, 40, 0.0075, 1], [1, 24, 0.011, 4]]) {
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      for (let x = 0; x <= w + 8; x += 8) ctx.lineTo(x, h - height - Math.sin(x * step + from) * height * 0.4);
+      ctx.lineTo(w, h);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  };
+  if (calm) return new ResizeObserver(() => draw(0)).observe(canvas); // still, but there
+  whileSeen(canvas, draw);
+  // The pointer blows the snow to its side.
+  const card = canvas.parentElement!;
+  card.addEventListener('pointermove', (e) => { gust = ((e.clientX - card.getBoundingClientRect().x) / card.clientWidth - 0.5) * 160; });
+  card.addEventListener('pointerleave', () => { gust = 0; });
+}
+
 export function startCards() {
-  for (const card of [themes, flight, radio, pile, storm, mirage, pay, savings, connection, calendar]) card();
+  for (const card of [themes, flight, radio, mirage, pay, savings, connection, calendar, snow]) card();
 }
