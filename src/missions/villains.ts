@@ -68,8 +68,8 @@ const COILS = 64, CATCH = 6, CLENCH = 3.2, LUNGE = 40, LUNGE_DAMAGE = 0.2, ASLEE
 export const PERCHED = 8;
 const LOW = 2.4, SWIFT = 12, BELOW = 26, FOOLED = 1, WARY = 6, RUSH = 25, RUSH_DAMAGE = 0.2;
 /** Hrym: the hull grows back like a nail, and so do the oars. Without those of one side the ship turns in circles, and the captain, dizzy at the helm, is within reach. What each oar takes; seconds until it grows again, and those the ship spins. */
-export const OAR = 6, ADRIFT = 6.5;
-const REGROW = 11, RAM = 30, RAM_DAMAGE = 0.2;
+export const OAR = 22, ADRIFT = 6.5;
+const REGROW = 9, RAM = 30, RAM_DAMAGE = 0.2;
 /** Nidhogg: he chews whatever hits him. A bite that misses near the ground leaves his teeth stuck in it. Seconds stuck; how far he bites (m) and how fast; where the front teeth are, times his size, with the neck up and with the head down; seconds to dig to another place; pieces of his body. */
 export const STUCK = 5.2;
 const BITE_REACH = 27, GNAW = 43, GNAW_DAMAGE = 0.2, MAW_UP = [0.62, 1.55], MAW_DOWN = [1.21, 0.28], DIG = 2, RUNGS = 34;
