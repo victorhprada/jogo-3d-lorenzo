@@ -44,8 +44,9 @@ O começo de cada script diz as medidas, os eixos e o que o jogo espera dele. Le
 ## Pele dos vilões
 
 O desgaste dos vilões não está no GLB: é um trecho de GLSL em `src/missions/skins/<nome>.ts`, somado às cores do Blender.
-`src/missions/skin.ts` explica o que o trecho lê e muda; `vespeira.ts` é o exemplo. Vilão novo: crie o arquivo e ponha em `SKINS`.
+`src/missions/skin.ts` explica o que o trecho lê e muda; `eclipse.ts` é o exemplo. Vilão novo: crie o arquivo e ponha em `SKINS`.
 O Ferrugem é a exceção: veio com textura de um gerador 3D, e `blender/ferrugem.py` só o corta nas juntas, a partir de `blender/fontes/`. O trecho dele acerta o contraste e acende os olhos e a fornalha.
+A Vespeira também: corpo gerado, com as asas do modelo de peças (`do_gabarito`, em `blender/vespeira.py`), que a pele continua desenhando.
 Outro modelo gerado segue o mesmo caminho: veja "Modelos gerados no Meshy".
 
 - Veja com `npm run dev` em `vilao.html?nome=ferrugem` (`&giro=200`, `&perto=2.4&alto=0.65`, `&fria`, `&liso` para comparar sem a pele).
@@ -79,7 +80,8 @@ A geração é feita por quem tem a conta do Meshy; o resto é por script.
    Faça antes de a troca entrar na main: depois, a versão antiga só existe no histórico.
 
 - Asa transparente, capa, halo e outras partes finas ou soltas costumam sair fundidas ao corpo, e o gerado tem um material só.
-  Decida antes se a parte fica do modelo de peças ou se vale gerar em separado.
+  Decida antes se a parte fica do modelo de peças (`do_gabarito`, como as asas da Vespeira) ou se vale gerar em separado.
+  Para escolher olhando: `comparar.html?nome=<nome>&arquivos=<arquivo de modelos-de-teste>` põe o do jogo e os de teste lado a lado.
 - Heróis: as skins acham as placas pela cor da textura e a armadura abre em peças. Teste lado a lado antes de trocar.
 - Sessão na nuvem: o que ela grava só chega ao computador pelo GitHub (`git fetch origin <ramo>` e
   `git checkout FETCH_HEAD -- modelos-de-teste/pranchas`), e o GLB do Meshy chega a ela por um push ou anexado na conversa.

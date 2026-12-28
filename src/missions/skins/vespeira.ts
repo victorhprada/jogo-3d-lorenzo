@@ -1,8 +1,9 @@
 import type { Skin } from '../skin.ts';
 
-/** Living armour, well kept: black chitin with a sheen that drifts in colour, polished gold with dirt in its corners, brushed stingers and veined wings. */
+/** The body comes textured from a 3D generator (blender/vespeira.py): its paint is made for studio light, so it gets more contrast and the eyes give off light.
+ *  The wings are still those made of pieces, painted here: black veins with a sheen, gold roots with dirt in the corners and honey cells. */
 export const vespeira: Skin = {
-  parts: ['preto', 'fosso', 'ouro', 'couro', 'aco', 'asa'],
+  parts: ['casca', 'preto', 'ouro', 'asa'],
   code: /* glsl */`
 float broad = fbm(p * 5.), mid = fbm(p * 21. + 7.), grain = mix(.5, noise(p * 230.), fine);
 // Thin limbs count as half an edge: only the real corners get here.
@@ -10,12 +11,16 @@ float corner = smoothstep(.85, 1., edge) * smoothstep(.4, .6, mid);
 // Dirt settles where the paint is already in shadow.
 float gap = 1. - smoothstep(.55, 1., shade + (mid - .5) * .6);
 
-if (is(k_preto) || is(k_fosso)) {
-  bool shell = is(k_preto);
+if (is(k_casca)) {
+  // the pale lemon of the eyes: lighter than the gold, and greener
+  float lamp = smoothstep(.0, .06, paint.g - paint.r * .97) * smoothstep(.55, .75, paint.g) * (1. - smoothstep(.35, .6, paint.b));
+  paint = mix(pow(paint, vec3(1.3)) * .9, vec3(.3, .5, .03), lamp);
+  skinGlow = vec3(.5, .95, .08) * lamp * 1.3;
+} else if (is(k_preto)) {
   // The sheen goes from teal to violet and bronze over a hand's breadth.
   float drift = fbm(p * 6.5 + 21.) * 9. + p.y * 5.;
   vec3 sheen = vec3(.017, .017, .023) + vec3(.009, .007, .012) * cos(drift + vec3(0., 2.3, 4.2));
-  paint = mix(paint, sheen * shade, shell ? .75 : .2);
+  paint = mix(paint, sheen * shade, .75);
   float pore = smoothstep(.5, .85, noise(p * 310. + 3.) * .6 + noise(p.zxy * 370. + p.yzx * 90.) * .4) * fine;
   paint *= 1. - pore * .25;
   rough += (mid - .5) * .25 + pore * .14;
@@ -39,25 +44,6 @@ if (is(k_preto) || is(k_fosso)) {
   height = -line * .00012 - dirt * (grain - .5) * .0006;
   paint = mix(paint, vec3(1., .62, .16) * shade, corner * .6);
   rough -= corner * .08;
-} else if (is(k_couro)) {
-  // Grain in small cells, and creases that go round the limb.
-  float cell = mix(.5, abs(noise(p * 130.) - .5) + abs(noise(p * 150. + 8.) - .5), fine);
-  float crease = 1. - smoothstep(.0, .16, abs(noise(vec3(p.x * 26., p.y * 80., p.z * 26.)) - .5));
-  paint *= mix(.7, 1.45, broad) * mix(.75, 1.3, cell);
-  paint *= 1. - crease * .22;
-  paint = mix(paint, vec3(.13, .075, .042) * shade, corner * .4);
-  rough += (cell - .4) * .25 + crease * .1;
-  height = cell * .0009 - crease * .0004;
-} else if (is(k_aco)) {
-  // Brushed from root to tip: the arms, the tail and the jaws each lean their own way.
-  float lean = p.y > -.2 ? 1. : p.z < 0. ? .5 : .32;
-  vec3 along = vec3((abs(p.x) + p.y * .077) * 420., (p.z + p.y * lean) * 420., p.y * 7.);
-  float brush = mix(.5, noise(along) * .6 + noise(along * vec3(.31, .31, 1.) + 6.) * .4, mix(.3, 1., fine));
-  paint *= mix(.45, 1.35, brush) * mix(.75, 1.1, broad);
-  rough += (brush - .5) * .3 + .06;
-  height = (brush - .5) * .0004;
-  paint = mix(paint, vec3(.62, .64, .68) * shade, corner * .5);
-  paint = mix(paint, vec3(.05, .04, .035) * shade, gap * .5);
 } else if (is(k_asa)) {
   // The wings also glow with their own paint, so it stays well below white. Veins fan out from the root, and short ones between them close the cells.
   float far = length(p.xy), px = length(fwidth(p));

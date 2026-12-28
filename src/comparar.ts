@@ -20,11 +20,8 @@ const SHELL = /* glsl */`
   paint = pow(paint, vec3(1.3)) * .9;
   skinGlow = vec3(.75, 1., .15) * lamp * 2.2;
 `;
-/** By material of the test file: all generated, or generated with parts kept from the model made of pieces, which keep its skin. */
-const TEST: Record<string, Skin> = {
-  gerada: { parts: ['casca'], code: SHELL },
-  hibrida: { parts: ['casca', ...SKINS[name]!.parts], code: `if (is(k_casca)) {${SHELL}} else {${SKINS[name]!.code}}` },
-};
+/** A test file all generated has one material; one that keeps parts of the model made of pieces uses the skin of the game. */
+const TEST: Record<string, Skin> = { gerada: { parts: ['casca'], code: SHELL }, hibrida: SKINS[name]! };
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
