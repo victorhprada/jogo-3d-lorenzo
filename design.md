@@ -40,11 +40,11 @@ Já saíram da página, por não contarem nada: a contagem de heróis, vilões e
 O evento em cartaz é a novidade mais importante da página.
 
 - Vem logo depois da abertura. Na primeira tela do computador aparece a borda dele, ou o título inteiro; evite o título cortado ao meio, que parece coberto por outro bloco.
-- É uma `<section class="event">` com um cartão só, de fora a fora. Na época, fica depois do `header`; fora dela, o código o leva para o fim (`calendar`, em `src/release-cards.ts`).
-- É o único bloco com fundo colorido: uma cor, a do evento. Dois eventos ao mesmo tempo: só o que acaba antes ganha a cor.
-- Tem um efeito próprio atrás do texto (no Natal, neve que cai, se junta embaixo e segue o vento do ponteiro). O efeito nunca passa na frente das letras e fica mais fraco atrás delas.
+- É uma `<section class="event">` com um cartão só, de fora a fora. Na época, fica depois do `header`; fora dela, o código o leva para o fim. Um evento só aparece quando o outro acaba: até 30 de dezembro, nada fala da virada, nem na loja (`calendar`, em `src/release-cards.ts`).
+- É o único bloco com fundo colorido: uma cor, a do evento. Nunca há dois eventos em cartaz ao mesmo tempo.
+- Tem um efeito próprio atrás do texto (no Natal, neve que cai, se junta embaixo e segue o vento do ponteiro; na virada, fogos, e um toque solta mais um). O efeito nunca passa na frente das letras e fica mais fraco atrás delas.
 - Mostra quanto tempo falta para acabar ou para começar, e um botão que abre o jogo já no evento.
-- Para ver fora de época: `release.html?natal=1`; para ver sem ele: `?natal=0`.
+- Para ver fora de época: `release.html?natal=1`; para ver sem ele: `?natal=0`. A virada usa `?virada=1` e `?virada=0`.
 
 ## Cores
 
@@ -59,6 +59,7 @@ O evento em cartaz é a novidade mais importante da página.
 | `--solid` | preto em degradê | branco em degradê | botão principal e pílula escolhida |
 | `--blue` | `#1747ff` | `#6d8aff` | o único destaque |
 | `--red` | `#c8202f` | `#a31826` | só o cartão de Natal |
+| `--night` | `#17114d` | `#1d1658` | fundo da Festa da Virada |
 
 - **O azul quer dizer “ativo agora”:** progresso, valor escolhido, link, rota. Não serve de enfeite.
 - As cores dos vilões aparecem só em pontos pequenos, ao lado do nome ou no fim da linha de missões.
