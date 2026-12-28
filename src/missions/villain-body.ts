@@ -3,20 +3,21 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { join } from '../combat/ships.ts';
 import { ASGARD } from '../city/layout.ts';
+import { buildBoitata } from './bodies/boitata.ts';
 import { buildBoto } from './bodies/boto.ts';
 import { buildFenrir } from './bodies/fenrir.ts';
 import { buildLoki } from './bodies/loki.ts';
 import { buildTenaz } from './bodies/tenaz.ts';
 import { buildThjazi } from './bodies/thjazi.ts';
 import { buildThrym } from './bodies/thrym.ts';
-import { skinOf } from './skin.ts';
+import { createCold, skinOf } from './skin.ts';
 
-export const VILLAINS = ['ferrugem', 'vespeira', 'miragem', 'eclipse', 'noel', 'thrym', 'thjazi', 'loki', 'fenrir', 'tenaz', 'boto'] as const;
+export const VILLAINS = ['ferrugem', 'vespeira', 'miragem', 'eclipse', 'noel', 'thrym', 'thjazi', 'loki', 'fenrir', 'tenaz', 'boto', 'boitata'] as const;
 export type Villain = (typeof VILLAINS)[number];
 /** Villains who never leave Asgard. */
 const NORSE: readonly Villain[] = ['thrym', 'thjazi', 'loki', 'fenrir'];
 /** Those who came in with the tide of Porto Áureo, and stay there. */
-export const TIDE: readonly Villain[] = ['tenaz', 'boto'];
+export const TIDE: readonly Villain[] = ['tenaz', 'boto', 'boitata'];
 /** Who is on the island: Noel only comes for the Christmas special. */
 export const rosterOf = (natal: boolean, asgard = ASGARD): Villain[] => VILLAINS.filter((v) => (natal || v !== 'noel') && !(asgard ? TIDE : NORSE).includes(v));
 /** Those that go on foot; the others hover. */
@@ -30,6 +31,7 @@ const PARENT: Record<string, string> = {
   asa: 'tronco', asinha: 'tronco', braco: 'tronco', antebraco: 'braco', canela: 'coxa', presente: 'antebraco', ponta: 'asa', mandibula: 'cabeca', laco1: 'tronco', laco2: 'tronco', laco3: 'tronco',
   barriga: 'quadril', casca1: 'quadril', casca2: 'quadril', casca3: 'quadril', trinca1: 'quadril', trinca2: 'quadril', patab: 'quadril', patac: 'quadril', pinca: 'antebraco',
   chapeu: 'cabeca', boto: 'quadril', rabo: 'boto',
+  rolo: 'quadril', fogueira: 'rolo', gomo: 'quadril', labareda: 'quadril', chama: 'tronco', juba: 'cabeca',
 };
 export function parentOf(part: string) {
   const [name, side] = part.split('-'), parent = PARENT[name];
@@ -56,7 +58,7 @@ export function bodyParts(model: THREE.Object3D, skins?: Parameters<typeof skinO
 }
 
 /** Villains made in code, without a file to download. */
-export const HAND_MADE: Partial<Record<Villain, () => THREE.Object3D>> = { thrym: buildThrym, thjazi: buildThjazi, loki: buildLoki, fenrir: buildFenrir, tenaz: buildTenaz, boto: buildBoto };
+export const HAND_MADE: Partial<Record<Villain, () => THREE.Object3D>> = { thrym: buildThrym, thjazi: buildThjazi, loki: buildLoki, fenrir: buildFenrir, tenaz: buildTenaz, boto: buildBoto, boitata: buildBoitata };
 let making = Promise.resolve();
 /** One at a time, with room for a frame between them. */
 const make = (build: () => THREE.Object3D) => { const made = making.then(() => new Promise<Part[]>((done, fail) => setTimeout(() => { try { done(bodyParts(build())); } catch (error) { fail(error); } }))); making = made.then(() => {}, () => {}); return made; };
@@ -67,7 +69,7 @@ export const loadParts = (name: Villain) => {
 };
 
 /** What the weight rests on. Arms, wings and cape must not push the body up: their poses keep them off the ground. */
-const BEARS = new Set(['quadril', 'tronco', 'coxa', 'canela', 'patab', 'patac', 'boto', 'rabo']), ON_FOURS = new Set([...BEARS, 'braco', 'antebraco']);
+const BEARS = new Set(['quadril', 'tronco', 'coxa', 'canela', 'patab', 'patac', 'boto', 'rabo', 'rolo']), ON_FOURS = new Set([...BEARS, 'braco', 'antebraco']);
 // Directions spread evenly over a sphere, to find the points of a part that can be its lowest.
 const AROUND = Array.from({ length: 240 }, (_, i) => new THREE.Vector3().setFromSphericalCoords(1, Math.acos(1 - (2 * i + 1) / 240), i * Math.PI * (3 - Math.sqrt(5))));
 const outlines = new WeakMap<THREE.BufferGeometry, THREE.Vector3[]>();
@@ -123,7 +125,7 @@ export function createBody(name: Villain, size: number, material: THREE.Material
       rest.set(part, place);
       (from ? joints.get(parent!)! : object).add(joints.get(part)!);
     }
-    for (const later of ['racha', 'laco1', 'laco2', 'laco3', 'casca2', 'casca3', 'trinca1', 'trinca2', 'boto']) { const joint = joints.get(later); if (joint) joint.visible = false; } // shown by the duel
+    for (const later of ['racha', 'laco1', 'laco2', 'laco3', 'casca2', 'casca3', 'trinca1', 'trinca2', 'boto', 'gomo', 'labareda']) { const joint = joints.get(later); if (joint) joint.visible = false; } // shown by the duel
     object.remove(simple);
     simple.geometry.dispose();
   }
@@ -132,7 +134,7 @@ export function createBody(name: Villain, size: number, material: THREE.Material
   const goals = new Map<string, Turn>();
   const set = (part: string, x: number, y = 0, out = 0) => { goals.set(part, [x, y, out]); };
   const both = (part: string, x: number, y = 0, out = 0) => { set(`${part}-e`, x, y, out); set(`${part}-d`, x, y, out); };
-  let time = Math.random() * 9, stride = 0, sink = 0, crumple = 0, beat = 0, fish = false;
+  let time = Math.random() * 9, stride = 0, sink = 0, crumple = 0, beat = 0, fish = false, lit = true, cold: THREE.Material | null = null;
 
   const places = new Map<string, THREE.Matrix4>(), point = new THREE.Vector3();
   /** Height of the lowest point the weight can rest on, over the ground the body stands on. */
@@ -146,7 +148,7 @@ export function createBody(name: Villain, size: number, material: THREE.Material
       if (bears.has(name.split('-')[0])) for (const p of outline((part as THREE.Mesh).geometry)) low = Math.min(low, point.copy(p).applyMatrix4(place).y);
     };
     // Hips first, then what hangs from them.
-    for (const name of ['quadril', 'tronco', 'coxa-e', 'coxa-d', 'canela-e', 'canela-d', 'braco-e', 'braco-d', 'antebraco-e', 'antebraco-d', 'patab-e', 'patab-d', 'patac-e', 'patac-d', 'boto', 'rabo']) {
+    for (const name of ['quadril', 'rolo', 'tronco', 'coxa-e', 'coxa-d', 'canela-e', 'canela-d', 'braco-e', 'braco-d', 'antebraco-e', 'antebraco-d', 'patab-e', 'patab-d', 'patac-e', 'patac-d', 'boto', 'rabo']) {
       const joint = joints.get(name), parent = parentOf(name);
       if (joint && joint.visible && (!parent || joints.get(parent)!.visible)) visit(joint, name, parent ? places.get(parent) : undefined);
     }
@@ -178,6 +180,16 @@ export function createBody(name: Villain, size: number, material: THREE.Material
     hatless(on: boolean) {
       fish = on;
       for (const part of ['tronco', 'coxa-e', 'coxa-d', 'boto']) { const joint = joints.get(part); if (joint && name === 'boto') joint.visible = on === (part === 'boto'); }
+    },
+    /** The Boitatá: whether it burns, and whether it lies in its coil or the game trails the body behind it. */
+    burn(on: boolean, coiled: boolean) {
+      if (name !== 'boitata' || !joints.size) return;
+      joints.get('rolo')!.visible = coiled;
+      for (const part of ['chama', 'juba', 'fogueira']) joints.get(part)!.visible = on;
+      if (on === lit) return;
+      lit = on;
+      cold ??= createCold();
+      for (const joint of joints.values()) (joint as THREE.Mesh).material = on ? material : cold;
     },
     /** Where the music is, in beats: the Boto dances to it. */
     dance(beats: number) { beat = beats; },
@@ -443,6 +455,22 @@ export function createBody(name: Villain, size: number, material: THREE.Material
           set('coxa-e', -0.5, 0, 0.12); set('canela-e', 0.6); set('coxa-d', 0.35, 0, 0.12); set('canela-d', 0.25);
           rate = 24;
         }
+      }
+
+      if (name === 'boitata') { // a neck that never stops swaying over the coil
+        goals.clear();
+        const jaw = (x: number) => set('mandibula', x), slow = Math.sin(time * 1.3), quick = Math.sin(time * 7);
+        drop = 0;
+        rate = 9;
+        set('tronco', 0.05 + breath * 0.04, slow * 0.25, sway * 0.1);
+        set('cabeca', 0.02 - breath * 0.05, slow * 0.3, -sway * 0.08);
+        jaw(0.12 + Math.max(0, Math.sin(time * 0.9)) * 0.25);
+        if (act === 'fly' || act === 'walk') { const lean = Math.min(speed / 26, 0.55); set('tronco', lean, slow * 0.2, sway * 0.12); set('cabeca', -lean * 0.85, slow * 0.2); }
+        else if (act === 'aim') { set('tronco', -0.42, 0, quick * 0.04); set('cabeca', 0.45); jaw(0.75); rate = 11; }
+        else if (act === 'strike') { set('tronco', 0.3); set('cabeca', -0.25); jaw(0.8); rate = 26; }
+        else if (act === 'dash' || act === 'leap') { set('tronco', 0.95, 0, quick * 0.05); set('cabeca', -0.85); jaw(t < 0.8 ? 0.8 : 0.1); rate = 18; }
+        else if (act === 'stun') { set('tronco', 0.5 + breath * 0.05, slow * 0.55, sway * 0.12); set('cabeca', -0.2, Math.sin(time * 2.6) * 0.5, slow * 0.2); jaw(0.06 + Math.max(0, quick) * 0.05); } // feels its way in the dark
+        else if (act === 'down') { set('tronco', 0.75, 0, 0.12); set('cabeca', 0.35, sway * 0.12); jaw(0.03); rate = 4; } // bows its head
       }
 
       const k = 1 - Math.exp(-rate * dt);

@@ -2,7 +2,7 @@
 
 Aprovada para janeiro de 2027: quatro capítulos, um por semana. Continua o final de Asgard: o mar do Porto está subindo, e uma coisa muito comprida se mexe lá embaixo.
 
-**No jogo:** capítulo 1, para sair na terça, 5 de janeiro. O Mestre Tenaz esconde uma cueca de bolinhas debaixo da casca. No capítulo 2, para terça, 12 de janeiro, o Boto vira um boto-cor-de-rosa de gravata-borboleta quando perde o chapéu. Quem terminar até 7 de fevereiro ganha a insígnia da temporada.
+**No jogo:** capítulo 1, para sair na terça, 5 de janeiro. O Mestre Tenaz esconde uma cueca de bolinhas debaixo da casca. No capítulo 2, para terça, 12 de janeiro, o Boto vira um boto-cor-de-rosa de gravata-borboleta quando perde o chapéu. No capítulo 3, para terça, 19 de janeiro, o corpo comprido do Boitatá segue a cabeça dele pelo céu. Quem terminar até 7 de fevereiro ganha a insígnia da temporada.
 
 **A história em uma frase:** criaturas do mar e do rio invadem o Porto, uma por semana, e o herói demora a perceber que elas não estão atacando: estão fugindo.
 

@@ -31,6 +31,7 @@ export const KINDS = {
   fenrir: { name: 'Fenrir, o Lobo Gigante', brief: 'Ferro nenhum me prende. Já um laço de fita, quando perco o fôlego…', color: 0xffc9f4, fight: true },
   tenaz: { name: 'Mestre Tenaz, o Eremita', brief: 'Minha casa vai comigo. O problema é o dia da mudança', color: 0x3d8bff, fight: true },
   boto: { name: 'O Boto', brief: 'Danço com qualquer vento, menos o que mexe com a minha elegância', color: 0xff6fb5, fight: true },
+  boitata: { name: 'Boitatá, a Cobra de Fogo', brief: 'Enxergo tudo o que corre. O resto, para mim, é escuridão', color: 0xb8ff4a, fight: true },
 } as const;
 export type Kind = keyof typeof KINDS;
 /** Missions of a party, on the island only while it lasts. */
@@ -47,6 +48,7 @@ const LINES: Record<Villain, [string, string]> = {
   loki: ['Eu nunca minto. Só mudo de cara.', 'As máscaras do Loki acabaram!'],
   fenrir: ['Auuuuu!', 'A fita segurou! E o Fenrir… virou filhote?'],
   tenaz: ['Alugado! Este porto está alugado!', 'O Mestre Tenaz se rendeu! Agora ele só quer um cantinho para morar.'],
+  boitata: ['Fogo contra fogo. Ninguém passa.', 'O Boitatá baixou a cabeça. Ele não era o inimigo.'],
   boto: ['Tire o pé do chão, meu bem, e não toque no chapéu.', 'Fim do baile! O Boto devolveu a lâmpada do farol.'],
   eclipse: ['O sol desta cidade se apaga hoje!', 'O Barão Eclipse foi derrotado! O sol volta a brilhar.'],
 };
@@ -532,6 +534,7 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
         : missions.active === 'loki' ? (villains.form === 'loki' ? 'É o Loki de verdade!' : `Aquele é mesmo o ${KINDS[villains.form].name.split(',')[0]}?`)
         : missions.active === 'fenrir' && villains.loops.some((l) => l.on) ? `Ele está sem fôlego! Fita: ${villains.loops.filter((l) => l.done).length} de ${villains.loops.length}`
         : missions.active === 'tenaz' && !villains.home ? 'Ele está sem casa!'
+        : villains.unlit && villains.act !== 'aim' ? 'O fogo dele apagou.'
         : villains.hatless ? "Um boto fora d'água!"
         : villains.burning ? 'As asas dele pegaram fogo!'
         : villains.act === 'stun' && missions.active === 'thrym' ? 'O gelo do peito dele rachou!'

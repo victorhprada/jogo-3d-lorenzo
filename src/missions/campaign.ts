@@ -13,7 +13,7 @@ export interface Season { name: string; until: string; chapters: Chapter[] }
 export const SEASON_LENGTH = 4;
 
 /** Not Nina: the question mark is the clue. */
-const FAKE = 'Nina, da torre de rádio?', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto';
+const FAKE = 'Nina, da torre de rádio?', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá';
 
 const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio';
 
@@ -308,6 +308,32 @@ const PORTO: Season[] = [
             kind: 'boto', goal: 'Vença o Boto',
             before: [{ who: BOTO, text: 'Boa noite, Porto Áureo! A pista é minha, e a próxima dança é com o herói.' }, 'É ele! Procure o X cor-de-rosa no mapa. E não vale dançar junto!', { who: MAROLA, text: 'Ele não erra um passo, meu filho. Mas repare no que ele faz quando o vento aperta.' }],
             after: [{ who: BOTO, text: 'Que vergonha… me ver assim, sem chapéu, na frente de todo mundo. Tome a lâmpada. Eu só queria apagar o farol.' }, 'Mas por quê? Os barcos precisam da luz!', { who: BOTO, text: 'Ela também, meu bem. A luz mostra para ela onde a gente está.' }, '"Ela"? Ela quem?', { who: MAROLA, text: 'A coisa comprida, minha filha. O caranguejo viu. O Boto viu. Só falta você acreditar.' }],
+          },
+        ],
+      },
+      {
+        name: "O Fogo Debaixo d'Água", villain: 'boitata',
+        about: 'À noite, uma linha de fogo comprida risca o mar em volta da ilha. A Nina acha que encontrou a coisa que se mexia lá embaixo. A Dona Marola diz que não: aquilo tem nome, e é bom.',
+        steps: [
+          {
+            kind: 'swarm', goal: 'Limpe o céu em volta do fogo',
+            before: ['Herói, olhe para o mar! Tem uma linha de fogo lá embaixo, e a água não apaga!', 'A luz está atraindo os últimos Ferrões da ilha, como mariposa em volta de lâmpada. Espante todos no feixe rosa.'],
+            after: ['Céu limpo. Agora eu consigo medir aquilo: é comprido, é quente e se mexe. Achei a sua coisa comprida, Dona Marola!', { who: MAROLA, text: 'Achou nada. Fogo na água é o Boitatá, e o Boitatá é dos nossos.' }],
+          },
+          {
+            kind: 'guard', goal: 'Proteja a antena enquanto a Nina escuta o fundo do mar',
+            before: ['Lenda não aparece em gráfico. Vou apontar a antena do feixe azul para o fundo do mar e escutar.', 'Fique de guarda, e fale baixinho!'],
+            after: ['Escutei duas coisas. Uma estala, feito fogueira. A outra… a outra só respira.', 'São duas cobras, herói. Não é uma. E a segunda não cabe na tela.', { who: MAROLA, text: 'Agora a menina ficou com cara de quem acredita.' }],
+          },
+          {
+            kind: 'tour', goal: 'Siga as marcas de queimado em volta da cidade',
+            before: ['Tem marca de queimado em todos os cantos da ilha. Voe pelos feixes brancos e veja até onde elas vão.'],
+            after: ['Elas dão a volta inteira e se encontram! É um círculo fechado, como uma cerca. Ele está nos prendendo aqui dentro!', { who: MAROLA, text: 'Cerca serve para prender, minha filha. Mas também serve para outra coisa.' }],
+          },
+          {
+            kind: 'boitata', goal: 'Encare o Boitatá',
+            before: [{ who: BOITATA, text: 'Fogo contra fogo. Ninguém passa.' }, 'Ele não deixa barco nenhum sair! Procure o X verde-limão no mapa, herói.', { who: MAROLA, text: 'Minha avó encontrou o Boitatá uma vez e voltou para contar. Ela dizia que quem corre dele não volta.' }],
+            after: [{ who: BOITATA, text: 'Você tem calma. Quem tem calma não põe fogo no campo. Então por que apagou o meu?' }, 'Espere… a cerca. Ele não estava prendendo a gente. Estava impedindo outra coisa de entrar!', { who: MAROLA, text: 'Eu falei que servia para outra coisa.' }, 'E nós acabamos de apagar o fogo.', { who: BOITATA, text: 'Ela já está dando a volta. Dos dois lados.' }],
           },
         ],
       },

@@ -3,9 +3,10 @@ import * as THREE from 'three';
 import type { Foe, Hero, World } from '../contracts.ts';
 import type { createCombat } from '../combat/combat.ts';
 import { level } from '../difficulty.ts';
-import { createSkin } from './skin.ts';
+import { createCold, createSkin } from './skin.ts';
 import { INNER } from '../city/layout.ts';
 import { contains } from '../city/polygon.ts';
+import { GIRTH, LINK } from './bodies/boitata.ts';
 import { BOX, PLACE, TILT } from './bodies/tenaz.ts';
 import { createBody, loadParts, walks } from './villain-body.ts';
 import type { Act, Body, Villain } from './villain-body.ts';
@@ -24,6 +25,7 @@ const LOOKS: Record<Villain, { size: number; middle: number; radius: number; hea
   fenrir: { size: 2.3, middle: 2.7, radius: 2.5, health: 600 },
   tenaz: { size: 2.6, middle: 2.7, radius: 2.5, health: 480 },
   boto: { size: 2.3, middle: 2.6, radius: 1.9, health: 480 },
+  boitata: { size: 2.6, middle: 3.3, radius: 2.3, health: 480 },
 };
 export const WEAK_BACK = 2, CORE_HEALTH = 6, REFLECTIONS = 4, ROUNDS = 4;
 const CORES = 3, SHOWN = 260, FALL = 2.8;
@@ -48,6 +50,9 @@ const CRATES = 4, ASHORE = 24, SCUTTLE = 8, CHARGE = 26, PINCH = 0.2;
 /** Boto: how fast the hero flies to raise a wind (m/s), and how close he passes; seconds without the hat, those in which he holds it with his hand afterwards, and those of a beat of his music. */
 export const GUST = 30, WHISK = 7;
 const BARE = 7, HOLD = 5, BEAT = 0.55, SPIN = 40, SPIN_DAMAGE = 0.14, LYING = 1;
+/** Boitatá: it only sees what moves faster than this (m/s). Seconds of stillness until it loses the hero, those it looks for him before it puts its fire out, those it stays dark, and those it sees everything after it lights up again. */
+export const STILL = 3, LOSE = 1.2, SEEK = 1.6;
+const DARK = 6.5, WARN = 1.3, GLARE = 2.5, STARTLE = 0.6, FLARE = 10, FLARE_DAMAGE = 0.2, SNAP = 42, SNAP_DAMAGE = 0.18, TOUCH_DAMAGE = 0.05, LINKS = 28;
 const DASH = 58, DASH_DAMAGE = 0.2, HELPERS = 3, OPEN_TIME = 11;
 
 const rand = (n: number) => (Math.random() - 0.5) * 2 * n;
@@ -123,6 +128,19 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
   const hat = add(new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(new THREE.CylinderGeometry(0.22, 0.24, 0.08, 12), new THREE.MeshStandardMaterial({ color: 0xf1eee4 })));
   hat.scale.setScalar(LOOKS.boto.size);
   if (roster.includes('boto') && typeof document !== 'undefined') loadParts('boto').then((parts) => { hat.geometry = parts.find((p) => p.name === 'chapeu')!.geometry; hat.material = createSkin('boto'); }).catch(() => {});
+  // The body of the Boitatá: pieces that follow its neck like beads on a string, each with its flame.
+  const taper = (i: number) => 1 - Math.max(0, (i / (LINKS - 1) - 0.45) / 0.55) ** 1.5 * 0.85, links = Array.from({ length: LINKS }, () => new THREE.Vector3());
+  const beads = [new THREE.CapsuleGeometry(GIRTH, LINK, 3, 8).rotateX(Math.PI / 2), new THREE.ConeGeometry(0.06, 0.3, 4).translate(0, 0.3, 0)].map((shape, i) => {
+    const mesh = add(new THREE.InstancedMesh<THREE.BufferGeometry, THREE.Material>(shape, new THREE.MeshStandardMaterial({ color: i ? 0xf03404 : 0x2b2a1e }), LINKS));
+    mesh.frustumCulled = false;
+    mesh.castShadow = !i;
+    return mesh;
+  }), bead = new THREE.Object3D(), scales = [beads[0].material, beads[0].material];
+  if (roster.includes('boitata') && typeof document !== 'undefined') loadParts('boitata').then((parts) => {
+    scales[0] = beads[1].material = createSkin('boitata');
+    scales[1] = createCold();
+    ['gomo', 'labareda'].forEach((name, i) => { beads[i].geometry = parts.find((p) => p.name === name)!.geometry; });
+  }).catch(() => {});
   const waveMesh = add(new THREE.Mesh(new THREE.CylinderGeometry(1, 1.03, 1, 48, 1, true).translate(0, 0.5, 0), glow(0xff8a2a, 2.2, 0.55)));
   const dome = add(new THREE.Mesh(new THREE.IcosahedronGeometry(1, 3), glow(0xff3a2a, 1.2, 0.09)));
   const coreMeshes = Array.from({ length: CORES }, () => {
@@ -150,7 +168,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
   }
 
   let leapt = false, empty = 0;
-  let form: Villain = 'ferrugem', mask = 0, masked = 0, burning = 0, pace = WALK, bound = 0, home = 0, shell = 0, bare = 0, grip = 0, beats = 0, twirl = 0; // form: the body in the duel, which for Loki may be that of another
+  let form: Villain = 'ferrugem', mask = 0, masked = 0, burning = 0, pace = WALK, bound = 0, home = 0, shell = 0, bare = 0, grip = 0, beats = 0, twirl = 0, still = 0, moved = 0, dark = 0, glare = 0, scorch = 0; // form: the body in the duel, which for Loki may be that of another
   let who: Villain | null = null, act: Act = 'idle', clock = 0, length = 1, cool = 0, stuck = 0, round = 0, calling = 0, open = 0, spin = 0, hint = 0, volley = 0;
   const velocity = new THREE.Vector3(), from = new THREE.Vector3(), aimed = new THREE.Vector3();
   const wave = { at: new THREE.Vector3(), radius: 0, live: false, struck: false };
@@ -176,6 +194,11 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       if (twirl <= 0.4) { twirl = 1; velocity.addScaledVector(side.set(Math.cos(f.yaw), 0, -Math.sin(f.yaw)), Math.random() < 0.5 ? 13 : -13); }
       puff(f.position, 0xffd3e6, 2);
       if (hint <= 0) { say('Ele girou, e o golpe passou direto! Reparou que ele não larga o chapéu?'); hint = 10; }
+      return;
+    }
+    if (who === 'boitata' && !dark) { // wood for its fire
+      puff(f.position, 0xffa030, 4);
+      if (hint <= 0) { say('O golpe virou lenha: o fogo dele só cresceu!'); hint = 10; }
       return;
     }
     if (who === 'fenrir') {
@@ -665,6 +688,84 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     middleToFeet(f);
   }
 
+  // --- The Boitatá: it hunts what moves. Whoever keeps still fades from its sight, and it puts its own fire out to look for him in the dark: only then do blows reach it. ---
+  /** Where the body leaves the neck. */
+  const nape = (f: Figure, out: THREE.Vector3) => { const { size } = LOOKS.boitata; return out.set(f.feet.x - Math.sin(f.yaw) * 0.3 * size, f.feet.y + 0.4 * size, f.feet.z - Math.cos(f.yaw) * 0.3 * size); };
+  function trail(f: Figure) {
+    const { size } = LOOKS.boitata;
+    nape(f, links[0]);
+    for (let i = 1; i < LINKS; i++) {
+      const p = links[i], room = LINK * size * taper(i);
+      p.sub(links[i - 1]);
+      if (p.lengthSq() < 1e-6) p.set(0, -1, 0);
+      p.setLength(room).add(links[i - 1]);
+      p.y = Math.max(p.y, city.groundHeight(p.x, p.z, p.y + 1.5) + GIRTH * size * taper(i));
+    }
+  }
+  /** It lights up again, all at once. */
+  function kindled(f: Figure, burst: boolean) {
+    dark = still = moved = 0;
+    glare = GLARE;
+    cool = 0.6;
+    f.goal.copy(f.position).y += 6;
+    puff(f.position, 0xff7a1c, 40);
+    go('strike', 0.5);
+    if (!burst) { say('Ele viu você!'); cool = 0; return; }
+    for (let i = 0; i < 60; i++) { const a = (i / 60) * Math.PI * 2; combat.particles.emit(f.position.x, f.position.y - 1, f.position.z, Math.cos(a) * FLARE * 1.6, rand(3), Math.sin(a) * FLARE * 1.6, 0.6, 1.6, i % 2 ? 0xff5a14 : 0xffc23a, 0); }
+    if (f.position.distanceTo(chest) < FLARE) strike(FLARE_DAMAGE);
+  }
+  function serpent(f: Figure, dt: number) {
+    const moving = hero.velocity.length() > STILL;
+    still = moving ? 0 : still + dt;
+    moved = moving ? moved + dt : 0;
+    glare = Math.max(0, glare - dt);
+    const lost = !glare && still > LOSE;
+    if (dark) {
+      face(f, dt, 1.6);
+      glide(f, dt, 6, 6, 10);
+      if (Math.random() < dt * 8) combat.particles.emit(f.position.x + rand(0.8), f.position.y + 1, f.position.z + rand(0.8), rand(0.4), 1.2, rand(0.4), 1.2, 0.6, 0x55504a, 0);
+      dark = Math.max(0, dark - dt);
+      if (dark < WARN) { // it breathes in: time to get away
+        if (act !== 'aim') go('aim', WARN);
+        for (let i = 0; i < 2; i++) { to.set(rand(1), rand(1), rand(1)).setLength(5); combat.particles.emit(f.position.x + to.x, f.position.y + to.y, f.position.z + to.z, -to.x * 2, -to.y * 2, -to.z * 2, 0.5, 0.4, 0xff8a2a, 0); }
+        if (!dark) kindled(f, true);
+      } else if (moved > STARTLE) kindled(f, false);
+    } else if (act === 'dash') {
+      spot.copy(f.position).addScaledVector(velocity, dt);
+      const wall = combat.blocked(spot, 1.6);
+      if (!wall) f.position.copy(spot);
+      if (!cool && f.position.distanceTo(chest) < 3.4) { cool = 1; strike(SNAP_DAMAGE); }
+      if (wall || clock >= length) { velocity.set(0, 0, 0); f.goal.copy(f.position); go('fly'); cool = pause(1.6, 2.6); }
+    } else if (lost) {
+      if (act !== 'fly') go('fly');
+      if (still < LOSE + dt * 1.5) say('Ele parou. Está olhando para todos os lados.');
+      face(f, dt, 2, spot.copy(chest).add(to.set(Math.sin(clock * 2.2) * 14, 0, Math.cos(clock * 1.7) * 14)));
+      glide(f, dt, 11, 6, 11);
+      if (still > LOSE + SEEK) { dark = DARK * level.opening; moved = 0; puff(f.position, 0x6a645c, 40); say('Ele apagou o próprio fogo para enxergar no escuro!'); go('stun', DARK); }
+    } else if (act === 'aim') {
+      face(f, dt, 9);
+      if (clock >= length) {
+        const speed = SNAP * level.speed, far = velocity.subVectors(chest, f.position).length();
+        velocity.setLength(speed);
+        cool = 0; // here: whether it has bitten already
+        go('dash', Math.min(1.4, (far + 10) / speed));
+      }
+    } else {
+      face(f, dt);
+      glide(f, dt, 15, 10, 22);
+      if (act === 'strike' && clock >= length) go('fly');
+      if ((f.reload -= dt) <= 0 && sees(f)) { fan(f, 3, 0.12, 0.06, 1.6); go('strike', 0.4); f.reload = pause(1.8, 2.8); }
+      if ((cool -= dt) <= 0 && act !== 'strike' && f.position.distanceTo(chest) < 45 && sees(f)) go('aim', 0.75);
+    }
+    middleToFeet(f);
+    trail(f);
+    if (dark) return;
+    // Its body burns whoever touches it, and sheds sparks.
+    const link = links[Math.floor(Math.random() * LINKS)];
+    if (Math.random() < dt * 40) combat.particles.emit(link.x + rand(0.4), link.y + 0.6, link.z + rand(0.4), rand(0.6), 2.4, rand(0.6), 0.7, 0.45, Math.random() < 0.5 ? 0xff5a14 : 0xffb43a, 0);
+    if ((scorch -= dt) <= 0 && links.some((p) => p.distanceTo(chest) < 1.5)) { scorch = 1; strike(TOUCH_DAMAGE); }
+  }
+
   /** A clear place on the ground, street or roof, next to the hero. */
   function landing() {
     for (let i = 0; i < 40; i++) {
@@ -845,7 +946,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     placeCores(dt);
   }
 
-  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer };
+  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent };
 
   function place(body: Body, feet: THREE.Vector3, yaw: number) {
     body.object.visible = true;
@@ -859,6 +960,8 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     get home() { return home; },
     /** Whether the Boto has lost his hat. */
     get hatless() { return bare > 0; },
+    /** Whether the Boitatá has put its fire out. */
+    get unlit() { return dark > 0; },
     /** The body in the duel: Loki wears that of others. */
     get form() { return form; },
     get burning() { return burning > 0; },
@@ -869,7 +972,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       falling.left = 0;
       if (falling.body) falling.body.object.visible = false;
       who = form = name;
-      burning = bound = bare = grip = beats = twirl = 0;
+      burning = bound = bare = grip = beats = twirl = still = moved = dark = scorch = 0;
       mask = 4;
       bodies[name].bind(0);
       put();
@@ -898,6 +1001,11 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       go(walks(name) ? 'idle' : 'fly');
       if (name === 'thjazi') kindle(chest);
       if (name === 'boto') grip = HOLD; // nobody starts the duel by winning it
+      if (name === 'boitata') { // the coil opens behind it, from the ground up
+        glare = GLARE * 2;
+        nape(boss, links[0]);
+        links.forEach((p, i) => { if (i) p.set(at.x + Math.cos(i * 0.6) * 1.5, THREE.MathUtils.lerp(links[0].y, at.y + 0.6, i / LINKS), at.z + Math.sin(i * 0.6) * 1.5); });
+      }
       if (name === 'tenaz') { home = 1; shell = SHELL * level.health; crates.forEach(berth); }
       if (name === 'miragem') shuffle();
       if (name === 'eclipse') { open = OPEN_TIME; charge(); }
@@ -922,7 +1030,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       if (won) {
         Object.assign(falling, { left: FALL, body: bodies[who], name: who }).feet.copy(boss.feet);
         falling.ground = Math.max(0, city.groundHeight(boss.feet.x, boss.feet.z, boss.feet.y + 1));
-        if (who !== 'fenrir' && who !== 'tenaz' && who !== 'boto') combat.burst(boss.position, 1); // nobody blows up a puppy, a crab who gave in or a dolphin
+        if (who !== 'fenrir' && who !== 'tenaz' && who !== 'boto' && who !== 'boitata') combat.burst(boss.position, 1); // nobody blows up a puppy, a crab who gave in, a dolphin or a snake who bows
         for (const g of reflections) if (g.wait <= 0) puff(g.position, 0x6ff5ee);
       }
       for (const f of [boss, ...reflections, ...cores, ...gifts, ...crates]) remove(f);
@@ -941,11 +1049,28 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
           falling.body!.object.visible = false;
           if (falling.name === 'fenrir') { puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xff9df0, 40); falling.body!.puppy(0); falling.body!.bind(0); }
           else if (falling.name === 'tenaz' || falling.name === 'boto') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0x9fd8ff, 40);
+          else if (falling.name === 'boitata') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xffb43a, 40);
           else combat.burst(spot.copy(falling.feet).setY(falling.feet.y + 1.5), 1.6);
         }
       }
       bodies.boto?.hatless(who === 'boto' ? bare > 0 : falling.left > 0 && falling.name === 'boto');
       bodies.boto?.dance(who === 'boto' ? beats : performance.now() / 1000 / BEAT);
+      const bowed = falling.left > 0 && falling.name === 'boitata';
+      bodies.boitata?.burn(who === 'boitata' ? !dark : !bowed, who !== 'boitata');
+      beads[0].visible = who === 'boitata';
+      if (beads[1].visible = who === 'boitata' && !dark) beads[0].material = scales[0]; else beads[0].material = scales[1];
+      if (who === 'boitata') {
+        const { size } = LOOKS.boitata, wave = (i: number, out: THREE.Vector3) => { const k = performance.now() / 1000 * 3.4 - i * 0.5; return out.copy(links[i]).add(side.set(Math.cos(boss.yaw), 0, -Math.sin(boss.yaw)).multiplyScalar(Math.sin(k) * 0.5 * Math.min(1, i / 6))); };
+        for (let i = 0; i < LINKS; i++) {
+          wave(i, bead.position);
+          bead.lookAt(wave(Math.max(0, i - 1), spot));
+          if (!i) bead.lookAt(nape(boss, spot).setY(spot.y + 1));
+          bead.scale.setScalar(size * taper(i));
+          bead.updateMatrix();
+          for (const mesh of beads) mesh.setMatrixAt(i, bead.matrix);
+        }
+        for (const mesh of beads) mesh.instanceMatrix.needsUpdate = true;
+      }
       twirl = Math.max(0, twirl - dt * 2.2);
       if (hat.visible = who === 'boto' && bare > 0) { hat.rotation.y += dt * 5; hat.rotation.z = Math.sin(clock * 2.4) * 0.35; }
       bodies.thrym?.crack(!!who && form === 'thrym' && act === 'stun');

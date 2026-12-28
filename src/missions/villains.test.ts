@@ -16,7 +16,7 @@ import { createMotion, stepMotion } from '../hero/movement.ts';
 import { createMissions, KINDS } from './missions.ts';
 import { bodyParts, createBody, HAND_MADE, parentOf, rosterOf, TIDE, VILLAINS, walks } from './villain-body.ts';
 import type { Act, Part, Villain } from './villain-body.ts';
-import { BURNT, CORE_HEALTH, CRACKED, CRATE, DIZZY, GUST, REFLECTIONS, RETURNED, SHELL, TURNS, WEAK_BACK, WHISK } from './villains.ts';
+import { BURNT, CORE_HEALTH, CRACKED, CRATE, DIZZY, GUST, LOSE, REFLECTIONS, RETURNED, SEEK, SHELL, TURNS, WEAK_BACK, WHISK } from './villains.ts';
 import { setLevel } from '../difficulty.ts';
 import { BEAM_TIME, TICK } from '../hero/beam.ts';
 import { STYLE } from '../hero/storm.ts';
@@ -48,6 +48,12 @@ function gust({ hero, missions, villains }: ReturnType<typeof duel>) {
   assert.ok(villains.hatless, 'the hat stayed on');
 }
 
+/** Stands still until the Boitatá puts its fire out. */
+function hush({ hero, missions, villains, run }: ReturnType<typeof duel>) {
+  hero.velocity.set(0, 0, 0);
+  assert.ok(run(20, () => { missions.shield = 1; return villains.unlit; }), 'it never lost sight of the hero');
+}
+
 const models: Record<string, { file: { length: number }; parts: Part[] }> = Object.fromEntries(await Promise.all(VILLAINS.map(async (name) => {
   if (HAND_MADE[name]) return [name, { file: '', parts: bodyParts(HAND_MADE[name]!()) }];
   const file = readFileSync(new URL(`../../public/modelos/${name}.glb`, import.meta.url));
@@ -60,7 +66,7 @@ for (const name of VILLAINS) test(`the ${name} model is light, stands on its fee
   t.diagnostic(`${triangles} triangles, ${parts.length} parts, ${Math.round(file.length / 1024)} kB`);
   // Noel, the star of the special, is sculpted in more detail; he is only downloaded in December.
   assert.ok(name === 'noel' ? triangles < 60_000 && file.length < 2_300_000 : triangles < 12_000 && file.length < 600_000);
-  for (const part of ['quadril', 'tronco', 'cabeca', 'braco-e', 'braco-d', 'antebraco-e', 'antebraco-d']) assert.ok(names.includes(part), part);
+  for (const part of ['quadril', 'tronco', 'cabeca', ...(name === 'boitata' ? ['mandibula', 'rolo', 'gomo'] : ['braco-e', 'braco-d', 'antebraco-e', 'antebraco-d'])]) assert.ok(names.includes(part), part);
   for (const p of names) if (p !== 'quadril') assert.ok(names.includes(parentOf(p)), `${p} hangs from ${parentOf(p)}`);
   for (const { geometry, name: part } of parts) for (const key of ['position', 'normal', 'color', 'aMat']) assert.ok(geometry.attributes[key].array.every(Number.isFinite), `${part} ${key}`);
   const body = createBody(name, 2, new MeshBasicMaterial());
@@ -372,6 +378,32 @@ test('the Boto takes to the air again wherever he falls', () => {
   }
 });
 
+test('the fire of the Boitatá swallows every blow, until a hero who keeps still fades from its sight', () => {
+  const fight = duel('boitata'), { hero, missions, villains, run, boss } = fight, up = () => { missions.shield = 1; };
+  boss.hurt(500);
+  assert.equal(boss.health, boss.full, 'wood for its fire');
+  // Whoever keeps moving is always in sight.
+  assert.ok(!run(15, () => { up(); hero.velocity.set(8, 0, 0); return villains.unlit; }));
+  hero.velocity.set(0, 0, 0);
+  assert.ok(!run(LOSE + SEEK - 0.2, () => { up(); return villains.unlit; }), 'too soon');
+  hush(fight);
+  boss.hurt(10);
+  assert.equal(boss.health, boss.full - 10);
+  missions.update(DT, false);
+  assert.match(missions.objective, /apagou/);
+  // A start does not give the hero away, a walk does.
+  run(0.3, () => { up(); hero.velocity.set(20, 0, 0); });
+  assert.ok(villains.unlit);
+  hero.velocity.set(0, 0, 0);
+  run(0.2, up);
+  assert.ok(run(1, () => { up(); hero.velocity.set(8, 0, 0); return !villains.unlit; }), 'it did not notice');
+  boss.hurt(10);
+  assert.equal(boss.health, boss.full - 10);
+  // It does not stay in the dark for ever either.
+  hush(fight);
+  assert.ok(run(12, () => { up(); return !villains.unlit; }));
+});
+
 test('no riddle or line at the start of a duel gives the weak spot away', () => {
   for (const name of VILLAINS) assert.doesNotMatch(KINDS[name].brief, /dano|acerte|atire|destrua|esquive|voe |mire/i, name);
 });
@@ -432,6 +464,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
     const fight = duel(kind), { hero, missions, villains, boss, combat, run, beacon } = fight, before = beacon.position.clone();
     for (const c of villains.cores) c.hurt(CORE_HEALTH);
     if (kind === 'boto') gust(fight);
+    if (kind === 'boitata') hush(fight);
     if (kind === 'tenaz') boss.hurt(SHELL * 2); // out of his shell
     for (let i = 0; i < 400 && missions.active; i++) {
       missions.shield = 1;
@@ -460,6 +493,7 @@ test('no villain falls to two of the strongest attacks, even on a weak spot and 
       const fight = duel(kind), { missions, villains, boss } = fight;
       for (const c of villains.cores) c.hurt(99);
       if (kind === 'boto') gust(fight);
+      if (kind === 'boitata') hush(fight);
       if (kind === 'tenaz') boss.hurt(SHELL * 2);
       const before = boss.health;
       boss.hurt(1);
