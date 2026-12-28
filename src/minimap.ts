@@ -8,6 +8,8 @@ import type { Beacon, Kind } from './missions/missions.ts';
 const RADIUS = 275, NEARBY = 600;
 /** The city image: pixels per metre (about one per screen pixel at 160 px and density 2) and half its side in metres. */
 const DETAIL = 0.6, REACH = BRIDGE.end;
+/** Device pixels anything on the map may be out of place before it is drawn again. */
+const SHIFT = 0.25;
 const INK = '#16143a', IVORY = '#f6ead4', AMBER = '#ffb547', COIN = '#ffd84a';
 const PAINTS = { water: '#1f5078', street: NATAL ? '#e4ebf3' : '#a9a3b4', block: '#3d3c62', green: NATAL ? '#bcd6cc' : '#3f7d56', promenade: '#75708a' };
 
@@ -63,10 +65,28 @@ export function createMinimap(canvas: HTMLCanvasElement) {
     paint('#ffffff');
   }
 
+  // Asking the canvas for its width in every frame would make the browser lay the whole page out again each time.
+  let size = 0;
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { size = canvas.clientWidth; }).observe(canvas);
+  /** What the last picture was drawn from. */
+  const drawn = { x: NaN, z: NaN, yaw: NaN, rest: 0 };
+  let mix = 0;
+  const order = Object.fromEntries(Object.keys(KINDS).map((kind, i) => [kind, i])) as Record<Kind, number>;
+  const add = (v: number) => { mix = (Math.imul(mix, 31) + Math.round(v)) | 0; };
+
   return {
     update(at: Vector3, yaw: number, beacons: Beacon[], active: Kind | null, target: Vector3 | null, coins: Vector3[]) {
-      const size = canvas.clientWidth, density = Math.min(devicePixelRatio, 2), pixels = Math.round(size * density);
+      const density = Math.min(devicePixelRatio, 2), pixels = Math.round(size * density);
       if (!pixels) return;
+      // The picture stays while nothing on it would move a quarter of a pixel: the hero standing, a menu open.
+      const step = SHIFT / ((size / 2 / RADIUS) * density);
+      mix = pixels;
+      add(active ? 1 : 0);
+      for (const { x, z } of coins) { add(x / step); add(z / step); }
+      for (const { kind, position } of beacons) { add(order[kind]); add(position.x / step); add(position.z / step); }
+      if (target) { add(target.x / step); add(target.z / step); }
+      if (mix === drawn.rest && Math.abs(at.x - drawn.x) < step && Math.abs(at.z - drawn.z) < step && Math.abs(yaw - drawn.yaw) < SHIFT / (size / 2 * density)) return;
+      drawn.x = at.x; drawn.z = at.z; drawn.yaw = yaw; drawn.rest = mix;
       if (canvas.width !== pixels) canvas.width = canvas.height = pixels;
       const half = size / 2, scale = half / RADIUS, rim = half - 11;
 
