@@ -17,7 +17,7 @@
 </head>
 <body>
 <div class="menu">
-  <nav class="pills loose" aria-label="Páginas"><a href="/release.html" aria-current="page">O jogo</a><a href="/historico.html">Histórico<span class="long">&nbsp;de versões</span></a></nav>
+  <nav class="pills loose" aria-label="Páginas"><a href="/release.html" aria-current="page">O jogo</a><a href="/personagens.html">Personagens</a><a href="/historico.html">Histórico<span class="long">&nbsp;de versões</span></a></nav>
   <div class="pills loose" id="themes" role="group" aria-label="Aparência da página"></div>
 </div>
 
@@ -80,7 +80,7 @@
     <div>
       <h3 id="noel-when"></h3>
       <div class="clock" role="timer"><div><b></b><span>dias</span></div><div><b></b><span>horas</span></div><div><b></b><span>min</span></div><div><b></b><span>s</span></div></div>
-      <div class="actions"><a class="button dark" href="/?natal=1">Jogar o especial</a><a class="button" href="#personagens" data-ver="noel">Ver o Noel em 3D</a></div>
+      <div class="actions"><a class="button dark" href="/?natal=1">Jogar o especial</a><a class="button" href="/personagens.html#noel">Ver o Noel em 3D</a></div>
     </div>
   </div>
 </section>
@@ -112,23 +112,19 @@
 
 <section id="personagens">
   <div class="top">
-    <h2>Heróis e vilões em 3D</h2>
-    <p class="lead">Os mesmos modelos do jogo. Escolha um e gire para ver de todos os lados. Cada vilão guarda um ponto fraco, e a única dica é uma charada.</p>
+    <h2>Heróis e vilões</h2>
+    <p class="lead">Os mesmos modelos do jogo, em 3D. Estes são os principais: os heróis e quem fecha a história de cada mundo.</p>
   </div>
   <div id="viewer" class="card">
     <div id="stage" role="img" aria-label="Modelo 3D do personagem escolhido"></div>
     <div id="who">
       <span id="who-role" class="role soft"></span>
       <h3 id="who-name"></h3>
-      <p id="who-story" aria-live="polite"></p>
-      <p id="who-text" class="soft"></p>
+      <p id="who-text" aria-live="polite"></p>
+      <a class="link" id="who-more" href="/personagens.html">Ler a história completa</a>
       <nav id="cast" class="pills" aria-label="Personagens"></nav>
-      <div class="actions"><button type="button" class="button" id="undress" hidden>Tirar os itens da loja</button></div>
+      <div class="actions"><a class="button dark" href="/personagens.html">Conhecer todos</a><button type="button" class="button" id="undress" hidden>Tirar os itens da loja</button></div>
     </div>
-  </div>
-  <div id="mirage" class="card">
-    <div><h3>Ache o Miragem</h3><p id="mirage-says" class="soft" aria-live="polite"></p><button type="button" class="link" id="mirage-again" hidden>Jogar de novo</button></div>
-    <div id="faces"></div>
   </div>
 </section>
 
