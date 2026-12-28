@@ -22,6 +22,9 @@ Textos do jogo, documentos, commits e scripts do Blender em português; código 
 - Insígnias (`src/shop/badges.ts`, `medal.ts`): quem termina os quatro capítulos até o dia `until` da temporada (`campaign.ts`) pega a medalha de graça na loja e a vê no Perfil (`src/profile`).
   O palco 3D dela (`medal-stage.ts`) é o mesmo no Perfil e na loja; a fita só aparece nele. Para ver sozinha: `medalha.html?nome=insignia-porto-1`.
   Temporada nova: ponha o `until` e uma insígnia no catálogo. A medalha sai do desenho do catálogo, em código, e não de um script do Blender. Tudo fica só no navegador do jogador.
+- Festa da Virada, em 31/12 e 1/1 (`VIRADA`, em `layout.ts`; `?virada=1` ou `0` força): noite em `materials.ts`, fogos e contagem em `src/party`, missão `fireworks`, que só existe na festa (`PARTY`).
+  Um evento de cada vez: o Natal sai no dia 31, e antes disso a festa e a insígnia dela não aparecem (`shownOn`, em `badges.ts`).
+  A insígnia dela tem `party`, com os dias, no lugar de `world` e `season`. Ano novo, insígnia nova no catálogo.
 - As skins acham as placas dos heróis pela cor da textura (`src/hero/dye.ts`). Mudou as cores no Blender, confira as skins na loja.
 - `src/quality.ts`: níveis de gráficos (alto, médio, baixo) e a queda automática quando o jogo fica lento. `?graficos=baixo` força um nível.
 

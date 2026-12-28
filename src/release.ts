@@ -10,8 +10,8 @@ import { CAMPAIGNS, SEASON_LENGTH, type WorldName } from './missions/campaign.ts
 import { KINDS } from './missions/missions.ts';
 import { calm, choices, theme } from './release-base.ts';
 import { coins, css, startCards } from './release-cards.ts';
-import { itemOf, itemsOn, SHELVES, type ItemId, type Shelf } from './shop/catalog.ts';
-import { dayOf, seasonOf, spoken } from './shop/badges.ts';
+import { itemOf, SHELVES, type ItemId, type Shelf } from './shop/catalog.ts';
+import { badgeOf, dayOf, seasonOf, shownOn, spoken } from './shop/badges.ts';
 import { createOutfit } from './shop/outfit.ts';
 import { createStage } from './shop/medal-stage.ts';
 import { picture } from './shop/picture.ts';
@@ -173,7 +173,7 @@ $('pay-more').textContent = `Missões e vilões pagam ${more(PAY.level.medio)} a
 const deadline = (id: ItemId) => { const { until } = seasonOf(id); return dayOf() <= until ? `Grátis até ${spoken(until)}` : 'Prazo encerrado'; };
 // The insignias: the chosen one turns in 3D, as in the profile of the game; the others wait as drawings.
 {
-  const list = $('medals'), canvas = $('medal-3d') as HTMLCanvasElement, badges = itemsOn('badge');
+  const list = $('medals'), canvas = $('medal-3d') as HTMLCanvasElement, badges = shownOn('badge').filter((id) => !badgeOf(id).party);
   list.innerHTML = badges.map((id) => `<li><button type="button" data-medal="${id}" aria-pressed="false">${picture(itemOf(id))}<b>${itemOf(id).name}</b><span class="soft">${deadline(id)}</span></button></li>`).join('');
   let stage: ReturnType<typeof createStage> | null = null;
   try { stage = createStage(canvas, false, true); } catch { canvas.hidden = true; /* no 3D here: the drawings stay */ }
@@ -191,8 +191,8 @@ const deadline = (id: ItemId) => { const { until } = seasonOf(id); return dayOf(
 const PALE: ItemId[] = ['emblema-carcara', 'objeto-drone'];
 const dress = () => { for (const b of $('goods').querySelectorAll<HTMLElement>('[data-item]')) b.setAttribute('aria-pressed', String(Object.values(look).includes(b.dataset.item as ItemId))); };
 function browse(shelf: string) {
-  $('goods-about').textContent = shelf === 'trail' ? 'Riscos coloridos do voo rápido. Para ver, só jogando.' : shelf === 'badge' ? 'Não se compram: ganha quem termina a temporada no prazo.' : 'Toque em um item para o herói experimentar em 3D. Toque de novo para tirar.';
-  $('goods').innerHTML = itemsOn(shelf as Shelf).map((id) => {
+  $('goods-about').textContent = shelf === 'trail' ? 'Riscos coloridos do voo rápido. Para ver, só jogando.' : shelf === 'badge' ? `Não se compram: ganha quem termina a temporada no prazo${shownOn('badge').some((id) => badgeOf(id).party) ? ' ou vence a missão da festa' : ''}.` : 'Toque em um item para o herói experimentar em 3D. Toque de novo para tirar.';
+  $('goods').innerHTML = shownOn(shelf as Shelf).map((id) => {
     const { name, price } = itemOf(id), inside = `${picture(itemOf(id))}<b>${name}</b><span>${shelf === 'badge' ? deadline(id) : coins(price)}</span>`;
     return `<li>${shelf === 'trail' ? `<div>${inside}</div>` : `<button type="button" data-item="${id}"${PALE.includes(id) ? ' data-dark' : ''}>${inside}</button>`}</li>`;
   }).join('');

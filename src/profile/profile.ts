@@ -1,6 +1,6 @@
 // The hero's profile: the player's name, what they have done and the insignias, with the chosen one turning in 3D; it opens to fill the screen.
-import { badgeOf, badgeState, howToEarn, seasonOf, spoken } from '../shop/badges.ts';
-import { itemsOn, type ItemId } from '../shop/catalog.ts';
+import { badgeOf, badgeState, howItEnded, howToEarn, shownOn, spoken } from '../shop/badges.ts';
+import type { ItemId } from '../shop/catalog.ts';
 import { moveFocus } from '../shop/focus.ts';
 import { createStage } from '../shop/medal-stage.ts';
 import { picture } from '../shop/picture.ts';
@@ -13,7 +13,7 @@ const loadName = () => { try { return (localStorage.getItem(NAME) ?? '').slice(0
 /** figures: what the player has done, as [name, value]. */
 export function createProfile(wallet: Wallet, figures: () => [string, number][], openShop: (id: ItemId) => void, worn: () => void) {
   const dialog = $('profile') as HTMLDialogElement, name = $('hero-name') as HTMLInputElement, wall = $('badges'), use = $('badge-use') as HTMLButtonElement, keep = $('badge-keep') as HTMLButtonElement, near = $('medal-near') as HTMLButtonElement;
-  const all = itemsOn('badge');
+  const all = shownOn('badge');
   let stage: ReturnType<typeof createStage> | null = null, picked = all[0];
 
   name.value = loadName();
@@ -25,7 +25,7 @@ export function createProfile(wallet: Wallet, figures: () => [string, number][],
     wall.innerHTML = all.map((id) => `<button type="button" data-badge="${id}" aria-pressed="${id === picked}" class="${wallet.owns(id) ? '' : 'locked'}">${picture(badgeOf(id))}<b>${badgeOf(id).name}</b></button>`).join('');
     $('badge-name').textContent = item.name;
     $('badge-text').textContent = state === 'mine' ? `${item.about} Conquistada em ${spoken(prize!.day)} de ${prize!.day.slice(0, 4)}. Código ${prize!.code}.`
-      : state === 'ready' ? 'Você conquistou esta insígnia! Pegue na loja, sem pagar nada.' : state === 'open' ? howToEarn(picked) : `A temporada “${seasonOf(picked).name}” terminou em ${spoken(seasonOf(picked).until)}.`;
+      : state === 'ready' ? 'Você conquistou esta insígnia! Pegue na loja, sem pagar nada.' : state === 'open' ? howToEarn(picked) : howItEnded(picked);
     use.hidden = state !== 'mine' && state !== 'ready';
     use.textContent = state === 'ready' ? 'Pegar na loja' : wallet.look.badge === picked ? 'Tirar da armadura' : 'Usar na armadura';
     keep.hidden = state !== 'mine';

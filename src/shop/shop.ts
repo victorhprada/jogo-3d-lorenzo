@@ -1,6 +1,6 @@
 // The shop window: a panel on the left, while the hero on the right tries on whatever is selected.
 import { CATALOG, itemOf, itemsOn, SHELVES, type ItemId, type Shelf } from './catalog.ts';
-import { badgeState, howToEarn, seasonOf, spoken } from './badges.ts';
+import { badgeOf, shownOn, badgeState, howToEarn, seasonOf, spoken } from './badges.ts';
 import { moveFocus } from './focus.ts';
 import { createStage } from './medal-stage.ts';
 import { picture } from './picture.ts';
@@ -35,7 +35,7 @@ export function createShop(wallet: Wallet, wear: (look: Look) => void, closed: (
   }
 
   shelves.innerHTML = Object.entries(SHELVES).map(([id, name]) => `<button type="button" data-shelf="${id}">${name}</button>`).join('');
-  goods.innerHTML = (Object.keys(CATALOG) as ItemId[]).map((id) => {
+  goods.innerHTML = (Object.keys(CATALOG) as ItemId[]).filter((id) => shownOn(itemOf(id).shelf).includes(id)).map((id) => {
     const item = itemOf(id);
     return `<button type="button" data-item="${id}">${picture(item)}<b>${item.name}</b><span></span></button>`;
   }).join('');
@@ -54,7 +54,7 @@ export function createShop(wallet: Wallet, wear: (look: Look) => void, closed: (
       card.lastElementChild!.textContent = wallet.look[shelf] === id ? 'Em uso' : owned ? 'Já é seu' : state === 'ready' ? 'Grátis: é sua!' : state === 'open' ? `Até ${spoken(seasonOf(id).until)}` : state === 'over' ? 'Encerrada' : `${price.toLocaleString('pt-BR')} moedas`;
     }
     $('item-about').textContent = medal === 'open' ? `${howToEarn(picked)} Não custa moedas.` : medal === 'mine' ? `${item.about} Veja de perto no Perfil, no menu.` : item.about;
-    act.textContent = worn ? 'Tirar' : wallet.owns(picked) ? 'Usar' : medal === 'ready' ? 'Pegar de graça' : medal ? (medal === 'open' ? 'Termine a temporada' : 'Temporada encerrada') : missing > 0 ? `Faltam ${missing.toLocaleString('pt-BR')} moedas` : `Comprar por ${item.price.toLocaleString('pt-BR')}`;
+    act.textContent = worn ? 'Tirar' : wallet.owns(picked) ? 'Usar' : medal === 'ready' ? 'Pegar de graça' : medal ? (medal === 'open' ? (badgeOf(picked).party ? 'Participe da festa' : 'Termine a temporada') : badgeOf(picked).party ? 'Festa encerrada' : 'Temporada encerrada') : missing > 0 ? `Faltam ${missing.toLocaleString('pt-BR')} moedas` : `Comprar por ${item.price.toLocaleString('pt-BR')}`;
     // Not `disabled`, which would throw the focus away under the player's finger.
     act.setAttribute('aria-disabled', String(!wallet.owns(picked) && (medal ? medal !== 'ready' : missing > 0)));
     showMedal();

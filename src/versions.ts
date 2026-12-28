@@ -1,8 +1,8 @@
 // What each approved pull request brought to the game, newest first, for historico.html. Pure data, written for who plays.
 export const AREAS = { aventura: 'Aventura', lutas: 'Lutas', visual: 'Visual', jogar: 'Jeito de jogar' } as const;
 export type Area = keyof typeof AREAS;
-/** pull: number of the pull request on GitHub. day: when it was approved, in Brazil. news: what got better, one thing in each line. */
-export interface Version { pull: number; day: string; area: Area; title: string; news: string[] }
+/** pull: number of the pull request on GitHub. day: when it was approved, in Brazil. news: what got better, one thing in each line. from: a surprise, kept out of the page until that day. */
+export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
   { pull: 31, day: '2026-12-28', area: 'visual', title: 'Insígnias em 3D e dois vilões de cara nova', news: [
@@ -10,6 +10,13 @@ export const VERSIONS: Version[] = [
     'No Perfil, “Ver de perto” abre a medalha na tela inteira: gire para qualquer lado e aproxime até ver o relevo.',
     'A loja mostra a medalha em 3D na prateleira Insígnias.',
     'O Ferrugem e a Vespeira ganharam um corpo novo, com muito mais detalhe.',
+  ] },
+  { pull: 32, day: '2026-12-28', from: '2026-12-31', area: 'aventura', title: 'Festa da Virada', news: [
+    'Em 31 de dezembro o especial de Natal se despede, e a festa toma o lugar dele até 1 de janeiro.',
+    'Anoitece em Porto Áureo e em Asgard, com janelas acesas, lua, estrelas e fogos no céu.',
+    'Missão só da festa: desça em cada feixe dourado e acenda os fogos antes do tempo acabar.',
+    'Quem vence a missão durante a festa ganha a insígnia Virada 2027, que depois não volta.',
+    'Contagem regressiva até a meia-noite, com um grande show quando o ano começa.',
   ] },
   { pull: 30, day: '2026-12-28', area: 'lutas', title: 'Vigília: a antena precisa mesmo de você', news: [
     'Às vezes as naves ficavam paradas atrás de um prédio, e a antena quase não corria perigo. Agora elas passam por cima e atacam.',
