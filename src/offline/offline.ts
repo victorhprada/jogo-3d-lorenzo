@@ -29,15 +29,16 @@ export function watchVersion() {
 export function keepOffline(ready: () => void, update: () => void) {
   if (!worker) return;
   worker.register('/sw.js').then((kept) => {
-    kept.addEventListener('updatefound', () => {
+    const follow = () => {
       const next = kept.installing;
       next?.addEventListener('statechange', () => { if (next.state === 'installed' && kept.active) update(); });
-    });
+    };
+    kept.addEventListener('updatefound', follow);
+    follow(); // the download may have started before this page was listening
     if (kept.waiting) update();
-    if (kept.active) keepAsking(kept); // registering again does not look for a new version
-  })
-    .catch((error) => console.warn('Offline mode is not available', error));
-  worker.ready.then(ready);
+  }).catch((error) => console.warn('Offline mode is not available', error));
+  // Registering again does not look for a new version. On the first visit there is nothing to ask before all is stored.
+  worker.ready.then((kept) => { ready(); keepAsking(kept); });
 }
 
 /** Shows the button that installs the game as an app, in browsers that allow it. */
