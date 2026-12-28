@@ -1,19 +1,18 @@
-// The campaign: the missions of the island in an order, with a story told between them. Pure data and rules, no three.js or DOM.
+// The campaigns, one for each world: missions in an order, with a story told between them. Pure data and rules, no three.js or DOM.
 import type { Kind } from './missions.ts';
 import type { Villain } from './villain-body.ts';
 
+/** What is heard on the radio: from the usual speaker of the world, or from somebody else. */
+export type Line = string | { who: string; text: string };
 /** kind: any mission of this kind counts. before: told when the step begins, and again when the game is reopened on it. */
-export interface Step { kind: Kind; goal: string; before: string[]; after: string[] }
+export interface Step { kind: Kind; goal: string; before: Line[]; after: Line[] }
 /** about: what the release page tells, without giving the end away. villain: who waits at the end. */
 export interface Chapter { name: string; villain: Villain; about: string; steps: Step[] }
 /** A month of the story, with a chapter a week. */
 export interface Season { name: string; chapters: Chapter[] }
 export const SEASON_LENGTH = 4;
 
-export const SPEAKER = 'Nina, da torre de rádio';
-
-/** The browser remembers how many steps were won, counted from the first chapter: add new ones only at the end. */
-export const SEASONS: Season[] = [
+const PORTO: Season[] = [
   {
     name: 'A Voz no Rádio',
     chapters: [
@@ -78,26 +77,37 @@ export const SEASONS: Season[] = [
   },
 ];
 
-const PLAN = SEASONS.flatMap(({ chapters }, s) => chapters.flatMap((chapter, i) => chapter.steps.map((step, k) => ({ step, chapter, season: s + 1, number: i + 1, at: k + 1 }))));
-export const STEPS = PLAN.length;
+/** The browser remembers how many steps were won in each world, counted from its first chapter: add new ones only at the end. */
+export const CAMPAIGNS = {
+  porto: { place: 'Porto Áureo', speaker: 'Nina, da torre de rádio', seasons: PORTO },
+  /** Still to be written: a story of its own, not the one of Porto Áureo told again. */
+  asgard: { place: 'Asgard', speaker: '', seasons: [] as Season[] },
+};
+export type WorldName = keyof typeof CAMPAIGNS;
 
+const planOf = (seasons: Season[]) => seasons.flatMap(({ chapters }, s) => chapters.flatMap((chapter, i) => chapter.steps.map((step, k) => ({ step, chapter, season: s + 1, number: i + 1, at: k + 1 }))));
 /** Seconds a line stays on screen: enough for a child to read it. */
 const timeFor = (line: string) => 2.5 + line.length * 0.065;
 
 /** done: steps won before. */
-export function createCampaign(done: number) {
-  done = Math.min(done, STEPS);
+export function createCampaign(world: WorldName, done: number) {
+  const { seasons, speaker } = CAMPAIGNS[world], PLAN = planOf(seasons);
+  const voice = (line: Line) => (typeof line === 'string' ? { who: speaker, text: line } : line);
+  done = Math.min(done, PLAN.length);
   /** A chapter just finished keeps the panel until its end is told. */
-  let ended: (typeof PLAN)[number] | null = null, ending = 0;
-  const queue = [...(PLAN[done]?.step.before ?? [])];
-  let left = queue.length ? timeFor(queue[0]) : 0;
+  let ended: ReturnType<typeof planOf>[number] | null = null, ending = 0;
+  const queue = (PLAN[done]?.step.before ?? []).map(voice);
+  let left = queue.length ? timeFor(queue[0].text) : 0;
   return {
     get done() { return done; },
     /** What to do now; null when the story is over. */
     get step(): Step | null { return PLAN[done]?.step ?? null; },
-    /** What Nina is saying, or ''. */
-    get line() { return queue[0] ?? ''; },
-    get season() { return PLAN[done]?.season ?? SEASONS.length; },
+    /** What is being said, or '', and by whom. */
+    get line() { return queue[0]?.text ?? ''; },
+    get speaker() { return queue[0]?.who ?? speaker; },
+    /** Steps written so far; none while the world waits for its story. */
+    steps: PLAN.length,
+    get season() { return PLAN[done]?.season ?? seasons.length; },
     get title() {
       const told = ended ?? PLAN[done];
       return told ? `Capítulo ${told.number}: ${told.chapter.name}` : '';
@@ -110,7 +120,7 @@ export function createCampaign(done: number) {
     update(dt: number) {
       if (!queue.length || (left -= dt) > 0) return;
       queue.shift();
-      if (queue.length) left = timeFor(queue[0]);
+      if (queue.length) left = timeFor(queue[0].text);
       if (ended && --ending <= 0) ended = null;
     },
     /** A mission was won. 'step' when it was the one of the story, 'chapter' when it was the last of its chapter. */
@@ -120,8 +130,8 @@ export function createCampaign(done: number) {
       const next = PLAN[++done], over = next?.chapter !== now.chapter;
       ended = over ? now : null;
       ending = now.step.after.length;
-      queue.splice(0, Infinity, ...now.step.after, ...(next?.step.before ?? []));
-      left = queue.length ? timeFor(queue[0]) : 0;
+      queue.splice(0, Infinity, ...[...now.step.after, ...(next?.step.before ?? [])].map(voice));
+      left = queue.length ? timeFor(queue[0].text) : 0;
       return over ? 'chapter' : 'step';
     },
   };
