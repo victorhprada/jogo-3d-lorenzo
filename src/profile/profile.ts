@@ -1,10 +1,8 @@
-// The hero's profile: the player's name, what they have done and the insignias, with the chosen one turning in 3D.
-import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+// The hero's profile: the player's name, what they have done and the insignias, with the chosen one turning in 3D; it opens to fill the screen.
 import { badgeOf, badgeState, howItEnded, howToEarn, shownOn, spoken } from '../shop/badges.ts';
 import type { ItemId } from '../shop/catalog.ts';
 import { moveFocus } from '../shop/focus.ts';
-import { createMedal } from '../shop/medal.ts';
+import { createStage } from '../shop/medal-stage.ts';
 import { picture } from '../shop/picture.ts';
 import type { Wallet } from '../shop/wallet.ts';
 
@@ -12,58 +10,9 @@ const $ = (id: string) => document.getElementById(id)!;
 const NAME = 'carcara-nome';
 const loadName = () => { try { return (localStorage.getItem(NAME) ?? '').slice(0, 18); } catch { return ''; } };
 
-/** The medal on its own small stage. It only lives while the panel is open: phones allow few of these at a time. */
-function createStage(canvas: HTMLCanvasElement) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }), scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, 0.1, 10);
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.03).texture;
-  const lamp = new THREE.DirectionalLight(0xfff0d8, 2.5), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  lamp.position.set(-1.5, 2, 3);
-  scene.add(lamp);
-  camera.position.z = 2.25;
-  let medal: THREE.Group | null = null, turn = 0, push = 0, held = false;
-  canvas.onpointerdown = (e) => { held = true; canvas.setPointerCapture(e.pointerId); };
-  canvas.onpointerup = canvas.onpointercancel = () => { held = false; };
-  canvas.onpointermove = (e) => { if (held) { turn += e.movementX * 0.012; push = e.movementX * 0.5; } };
-  function draw(size: number, angle: number) {
-    if (medal) medal.rotation.set(0.08, angle, 0);
-    renderer.setSize(size, size, false);
-    renderer.render(scene, camera);
-  }
-  let last = performance.now();
-  renderer.setAnimationLoop((now: number) => {
-    const dt = Math.min(0.05, (now - last) / 1000);
-    last = now;
-    push *= Math.exp(-3 * dt);
-    if (!held) turn += (push + (still ? 0 : 0.7)) * dt;
-    draw(canvas.clientWidth || 260, turn);
-  });
-  return {
-    show(id: ItemId, lit: boolean) {
-      if (medal) scene.remove(medal);
-      scene.add(medal = createMedal(badgeOf(id)));
-      scene.environmentIntensity = lit ? 1 : 0.06; // one not earned yet is only a shape in the dark
-      lamp.intensity = lit ? 2.5 : 0.15;
-      turn = -0.5;
-      push = 0;
-    },
-    /** Draws the front of the medal on a card. */
-    print(ctx: CanvasRenderingContext2D, x: number, y: number, size: number) {
-      draw(size, -0.28);
-      ctx.drawImage(canvas, x, y, size, size);
-    },
-    close() {
-      renderer.setAnimationLoop(null);
-      renderer.dispose();
-      renderer.forceContextLoss();
-    },
-  };
-}
-
 /** figures: what the player has done, as [name, value]. */
 export function createProfile(wallet: Wallet, figures: () => [string, number][], openShop: (id: ItemId) => void, worn: () => void) {
-  const dialog = $('profile') as HTMLDialogElement, name = $('hero-name') as HTMLInputElement, wall = $('badges'), use = $('badge-use') as HTMLButtonElement, keep = $('badge-keep') as HTMLButtonElement;
+  const dialog = $('profile') as HTMLDialogElement, name = $('hero-name') as HTMLInputElement, wall = $('badges'), use = $('badge-use') as HTMLButtonElement, keep = $('badge-keep') as HTMLButtonElement, near = $('medal-near') as HTMLButtonElement;
   const all = shownOn('badge');
   let stage: ReturnType<typeof createStage> | null = null, picked = all[0];
 
@@ -127,8 +76,17 @@ export function createProfile(wallet: Wallet, figures: () => [string, number][],
     draw();
   });
   keep.addEventListener('click', card);
+  /** The medal alone, as large as the screen allows. */
+  function look(close: boolean) {
+    dialog.classList.toggle('near', close);
+    near.textContent = close ? 'Fechar' : 'Ver de perto';
+    near.setAttribute('aria-pressed', String(close));
+  }
+  near.addEventListener('click', () => look(!dialog.classList.contains('near')));
+  // Esc leaves the close look first, and only then the profile.
+  dialog.addEventListener('cancel', (e) => { if (dialog.classList.contains('near')) { e.preventDefault(); look(false); } });
   $('close-profile').addEventListener('click', () => dialog.close());
-  dialog.addEventListener('close', () => { stage?.close(); stage = null; });
+  dialog.addEventListener('close', () => { look(false); stage?.close(); stage = null; });
 
   return {
     get open() { return dialog.open; },
@@ -142,7 +100,7 @@ export function createProfile(wallet: Wallet, figures: () => [string, number][],
       pick(wallet.look.badge ?? all.find((id) => badgeState(id, wallet) !== 'open') ?? all[0]);
       wall.querySelector<HTMLElement>('[aria-pressed=true]')!.focus();
     },
-    close() { dialog.close(); },
+    close() { if (dialog.classList.contains('near')) look(false); else dialog.close(); },
     move(right: number, down: number) { moveFocus(dialog, right, down); },
     confirm() { (document.activeElement as HTMLElement)?.click(); },
   };
