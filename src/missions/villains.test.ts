@@ -194,19 +194,35 @@ test('the villains of Asgard never leave it', () => {
 test('the wings of Thjazi only burn when he dives by a fire, and then he takes more', () => {
   const { hero, missions, villains, run, boss } = duel('thjazi'), health = () => Math.round(villains.health! * boss.full), high = hero.position.y + 16;
   assert.ok(villains.fires.filter((f) => f.lit).length >= 2, 'fires to choose from');
-  // Far above the fires, dives do nothing to him.
+  // Far above the fires, dives do nothing to him. They go 16 m past the hero, so he has to be well over that.
   let dives = 0, last = '';
-  run(40, () => { missions.shield = 1; hero.position.y = high + 6; if (villains.act === 'dash' && last !== 'dash') dives++; last = villains.act; assert.ok(!villains.burning); });
+  run(40, () => { missions.shield = 1; hero.position.y = high + 24; if (villains.act === 'dash' && last !== 'dash') dives++; last = villains.act; assert.ok(!villains.burning); });
   assert.ok(dives > 1, `${dives} dives`);
   const before = health();
   boss.hurt(10);
   assert.equal(health(), before - 10);
-  const fire = villains.fires.find((f) => f.lit)!;
-  assert.ok(run(60, () => { missions.shield = 1; hero.position.copy(fire.at).x += 2; return villains.burning; }), 'he never burnt');
+  // A fire may stand close to a wall, out of reach of a dive: the hero moves on to the next one, as a player would.
+  const lit = villains.fires.filter((f) => f.lit);
+  assert.ok(lit.some((fire) => run(40, () => { missions.shield = 1; hero.position.copy(fire.at).x += 2; return villains.burning; })), 'he never burnt');
   assert.equal(villains.act, 'stun');
   boss.hurt(10);
   assert.equal(health(), before - 10 - 10 * BURNT);
   assert.ok(run(6, () => { missions.shield = 1; return !villains.burning; }), 'the fire goes out');
+});
+
+test('a flying villain gets away from the wall that stopped its dive', () => {
+  for (const kind of ['thjazi', 'vespeira'] as const) for (let i = 0; i < 6; i++) {
+    const { hero, combat, missions, villains, run, boss } = duel(kind);
+    // Pressed against the nearest wall, closer than it ever flies by itself.
+    const at = boss.position.clone().setY(hero.position.y + 6), way = new Vector3();
+    const walls = Array.from({ length: 16 }, (_, k) => { way.set(Math.cos(k * Math.PI / 8), 0, Math.sin(k * Math.PI / 8)); const hit = city.raycast(at, way, 200); return hit && { way: way.clone(), distance: hit.distance }; }).filter((w) => !!w).sort((a, b) => a.distance - b.distance);
+    if (!walls.length) continue;
+    boss.position.copy(at).addScaledVector(walls[0].way, walls[0].distance - 1.4);
+    hero.position.copy(boss.position).addScaledVector(walls[0].way, -12);
+    const from = boss.position.clone();
+    assert.ok(combat.blocked(from, 2));
+    assert.ok(run(12, () => { missions.shield = 1; return villains.act !== 'stun' && boss.position.distanceTo(from) > 6; }), `${kind} is stuck`);
+  }
 });
 
 test('Loki borrows two faces, and only their weak spots tear the mask off', () => {
