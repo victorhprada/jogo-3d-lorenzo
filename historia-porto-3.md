@@ -12,6 +12,8 @@ Aprovada para março de 2027: quatro capítulos, um por semana. Continua o final
 
 **A diferença para as outras temporadas:** a de janeiro era sobre saudade, e a de fevereiro, sobre ser esquecido. Esta é sobre a hora de dormir: o medo do escuro, a vontade de ficar mais um pouco e a coragem de deixar o dia acabar. Quem joga só o Porto entende tudo: o aviso da Nina se repete no começo.
 
+**No jogo:** capítulo 1, para sair na terça, 2 de março. A coruja usa o mesmo lenço de bolinhas e os mesmos óculos da velhinha. A insígnia "O Último Minuto" fica na loja até 4 de abril.
+
 ## Quem fala com o herói
 
 **Nina** continua sendo a voz principal. Desta vez, a ciência dela não ajuda: o cronômetro também parou.

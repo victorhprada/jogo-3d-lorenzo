@@ -16,7 +16,7 @@ import { createMotion, stepMotion } from '../hero/movement.ts';
 import { createMissions, KINDS } from './missions.ts';
 import { bodyParts, createBody, HAND_MADE, parentOf, rosterOf, TIDE, VILLAINS, walks } from './villain-body.ts';
 import type { Act, Part, Villain } from './villain-body.ts';
-import { BITES, BURNT, CORE_HEALTH, CRACKED, CRATE, DIZZY, GUST, LOSE, ADRIFT, HEALS, OAR, PERCHED, REFLECTIONS, RETURNED, SEEK, SHELL, TURNS, WEAK_BACK, WHISK } from './villains.ts';
+import { BITES, BURNT, CORE_HEALTH, CRACKED, CRATE, DIZZY, GUST, LOSE, ADRIFT, HEALS, OAR, PERCHED, REFLECTIONS, RETURNED, SEEK, SHELL, SIP, TURNS, WEAK_BACK, WHISK } from './villains.ts';
 import { setLevel } from '../difficulty.ts';
 import { BEAM_TIME, TICK } from '../hero/beam.ts';
 import { STYLE } from '../hero/storm.ts';
@@ -106,6 +106,16 @@ function sit({ hero, villains, boss }: ReturnType<typeof duel>, warm = true) {
   hero.position.set(boss.position.x + Math.cos(boss.yaw) * 9 * s, boss.position.y - 1, boss.position.z - Math.sin(boss.yaw) * 9 * s);
 }
 
+/** Lands beside a coffee and waits there, until Matinta Perera sits down to it. */
+function treat({ hero, missions, villains, run }: ReturnType<typeof duel>, state = 'ground') {
+  const { at } = villains.coffees.find((c) => c.full)!, before = hero.state;
+  Object.assign(hero, { state }).position.copy(at).x += 2.5;
+  hero.velocity.set(0, 0, 0);
+  const sat = run(5, () => { missions.shield = 1; return villains.act === 'stun'; });
+  hero.state = before;
+  return sat;
+}
+
 const models: Record<string, { file: { length: number }; parts: Part[] }> = Object.fromEntries(await Promise.all(VILLAINS.map(async (name) => {
   if (HAND_MADE[name]) return [name, { file: '', parts: bodyParts(HAND_MADE[name]!()) }];
   const file = readFileSync(new URL(`../../public/modelos/${name}.glb`, import.meta.url));
@@ -132,7 +142,7 @@ for (const name of VILLAINS) test(`the ${name} model is light, stands on its fee
   }
 });
 
-for (const [name, fish] of [...VILLAINS.map((v) => [v, false] as const), ['boto', true] as const]) test(`${name}${fish ? ' without his hat' : ''} neither sinks into the ground nor floats over it in any pose`, () => {
+for (const [name, fish] of [...VILLAINS.map((v) => [v, false] as const), ['boto', true] as const, ['matinta', true] as const]) test(`${name}${!fish ? '' : name === 'boto' ? ' without his hat' : ' as an owl'} neither sinks into the ground nor floats over it in any pose`, () => {
   const { parts } = models[name], wrong: string[] = [], point = new Vector3();
   // A third of the points is plenty, and much faster on Noel.
   const lows = (body: ReturnType<typeof createBody>) => {
@@ -154,7 +164,7 @@ for (const [name, fish] of [...VILLAINS.map((v) => [v, false] as const), ['boto'
     if (act === 'walk' && !walks(name) || act === 'fly' && walks(name)) continue;
     const body = createBody(name, 1, new MeshBasicMaterial()), length = act === 'down' ? 2.8 : 1.4;
     body.dress(parts);
-    if (fish) body.hatless(true);
+    if (fish) { if (name === 'boto') body.hatless(true); else body.owl(true); }
     for (let k = 0; k < 30; k++) body.pose('idle', DT);
     for (let time = 0, k = 0; time < length; time += DT, k++) {
       body.pose(act, DT, time / length, act === 'walk' ? 7 / 2.6 : 0);
@@ -343,6 +353,27 @@ test('Loki borrows two faces, and only their weak spots tear the mask off', () =
   run(110, () => { missions.shield = 1; seen.add(villains.form); if (villains.form === 'loki' && last !== 'loki') shown++; last = villains.form; });
   assert.deepEqual([...seen].sort(), ['loki', 'thjazi', 'thrym']);
   assert.ok(shown >= 2, `${shown} times`);
+});
+
+test('blows get lost in the feathers of Matinta Perera, but she sits down with whoever lands beside a coffee', () => {
+  const fight = duel('matinta'), { hero, missions, villains, run, boss } = fight, away = hero.position.clone();
+  const served = () => villains.coffees.filter((c) => c.full).length, hit = () => { const before = boss.health; boss.hurt(1); return Math.round((before - boss.health) * 1000) / 1000; };
+  assert.ok(served() >= 3, `${served()} coffees`);
+  for (const { at, full } of villains.coffees) if (full) assert.ok(Math.abs(city.groundHeight(at.x + 3, at.z, at.y + 1) - at.y) < 0.31, 'room for the hero');
+  assert.equal(hit(), 0);
+  assert.ok(!treat(fight, 'hover'), 'to hover over the table is bad manners');
+  assert.equal(hit(), 0);
+  for (let left = served(); left > 0; left--) {
+    assert.ok(treat(fight), 'she never came down');
+    missions.update(0, false);
+    assert.match(missions.objective, /café/);
+    assert.equal(hit(), 1);
+    assert.ok(villains.coffees.some((c) => c.full && c.at.distanceTo(boss.feet) < 3), 'by the table');
+    hero.position.copy(away).y += 25;
+    assert.ok(run(SIP * 1.5, () => { missions.shield = 1; return villains.act !== 'stun'; }), 'she drinks for ever');
+    assert.equal(hit(), 0, 'she is an owl again');
+    assert.ok(served() === left - 1 || left === 1 && served() >= 3, `${served()} left, and new ones when the last is over`);
+  }
 });
 
 test('blows only tire Fenrir: three turns of the ribbon hold him', () => {
@@ -657,6 +688,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
     if (kind === 'hrungnir') sneak(fight);
     if (kind === 'hrym') maim(fight);
     if (kind === 'hel') { sit(fight); missions.update(0, false); }
+    if (kind === 'matinta' && villains.act !== 'stun') assert.ok(treat(fight), 'she never came down');
     if (kind === 'jormungandr') for (let i = 0; i < BITES; i++) lure(fight);
     if (kind === 'tenaz') boss.hurt(SHELL * 2); // out of his shell
     for (let i = 0; i < 400 && missions.active; i++) {
@@ -664,6 +696,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
       const ring = villains.loops.find((l) => l.on && !l.done);
       if (ring) hero.position.copy(ring.at).y -= 1; // the ribbon ties Fenrir
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
+      if (kind === 'matinta' && villains.act !== 'stun') assert.ok(treat(fight), 'she never came down');
       boss.hurt(boss.full / 10);
       missions.update(DT, false);
     }
@@ -692,6 +725,7 @@ test('no villain falls to two of the strongest attacks, even on a weak spot and 
       if (kind === 'hrungnir') sneak(fight);
       if (kind === 'hrym') maim(fight);
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
+      if (kind === 'matinta' && villains.act !== 'stun') assert.ok(treat(fight), 'she never came down');
       if (kind === 'tenaz') boss.hurt(SHELL * 2);
       const before = boss.health;
       boss.hurt(1);

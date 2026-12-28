@@ -13,7 +13,7 @@ export interface Season { name: string; until: string; chapters: Chapter[] }
 export const SEASON_LENGTH = 4;
 
 /** Not Nina: the question mark is the clue. */
-const FAKE = 'Nina, da torre de rádio?', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
+const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', MATINTA = 'Matinta Perera', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
 
 const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
 
@@ -469,6 +469,38 @@ const PORTO: Season[] = [
             kind: 'jormungandr', goal: 'Faça a Jörmungandr dormir de novo',
             before: [{ who: SERPENT, text: 'Eu ouvi um uivo. Onde está o meu irmão?' }, 'Irmão? Uivo? Herói, eu acho que ela não veio brigar. Mas também não vai parar! Procure o X roxo no mapa.', { who: MAROLA, text: 'Força não resolve com quem segura o mundo. E repare numa coisa: ela morde primeiro e olha depois.' }],
             after: [{ who: LOKI, text: 'Cheguei, cheguei! A ponte estava cheia. Filha, olhe só quem eu trouxe no colo.' }, { who: SERPENT, text: 'Fenrir… Você está tão pequeno. Eu dei a volta no mundo inteiro para achar você.' }, 'O mar está descendo! Ela dormiu em volta da ilha, com o focinho encostado nele. Eu não estou chorando, é maresia.', { who: MAROLA, text: 'Eu falei que o mar estava com medo. Me enganei, minha filha. Era saudade.' }, { who: COLD, text: 'Krrr… Que reunião bonita. Esqueceram de me chamar?' }, 'Quem disse isso? O rádio congelou! Herói… por que o Loki ficou branco?'],
+          },
+        ],
+      },
+    ],
+  },
+  // Planned in historia-porto-3.md.
+  {
+    name: 'O Dia que Não Acabava', until: '2027-04-04',
+    chapters: [
+      {
+        name: 'Cinco e Quarenta e Sete', villain: 'matinta',
+        about: 'O sol não se mexe, o pão não acaba de assar, e o sinal da escola não toca. As crianças adoraram. E um assobio fino passa de telhado em telhado, cada vez mais irritado.',
+        steps: [
+          {
+            kind: 'tour', goal: 'Confira os relógios da cidade',
+            before: ['Herói, que horas são aí? Aqui são cinco e quarenta e sete. E faz três horas que são cinco e quarenta e sete!', 'O sol também não sai do lugar. Voe pelos feixes brancos e leia todos os relógios que encontrar, de uma ponta da cidade à outra.'],
+            after: ['Torre do porto, 17h47. Farol, 17h47. Padaria, 17h47, e o padeiro está há três horas esperando o mesmo pão.', { who: MAROLA, text: 'Eu bem que achei esta tarde comprida, minha filha. Já cochilei quatro vezes, e a novela não começa.' }, 'Não são os relógios que pararam, Dona Marola. É o dia!'],
+          },
+          {
+            kind: 'chase', goal: 'Alcance quem levou os ponteiros',
+            before: ['Krrr… fiiiu! Quem está assobiando na minha frequência?', { who: SACI, text: 'Hihihi! Aqui é o Saci, em todas as estações ao mesmo tempo! Sumiram os ponteiros? Desta vez não fui eu!' }, 'Sei. E esse mensageiro correndo com um saco que faz clinque-clinque? Alcance-o no feixe verde, herói!'],
+            after: ['Ponteiros! O saco está cheio de ponteiros, grandes e pequenos, todos com etiqueta. "Guardar com carinho."', { who: SACI, text: 'Viu? Eu nunca ponho etiqueta. Quem levou é alguém muito organizado. Procure no mar! Ou no céu. Um dos dois é mentira, hihihi.' }],
+          },
+          {
+            kind: 'delivery', goal: 'Leve café aos telhados',
+            before: ['Está ouvindo? Fiiiiiu… Um assobio fino, lá em cima, pulando de telhado em telhado. Não é o Saci desta vez, eu conferi.', { who: MAROLA, text: 'Se é quem eu estou pensando, é bom ter café. Pegue as garrafas no feixe amarelo e deixe uma em cada telhado marcado. Com bolo, que eu não sou mal-educada.' }],
+            after: ['Entregue! Mas para quem é esse café, Dona Marola?', { who: MAROLA, text: 'Para quem assobia, ora. A gente ouve, abre a janela e promete: "amanhã a senhora passa aqui para um cafezinho".' }, 'E alguém prometeu isso… ontem?', { who: MAROLA, text: 'Eu prometi hoje, minha filha. Para amanhã.' }, 'Mas o amanhã não chega! Ai, meu Deus.'],
+          },
+          {
+            kind: 'matinta', goal: 'Encare a Matinta Perera',
+            before: [{ who: MATINTA, text: 'Fiiiiiu! Prometeu, tem que cumprir! Eu estou com o avental passado desde as cinco e quarenta e sete!' }, 'É uma velhinha. Não, é uma coruja. Uma coruja enorme, de óculos! Procure o X cor de caramelo no mapa, herói.', { who: MAROLA, text: 'Brigar com ela não adianta, meu filho. Ela passou a vida inteira sendo mal recebida. Lembre-se dos bons modos que a sua mãe ensinou.' }],
+            after: [{ who: MATINTA, text: 'Ah, que café bom. Coado no pano. Desculpe as penas, meu filho, é que ninguém gosta de esperar três horas por amanhã.' }, 'A senhora voa por toda a ilha. Viu quem levou os ponteiros?', { who: MATINTA, text: 'Os ponteiros não sumiram. Foram guardados. Por alguém com muito sono.' }, 'Com sono? Então por que não dorme?', { who: MATINTA, text: 'É o que eu também queria saber. Tem mais bolo?' }],
           },
         ],
       },

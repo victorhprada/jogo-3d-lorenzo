@@ -10,9 +10,10 @@ import { GIRTH, LINK } from './bodies/boitata.ts';
 import { GIRTH as THICK, LINK as STEP, TAIL } from './bodies/jormungandr.ts';
 import { SLAB } from './bodies/hrungnir.ts';
 import { BLADE, HELM, OARS } from './bodies/hrym.ts';
+import { buildCoffee } from './bodies/matinta.ts';
 import { LINK as RUNG } from './bodies/nidhogg.ts';
 import { BOX, PLACE, TILT } from './bodies/tenaz.ts';
-import { createBody, loadParts, walks } from './villain-body.ts';
+import { bodyParts, createBody, loadParts, walks } from './villain-body.ts';
 import type { Act, Body, Villain } from './villain-body.ts';
 
 /** size: times the 2 m of the model. middle: from the feet to the point that is aimed at.
@@ -35,6 +36,7 @@ const LOOKS: Record<Villain, { size: number; middle: number; radius: number; hea
   hrungnir: { size: 2.7, middle: 2.8, radius: 2.4, health: 400 },
   hel: { size: 2.4, middle: 2.8, radius: 2, health: 480 },
   hrym: { size: 3.6, middle: 2.6, radius: 2.4, health: 480 },
+  matinta: { size: 2.5, middle: 2.6, radius: 2, health: 440 },
 };
 export const WEAK_BACK = 2, CORE_HEALTH = 6, REFLECTIONS = 4, ROUNDS = 4;
 const CORES = 3, SHOWN = 260, FALL = 2.8;
@@ -76,11 +78,14 @@ export const HEALS = 0.5;
 const SHOULDER = 1, REGAL = 1, CHANGE = 17, WHIRL = 0.9, SEATED = 8;
 /** Nidhogg: he chews whatever hits him. A bite that misses near the ground leaves his teeth stuck in it. Seconds stuck; how far he bites (m) and how fast; where the front teeth are, times his size, with the neck up and with the head down; seconds to dig to another place; pieces of his body. */
 export const STUCK = 5.2;
+/** Matinta Perera: blows get lost in her feathers, but she never says no to a coffee. Whoever lands beside one that is served has her for company, as an old woman with her hands full. How close to it he stands (m) and for how long; seconds she takes to come down, and those she drinks. */
+export const SIP = 6.5;
+const COFFEES = 4, BESIDE = 4.5, MANNERS = 0.7, DESCENT = 1.3, SWOOP = 44, SWOOP_DAMAGE = 0.18;
 const BITE_REACH = 27, GNAW = 43, GNAW_DAMAGE = 0.2, MAW_UP = [0.62, 1.55], MAW_DOWN = [1.21, 0.28], DIG = 2, RUNGS = 34;
 const DASH = 58, DASH_DAMAGE = 0.2, HELPERS = 3, OPEN_TIME = 11;
 
-/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, or a lady who has company at last. */
-const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel'];
+/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, a lady who has company at last, or somebody's grandmother. */
+const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta'];
 
 const rand = (n: number) => (Math.random() - 0.5) * 2 * n;
 const between = (a: number, b: number) => a + Math.random() * (b - a);
@@ -136,6 +141,10 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     mesh.add(...[0, 1, 2, 3].map((i) => { const log = new THREE.Mesh(logs, bark); log.rotation.y = i * Math.PI / 4; return log; }), ...tongues);
     return { at: new THREE.Vector3(), lit: false, mesh, tongues };
   });
+  // Coffee served on the roofs around the duel with Matinta Perera.
+  const table = roster.includes('matinta') ? bodyParts(buildCoffee())[0].geometry : null, cloth = new THREE.MeshStandardMaterial({ color: 0xd8322b });
+  const coffees = table ? Array.from({ length: COFFEES }, () => { const mesh = add(new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(table, cloth)); mesh.scale.setScalar(1.9); mesh.castShadow = mesh.receiveShadow = true; return { at: new THREE.Vector3(), full: false, mesh }; }) : [];
+  if (typeof document !== 'undefined') { const skin = createSkin('matinta'); for (const { mesh } of coffees) mesh.material = skin; }
   // The rings of the ribbon around Fenrir.
   const loopShape = new THREE.TorusGeometry(2.6, 0.13, 6, 32), loops = Array.from({ length: LOOPS }, () => ({ at: new THREE.Vector3(), on: false, done: false, mesh: add(new THREE.Mesh(loopShape, glow(0xff9df0, 3))) }));
   // Containers around the duel with Tenaz: the same ones he wears. They stand on the origin of the mesh.
@@ -234,7 +243,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     for (let i = 0; i < n; i++) combat.particles.emit(at.x + rand(1), at.y + rand(1.8), at.z + rand(1), rand(6), rand(6), rand(6), 0.4 + Math.random() * 0.5, 0.4, hex, 0);
   }
 
-  let leapt = false, empty = 0;
+  let leapt = false, empty = 0, seat: (typeof coffees)[number] | null = null;
   let form: Villain = 'ferrugem', mask = 0, masked = 0, burning = 0, pace = WALK, bound = 0, home = 0, shell = 0, bare = 0, grip = 0, beats = 0, twirl = 0, still = 0, moved = 0, dark = 0, glare = 0, scorch = 0, bites = 0, bent = 1, slack = 1, bow = 0, depth = 0, tries = 0, below = 0, wary = 0, veer = 0, half: 1 | -1 = 1, whirl = 0, change = 0; // form: the body in the duel, which for Loki may be that of another
   let who: Villain | null = null, act: Act = 'idle', clock = 0, length = 1, cool = 0, stuck = 0, round = 0, calling = 0, open = 0, spin = 0, hint = 0, volley = 0;
   const velocity = new THREE.Vector3(), from = new THREE.Vector3(), aimed = new THREE.Vector3();
@@ -283,6 +292,11 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     if (who === 'hrym' && act !== 'stun') {
       puff(f.position, 0xe8cfa8, 3);
       if (hint <= 0) { say(++round % 2 ? 'O casco cresceu de novo, igualzinho a uma unha!' : 'Não adianta lixar esse casco! Mas alguém está fazendo força para o navio andar…'); hint = 10; }
+      return;
+    }
+    if (who === 'matinta' && act !== 'stun') {
+      puff(f.position, 0xb08a62, 5);
+      if (hint <= 0) { say(['Puf! Só voaram penas, e ela nem piscou.', 'Mais penas! Espere… ela está farejando alguma coisa. Que cheirinho bom é esse?', 'Ela não tira o olho daquela fumacinha branca. Parece até que espera um convite.'][tries++ % 3]); hint = 10; }
       return;
     }
     if (who === 'hel') {
@@ -504,7 +518,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       }
     }
   }
-  const put = () => { for (const fire of fires) fire.lit = false; };
+  const put = () => { for (const fire of fires) fire.lit = false; for (const cup of coffees) cup.full = false; };
   function singe(f: Figure) {
     if (!fires.some(({ lit, at }) => lit && Math.hypot(at.x - f.position.x, at.z - f.position.z) < FLAME && Math.abs(at.y + 2 - f.position.y) < 8)) return false;
     burning = 1;
@@ -513,6 +527,96 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     go('stun', BURN_TIME);
     if (who === 'thjazi') say('As asas do Thjazi pegaram fogo!');
     return true;
+  }
+
+  // --- Matinta Perera: an owl nobody can hit, who sits down with whoever lands beside a coffee. ---
+  /** Serves coffee on flat places around, roofs or streets, with room for two. */
+  function serve(centre: THREE.Vector3) {
+    for (const [i, cup] of coffees.entries()) {
+      cup.full = false;
+      for (let tries = 0; tries < 40 && !cup.full; tries++) {
+        const a = (i + Math.random()) * (Math.PI * 2 / COFFEES), d = between(13, 26 + tries * 0.5), x = centre.x + Math.cos(a) * d, z = centre.z + Math.sin(a) * d;
+        if (!contains(INNER, x, z)) continue;
+        const y = city.groundHeight(x, z, centre.y + (i % 2 ? 1 : 30));
+        if (y < 1 && city.nearRoad?.(x, z, 3)) continue; // cars pass there
+        if (y < (city.water?.(x, z) ?? -Infinity) || combat.blocked(spot.set(x, y + 2.6, z), 1.8)) continue;
+        if ([0, 1, 2, 3].some((k) => Math.abs(city.groundHeight(x + [3, -3, 0, 0][k], z + [0, 0, 3, -3][k], y + 1) - y) > 0.3)) continue;
+        cup.at.set(x, y, z);
+        cup.full = true;
+      }
+    }
+  }
+  /** The coffee that has a guest: the hero, standing beside it. */
+  const guest = () => (hero.state === 'ground' ? coffees.find(({ full, at }) => full && Math.hypot(at.x - hero.position.x, at.z - hero.position.z) < BESIDE && Math.abs(at.y - hero.position.y) < 1.5) : undefined);
+  function whistler(f: Figure, dt: number) {
+    if (act === 'leap') { // down to the table, talons first
+      const t = Math.min(1, clock / length), k = t * t * (3 - 2 * t);
+      f.feet.lerpVectors(from, aimedAt, k).y += Math.sin(t * Math.PI) * 5;
+      f.yaw += wrap(Math.atan2(aimedAt.x - from.x, aimedAt.z - from.z) - f.yaw) * (1 - Math.exp(-6 * dt));
+      combat.particles.emit(f.feet.x + rand(1.5), f.feet.y + 2 + rand(1), f.feet.z + rand(1.5), rand(1), rand(1), rand(1), 1, 0.4, 0xb08a62, 1);
+      middle(f);
+      if (t < 1) return;
+      velocity.set(0, 0, 0);
+      puff(f.position, 0xb08a62, 40);
+      say(++volley % 2 ? '“Ora, café! Não precisava. Mas já que insiste…”' : '“Com licença, meu filho. Este está quentinho?”');
+      go('stun', SIP);
+      return;
+    }
+    if (act === 'stun') { // with her mug, and her guard down
+      f.feet.copy(aimedAt);
+      face(f, dt, 3, seat!.at);
+      middle(f);
+      if (Math.random() < dt * 6) combat.particles.emit(f.feet.x + rand(0.5), f.position.y + 1, f.feet.z + rand(0.5), rand(0.3), 1.2, rand(0.3), 1, 0.4, 0xffffff, 0);
+      if (clock < length) return;
+      seat!.full = false;
+      seat = null;
+      puff(f.position, 0xb08a62, 40);
+      f.goal.copy(f.position).y += 12;
+      go('fly');
+      cool = pause(1.8, 2.6);
+      if (coffees.some((c) => c.full)) say('A garrafa secou, e ela bateu asas de novo!');
+      else { serve(chest); say('Acabou o café! A Dona Marola já mandou mais.'); }
+      return;
+    }
+    if (act !== 'dash' && !coffees.some(({ full, at }) => full && at.distanceTo(chest) < 75)) serve(chest);
+    const table = guest();
+    still = table ? still + dt : 0;
+    if (table && still > MANNERS) {
+      seat = table;
+      still = 0;
+      from.copy(f.feet);
+      // Across the table from the hero.
+      aimedAt.subVectors(table.at, hero.position).setY(0);
+      if (aimedAt.lengthSq() < 0.01) aimedAt.set(0, 0, 1);
+      aimedAt.setLength(2.6).add(table.at).setY(table.at.y);
+      go('leap', DESCENT);
+      return;
+    }
+    if (act === 'aim') { // the whistle: rings of sound, and then not a sound
+      face(f, dt, 9);
+      if (Math.random() < dt * 40) { const a = Math.random() * 6.28; combat.particles.emit(f.position.x + Math.cos(a) * 1.5, f.position.y + 1.4, f.position.z + Math.sin(a) * 1.5, Math.cos(a) * 9, 0, Math.sin(a) * 9, 0.4, 0.35, 0xfff0c0, 0); }
+      if (clock < length) return;
+      const speed = SWOOP * level.speed, far = velocity.subVectors(chest, f.position).length();
+      velocity.setLength(speed);
+      cool = 0; // here: whether the dive has struck already
+      go('dash', Math.min(1.7, (far + 12) / speed));
+    } else if (act === 'dash') {
+      spot.copy(f.position).addScaledVector(velocity, dt);
+      const wall = combat.blocked(spot, 1.2);
+      if (!wall) f.position.copy(spot);
+      if (!cool && f.position.distanceTo(chest) < 3.2) { cool = 1; strike(SWOOP_DAMAGE); }
+      if (wall || clock >= length) { velocity.set(0, 0, 0); f.goal.copy(f.position).y += 9; go('fly'); cool = pause(1.6, 2.4); }
+    } else {
+      if (act === 'strike' && clock >= length) go('fly');
+      face(f, dt);
+      glide(f, dt, 15, 15, 30);
+      if ((cool -= dt) <= 0 && act === 'fly') {
+        if (!sees(f)) cool = 0.4;
+        else if (++round % 3 === 0) go('aim', 0.9);
+        else { fan(f, 5, 0.13, 0.07, 1.4); go('strike', 0.5); cool = pause(1.7, 2.5); }
+      }
+    }
+    middleToFeet(f);
   }
 
   // --- Loki: wears the bodies of Thrym and Thjazi. Only what beats them tears the mask off. ---
@@ -1427,7 +1531,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     placeCores(dt);
   }
 
-  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady };
+  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady, matinta: whistler };
 
   function place(body: Body, feet: THREE.Vector3, yaw: number) {
     body.object.visible = true;
@@ -1452,6 +1556,8 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     /** The body in the duel: Loki wears that of others. */
     get form() { return form; },
     get burning() { return burning > 0; },
+    /** The coffee of Matinta Perera. */
+    coffees,
     /** 0..1 during a duel, otherwise null. */
     get health() { return who && boss.health / boss.full; },
     get act() { return act; },
@@ -1516,6 +1622,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
         if (typeof document !== 'undefined' && !lap) { lap = createBody('fenrir', LOOKS.fenrir.size * 0.5, createSkin('fenrir')); scene.add(lap.object); }
       }
       if (name === 'hrym') oars.forEach(rig);
+      if (name === 'matinta') { seat = null; serve(chest); }
       if (name === 'miragem') shuffle();
       if (name === 'eclipse') { open = OPEN_TIME; charge(); }
     },
@@ -1565,6 +1672,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
           else if (falling.name === 'nidhogg') for (let i = 0; i < 40; i++) combat.particles.emit(falling.feet.x + rand(1.5), falling.feet.y + 1 + rand(1), falling.feet.z + rand(1.5), rand(5), 5 + rand(3), rand(5), 1.6, 0.5, i % 3 ? 0x7fae3a : 0xc9781f, 1);
           else if (falling.name === 'hel') puff(spot.copy(falling.feet).setY(falling.feet.y + 1.5), 0xcfeffa, 60);
           else if (falling.name === 'hrym') for (let i = 0; i < 6; i++) puff(spot.copy(falling.feet).add(to.set(rand(5), 1 + rand(1), rand(5))), 0xcfe6f0, 14);
+          else if (falling.name === 'matinta') puff(spot.copy(falling.feet).setY(falling.feet.y + 2), 0xb08a62, 60);
           else if (falling.name === 'hrungnir') puff(spot.copy(falling.feet).setY(falling.feet.y + 1.5), 0xc9c0b2, 50);
           else if (falling.name === 'boitata') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xffb43a, 40);
           else combat.burst(spot.copy(falling.feet).setY(falling.feet.y + 1.5), 1.6);
@@ -1644,7 +1752,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
         if ((who && name === form) || (falling.left > 0 && falling.name === name)) continue;
         body.object.visible = !!post && post.position.distanceTo(chest) < SHOWN;
         if (!body.object.visible) continue;
-        place(body, spot.copy(post!.position).setY(post!.position.y + (walks(name) ? 0 : 0.5)), Math.atan2(chest.x - post!.position.x, chest.z - post!.position.z));
+        place(body, spot.copy(post!.position).setY(post!.position.y + (walks(name) || name === 'matinta' ? 0 : 0.5)), Math.atan2(chest.x - post!.position.x, chest.z - post!.position.z));
         body.pose('idle', dt);
       }
       for (const f of [boss, ...reflections]) {
@@ -1697,6 +1805,15 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
           rungs.setMatrixAt(i, bead.matrix);
         }
         rungs.instanceMatrix.needsUpdate = true;
+      }
+      bodies.matinta?.owl(who === 'matinta' && act !== 'stun');
+      for (const cup of coffees) {
+        const { at, mesh } = cup;
+        if (!(mesh.visible = cup.full)) continue;
+        mesh.position.copy(at);
+        // Steam that is seen from far away, like smoke from a kitchen.
+        const shared = cup === seat;
+        if (Math.random() < dt * (shared ? 5 : 14)) combat.particles.emit(at.x + rand(0.4), at.y + 1.7, at.z + rand(0.4), rand(0.4), 2.6 + rand(0.6), rand(0.4), shared ? 0.7 : 2.4, shared ? 0.3 : 0.9, 0xfff3dd, 0);
       }
       for (const { lit, at, mesh, tongues } of fires) {
         if (!(mesh.visible = lit)) continue;
