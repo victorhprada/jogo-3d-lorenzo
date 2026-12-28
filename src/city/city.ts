@@ -41,7 +41,14 @@ function createSun() {
       .addScaledVector(up, snap(focus.dot(up))).addScaledVector(SUN, focus.dot(SUN));
     light.position.copy(light.target.position).addScaledVector(SUN, 600);
   };
-  return { light, follow, resize };
+  /** The box the shadow map is drawn from, as the renderer will work it out for this frame. */
+  const box = () => {
+    light.updateMatrixWorld();
+    light.target.updateMatrixWorld();
+    light.shadow.updateMatrices(light);
+    return light.shadow.getFrustum();
+  };
+  return { light, follow, resize, box };
 }
 
 /** Falling flakes in a box that wraps around the camera, so a few thousand fill the whole sky. */
@@ -95,6 +102,7 @@ export const createCity: CreateCity = (scene) => {
   scene.fog.color.copy(FOG.color);
   scene.environment = createEnvironment();
   const { cars } = scenery, nearRoad = createRoads(layout.streets);
+  const sight = { view: new THREE.Frustum(), shadow: null as THREE.Frustum | null }, seen = new THREE.Matrix4();
   return {
     ...physics, update, cars, scare: scenery.crowd.scare, water: waterLevel, splash: splashes.splash,
     raycast(origin, dir, max) {
@@ -111,6 +119,12 @@ export const createCity: CreateCity = (scene) => {
       return least;
     },
     nearRoad,
+    view(camera) {
+      camera.updateMatrixWorld();
+      sight.view.setFromProjectionMatrix(seen.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+      sight.shadow = sun.light.castShadow ? sun.box() : null;
+      scenery.view(sight);
+    },
     detail(shadows, reach) {
       sun.resize(shadows);
       detail.reach = reach;
