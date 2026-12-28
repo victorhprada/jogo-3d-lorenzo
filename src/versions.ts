@@ -5,6 +5,9 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 47, day: '2026-12-28', area: 'jogar', title: 'Pipas longe das paredes', news: [
+    'No Festival de Pipas, as pipas soltas agora voam só por caminhos abertos, sem encostar nos prédios.',
+  ] },
   { pull: 45, day: '2026-12-28', area: 'jogar', title: 'Imagem mais nítida em aparelhos simples', news: [
     'Em tablets e celulares mais simples, o jogo borrava a imagem para tentar ganhar velocidade, mesmo quando isso não adiantava. Agora ele confere: se não ficou mais rápido, devolve a nitidez.',
     'Rodar a 50 quadros por segundo já conta como rápido: o jogo não mexe mais na imagem por tão pouco.',
