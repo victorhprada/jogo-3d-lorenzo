@@ -5,7 +5,7 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
-  { pull: 46, day: '2026-12-28', area: 'jogar', title: 'Sempre na versão mais nova', news: [
+  { pull: 48, day: '2026-12-28', area: 'jogar', title: 'Sempre na versão mais nova', news: [
     'O jogo e as páginas se atualizam sozinhos quando sai uma versão nova, sem precisar fechar e abrir de novo.',
     'Se você estiver jogando, nada é interrompido: um botão no menu avisa que a versão nova está pronta.',
   ] },
