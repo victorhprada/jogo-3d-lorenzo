@@ -13,10 +13,10 @@ import { contains } from '../city/polygon.ts';
 import { createRoads } from '../city/roads.ts';
 import { createCombat } from '../combat/combat.ts';
 import { createMotion, stepMotion } from '../hero/movement.ts';
-import { createMissions } from './missions.ts';
-import { bodyParts, createBody, parentOf, VILLAINS, walks } from './villain-body.ts';
+import { createMissions, KINDS } from './missions.ts';
+import { bodyParts, createBody, HAND_MADE, parentOf, rosterOf, VILLAINS, walks } from './villain-body.ts';
 import type { Act, Part, Villain } from './villain-body.ts';
-import { CORE_HEALTH, DIZZY, REFLECTIONS, RETURNED, WEAK_BACK } from './villains.ts';
+import { BURNT, CORE_HEALTH, CRACKED, DIZZY, REFLECTIONS, RETURNED, TURNS, WEAK_BACK } from './villains.ts';
 import { setLevel } from '../difficulty.ts';
 import { BEAM_TIME, TICK } from '../hero/beam.ts';
 import { STYLE } from '../hero/storm.ts';
@@ -25,7 +25,7 @@ const city = createCity(new Scene()), DT = 1 / 60;
 
 function duel(kind: Villain) {
   const hero = { position: city.spawn.clone(), velocity: new Vector3(), shake: 0, state: 'hover', pods: [new Object3D(), new Object3D()] } as unknown as Hero;
-  const combat = createCombat(new Scene(), hero, city), missions = createMissions(new Scene(), hero, city, combat, true), { villains } = missions;
+  const combat = createCombat(new Scene(), hero, city), missions = createMissions(new Scene(), hero, city, combat, true, rosterOf(true, true)), { villains } = missions;
   const run = (seconds: number, each: () => unknown = () => {}) => { for (let t = 0; t < seconds; t += DT) { combat.update(DT, false, new Vector3(0, 0, -1)); missions.update(DT, false); if (each() === true) return true; } return false; };
   const beacon = missions.beacons.find((b) => b.kind === kind)!;
   hero.position.copy(beacon.position).z += 4; // the ground is clear and flat up to here
@@ -34,7 +34,8 @@ function duel(kind: Villain) {
   return { hero, combat, missions, villains, run, beacon, boss: villains.boss };
 }
 
-const models: Record<string, { file: Buffer; parts: Part[] }> = Object.fromEntries(await Promise.all(VILLAINS.map(async (name) => {
+const models: Record<string, { file: { length: number }; parts: Part[] }> = Object.fromEntries(await Promise.all(VILLAINS.map(async (name) => {
+  if (HAND_MADE[name]) return [name, { file: '', parts: bodyParts(HAND_MADE[name]!()) }];
   const file = readFileSync(new URL(`../../public/modelos/${name}.glb`, import.meta.url));
   return [name, { file, parts: bodyParts((await new GLTFLoader().parseAsync(new Uint8Array(file).buffer, '')).scene) }];
 })));
@@ -99,7 +100,7 @@ test('each villain waits in its own quarter of the island, and Noel near the her
     const noel = beacons.filter((b) => b.kind === 'noel');
     assert.equal(noel.length, i % 2 === 0 ? 1 : 0);
     if (noel.length) { const d = Math.hypot(noel[0].position.x - hero.position.x, noel[0].position.z - hero.position.z); assert.ok(d > 100 && d < 425, `${d} m away`); }
-    const quarters = VILLAINS.filter((v) => v !== 'noel').map((v) => { const own = beacons.filter((b) => b.kind === v); assert.equal(own.length, 1); return `${Math.sign(own[0].position.x)} ${Math.sign(own[0].position.z)}`; });
+    const quarters = rosterOf(false, false).map((v) => { const own = beacons.filter((b) => b.kind === v); assert.equal(own.length, 1); return `${Math.sign(own[0].position.x)} ${Math.sign(own[0].position.z)}`; });
     assert.equal(new Set(quarters).size, 4);
   }
 });
@@ -168,6 +169,90 @@ test('the wave of Ferrugem passes under a flying hero, and his furnace takes dou
   assert.equal(missions.shield, 1);
 });
 
+test('the ice of Thrym only cracks after he hits the ground, and only from the front', () => {
+  const { hero, missions, villains, run, boss } = duel('thrym'), health = () => Math.round(villains.health! * boss.full);
+  boss.hurt(10);
+  assert.equal(health(), boss.full - 10, 'closed at the start');
+  assert.ok(run(20, () => { missions.shield = 1; return villains.act === 'stun'; }), 'he never cracked');
+  assert.match(missions.objective, /rachou/);
+  boss.hurt(10);
+  assert.equal(health(), boss.full - 10 - 10 * CRACKED);
+  hero.position.addScaledVector(boss.position.clone().sub(hero.position).setY(0), 2);
+  missions.update(0, false);
+  boss.hurt(10);
+  assert.equal(health(), boss.full - 20 - 10 * CRACKED, 'his back is whole');
+  assert.ok(run(5, () => { missions.shield = 1; return villains.act !== 'stun'; }), 'it freezes again');
+});
+
+test('the villains of Asgard never leave it', () => {
+  for (const name of ['thrym', 'thjazi', 'loki', 'fenrir'] as const) {
+    assert.ok(rosterOf(true, true).includes(name));
+    assert.ok(!rosterOf(true, false).includes(name));
+  }
+});
+
+test('the wings of Thjazi only burn when he dives by a fire, and then he takes more', () => {
+  const { hero, missions, villains, run, boss } = duel('thjazi'), health = () => Math.round(villains.health! * boss.full), high = hero.position.y + 16;
+  assert.ok(villains.fires.filter((f) => f.lit).length >= 2, 'fires to choose from');
+  // Far above the fires, dives do nothing to him.
+  let dives = 0, last = '';
+  run(40, () => { missions.shield = 1; hero.position.y = high + 6; if (villains.act === 'dash' && last !== 'dash') dives++; last = villains.act; assert.ok(!villains.burning); });
+  assert.ok(dives > 1, `${dives} dives`);
+  const before = health();
+  boss.hurt(10);
+  assert.equal(health(), before - 10);
+  const fire = villains.fires.find((f) => f.lit)!;
+  assert.ok(run(60, () => { missions.shield = 1; hero.position.copy(fire.at).x += 2; return villains.burning; }), 'he never burnt');
+  assert.equal(villains.act, 'stun');
+  boss.hurt(10);
+  assert.equal(health(), before - 10 - 10 * BURNT);
+  assert.ok(run(6, () => { missions.shield = 1; return !villains.burning; }), 'the fire goes out');
+});
+
+test('Loki borrows two faces, and only their weak spots tear the mask off', () => {
+  const { hero, missions, villains, run, boss } = duel('loki'), ground = hero.position.y, seen = new Set<string>();
+  boss.hurt(10);
+  assert.equal(boss.health, boss.full - 10, 'he starts as himself');
+  assert.ok(run(10, () => { missions.shield = 1; return villains.form === 'thrym'; }), 'no mask');
+  boss.hurt(50);
+  assert.equal(boss.health, boss.full - 10, 'blows go through a mask');
+  assert.ok(run(25, () => { missions.shield = 1; hero.position.y = ground; return villains.act === 'stun' && villains.form === 'thrym'; }), 'Thrym never cracked');
+  boss.hurt(1);
+  assert.equal(villains.form, 'loki');
+  boss.hurt(10);
+  assert.equal(boss.health, boss.full - 20);
+  // Whoever finds nothing out still sees his face now and then.
+  let shown = 0, last = '';
+  run(110, () => { missions.shield = 1; seen.add(villains.form); if (villains.form === 'loki' && last !== 'loki') shown++; last = villains.form; });
+  assert.deepEqual([...seen].sort(), ['loki', 'thjazi', 'thrym']);
+  assert.ok(shown >= 2, `${shown} times`);
+});
+
+test('blows only tire Fenrir: three turns of the ribbon hold him', () => {
+  const { hero, missions, villains, run, boss } = duel('fenrir'), away = hero.position.clone(), rings = () => villains.loops.filter((l) => l.on && !l.done);
+  boss.hurt(boss.full * 5);
+  assert.ok(boss.health > boss.full / 2, 'one blow does not decide it');
+  assert.equal(rings().length, 5);
+  const left = boss.health;
+  boss.hurt(50);
+  assert.equal(boss.health, left);
+  // Too slow: he gets his breath back.
+  assert.ok(run(20, () => { missions.shield = 1; hero.position.copy(away).y += 40; return !rings().length; }));
+  assert.ok(boss.health > left);
+  for (let turn = 1; turn <= TURNS; turn++) {
+    boss.hurt(boss.full * 5);
+    for (let guard = 0; guard < 9 && rings().length; guard++) { hero.position.copy(rings()[0].at).y -= 1; missions.shield = 1; missions.update(DT, false); }
+    assert.equal(rings().length, 0);
+    missions.update(DT, false);
+    assert.equal(missions.active, turn < TURNS ? 'fenrir' : null);
+  }
+  assert.ok(missions.beaten.has('fenrir'));
+});
+
+test('no riddle or line at the start of a duel gives the weak spot away', () => {
+  for (const name of VILLAINS) assert.doesNotMatch(KINDS[name].brief, /dano|acerte|atire|destrua|esquive|voe |mire/i, name);
+});
+
 test('Ferrugem follows the hero onto roofs', () => {
   const { hero, run, boss, missions } = duel('ferrugem');
   const roof = missions.beacons.map((b) => b.position).concat(Array.from({ length: 4000 }, () => { const x = (Math.random() - 0.5) * 900, z = (Math.random() - 0.5) * 1900; return new Vector3(x, city.groundHeight(x, z, 500), z); }))
@@ -221,9 +306,15 @@ test('the shield of Barão Eclipse holds until the cores are gone, and comes bac
 
 test('beating a villain counts, clears the fight and moves the duel', () => {
   for (const kind of VILLAINS) {
-    const { missions, villains, boss, combat, run, beacon } = duel(kind), before = beacon.position.clone();
+    const { hero, missions, villains, boss, combat, run, beacon } = duel(kind), before = beacon.position.clone();
     for (const c of villains.cores) c.hurt(CORE_HEALTH);
-    for (let i = 0; i < 200 && missions.active; i++) { missions.shield = 1; boss.hurt(boss.full / 10); missions.update(DT, false); }
+    for (let i = 0; i < 400 && missions.active; i++) {
+      missions.shield = 1;
+      const ring = villains.loops.find((l) => l.on && !l.done);
+      if (ring) hero.position.copy(ring.at).y -= 1; // the ribbon ties Fenrir
+      boss.hurt(boss.full / 10);
+      missions.update(DT, false);
+    }
     assert.equal(missions.active, null);
     assert.equal(missions.done, 1);
     assert.deepEqual([...missions.beaten], [kind]);
@@ -237,7 +328,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
 test('no villain falls to two of the strongest attacks, even on a weak spot and in the easy level', () => {
   // A whole beam of Carcará, and the last attack of Estrondo: nothing else takes as much at once.
   const strongest = Math.max(BEAM_TIME / TICK, STYLE.hands.damage * STYLE.hands.time / TICK);
-  const weak: Partial<Record<Villain, number>> = { ferrugem: WEAK_BACK, noel: DIZZY };
+  const weak: Partial<Record<Villain, number>> = { ferrugem: WEAK_BACK, noel: DIZZY, thrym: CRACKED, thjazi: BURNT };
   setLevel('facil');
   try {
     for (const kind of VILLAINS) {
@@ -281,7 +372,7 @@ for (const asgard of [false, true]) test(`no villain waits under a tree, on a ro
   const world = { ...city, ...physics, crownGap: (x: number, z: number) => Math.min(...trees.map((t) => Math.hypot(t.x - x, t.z - z) - 4.2 * t.scale)), nearRoad: createRoads(layout.streets) };
   const hero = { position: physics.spawn.clone(), velocity: new Vector3(), shake: 0, pods: [] } as unknown as Hero;
   for (let i = 0; i < 8; i++) {
-    const { beacons } = createMissions(new Scene(), hero, world, createCombat(new Scene(), hero, world), true);
+    const { beacons } = createMissions(new Scene(), hero, world, createCombat(new Scene(), hero, world), true, rosterOf(true, asgard));
     for (const { kind, position: p } of beacons.filter((b) => (VILLAINS as readonly string[]).includes(b.kind))) {
       assert.ok(Number.isFinite(p.x), `${kind} found no place`);
       const gap = Math.min(...trees.map((t) => Math.hypot(t.x - p.x, t.z - p.z) - 4.2 * t.scale));

@@ -15,6 +15,121 @@ export const SEASON_LENGTH = 4;
 /** Not Nina: the question mark is the clue. */
 const FAKE = 'Nina, da torre de rádio?', BARON = 'Barão Eclipse';
 
+const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio';
+
+// The whole season is planned in historia-asgard.md.
+const ASGARD: Season[] = [
+  {
+    name: 'O Lobo Acordou',
+    chapters: [
+      {
+        name: 'O Ladrão da Trombeta', villain: 'thrym',
+        about: 'A trombeta que avisa Asgard do perigo sumiu. O ladrão só devolve se ganhar uma noiva, e o casamento já tem data.',
+        steps: [
+          {
+            kind: 'tour', goal: 'Dê uma volta por Asgard',
+            before: [{ who: NINA, text: 'Krrr… alô? Herói? Ouvi um trovão enorme, e ele veio daí, de Asgard! Procure o Ratatosk, ele sabe de tudo… krrr…' }, 'Sei mesmo! Ratatosk, o esquilo mais rápido da Yggdrasil, ao seu dispor. Levo recados. E fofocas. Mais fofocas.', 'Siga os feixes brancos e dê uma volta pela ilha comigo!'],
+            after: ['Bonita, a minha casa, não é? Mas você reparou no silêncio?', 'Todo dia, a esta hora, o Heimdall toca a Gjallarhorn, a trombeta que avisa do perigo. Hoje, nada!'],
+          },
+          {
+            kind: 'guard', goal: 'Proteja a antena do Heimdall',
+            before: [{ who: HEIMDALL, text: 'Roubaram a minha trombeta. Sem ela, ninguém ouve o inimigo chegar.' }, 'A Nina mandou uma antena de Porto Áureo. Com ela, o Heimdall escuta a ilha inteira.', 'Só que os Ferrões vieram atrás, pela ponte do arco-íris! Defenda a antena até ele achar o ladrão.'],
+            after: [{ who: HEIMDALL, text: 'Ouço gelo rachando. Passos muito pesados. E alguém ensaiando… uma valsa?' }, 'Uma valsa? Ih! Eu conheço um gigante que está doido para se casar.'],
+          },
+          {
+            kind: 'chase', goal: 'Pegue o mensageiro do gigante',
+            before: ['Tem um mensageiro saindo com uma carta, e não sou eu! Que ofensa!', 'Alcance o feixe verde e pegue a carta antes que ele escape.'],
+            after: ['Deixa eu ler… “Devolvo a trombeta quando me trouxerem uma noiva. Assinado: Thrym, rei dos gigantes de gelo.”', 'Ele já pôs até a coroa de flores! Tive uma ideia: quem vai a esse casamento é você.'],
+          },
+          {
+            kind: 'thrym', goal: 'Vença o Thrym',
+            before: [{ who: THRYM, text: 'Que entre a noiva! Tem bolo, tem música e tem eu, que sou lindo!' }, 'Procure o X azul-claro no mapa. Dizem que nada quebra o gelo do Thrym.', 'Mas ele é tão bravo e bate com tanta força que ainda vai acabar se machucando sozinho!'],
+            after: [{ who: HEIMDALL, text: 'A Gjallarhorn voltou. Asgard ouve de novo. Obrigado, herói.' }, { who: THRYM, text: 'Buá! Eu só guardei! Quem pegou a trombeta foi um amigo meu, muito simpático, muito sorridente…' }, 'Um amigo simpático? Não gostei disso. E, herói… aquele trovão da Nina? Aqui o céu estava limpo.'],
+          },
+        ],
+      },
+      {
+        name: 'As Maçãs de Iduna', villain: 'thjazi',
+        about: 'Os deuses amanheceram de cabelo branco e com dor nas costas. As maçãs da juventude sumiram, e a dona delas também.',
+        steps: [
+          {
+            kind: 'delivery', goal: 'Entregue as últimas maçãs',
+            before: ['Socorro! Os deuses acordaram velhinhos! O Heimdall está procurando os óculos, e eles estão na testa dele!', 'Sem as maçãs de Iduna, ninguém aqui fica jovem. Só sobraram cinco. Pegue-as no feixe amarelo e pouse em cada telhado marcado.'],
+            after: [{ who: HEIMDALL, text: 'Obrigado. Minhas costas agradecem. Meus olhos também: vi asas muito grandes levando Iduna para longe.' }, 'Asas grandes? Ai, ai, ai. Espero que não seja quem eu estou pensando.'],
+          },
+          {
+            kind: 'swarm', goal: 'Espante o bando do ladrão',
+            before: ['Os Ferrões que vieram do Porto arranjaram um chefe novo, e ele tem penas.', 'Vá até o feixe rosa e derrube as três ondas, antes que virem um bando de verdade!'],
+            after: ['Foram embora! E olhe só o que caiu no meio deles: uma pena do tamanho de um barco.'],
+          },
+          {
+            kind: 'race', goal: 'Siga as penas até o ninho',
+            before: ['Tem um rastro de penas no ar, e o vento vai levar tudo embora. Corra! Pelo feixe azul-claro!'],
+            after: ['Achamos o ninho! Lá dentro só tem uma casca de noz e um bilhete: “Volto para o jantar.”', 'Que estranho… o ninho fica no lugar mais gelado da ilha. Ele deve detestar calor.'],
+          },
+          {
+            kind: 'thjazi', goal: 'Vença o Thjazi',
+            before: ['É o Thjazi, a águia gigante! Ele transformou Iduna em noz para caber na garra.', { who: HEIMDALL, text: 'Acendi fogueiras para iluminar a noite. Fique por perto delas, herói. Aqui, o fogo é nosso amigo.' }, 'Procure o X roxo no mapa. E cuidado com a cabeça quando ele mergulhar!'],
+            after: [{ who: IDUNA, text: 'Ufa! Você não imagina como é apertado dentro de uma noz. Maçã para todo mundo!' }, 'Iduna, quem levou você para fora dos muros?', { who: IDUNA, text: 'Ora, foi você, Ratatosk! Você me chamou para ver uma árvore nova.' }, 'Eu? Mas eu estava com o herói o tempo todo! Alguém está usando a minha cara!'],
+          },
+        ],
+      },
+      {
+        name: 'O Homem de Mil Caras', villain: 'loki',
+        about: 'Alguém em Asgard muda de rosto. Os amigos desconfiam uns dos outros, e agora o suspeito é você.',
+        steps: [
+          {
+            kind: 'guard', goal: 'Defenda a antena e o seu nome',
+            before: [{ who: HEIMDALL, text: 'Pare aí, herói. Ontem à noite vi você atacar a ponte Bifröst.' }, 'Impossível! Ontem à noite ele estava comigo, comendo nozes!', { who: HEIMDALL, text: 'Então prove. Defenda a antena mais uma vez, e eu vou olhar bem de perto.' }],
+            after: [{ who: HEIMDALL, text: 'Enquanto você lutava aqui, vi outro você correndo na praia. Peço desculpas. Fomos enganados.' }, 'Dois heróis! Um é de verdade e o outro é… escorregadio!'],
+          },
+          {
+            kind: 'chase', goal: 'Pegue o salmão de prata',
+            before: ['O falso herói pulou no rio e virou um salmão. Um salmão de prata. Que voa!', 'Eu sei como isso soa. Só siga o feixe verde e não deixe o peixe escapar!'],
+            after: ['Escapuliu das suas mãos, mas deixou cair uma chave. Ela abre uma sala que ninguém visita há mil anos.'],
+          },
+          {
+            kind: 'heavy', goal: 'Abra a sala trancada',
+            before: ['Tem um Couraçado guardando a porta da sala. O que será que ele esconde? Vá até o feixe laranja!'],
+            after: ['A sala está vazia. No chão, só uma corrente grossa como um tronco. Partida ao meio.', { who: HEIMDALL, text: 'Então não era trovão o que a Nina ouviu. Era isto se quebrando.' }],
+          },
+          {
+            kind: 'loki', goal: 'Desmascare o Loki',
+            before: [{ who: LOKI, text: 'Bravo, bravo! Você é bem mais esperto do que os meus amigos Thrym e Thjazi.' }, 'É o Loki! Foi ele o tempo todo! Procure o X verde no mapa.', 'Ele vai usar a cara dos outros. Mas quem copia tudo copia até os defeitos!'],
+            after: [{ who: LOKI, text: 'Chega, chega… Você quer a verdade? Pegaram o meu filho quando ele era só um filhote, e prenderam no escuro.' }, { who: LOKI, text: 'A trombeta e as maçãs foram para ninguém notar. Aquele trovão era a corrente dele. O Fenrir está solto.' }, 'Fe-Fe-Fenrir? O lobo? Eu acabei de me lembrar de um compromisso no alto da árvore!'],
+          },
+        ],
+      },
+      {
+        name: 'A Fita Impossível', villain: 'fenrir',
+        about: 'O lobo Fenrir está solto, e não existe corrente que o segure. Só uma fita feita de seis coisas impossíveis.',
+        steps: [
+          {
+            kind: 'delivery', goal: 'Junte as seis coisas impossíveis',
+            before: [{ who: HEIMDALL, text: 'Ferro nenhum prende o Fenrir. Só a Gleipnir, uma fita tecida pelos anões com seis coisas que não existem.' }, 'Eu decorei a lista! O barulho dos passos de um gato, a barba de uma mulher, a raiz de uma montanha…', '…a força de um urso medroso, o fôlego de um peixe e o cuspe de um pássaro. Está tudo nos telhados. Vá pelo feixe amarelo!'],
+            after: ['Não acredito, você achou até o cuspe! Eca. Agora é com os anões.'],
+          },
+          {
+            kind: 'guard', goal: 'Proteja a forja dos anões',
+            before: ['Os anões estão tecendo, e o barulho chama a atenção. Pus a nossa antena de guarda na forja.', 'Fique por perto até eles darem o último nó!'],
+            after: ['Está pronta! É fina como um fio de cabelo e macia como seda. Tem certeza de que isso segura um lobo?'],
+          },
+          {
+            kind: 'swarm', goal: 'Afaste quem atendeu ao uivo',
+            before: ['Auuuuu! Ouviu isso? Não fui eu! O uivo do Fenrir está chamando tudo o que voa.', 'Limpe o céu no feixe rosa, para ele ficar sozinho.'],
+            after: [{ who: LOKI, text: 'Herói, espere. Ele não é mau. Só passou a vida inteira com medo. Não o machuque mais do que precisa.' }],
+          },
+          {
+            kind: 'fenrir', goal: 'Acalme o Fenrir',
+            before: [{ who: HEIMDALL, text: 'É agora. Toque de trombeta em Asgard inteira! O lobo é o X cor-de-rosa no mapa.' }, 'Força só deixa ele cansado. E, quando ele cansar, a fita está com você. Dê muitas voltas, como eu faço na árvore!'],
+            after: ['Ele está encolhendo! Olhe o tamanho da pata! Olhe a orelhinha! É um filhote!', { who: LOKI, text: 'Fenrir… Deixem que eu cuido dele. Desta vez, sem corrente e sem mentira.' }, { who: HEIMDALL, text: 'Está bem, Loki. Mas eu fico de olho nos dois. Eu fico sempre de olho.' }, 'Asgard está a salvo, e eu tenho fofoca para mil anos! Obrigado, herói!', { who: NINA, text: 'Krrr… herói? É a Nina. O mar daqui do Porto está subindo. E tem uma coisa muito comprida se mexendo lá embaixo… krrr…' }],
+          },
+        ],
+      },
+    ],
+  },
+];
+
 const PORTO: Season[] = [
   {
     name: 'A Voz no Rádio',
@@ -45,7 +160,7 @@ const PORTO: Season[] = [
           },
           {
             kind: 'ferrugem', goal: 'Vença o Ferrugem',
-            before: ['O Ferrugem quer transformar a cidade em sucata. Procure o X laranja no mapa.', 'Quando ele bater no chão, voe! E mire na fornalha, nas costas dele.'],
+            before: ['O Ferrugem quer transformar a cidade em sucata. Procure o X laranja no mapa.', 'Máquina velha tem seus defeitos, herói. Dê uma boa volta em torno dele antes de atacar.'],
             after: ['Você conseguiu! Porto Áureo está a salvo, e o porto inteiro está gritando o seu nome.', 'Só uma coisa me preocupa: quem acordou o Ferrugem? No rádio, alguém riu e disse: “A rainha está a caminho.”'],
           },
         ],
@@ -71,7 +186,7 @@ const PORTO: Season[] = [
           },
           {
             kind: 'vespeira', goal: 'Vença a Vespeira',
-            before: ['A Vespeira acha que a cidade é a colmeia dela. Procure o X amarelo no mapa.', 'Quando ela mergulhar, esquive! Ela fica tonta por alguns segundos, e essa é a sua chance.'],
+            before: ['A Vespeira acha que a cidade é a colmeia dela. Procure o X amarelo no mapa.', 'Ela é rápida demais para o próprio bem. Não tire os olhos dela!'],
             after: ['A rainha caiu, e o enxame ficou sem saber para onde voar!', 'Achei um bilhete na colmeia: “Se a rainha falhar, chamem o ilusionista.” É a mesma voz do rádio.', 'Fique de olho, herói. De agora em diante, nem tudo o que você vê é verdade.'],
           },
         ],
@@ -102,7 +217,7 @@ const PORTO: Season[] = [
           },
           {
             kind: 'miragem', goal: 'Vença o Miragem',
-            before: ['Farofa! Só um deles é de verdade. Procure o X verde-água no mapa.', 'Olhe com calma: os reflexos piscam. Acerte o que não pisca!'],
+            before: ['Farofa! Só um deles é de verdade. Procure o X verde-água no mapa.', 'Não tenha pressa: olhe bem nos olhos de cada um antes de atirar.'],
             after: ['Farofa, farofa, farofa! O espetáculo acabou!', 'O Miragem contou de quem é a voz no rádio: do Barão Eclipse, que não suporta a luz.', 'E contou o plano dele também. Herói… o Barão quer apagar o sol.'],
           },
         ],
@@ -133,7 +248,7 @@ const PORTO: Season[] = [
           },
           {
             kind: 'eclipse', goal: 'Vença o Barão Eclipse',
-            before: ['É ele, o dono da voz. Procure o X vermelho no mapa.', 'Destrua os três núcleos para derrubar o escudo e ataque logo. Se o escudo voltar, faça tudo de novo!', 'A cidade inteira está torcendo por você, herói.'],
+            before: ['É ele, o dono da voz. Procure o X vermelho no mapa.', 'O escudo dele aguenta tudo. Mas lembre-se do que você achou voando pela ilha: a força dele vem de algum lugar.', 'A cidade inteira está torcendo por você, herói.'],
             after: [{ who: BARON, text: 'Não… A luz… Tanta luz…' }, 'O sol voltou! Está todo mundo na rua, olhando para o céu e gritando o seu nome!', 'Obrigada, herói. A voz no rádio se calou, e Porto Áureo pode dormir em paz.', 'Espere. O rádio ligou sozinho. Isso é… um trovão? Parece vir de outro mundo. Parece vir de Asgard.'],
           },
         ],
@@ -146,7 +261,7 @@ const PORTO: Season[] = [
 export const CAMPAIGNS = {
   porto: { place: 'Porto Áureo', speaker: 'Nina, da torre de rádio', seasons: PORTO },
   /** Still to be written: a story of its own, not the one of Porto Áureo told again. */
-  asgard: { place: 'Asgard', speaker: '', seasons: [] as Season[] },
+  asgard: { place: 'Asgard', speaker: 'Ratatosk, o esquilo mensageiro', seasons: ASGARD },
 };
 export type WorldName = keyof typeof CAMPAIGNS;
 

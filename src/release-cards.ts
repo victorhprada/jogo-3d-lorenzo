@@ -209,10 +209,10 @@ function radio() {
   });
 }
 
-// --- Miragem: the reflections blink, the real one does not. ---
+// --- Miragem: the page gives only his riddle, never the answer. The reflections blink, the real one does not. ---
 function mirage() {
   const row = $('faces'), says = $('mirage-says'), again = $('mirage-again');
-  row.innerHTML = Array.from({ length: 4 }, (_, i) => `<button type="button" class="face" aria-label="Miragem número ${i + 1}"><i><b></b></i><i><b></b></i></button>`).join('');
+  row.innerHTML = Array.from({ length: 5 }, (_, i) => `<button type="button" class="face" aria-label="Miragem número ${i + 1}"><i><b></b></i><i><b></b></i></button>`).join('');
   const faces = [...row.children] as HTMLButtonElement[];
   let real = 0, waits: number[] = [], over = false;
   const start = () => {
@@ -220,7 +220,7 @@ function mirage() {
     waits = faces.map(() => 0.6 + Math.random() * 1.8);
     over = false;
     again.hidden = true;
-    says.textContent = 'Quatro Miragens, mas só um é verdadeiro. Os reflexos piscam: toque no que não pisca.';
+    says.textContent = `Só um é o verdadeiro. A dica é a charada dele: “${KINDS.miragem.brief}.”`;
     for (const face of faces) { face.className = 'face'; face.disabled = false; }
   };
   faces.forEach((face, i) => {
@@ -229,7 +229,7 @@ function mirage() {
       if (i !== real) {
         face.classList.add('gone');
         face.disabled = true;
-        says.textContent = 'Era só um reflexo! Olhe de novo.';
+        says.textContent = `Era só um reflexo! “${KINDS.miragem.brief}.”`;
         return;
       }
       over = true;

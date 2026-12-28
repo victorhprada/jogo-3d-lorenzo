@@ -11,7 +11,8 @@ Um quadro calmo, com cartões que reagem ao toque. A página é neutra, e quem t
 1. **Cada cartão mostra algo de verdade do jogo:** o mapa, as falas, os preços, as moedas de quem visita. Os dados vêm do código, nunca digitados.
 2. **Se só enfeita, sai.** Antes de criar um cartão, responda: o que a pessoa descobre sobre o jogo ao mexer nele?
 3. **Uma coisa forte por vez.** Poucos cartões grandes ganham de muitos pequenos.
-4. **O texto explica, o cartão mostra.** Nada importante fica escondido atrás de um toque.
+4. **Vilão é charada.** Nenhum cartão conta como vencer; a única dica é o `brief` dele.
+5. **O texto explica, o cartão mostra.** Nada importante fica escondido atrás de um toque.
 
 Já saíram da página, por não contarem nada: a contagem de heróis, vilões e itens, a pilha de fotos e o botão de carregar a tempestade.
 

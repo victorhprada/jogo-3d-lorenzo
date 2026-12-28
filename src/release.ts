@@ -6,7 +6,7 @@ import type { Input, World } from './contracts.ts';
 import { CARCARA, ESTRONDO, loadArmour } from './hero/blender-armour.ts';
 import { createHero } from './hero/hero.ts';
 import { createStorm } from './hero/storm.ts';
-import { CAMPAIGNS, SEASON_LENGTH } from './missions/campaign.ts';
+import { CAMPAIGNS, SEASON_LENGTH, type WorldName } from './missions/campaign.ts';
 import { KINDS } from './missions/missions.ts';
 import { calm, choices, coins, css, startCards, theme } from './release-cards.ts';
 import { itemOf, itemsOn, SHELVES, type ItemId, type Shelf } from './shop/catalog.ts';
@@ -14,7 +14,7 @@ import { createOutfit } from './shop/outfit.ts';
 import { picture } from './shop/picture.ts';
 import { PAY, type Look } from './shop/wallet.ts';
 import { createSkin } from './missions/skin.ts';
-import { createBody, VILLAINS } from './missions/villain-body.ts';
+import { createBody, rosterOf, VILLAINS } from './missions/villain-body.ts';
 import type { Villain } from './missions/villain-body.ts';
 
 const $ = (id: string) => document.getElementById(id)!;
@@ -27,33 +27,41 @@ const HEROES = {
 };
 /** A short tale for each villain, read on this page only. */
 const STORIES: Record<Villain, string> = {
-  ferrugem: 'Era uma máquina do porto, feita para amassar sucata. Esquecida num galpão, a fornalha nas costas dela nunca apagou, e um dia a máquina acordou sozinha, enferrujada e furiosa. Agora o Ferrugem quer transformar a cidade inteira em sucata.',
-  vespeira: 'A Vespeira se coroou rainha dos Ferrões, as naves que zumbem sobre a ilha, e trata Porto Áureo como a colmeia dela. Rápida e vaidosa, jura que ninguém escapa do seu ferrão. Só que cada mergulho errado a deixa tonta por alguns segundos.',
-  miragem: 'O Miragem foi o maior ilusionista dos palcos de Porto Áureo, até o dia em que a plateia descobriu os truques dele. Trocou o teatro pelos telhados e agora se esconde entre reflexos de si mesmo. Dizem que os reflexos piscam, e o verdadeiro não.',
-  eclipse: 'O Barão Eclipse não suporta a luz. De armadura forjada e capa escura, veio apagar o sol de Porto Áureo para governar a ilha no escuro. Três núcleos alimentam o escudo dele: enquanto brilharem, nada o atinge.',
+  ferrugem: 'Era uma máquina do porto, feita para amassar sucata. Esquecida num galpão, nunca se apagou de verdade, e um dia a máquina acordou sozinha, enferrujada e furiosa. Agora o Ferrugem quer transformar a cidade inteira em sucata.',
+  vespeira: 'A Vespeira se coroou rainha dos Ferrões, as naves que zumbem sobre a ilha, e trata Porto Áureo como a colmeia dela. Rápida e vaidosa, jura que ninguém escapa do seu ferrão.',
+  miragem: 'O Miragem foi o maior ilusionista dos palcos de Porto Áureo, até o dia em que a plateia descobriu os truques dele. Trocou o teatro pelos telhados e agora se esconde entre reflexos de si mesmo. Nem o espelho dele sabe mais quem é quem.',
+  eclipse: 'O Barão Eclipse não suporta a luz. De armadura forjada e capa escura, veio apagar o sol de Porto Áureo para governar a ilha no escuro. Dizem que nada o atinge, e ele faz questão de repetir isso todos os dias.',
+  thrym: 'Rei dos gigantes de gelo, dono de montanhas de ouro e muito vaidoso. Thrym só acha que falta uma coisa no seu palácio: uma noiva. Por isso guardou a trombeta de Heimdall e já vestiu a coroa de flores para a festa. Só não perguntem a ele por que ninguém aceitou o convite.',
+  thjazi: 'Gigante das montanhas que se veste de águia e acha que tudo o que voa em Asgard pertence a ele. Quis as maçãs que mantêm os deuses jovens, mas não sabia colher. Então levou a dona delas, Iduna, transformada em noz e presa na garra. O ninho dele fica no pico mais gelado que existe, e não é por acaso.',
+  loki: 'Loki já foi salmão, égua, velhinha e até mosca. Com meia máscara de cobre e um sorriso de lado, ele diz que nunca mente: só muda de cara. Conhece todos os segredos de Asgard e guarda um que não conta a ninguém. Repare no elo de corrente partido que ele leva no cinto.',
+  fenrir: 'Quando era filhote, os deuses tiveram medo do tamanho que o Fenrir poderia ter e o prenderam no escuro. Ele cresceu sozinho, puxando a corrente, até o dia em que ela se partiu com um barulho de trovão. Agora o lobo está solto e furioso. Mas quem ouve o uivo com atenção percebe que ele parece mais triste do que bravo.',
   noel: 'Este Noel cansou de entregar presente de graça. De óculos escuros e corrente de ouro, ele só aparece em dezembro, quando a neve cobre os dois mundos, e sai distribuindo pacotes que explodem. No dia 1º de janeiro some sem deixar rastro, e só volta no Natal seguinte.',
 };
 const CAST = [
   ...Object.entries(HEROES).map(([id, hero]) => ({ id, role: 'Herói', color: 0xffb547, ...hero })),
-  ...VILLAINS.map((id) => ({ id, role: id === 'noel' ? 'Vilão do especial de Natal' : 'Vilão', color: KINDS[id].color, name: KINDS[id].name, story: STORIES[id], text: `Como vencer: ${KINDS[id].brief}.` })),
+  ...VILLAINS.map((id) => ({ id, role: id === 'noel' ? 'Vilão do especial de Natal' : rosterOf(true, false).includes(id) ? 'Vilão' : 'Vilão de Asgard', color: KINDS[id].color, name: KINDS[id].name, story: STORIES[id], text: `Charada: “${KINDS[id].brief}”` })),
 ];
 
 startCards();
 
 // --- The campaign: the chapters come from the game, and those still to come keep their place in the season. ---
 $('chapter-pay').textContent = coins(PAY.chapter);
-const worlds = Object.values(CAMPAIGNS);
-function tell(place: string) {
-  const { seasons } = worlds.find((w) => w.place === place)!;
-  $('seasons').innerHTML = (seasons.length ? seasons : [{ name: 'Este mundo vai ter a sua própria história, com outros perigos', chapters: [] }]).map(({ name, chapters }, s) => `<h3 style="margin: 32px 0 0">${seasons.length ? `Temporada ${s + 1}: ` : ''}${name}</h3><ol class="chapters">${Array.from({ length: SEASON_LENGTH }, (_, i) => {
+const worlds = Object.entries(CAMPAIGNS);
+function tell(world: string) {
+  const { place, seasons } = CAMPAIGNS[world as WorldName];
+  $('seasons').innerHTML = seasons.map(({ name, chapters }, s) => `<h3 style="margin: 32px 0 0">Temporada ${s + 1}: ${name}</h3><ol class="chapters">${Array.from({ length: SEASON_LENGTH }, (_, i) => {
     const chapter = chapters[i], number = `<span class="soft">Capítulo ${i + 1}</span>`;
     if (!chapter) return `<li class="card soon">${number}<h3>Em breve</h3></li>`;
     const villain = KINDS[chapter.villain], who = villain.name.split(',')[0];
     return `<li class="card" style="--cor: ${css(villain.color)}">${number}<h3>${chapter.name}</h3><p class="soft">${chapter.about}</p><div class="steps-line" role="img" aria-label="${chapter.steps.length} missões">${'<i></i>'.repeat(chapter.steps.length)}</div><p class="soft">${chapter.steps.length} missões até <a class="link" href="#personagens" data-ver="${chapter.villain}">${who}</a></p></li>`;
   }).join('')}</ol>`).join('');
+  $('play-world').textContent = `Jogar em ${place}`;
+  $('play-world').setAttribute('href', `/?mundo=${world}`);
 }
-choices($('worlds'), worlds.map(({ place }) => [place, place]), tell)(worlds[0].place);
-tell(worlds[0].place);
+const pressWorld = choices($('worlds'), worlds.map(([world, { place }]) => [world, place]), tell);
+const visit = (world: string) => { pressWorld(world); tell(world); };
+visit(worlds[0][0]);
+for (const link of document.querySelectorAll<HTMLElement>('[data-mundo]')) link.onclick = () => visit(link.dataset.mundo!);
 
 // --- The stage: one scene per character, made when first picked. ---
 const stage = $('stage');

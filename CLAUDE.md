@@ -8,7 +8,11 @@ Textos do jogo, documentos, commits e scripts do Blender em português; código 
 - `src/hero`, `src/combat`, `src/missions`, `src/city`: herói, naves inimigas, missões e vilões, cidade. `src/post.ts`: imagem final.
 - `src/cover`: capa animada e tutorial. Abrem antes do jogo (`src/start.ts`). As artes de `public/capa` saem de `capas/preparar-capa.py`.
   Mudou um controle? Mude também o tutorial, no `index.html`: teclado, controle e toque.
-- `src/missions/campaign.ts`: uma campanha para cada mundo (a de Asgard ainda vai ser escrita), em temporadas: uma por mês, com quatro capítulos, cada um com falas, missões em ordem e um vilão no fim. A tela de release lista os capítulos sozinha. O navegador guarda quantos passos foram vencidos em cada mundo: passos novos, só no fim.
+- Ícone do jogo: cena 3D em `src/icon.ts` (veja em `icone.html?versao=capacete`), gravada em `public/` por `capas/icone.mjs --usar <versao>`. O `icone.svg` antigo fica só como referência da moeda.
+- `src/missions/campaign.ts`: uma campanha para cada mundo, em temporadas: uma por mês, com quatro capítulos, cada um com falas, missões em ordem e um vilão no fim. A tela de release lista os capítulos sozinha. O navegador guarda quantos passos foram vencidos em cada mundo: passos novos, só no fim.
+- A história de Asgard está planejada em `historia-asgard.md`: cada capítulo entra com o vilão dele. Vilões só de Asgard ficam em `NORSE` (`villain-body.ts`).
+- **Toda melhoria nova entra também na tela de release** (`release.html` e `src/release.ts`), na mesma entrega. Sem contagem de heróis, vilões ou itens.
+- **Não conte como vencer os vilões**, nem no jogo nem na release: o `brief` deles é uma charada, e as falas só dão pistas. A resposta fica nos comentários de `villains.ts`.
 - `release.html`: página de release. **Leia `design.md` antes de mudar o visual dela.** `src/release.ts` cuida do 3D, da campanha e da loja; `src/release-cards.ts`, dos cartões que reagem ao toque. Eles usam dados do jogo (mapa, falas, preços): não escreva números à mão.
   Tem tema claro e escuro: cor nova entra como variável nos dois `:root`, e a do mapa em `looks`. Confira nos dois.
 - `src/offline`: jogo sem internet. O `npm run build` lista todos os arquivos em `dist/sw.js`; no `npm run dev` fica desligado.
@@ -19,6 +23,8 @@ Textos do jogo, documentos, commits e scripts do Blender em português; código 
 # Modelos 3D
 
 Todo modelo nasce de um script em `blender/`, que grava `public/modelos/<nome>.glb`. Mude o script e rode de novo; nunca edite o GLB.
+Exceção provisória: os vilões de Asgard são esculpidos em código (`src/missions/bodies/`, com as ferramentas de `sculpt.ts`) até o modelo refinado chegar.
+Para trocar, grave o GLB com os mesmos nomes de partes e materiais e tire o vilão de `HAND_MADE`, em `villain-body.ts`.
 O começo de cada script diz as medidas, os eixos e o que o jogo espera dele. Leia antes de mexer.
 
     pip install bpy                       # uma vez; precisa da versão do Python que o pacote pede
