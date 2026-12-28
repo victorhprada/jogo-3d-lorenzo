@@ -1,13 +1,14 @@
 import * as THREE from 'three';
-import { ASGARD, COAST, CURB, NATAL, FLOORS, GROUND, LAKE, PARK, PATHS_X, PATHS_Z, SHOPS, TAXI, random } from './layout.ts';
+import { ASGARD, COAST, CURB, NATAL, VIRADA, FLOORS, GROUND, LAKE, PARK, PATHS_X, PATHS_Z, SHOPS, TAXI, random } from './layout.ts';
 import type { Layout } from './layout.ts';
 import { contains, planes } from './polygon.ts';
 
 // Asgard sits under a low northern sun. Porto Áureo's stands almost in line with the avenue, ahead of the hero, so its
 // late light runs down the whole street.
-export const SUN = (ASGARD ? new THREE.Vector3(-0.5, 0.34, 0.8) : new THREE.Vector3(-0.012, 0.19, -1)).normalize();
+/** Direction of the light; in the night of the party it is the moon. */
+export const SUN = (VIRADA ? new THREE.Vector3(ASGARD ? 0.3 : -0.3, 0.55, ASGARD ? 0.8 : -1) : ASGARD ? new THREE.Vector3(-0.5, 0.34, 0.8) : new THREE.Vector3(-0.012, 0.19, -1)).normalize();
 /** Scene fog for the hero and effects, matching the haze of the city shaders. */
-export const FOG = { density: ASGARD ? 0.00035 : 0.0009, color: ASGARD ? new THREE.Color().setRGB(0.74, 0.7, 0.66) : new THREE.Color().setRGB(0.85, 0.62, 0.4) };
+export const FOG = { density: ASGARD ? 0.00035 : 0.0009, color: VIRADA ? new THREE.Color().setRGB(0.06, 0.06, 0.12) : ASGARD ? new THREE.Color().setRGB(0.74, 0.7, 0.66) : new THREE.Color().setRGB(0.85, 0.62, 0.4) };
 export const RIPPLES = 16;
 /** Shared by every city material. */
 export const shared = {
@@ -87,8 +88,12 @@ export function createCityMap({ solids: s, shapes }: Layout) {
   return texture;
 }
 
-const SKY = ASGARD ? { zenith: [0.05, 0.1, 0.32], middle: [0.28, 0.4, 0.66], haze: [0.78, 0.73, 0.68], warm: [1.3, 0.85, 0.45] }
+const SKY = VIRADA ? { zenith: [0.01, 0.015, 0.05], middle: [0.03, 0.035, 0.1], haze: [0.11, 0.075, 0.13], warm: [0.16, 0.18, 0.3] }
+  : ASGARD ? { zenith: [0.05, 0.1, 0.32], middle: [0.28, 0.4, 0.66], haze: [0.78, 0.73, 0.68], warm: [1.3, 0.85, 0.45] }
   : { zenith: [0.09, 0.15, 0.32], middle: [0.27, 0.3, 0.42], haze: [0.56, 0.4, 0.29], warm: [2.4, 1.3, 0.56] };
+
+/** How bright daylit things painted by hand stay: clouds, smoke, foam, far walls. */
+const DAY = VIRADA ? 0.09 : 1, MOON = 'vec3(.5, .62, 1.)';
 
 /** The sky gradient of the shaders with clouds, a hint of skyline and street below, for reflections and ambient light. */
 export function createEnvironment() {
@@ -99,14 +104,14 @@ export function createEnvironment() {
     const lat = ((j + 0.5) / h - 0.5) * Math.PI, lon = ((i + 0.5) / w - 0.5) * Math.PI * 2;
     const x = Math.cos(lat) * Math.cos(lon), y = Math.sin(lat), z = Math.cos(lat) * Math.sin(lon);
     const s = Math.max(0, x * SUN.x + y * SUN.y + z * SUN.z), up = Math.max(0, y);
-    const low = Math.exp(-up * 7), mid = Math.exp(-up * 2.2), warm = s ** 4 * low * 0.75, glow = s ** 40 * 2.5 + s ** 600 * 30;
+    const low = Math.exp(-up * 7), mid = Math.exp(-up * 2.2), warm = s ** 4 * low * 0.75, glow = (s ** 40 * 2.5 + s ** 600 * 30) * (VIRADA ? 0.05 : 1);
     const cloud = y > 0.03 ? step(fbm(x / (y + 0.15) * 0.1, z / (y + 0.15) * 0.1), 0.5, 0.75) * step(y, 0.03, 0.2) * 0.7 : 0;
     const skyline = 0.03 + 0.1 * fbm(lon * 0.9, 0.3), city = 1 - step(y, skyline - 0.012, skyline);
     for (let k = 0; k < 3; k++) {
       c[k] = SKY.zenith[k] + (SKY.middle[k] - SKY.zenith[k]) * mid + (SKY.haze[k] - SKY.middle[k]) * low;
       c[k] += (SKY.warm[k] - c[k]) * warm;
-      c[k] += (0.85 + 0.35 * s - c[k]) * cloud + glow * [1, 0.8, 0.55][k];
-      if (y < skyline) c[k] += ([0.4, 0.385, 0.37][k] * (0.6 + 0.5 * s) * (y < 0 ? Math.max(0.5, 1 + y) : 1) - c[k]) * city;
+      c[k] += ((0.85 + 0.35 * s) * DAY - c[k]) * cloud + glow * [1, 0.8, 0.55][k];
+      if (y < skyline) c[k] += ((VIRADA ? [0.15, 0.115, 0.09] : [0.4, 0.385, 0.37])[k] * (0.6 + 0.5 * s) * (y < 0 ? Math.max(0.5, 1 + y) : 1) - c[k]) * city;
       data[(j * w + i) * 4 + k] = half(c[k]);
     }
     data[(j * w + i) * 4 + 3] = 15360;
@@ -165,7 +170,7 @@ vec3 skyColor(vec3 d) {
   float y = max(d.y, 0.), s = max(dot(d, SUN), 0.), low = exp(-y * 7.);
   vec3 c = ${vec(...SKY.zenith)} + ${vec(...SKY.middle.map((v, i) => v - SKY.zenith[i]))} * exp(-y * 2.2) + ${vec(...SKY.haze.map((v, i) => v - SKY.middle[i]))} * low;
   c = mix(c, ${vec(...SKY.warm)}, pow(s, 4.) * low * .75);
-  return c + vec3(1., .8, .55) * pow(s, 40.) * ${ASGARD ? '.35' : '.8'};
+  return c + ${VIRADA ? `${MOON} * pow(s, 40.) * .1` : `vec3(1., .8, .55) * pow(s, 40.) * ${ASGARD ? '.35' : '.8'}`};
 }
 /** Haze thickens with distance and thins with height; it glows towards the sun. */
 vec3 aerial(vec3 c, vec3 p) {
@@ -204,13 +209,13 @@ vec4 cityMirror(vec3 p, vec3 r) {
       float lit = 1. - smoothstep(-3., 3., cityAt(q.xz - r.xz * 3.).r - q.y - 5.);
       vec2 cell = floor(vec2(q.x + q.z, q.y) / vec2(5., 4.));
       vec3 wall = mix(vec3(.2, .2, .21), vec3(.46, .41, .35), hash(floor(q.xz / 42.))) * (.5 + .9 * lit) * mix(.8, 1.05, hash(cell));
-      return vec4(mix(wall, vec3(.5, .57, .66), min(.7, t * .0012)), 1.);
+      ${VIRADA ? `wall = wall * .1 + vec3(1., .68, .36) * ${ASGARD ? '0.' : 'mix(step(.62, hash(cell + 7.)), .3, smoothstep(60., 260., t + length(p - cameraPosition)))'} * .5; return vec4(mix(wall, vec3(.06, .055, .11), min(.7, t * .0012)), 1.);` : 'return vec4(mix(wall, vec3(.5, .57, .66), min(.7, t * .0012)), 1.);'}
     }
     soft = max(soft, 1. - smoothstep(0., 1.5 + t * .02, above));
     from = t;
     t += 5. + t * .13;
   }
-  return vec4(.36, .37, .39, soft);
+  return vec4(vec3(.36, .37, .39) * ${f(DAY)}, soft);
 }
 /** Share of a w-wide pixel covered by [a, b], alone or repeated every c. */
 float span(float x, float a, float b, float w) { return clamp((min(x + w * .5, b) - max(x - w * .5, a)) / w, 0., 1.); }
@@ -222,7 +227,12 @@ float rep(float x, float c, float a, float b, float w) {
 /** Snow settles on whatever faces up, in drifts that leave some of the surface showing. */
 const SNOW = /* glsl */`
 { float s = smoothstep(.5, .8, gN.y) * smoothstep(.5, .75, noise(vW.xz * .02).r + noise(vW.xz * .17).b * .35);
-  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.84, .88, .95), s); gRough = mix(gRough, .92, s); gMetal *= 1. - s; gMirror.a *= 1. - s; gGlow *= 1. - s; }`;
+  diffuseColor.rgb = mix(diffuseColor.rgb, ${VIRADA ? 'vec3(.4, .46, .6)' : 'vec3(.84, .88, .95)'}, s); gRough = mix(gRough, .92, s); gMetal *= 1. - s; gMirror.a *= 1. - s; gGlow *= 1. - s; }`;
+
+/** The night of the party: warm light from the street, in pools, that dies out a few floors up. */
+const LAMPS = /* glsl */`
+{ float pool = .55 + .9 * smoothstep(.35, .7, noise(vW.xz * .021).r);
+  gGlow += diffuseColor.rgb * (1. - gMetal) * vec3(1., .66, .38) * pool * .17 * exp(-max(vW.y, 0.) * .085); }`;
 
 /** Standard material whose look comes from GLSL: void surface(inout vec3 col), which may also set the g* globals. */
 function patched(vertexHead: string, vertexBody: string, fragment: string, options: THREE.MeshStandardMaterialParameters = {}, snow = NATAL) {
@@ -247,7 +257,7 @@ vec3 gN, gGlow = vec3(0.);
 vec4 gMirror = vec4(0.);
 float gRough = .9, gMetal = 0., gOpen = 1., gSun = 1., gAlpha = 1.;
 ${fragment}`)
-      .replace('#include <color_fragment>', '#include <color_fragment>\ngN = normalize(vN); gSun = citySun(vW, gN); gOpen = cityOpen(vW, gN);\nsurface(diffuseColor.rgb);' + (snow ? SNOW : '') + '\ndiffuseColor.a *= gAlpha;\ntotalEmissiveRadiance += gGlow;')
+      .replace('#include <color_fragment>', '#include <color_fragment>\ngN = normalize(vN); gSun = citySun(vW, gN); gOpen = cityOpen(vW, gN);\nsurface(diffuseColor.rgb);' + (snow ? SNOW : '') + (VIRADA ? LAMPS : '') + '\ndiffuseColor.a *= gAlpha;\ntotalEmissiveRadiance += gGlow;')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = gRough;')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = gMetal;')
       .replace('#include <normal_fragment_maps>', 'normal = normalize((viewMatrix * vec4(gN, 0.)).xyz);')
@@ -296,8 +306,8 @@ vec3 room(vec2 q, vec3 r, vec2 size, vec2 cell, float shop) {
     c = paint * .8;
     if (shop > 0.) c = goods(h.zy, id + .3) * .8;
   }
-  float lit = step(shop > 0. ? ${ASGARD ? '.15 : .84' : '.1 : .62'}, fract(id * 31.));
-  return c * mix(vec3(.1, .11, .12) * (1. - .75 * h.z / deep), vec3(.78, .58, .37) * (1. - .6 * h.z / deep) * (.55 + .6 * h.y / size.y), lit);
+  float lit = step(shop > 0. ? ${ASGARD ? '.15 : .84' : VIRADA ? '.1 : .45' : '.1 : .62'}, fract(id * 31.));
+  return ${VIRADA ? '1.7 * ' : ''}c * mix(vec3(.1, .11, .12) * (1. - .75 * h.z / deep), vec3(.78, .58, .37) * (1. - .6 * h.z / deep) * (.55 + .6 * h.y / size.y), lit);
 }
 
 void surface(inout vec3 col) {
@@ -440,7 +450,7 @@ void surface(inout vec3 col) {
     inside = mix(1. - .12, inside, close);
     vec3 frame = glass ? vec3(.17, .18, .19) : fract(seed * 29.) < .5 ? vec3(.06, .065, .06) : vec3(.42, .41, .38);
     float id = hash(cell + seed * 91.), blind = !glass && shop < .5 ? step(.35, id) * fract(id * 17.) * .75 : glass ? step(.55, id) * fract(id * 17.) * .5 : 0.;
-    vec3 behind = vec3(.035, .036, .036) + vec3(.6, .42, .24) * ${ASGARD ? 'step(.86, fract(id * 41.)) * .4' : 'step(.68, fract(id * 41.)) * .7'};
+    vec3 behind = vec3(.035, .036, .036) + vec3(.6, .42, .24) * ${ASGARD ? 'step(.86, fract(id * 41.)) * .4' : VIRADA ? 'step(.5, fract(id * 41.)) * (.8 + .9 * fract(id * 23.))' : 'step(.68, fract(id * 41.)) * .7'};
     float near = close * (1. - smoothstep(70., 130., dist));
     if (near > 0.) behind = mix(behind, room(clamp(q, vec2(.01), vec2(bay, fl) - .01), ray, vec2(bay, fl), cell, shop), near);
     behind = mix(behind, vec3(.3, .285, .25) * (.35 + .65 * gOpen), smoothstep(-.02, .02, q.y - (o.w - blind * fh)) * .85);
@@ -755,7 +765,7 @@ void surface(inout vec3 col) {
   col *= vTint * (.75 + .5 * noise(vW.xz * .021).r);
   gRough = 1.;
   float through = pow(max(dot(normalize(vW - cameraPosition), SUN), 0.), 3.);
-  gGlow = col * ${ASGARD ? 'vec3(1.2, 1.25, .5) * (.12 + 1.1 * through)' : 'vec3(1.35, .95, .3) * (.05 + .4 * through)'} * gSun * gOpen;
+  gGlow = col * ${ASGARD ? 'vec3(1.2, 1.25, .5) * (.12 + 1.1 * through)' : 'vec3(1.35, .95, .3) * (.05 + .4 * through)'} * gSun * gOpen * ${f(DAY)};
   // Cards seen from the side would show as streaks.
   gAlpha = smoothstep(.12, .4, abs(dot(normalize(cross(dFdx(vW), dFdy(vW))), normalize(vW - cameraPosition))));
 }`, { map, vertexColors: true, side: THREE.DoubleSide, alphaTest: 0.42, alphaToCoverage: true });
@@ -787,7 +797,7 @@ void surface(inout vec3 col) {
   float dry = smoothstep(.42, .68, noise(vW.xz * .011).r);
   col = mix(vec3(.06, .1, .028), vec3(.15, .145, .055), dry) * (.7 + 1.1 * vTip) * (.8 + .5 * vTone);
   float through = pow(max(dot(normalize(vW - cameraPosition), SUN), 0.), 3.);
-  gGlow = col * vec3(1.1, 1.2, .5) * through * gSun * vTip;
+  gGlow = col * vec3(1.1, 1.2, .5) * through * gSun * vTip * ${f(DAY)};
 }`, { side: THREE.DoubleSide });
 
 /** Passers-by. aBody: part (0 clothes, 1 trousers, 2 skin, 3 hair, 4 shoes, 5 bag, 6 white, 7 eyes, 8 lips, 9 trimmings), swing,
@@ -923,7 +933,7 @@ void main() {
   float dist = length(vW - cameraPosition);
   a *= smoothstep(0., .03, y) * (1. - smoothstep(.4, 1., y)) * (1. - smoothstep(2.2, 2.75, abs(vP.x))) * smoothstep(1.5, 7., dist) * (1. - smoothstep(220., 270., dist));
   float sun = 1. - smoothstep(-2.5, 2.5, cityAt(vW.xz).r - vW.y);
-  vec3 c = mix(vec3(.4, .43, .48), vec3(1.05, .93, .78), sun * clamp(.6 + .35 * q * dot(vSide, SUN.xz) + (n - .5) * 1.6, 0., 1.));
+  vec3 c = ${f(DAY)} * mix(vec3(.4, .43, .48), vec3(1.05, .93, .78), sun * clamp(.6 + .35 * q * dot(vSide, SUN.xz) + (n - .5) * 1.6, 0., 1.));
   gl_FragColor = vec4(aerial(c * (.8 + .4 * n), vW), a);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -939,19 +949,20 @@ varying vec3 vDir;
 void main() {
   vec3 d = normalize(vDir), c = skyColor(d);
   float s = max(dot(d, SUN), 0.);
-  c += vec3(1., .86, .62) * (smoothstep(.99985, .99996, s) * 14. + pow(s, 900.) * 1.5);
-  ${ASGARD ? /* glsl */`// Stars by day and a green veil of northern lights.
+  c += ${VIRADA ? 'vec3(.92, .95, 1.) * (smoothstep(.99968, .99974, s) * (1.5 - .7 * noise(d.xy * 9.).r) + pow(s, 900.) * .16)' : 'vec3(1., .86, .62) * (smoothstep(.99985, .99996, s) * 14. + pow(s, 900.) * 1.5)'};
+  ${ASGARD || VIRADA ? /* glsl */`// Stars, in Asgard also by day, and there a green veil of northern lights.
   float high = smoothstep(.2, .85, d.y); vec2 sp = d.xz / (d.y + .4) * 70.;
   c += high * step(.98, hash(floor(sp))) * smoothstep(.4, 0., length(fract(sp) - .5)) * 1.6;
-  c += high * vec3(.12, .5, .42) * smoothstep(.5, .72, noise(vec2(d.x * .13 + uTime * .002, d.z * .08)).r) * .55;` : ''}
+  c += high * ${ASGARD ? '1.' : '0.'} * vec3(.12, .5, .42) * smoothstep(.5, .72, noise(vec2(d.x * .13 + uTime * .002, d.z * .08)).r) * .55;` : ''}
   if (d.y > .015) {
     vec2 p = d.xz / (d.y + .13) * .1 + uTime * .0004;
     float n = noise(p).r * .72 + noise(p * 4.1 + .3).r * .28, thin = noise(p * vec2(.5, 1.7) + .6).r;
     float toSun = noise(p + SUN.xz * .02).r * .72 + noise((p + SUN.xz * .02) * 4.1 + .3).r * .28;
     float cover = smoothstep(.5, .68, n) * smoothstep(.015, .16, d.y);
     vec3 cloud = mix(vec3(.5, .53, .6), vec3(1.12, 1.02, .9), clamp(.55 + (n - toSun) * 5. + (.62 - n) * 1.6, 0., 1.)) + vec3(1., .75, .45) * pow(s, 10.) * .4;
+    cloud *= ${f(DAY)};
     c = mix(c, cloud, cover * .85);
-    c = mix(c, vec3(.9, .9, .92), smoothstep(.5, .8, thin) * .3 * smoothstep(.1, .4, d.y));
+    c = mix(c, vec3(.9, .9, .92) * ${f(DAY)}, smoothstep(.5, .8, thin) * .3 * smoothstep(.1, .4, d.y));
   }
   gl_FragColor = vec4(c, 1.);
   #include <tonemapping_fragment>
@@ -995,7 +1006,7 @@ void main() {
   float fres = .02 + .98 * pow(1. - max(dot(N, V), 0.), 5.);
   vec3 sky = skyColor(R); vec4 city = cityMirror(vW, normalize(vec3(R.x, max(R.y, .03), R.z)));
   float sun = 1. - smoothstep(-2., 2., cityAt(p).r);
-  vec3 deep = mix(vec3(.018, .034, .036), vec3(.035, .06, .055), noise(p * .002).r) * (.7 + .6 * sun);
+  vec3 deep = mix(vec3(.018, .034, .036), vec3(.035, .06, .055), noise(p * .002).r) * (.7 + .6 * sun) * ${VIRADA ? '.3' : '1.'};
   ${lake ? /* glsl */`
   // The bed shows through where the lake is shallow, and the bank is wet with small waves.
   float bank = length((p - ${vec(LAKE.x, LAKE.z)}) / ${vec(LAKE.rx, LAKE.rz)}), shallow = smoothstep(.45, 1., bank * bank);
@@ -1011,8 +1022,8 @@ void main() {
     + (1. - smoothstep(0., 9., off)) * smoothstep(.6, .78, noise(p * .09 - t * .006).r) * .22;`}
   vec3 c = mix(deep, mix(sky, city.rgb * .8, city.a * .85), min(fres, .8));
   float g = max(dot(normalize(V + SUN), N), 0.);
-  c += vec3(1., .8, .52) * sun * (pow(g, 900.) * 9. + pow(g, 90.) * .22);
-  c = mix(c, vec3(.62, .6, .55) * (.45 + .75 * sun) + sky * .25, clamp(foam, 0., 1.) * .85);
+  c += ${VIRADA ? `${MOON} * .12` : 'vec3(1., .8, .52)'} * sun * (pow(g, 900.) * 9. + pow(g, 90.) * .22);
+  c = mix(c, vec3(.62, .6, .55) * ${VIRADA ? '.15' : '1.'} * (.45 + .75 * sun) + sky * .25, clamp(foam, 0., 1.) * .85);
   gl_FragColor = vec4(aerial(c, vW), 1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>

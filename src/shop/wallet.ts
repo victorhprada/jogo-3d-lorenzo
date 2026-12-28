@@ -12,7 +12,7 @@ export const PAY = {
   firstTime: 150,
   /** For finishing a chapter of the campaign. */
   chapter: 300,
-  missions: { tour: 50, race: 50, delivery: 60, chase: 60, swarm: 60, heavy: 70, guard: 80 } as Partial<Record<Kind, number>>,
+  missions: { tour: 50, race: 50, delivery: 60, fireworks: 80, chase: 60, swarm: 60, heavy: 70, guard: 80 } as Partial<Record<Kind, number>>,
   level: { facil: 1, medio: 1.2, dificil: 1.5 } satisfies Record<LevelName, number>,
 };
 export const missionPay = (kind: Kind, first: boolean, level: LevelName) =>
@@ -60,8 +60,8 @@ export function createWallet() {
     /** Keeps an insignia for the player to pick up; false when they already had it. */
     award(id: ItemId, day: string) {
       if (prizes.has(id)) return false;
-      const { world, season } = itemOf(id) as Badge, code = Array.from({ length: 6 }, () => LETTERS[Math.floor(Math.random() * LETTERS.length)]).join('');
-      prizes.set(id, { day, code: `${world.toUpperCase()}-${season}-${code}` });
+      const { world, season, party } = itemOf(id) as Badge, code = Array.from({ length: 6 }, () => LETTERS[Math.floor(Math.random() * LETTERS.length)]).join('');
+      prizes.set(id, { day, code: `${party?.code ?? `${world!.toUpperCase()}-${season}`}-${code}` });
       save();
       return true;
     },
