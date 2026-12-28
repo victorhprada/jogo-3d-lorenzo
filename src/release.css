@@ -223,6 +223,5 @@ footer { padding-block: 72px 40px; font-size: 15px; color: var(--soft); }
 .version h3 { font-size: 26px; line-height: 1.12; letter-spacing: -.025em; text-wrap: balance; }
 .version ul { display: grid; gap: 8px; max-width: 68ch; padding-left: 1.1em; }
 .version li::marker { color: var(--dash); }
-.version .under { padding: 0; }
 @media (max-width: 760px) { .day { grid-template-columns: minmax(0, 1fr); } .day > h2 { position: static; } #versions { gap: 48px; } .past { gap: 36px; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } html { scroll-behavior: auto; } }

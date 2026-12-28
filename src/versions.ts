@@ -4,7 +4,6 @@ export type Area = keyof typeof AREAS;
 /** pull: number of the pull request on GitHub. day: when it was approved, in Brazil. news: what got better, one thing in each line. */
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[] }
 
-export const PULLS = 'https://github.com/victorhprada/jogo-3d-lorenzo/pull/';
 export const VERSIONS: Version[] = [
   { pull: 25, day: '2026-12-28', area: 'visual', title: 'Página de release nova', news: [
     'Cartões que reagem ao toque: o mapa da ilha, o rádio da Nina, os olhos do Miragem e quanto cada missão paga.',
