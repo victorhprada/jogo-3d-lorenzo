@@ -2,6 +2,9 @@
 import { CAST, HEROES, MAIN } from './cast.ts';
 import { BOOKS } from './books/books.ts';
 import { createCastStage } from './cast-stage.ts';
+import { EVENT } from './city/layout.ts';
+import { showEvent } from './event-card.ts';
+import { EVENTS, inOrder, turnOf } from './events.ts';
 import { CAMPAIGNS, SEASON_LENGTH, type WorldName } from './missions/campaign.ts';
 import { KINDS } from './missions/missions.ts';
 import { choices } from './release-base.ts';
@@ -15,6 +18,14 @@ import { PAY, type Look } from './shop/wallet.ts';
 const $ = (id: string) => document.getElementById(id)!;
 
 startCards();
+
+// --- The special event going on gets the best place; the next one is only told of, with the way to the calendar. ---
+if (EVENT) { $('event').hidden = false; showEvent($('event'), EVENT, true); }
+{
+  const next = inOrder().find((id) => id !== EVENT && !turnOf(id).on)!, { start } = turnOf(next);
+  $('next-name').textContent = `Próximo evento: ${EVENTS[next].name}`;
+  $('next-when').textContent = `Começa em ${spoken(dayOf(start))}.`;
+}
 
 // --- The campaign: the chapters come from the game, and those still to come keep their place in the season. ---
 $('chapter-pay').textContent = coins(PAY.chapter);

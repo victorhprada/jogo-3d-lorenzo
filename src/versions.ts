@@ -5,6 +5,11 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 43, day: '2026-12-28', area: 'aventura', title: 'Calendário de eventos', news: [
+    'Uma página nova mostra quando cada evento especial acontece, com a contagem para o próximo.',
+    'De 16 a 24 de janeiro tem Festival de Pipas: o céu fica colorido nos dois mundos.',
+    'O festival traz uma missão só dele, Pipas ao Vento, e uma insígnia para quem vencer.',
+  ] },
   { pull: 42, day: '2026-12-28', area: 'aventura', title: 'O livro do Fenrir', news: [
     'O primeiro livro ilustrado de um personagem, na página dele: vire as folhas com o dedo, o teclado ou o controle.',
     'A primeira parte conta a história do Fenrir no jogo. A segunda conta o mito nórdico de onde ele veio, e o que mudamos.',
