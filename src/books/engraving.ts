@@ -1,10 +1,13 @@
 // Turns a 3D scene into a picture of an old book: ink lines that thicken in the shade, two flat washes, and colour only on what is vivid.
 // The paper is left transparent, so that the page of the book shows through.
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
+import { cutUniforms, WOODCUT, type Cut } from './woodcut.ts';
 
 export const WIDTH = 800, HEIGHT = 880;
-export interface Picture { scene: THREE.Scene; camera: THREE.PerspectiveCamera }
+export interface Picture { scene: THREE.Scene; camera: THREE.PerspectiveCamera; /** How much the metal reflects of a studio: the armours are black without it. */ shine?: number;
+  /** Cut in wood, as the covers of the cordel booklets of the Northeast of Brazil: see woodcut.ts. */ cut?: Cut }
 
 const SHADER = /* glsl */`
 uniform sampler2D image, depth; uniform vec2 size, range; varying vec2 at;
@@ -47,11 +50,12 @@ void main() {
 }`;
 
 /** The canvas is drawn at twice the size of the file, which smooths the fine lines. */
-export function engrave({ scene, camera }: Picture) {
+export function engrave({ scene, camera, shine, cut }: Picture) {
   const renderer = new THREE.WebGLRenderer({ alpha: true, preserveDrawingBuffer: true }), w = WIDTH * 2, h = HEIGHT * 2;
   renderer.setSize(w, h, false);
   renderer.setClearColor(0, 0);
   renderer.shadowMap.enabled = true;
+  if (shine) { scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = shine; }
   const target = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, depthTexture: new THREE.DepthTexture(w, h, THREE.FloatType) });
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
@@ -59,8 +63,8 @@ export function engrave({ scene, camera }: Picture) {
   renderer.render(scene, camera);
   renderer.setRenderTarget(null);
   new FullScreenQuad(new THREE.ShaderMaterial({
-    uniforms: { image: { value: target.texture }, depth: { value: target.depthTexture }, size: { value: new THREE.Vector2(w, h) }, range: { value: new THREE.Vector2(camera.near, camera.far) } },
-    vertexShader: 'varying vec2 at; void main() { at = uv; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: SHADER, blending: THREE.NoBlending,
+    uniforms: { image: { value: target.texture }, depth: { value: target.depthTexture }, size: { value: new THREE.Vector2(w, h) }, range: { value: new THREE.Vector2(camera.near, camera.far) }, ...(cut && cutUniforms(cut, camera)) },
+    vertexShader: 'varying vec2 at; void main() { at = uv; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: cut ? WOODCUT : SHADER, blending: THREE.NoBlending,
   })).render(renderer);
   return renderer.domElement;
 }

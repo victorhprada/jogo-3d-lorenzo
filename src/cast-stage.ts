@@ -8,7 +8,7 @@ import { CARCARA, ESTRONDO, loadArmour } from './hero/blender-armour.ts';
 import { createHero } from './hero/hero.ts';
 import { createStorm } from './hero/storm.ts';
 import { createSkin } from './missions/skin.ts';
-import { createBody, VILLAINS } from './missions/villain-body.ts';
+import { createBody, loadParts, VILLAINS } from './missions/villain-body.ts';
 import { calm, theme } from './release-base.ts';
 import { createOutfit } from './shop/outfit.ts';
 import type { Look } from './shop/wallet.ts';
@@ -56,7 +56,9 @@ async function open(id: string, environment: THREE.Texture): Promise<Show> {
     const outfit = createOutfit(scene, hero);
     return { scene, front: -1, wear: outfit.wear, tick: (dt) => { hero.update(dt, input, aim, world); outfit.update(dt); } };
   }
-  const name = VILLAINS.find((v) => v === id)!, scene = room(1, environment), body = createBody(name, 1, createSkin(name));
+  const name = VILLAINS.find((v) => v === id)!;
+  await loadParts(name); // the body shows a plain capsule while it waits, which is only good far away, in the game
+  const scene = room(1, environment), body = createBody(name, 1, createSkin(name));
   body.object.visible = true;
   scene.add(body.object);
   return { scene, front: 1, tick: (dt) => body.pose('idle', dt) };

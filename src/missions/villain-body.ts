@@ -67,9 +67,21 @@ export const HAND_MADE: Partial<Record<Villain, () => THREE.Object3D>> = { thrym
 let making = Promise.resolve();
 /** One at a time, with room for a frame between them. */
 const make = (build: () => THREE.Object3D) => { const made = making.then(() => new Promise<Part[]>((done, fail) => setTimeout(() => { try { done(bodyParts(build())); } catch (error) { fail(error); } }))); making = made.then(() => {}, () => {}); return made; };
+/** A phone on the move loses a download now and then: two more tries before giving up. */
+const fetchModel = async (name: Villain) => {
+  for (const wait of [1000, 3000, 0]) {
+    try { return (await new GLTFLoader().loadAsync(`/modelos/${name}.glb`)).scene; }
+    catch (error) { if (!wait) throw error; await new Promise((done) => setTimeout(done, wait)); }
+  }
+  throw new Error('unreachable');
+};
 const files = new Map<Villain, Promise<Part[]>>();
 export const loadParts = (name: Villain) => {
-  if (!files.has(name)) files.set(name, HAND_MADE[name] ? make(HAND_MADE[name]!) : new GLTFLoader().loadAsync(`/modelos/${name}.glb`).then(({ scene }) => bodyParts(scene)));
+  if (!files.has(name)) {
+    const parts = HAND_MADE[name] ? make(HAND_MADE[name]!) : fetchModel(name).then((scene) => bodyParts(scene));
+    files.set(name, parts);
+    parts.catch(() => files.delete(name)); // whoever asks later tries again
+  }
   return files.get(name)!;
 };
 
