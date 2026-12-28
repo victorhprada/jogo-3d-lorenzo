@@ -5,7 +5,7 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
-  { pull: 41, day: '2026-12-28', area: 'aventura', title: 'O livro do Fenrir', news: [
+  { pull: 42, day: '2026-12-28', area: 'aventura', title: 'O livro do Fenrir', news: [
     'O primeiro livro ilustrado de um personagem, na página dele: vire as folhas com o dedo, o teclado ou o controle.',
     'A primeira parte conta a história do Fenrir no jogo. A segunda conta o mito nórdico de onde ele veio, e o que mudamos.',
     'As ilustrações são gravuras feitas com os próprios personagens do jogo.',
