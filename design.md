@@ -1,8 +1,8 @@
-# Design da página de release
+# Design das páginas de release
 
-Diretrizes do visual de `release.html`. Valem para tudo o que entrar nela. O jogo, a capa e a loja de dentro do jogo têm outro visual.
+Diretrizes do visual de `release.html` e `historico.html`. Valem para tudo o que entrar nelas. O jogo, a capa e a loja de dentro do jogo têm outro visual.
 
-Os valores vivem nas variáveis do `:root`, no `release.html`. Se este texto e o código discordarem, corrija um dos dois.
+Os valores vivem nas variáveis do `:root`, em `src/release.css`, que as duas páginas usam. Se este texto e o código discordarem, corrija um dos dois.
 
 ## A ideia
 
@@ -16,7 +16,19 @@ Um quadro calmo, com cartões que reagem ao toque. A página é neutra, e quem t
 
 Já saíram da página, por não contarem nada: a contagem de heróis, vilões e itens, a pilha de fotos e o botão de carregar a tempestade.
 
-## Ordem da página
+## Menu do topo
+
+- Fica no alto das duas páginas: à esquerda, para onde ir; à direita, o botão sol/lua. A página aberta fica na pílula escura.
+- Página nova entra no menu das outras, com um nome curto: no celular o menu cabe em uma linha.
+- Rola junto com a página, para não cobrir os cartões.
+
+## Histórico de versões
+
+- Mora só em `historico.html`. A página principal não mostra nada dele, além do menu.
+- Um cartão por pull request aprovado, do mais novo para o mais antigo, juntos por dia. Os textos ficam em `src/versions.ts`.
+- Cada linha conta o que melhorou para quem joga. Nada de nome de arquivo, número técnico ou resposta de charada.
+
+## Ordem da página principal
 
 1. **Abertura:** nome, uma frase, dois botões e os cartões do mapa e do rádio. Mais nada.
 2. **Evento especial**, só durante a época dele.

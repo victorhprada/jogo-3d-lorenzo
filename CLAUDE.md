@@ -14,6 +14,8 @@ Textos do jogo, documentos, commits e scripts do Blender em português; código 
 - **Toda melhoria nova entra também na tela de release** (`release.html` e `src/release.ts`), na mesma entrega. Sem contagem de heróis, vilões ou itens.
 - **Não conte como vencer os vilões**, nem no jogo nem na release: o `brief` deles é uma charada, e as falas só dão pistas. A resposta fica nos comentários de `villains.ts`.
 - `release.html`: página de release. **Leia `design.md` antes de mudar o visual dela.** `src/release.ts` cuida do 3D, da campanha e da loja; `src/release-cards.ts`, dos cartões que reagem ao toque. Eles usam dados do jogo (mapa, falas, preços): não escreva números à mão.
+- `historico.html`: histórico de versões, com o que cada pull request aprovado trouxe. **Todo pull request que muda o jogo põe a sua entrada no começo de `src/versions.ts`**, escrita para quem joga, sem termo técnico.
+  As duas páginas dividem `src/release.css` e `src/release-base.ts` (pílulas e temas).
   Tem tema claro e escuro: cor nova entra como variável nos dois `:root`, e a do mapa em `looks`. Confira nos dois.
 - `src/offline`: jogo sem internet. O `npm run build` lista todos os arquivos em `dist/sw.js`; no `npm run dev` fica desligado.
 - `src/shop`: moedas e loja. Preços e itens em `catalog.ts`, quanto se ganha em `PAY` (`wallet.ts`). As chaves do catálogo ficam salvas no navegador de quem comprou: não renomeie.
