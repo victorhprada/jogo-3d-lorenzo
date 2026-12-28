@@ -29,6 +29,15 @@ Já saíram da página, por não contarem nada: a contagem de heróis, vilões e
 - Lá, um palco 3D só fica parado enquanto as histórias passam, e mostra quem está sendo lido. No celular, ele fica no alto.
 - Link para um personagem: `/personagens.html#ferrugem`.
 
+## Livros dos personagens
+
+- Um livro por personagem, aberto em tela cheia pelo botão “Abrir o livro” de `personagens.html`. Link direto: `/personagens.html#livro-fenrir`.
+- Capa e páginas duplas: ilustração à esquerda, texto curto à direita. No celular, a ilustração fica em cima.
+- Duas partes: a história no jogo e o mito ou fato real de onde o personagem veio, com “o que mudamos” no fim. Tudo aberto desde o começo.
+- O papel (`--page`) continua claro no tema escuro, só mais apagado. A letra é a mesma das outras páginas.
+- As ilustrações são gravuras: tinta azul-escura, dois tons de cinza e cor só no que brilha (olhos, fita, fogo).
+- As folhas viram porque alguém virou. Com menos movimento no aparelho, a troca é direta.
+
 ## Histórico de versões
 
 - Mora só em `historico.html`. A página principal não mostra nada dele, além do menu.
@@ -66,6 +75,7 @@ O evento em cartaz é a novidade mais importante da página.
 | `--solid` | preto em degradê | branco em degradê | botão principal e pílula escolhida |
 | `--blue` | `#1747ff` | `#6d8aff` | o único destaque |
 | `--red` | `#c8202f` | `#a31826` | só o cartão de Natal |
+| `--page` | `#f4ecdc` | `#e4dac6` | papel dos livros dos personagens |
 | `--night` | `#17114d` | `#1d1658` | fundo da Festa da Virada |
 
 - **O azul quer dizer “ativo agora”:** progresso, valor escolhido, link, rota. Não serve de enfeite.

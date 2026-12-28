@@ -1,5 +1,6 @@
 // Release page: the campaign, the main characters in 3D and the shop, with the names and texts the game itself uses.
 import { CAST, HEROES, MAIN } from './cast.ts';
+import { BOOKS } from './books/books.ts';
 import { createCastStage } from './cast-stage.ts';
 import { CAMPAIGNS, SEASON_LENGTH, type WorldName } from './missions/campaign.ts';
 import { KINDS } from './missions/missions.ts';
@@ -46,6 +47,8 @@ function select(id: string) {
   $('who-name').textContent = who.name;
   $('who-text').textContent = who.text;
   $('who-more').setAttribute('href', `/personagens.html#${who.id}`);
+  $('who-book').hidden = !(who.id in BOOKS);
+  $('who-book').setAttribute('href', `/personagens.html#livro-${who.id}`);
   stand(who.id, look);
 }
 const pressCast = choices($('cast'), cast.map(({ id, name }) => [id, name.split(',')[0]]), select);
