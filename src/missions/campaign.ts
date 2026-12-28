@@ -13,7 +13,7 @@ export interface Season { name: string; until: string; chapters: Chapter[] }
 export const SEASON_LENGTH = 4;
 
 /** Not Nina: the question mark is the clue. */
-const FAKE = 'Nina, da torre de rádio?', BARON = 'Barão Eclipse';
+const FAKE = 'Nina, da torre de rádio?', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz';
 
 const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio';
 
@@ -250,6 +250,38 @@ const PORTO: Season[] = [
             kind: 'eclipse', goal: 'Vença o Barão Eclipse',
             before: ['É ele, o dono da voz. Procure o X vermelho no mapa.', 'O escudo dele aguenta tudo. Mas lembre-se do que você achou voando pela ilha: a força dele vem de algum lugar.', 'A cidade inteira está torcendo por você, herói.'],
             after: [{ who: BARON, text: 'Não… A luz… Tanta luz…' }, 'O sol voltou! Está todo mundo na rua, olhando para o céu e gritando o seu nome!', 'Obrigada, herói. A voz no rádio se calou, e Porto Áureo pode dormir em paz.', 'Espere. O rádio ligou sozinho. Isso é… um trovão? Parece vir de outro mundo. Parece vir de Asgard.'],
+          },
+        ],
+      },
+    ],
+  },
+  // Planned in historia-porto-2.md, a chapter a week.
+  {
+    name: 'O Mar Acordou', until: '2027-01-31',
+    chapters: [
+      {
+        name: 'Maré Alta', villain: 'tenaz',
+        about: 'A maré subiu e não desceu mais. Toda noite some um contêiner do cais, e tem pegada do tamanho de um carro na areia.',
+        steps: [
+          {
+            kind: 'tour', goal: 'Veja até onde a água subiu',
+            before: ['Bom dia, herói! Sou eu mesma, a Nina, pode confiar. Aconteceu uma coisa esquisita: a maré subiu e esqueceu de descer.', 'Siga os feixes brancos e dê uma volta pela ilha. Quero saber até onde a água chegou.'],
+            after: ['A água está em toda parte! Deve ser a lua. Ou o vento. Tem que ter uma explicação.', { who: MAROLA, text: 'Lua coisa nenhuma, minha filha. Eu pesco aqui há setenta anos. O mar está é com medo.' }, 'Dona Marola! A senhora entrou na minha frequência de novo? E medo de quê, gente?'],
+          },
+          {
+            kind: 'delivery', goal: 'Leve boias e lanternas aos telhados',
+            before: ['Com medo ou sem medo, a água não para de subir. Precisamos nos preparar.', 'Pegue as boias e as lanternas no feixe amarelo e pouse em cada telhado marcado.'],
+            after: ['Agora, se a água subir mais, todo mundo tem luz e boia. Boa, herói!', { who: MAROLA, text: 'E alguém viu os meus vizinhos, os contêineres azuis do cais? Ontem eram doze. Hoje são sete.' }, 'Contêiner não anda sozinho, Dona Marola.', { who: MAROLA, text: 'Pois este andou. E de lado.' }],
+          },
+          {
+            kind: 'heavy', goal: 'Destrua o Couraçado esquecido',
+            before: ['Olha isso: o Barão esqueceu um Couraçado aqui, e a maré o empurrou até a cidade. Ele acordou de mau humor!', 'Vá até o feixe laranja e destrua a máquina antes que ela machuque alguém.'],
+            after: ['Que estranho. A blindagem já estava cheia de mordidas antes de você chegar. Mordidas, não… beliscões.', { who: MAROLA, text: 'Beliscão desse tamanho só pode ser do Tenaz. Meu avô falava dele: nasceu pelado e morre de vergonha disso.' }],
+          },
+          {
+            kind: 'tenaz', goal: 'Vença o Mestre Tenaz',
+            before: [{ who: TENAZ, text: 'Que barulheira é essa na minha rua? Sim, minha! Já aluguei tudo!' }, 'É um caranguejo-eremita gigante, vestido de contêiner! Procure o X azul no mapa.', { who: MAROLA, text: 'Bicho assim só fica valente dentro de casa, meu filho. E casa velha estala antes de cair.' }],
+            after: [{ who: TENAZ, text: 'Está bem, está bem! Eu devolvo os contêineres. Mas… posso ficar? Lá embaixo não dá mais para morar.' }, 'Lá embaixo? No fundo do mar? O que aconteceu lá?', { who: TENAZ, text: 'Alguma coisa se mexeu. Uma coisa comprida. Eu não fiquei para ver o fim dela.' }, { who: MAROLA, text: 'Eu não falei? Com medo.' }],
           },
         ],
       },

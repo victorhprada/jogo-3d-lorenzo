@@ -16,7 +16,7 @@ import { createMotion, stepMotion } from '../hero/movement.ts';
 import { createMissions, KINDS } from './missions.ts';
 import { bodyParts, createBody, HAND_MADE, parentOf, rosterOf, VILLAINS, walks } from './villain-body.ts';
 import type { Act, Part, Villain } from './villain-body.ts';
-import { BURNT, CORE_HEALTH, CRACKED, DIZZY, REFLECTIONS, RETURNED, TURNS, WEAK_BACK } from './villains.ts';
+import { BURNT, CORE_HEALTH, CRACKED, CRATE, DIZZY, REFLECTIONS, RETURNED, SHELL, TURNS, WEAK_BACK } from './villains.ts';
 import { setLevel } from '../difficulty.ts';
 import { BEAM_TIME, TICK } from '../hero/beam.ts';
 import { STYLE } from '../hero/storm.ts';
@@ -25,7 +25,7 @@ const city = createCity(new Scene()), DT = 1 / 60;
 
 function duel(kind: Villain) {
   const hero = { position: city.spawn.clone(), velocity: new Vector3(), shake: 0, state: 'hover', pods: [new Object3D(), new Object3D()] } as unknown as Hero;
-  const combat = createCombat(new Scene(), hero, city), missions = createMissions(new Scene(), hero, city, combat, true, rosterOf(true, true)), { villains } = missions;
+  const combat = createCombat(new Scene(), hero, city), missions = createMissions(new Scene(), hero, city, combat, true, rosterOf(true, kind !== 'tenaz')), { villains } = missions;
   const run = (seconds: number, each: () => unknown = () => {}) => { for (let t = 0; t < seconds; t += DT) { combat.update(DT, false, new Vector3(0, 0, -1)); missions.update(DT, false); if (each() === true) return true; } return false; };
   const beacon = missions.beacons.find((b) => b.kind === kind)!;
   hero.position.copy(beacon.position).z += 4; // the ground is clear and flat up to here
@@ -184,7 +184,8 @@ test('the ice of Thrym only cracks after he hits the ground, and only from the f
   assert.ok(run(5, () => { missions.shield = 1; return villains.act !== 'stun'; }), 'it freezes again');
 });
 
-test('the villains of Asgard never leave it', () => {
+test('the villains of Asgard never leave it, and Tenaz never goes there', () => {
+  assert.ok(rosterOf(false, false).includes('tenaz') && !rosterOf(true, true).includes('tenaz'));
   for (const name of ['thrym', 'thjazi', 'loki', 'fenrir'] as const) {
     assert.ok(rosterOf(true, true).includes(name));
     assert.ok(!rosterOf(true, false).includes(name));
@@ -249,6 +250,32 @@ test('blows only tire Fenrir: three turns of the ribbon hold him', () => {
   assert.ok(missions.beaten.has('fenrir'));
 });
 
+test('blows only crack the shell of Tenaz; bare, he runs to the nearest container, and stays bare without one', () => {
+  const { hero, missions, villains, run, boss } = duel('tenaz'), away = hero.position.clone(), up = () => { missions.shield = 1; hero.position.copy(away).y += 25; };
+  const standing = () => villains.crates.filter((c) => c.wait <= 0), clear = () => { for (const c of standing()) c.hurt(CRATE * 2); };
+  assert.ok(standing().length >= 2, `${standing().length} containers`);
+  boss.hurt(SHELL - 1);
+  assert.equal(boss.health, boss.full);
+  assert.ok(villains.home);
+  boss.hurt(500);
+  assert.equal(boss.health, boss.full, 'nothing of the last blow goes through');
+  assert.equal(villains.home, 0);
+  boss.hurt(10);
+  assert.equal(boss.health, boss.full - 10);
+  missions.update(DT, false);
+  assert.match(missions.objective, /sem casa/);
+  let bare = 0;
+  assert.ok(run(20, () => { up(); bare += DT; return !!villains.home; }), 'he never found a home');
+  assert.ok(bare > 1.5, `${bare} s without a shell`);
+  boss.hurt(10);
+  assert.equal(boss.health, boss.full - 10);
+  // With the others destroyed there is nowhere to go for a good while.
+  clear();
+  boss.hurt(SHELL * 2);
+  assert.ok(!run(8, () => { up(); return !!villains.home; }), 'a home out of nowhere');
+  assert.ok(run(60, () => { up(); return !!villains.home; }), 'the sea brings another one');
+});
+
 test('no riddle or line at the start of a duel gives the weak spot away', () => {
   for (const name of VILLAINS) assert.doesNotMatch(KINDS[name].brief, /dano|acerte|atire|destrua|esquive|voe |mire/i, name);
 });
@@ -308,6 +335,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
   for (const kind of VILLAINS) {
     const { hero, missions, villains, boss, combat, run, beacon } = duel(kind), before = beacon.position.clone();
     for (const c of villains.cores) c.hurt(CORE_HEALTH);
+    if (kind === 'tenaz') boss.hurt(SHELL * 2); // out of his shell
     for (let i = 0; i < 400 && missions.active; i++) {
       missions.shield = 1;
       const ring = villains.loops.find((l) => l.on && !l.done);
@@ -334,6 +362,7 @@ test('no villain falls to two of the strongest attacks, even on a weak spot and 
     for (const kind of VILLAINS) {
       const { missions, villains, boss } = duel(kind);
       for (const c of villains.cores) c.hurt(99);
+      if (kind === 'tenaz') boss.hurt(SHELL * 2);
       const before = boss.health;
       boss.hurt(1);
       assert.equal(boss.health, before - 1, `${kind} takes plain damage here`);
