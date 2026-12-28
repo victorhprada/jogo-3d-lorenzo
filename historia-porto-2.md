@@ -1,8 +1,8 @@
 # Campanha de Porto Áureo: temporada 2, "O Mar Acordou"
 
-Proposta para janeiro de 2027: quatro capítulos, um por semana. Continua o final de Asgard: o mar do Porto está subindo, e uma coisa muito comprida se mexe lá embaixo.
+Aprovada para janeiro de 2027: quatro capítulos, um por semana. Continua o final de Asgard: o mar do Porto está subindo, e uma coisa muito comprida se mexe lá embaixo.
 
-**No jogo:** nada ainda. Falta aprovar.
+**No jogo:** nada ainda. Quem terminar até 31 de janeiro ganha a insígnia da temporada.
 
 **A história em uma frase:** criaturas do mar e do rio invadem o Porto, uma por semana, e o herói demora a perceber que elas não estão atacando: estão fugindo.
 
@@ -104,12 +104,12 @@ O Boto e o Boitatá têm várias versões pelo Brasil; estas são resumos. Os de
 
 ## O que é preciso fazer
 
-| Capítulo | Publicação sugerida | Modelo novo | Regra nova na luta | Tamanho |
+| Capítulo | Publicação | Modelo novo | Regra nova na luta | Tamanho |
 |---|---|---|---|---|
-| 1 | sexta, 8 de janeiro | Mestre Tenaz, com e sem casca | Casca que quebra e troca de casa | Médio |
-| 2 | sexta, 15 de janeiro | Boto, homem e boto | Chapéu que voa com o vento do herói | Médio |
-| 3 | sexta, 22 de janeiro | Boitatá, corpo em gomos | Só enxerga o que se mexe | Médio |
-| 4 | sexta, 29 de janeiro | Jörmungandr, cabeça, cauda e gomos | Levar a cabeça até a cauda, em volta da ilha | Grande |
+| 1 | terça, 5 de janeiro | Mestre Tenaz, com e sem casca | Casca que quebra e troca de casa | Médio |
+| 2 | terça, 12 de janeiro | Boto, homem e boto | Chapéu que voa com o vento do herói | Médio |
+| 3 | terça, 19 de janeiro | Boitatá, corpo em gomos | Só enxerga o que se mexe | Médio |
+| 4 | terça, 26 de janeiro | Jörmungandr, cabeça, cauda e gomos | Levar a cabeça até a cauda, em volta da ilha | Grande |
 
 O corpo em gomos do Boitatá serve de ensaio para a Jörmungandr. As outras missões são as que o jogo já tem, com falas novas.
 
