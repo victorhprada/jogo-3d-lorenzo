@@ -233,14 +233,21 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
   /** Flies to its goal and picks another when it arrives or is stopped. Moves `position`; the feet follow. */
   function glide(f: Figure, dt: number, speed: number, near: number, far: number) {
     if (f.position.distanceTo(chest) > 170) { if (around(chest, f.position, 40, 60, 3)) f.goal.copy(f.position); }
-    if (to.subVectors(f.goal, f.position).length() < 3 || f.goal.distanceTo(chest) > far + 20) perch(f, near, far);
+    // Too far from the hero, unless it is only high up, on the way over a building that hides him.
+    const lost = f.goal.distanceTo(chest) > far + 20 && (Math.hypot(f.goal.x - chest.x, f.goal.z - chest.z) > far + 20 || sees(f));
+    if (lost || to.subVectors(f.goal, f.position).length() < 3) perch(f, near, far);
     to.subVectors(f.goal, f.position).setLength(speed * level.speed);
     spot.copy(f.position).addScaledVector(f === boss ? velocity.lerp(to, 1 - Math.exp(-2.5 * dt)) : to, dt);
     if (!combat.blocked(spot, 2)) f.position.copy(spot);
     else if (combat.blocked(f.position, 2)) { // a dive may end closer to a wall than this flight allows: away from it, or up and out
       if (!combat.blocked(spot, 1)) f.position.copy(spot);
       else { if (f === boss) velocity.set(0, 0, 0); f.position.y += speed * level.speed * dt; perch(f, near, far); }
-    } else { if (f === boss) velocity.set(0, 0, 0); perch(f, near, far); }
+    } else {
+      if (f === boss) velocity.set(0, 0, 0);
+      // With a building between them, most perches are behind it: the villain goes up the wall and over the roof, to above the hero.
+      if (!sees(f) && !combat.blocked(spot.copy(f.position).setY(f.position.y + speed * level.speed * dt), 2)) { f.position.copy(spot); f.goal.set(chest.x, f.position.y + 4, chest.z); }
+      else perch(f, near, far);
+    }
     f.feet.copy(f.position).y -= LOOKS[form].middle;
   }
 

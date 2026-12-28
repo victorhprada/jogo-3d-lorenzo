@@ -5,6 +5,12 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[] }
 
 export const VERSIONS: Version[] = [
+  { pull: 30, day: '2026-12-28', area: 'lutas', title: 'Vigília: a antena precisa mesmo de você', news: [
+    'Às vezes as naves ficavam paradas atrás de um prédio, e a antena quase não corria perigo. Agora elas passam por cima e atacam.',
+  ] },
+  { pull: 28, day: '2026-12-28', area: 'lutas', title: 'Prédios não seguram mais os vilões que voam', news: [
+    'Com um prédio no caminho, o Thjazi e a Vespeira podiam ficar parados do outro lado. Agora eles passam por cima e vão atrás de você.',
+  ] },
   { pull: 27, day: '2026-12-28', area: 'lutas', title: 'Vilões que voam não ficam mais presos', news: [
     'O Thjazi e a Vespeira às vezes paravam no ar, encostados numa parede, até o fim do duelo. Agora eles se soltam e voltam para a luta.',
   ] },
