@@ -6,6 +6,10 @@
 <title>Carcará: Porto Áureo</title>
 <link rel="icon" href="/icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icone.png">
+<link rel="manifest" href="/jogo.webmanifest">
+<meta name="theme-color" content="#16143a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Carcará">
 <style>
   :root { --ivory: #f6ead4; --amber: #ffb547; --ink: #16143a; }
   * { box-sizing: border-box; margin: 0; }
@@ -29,7 +33,12 @@
   #pad-log { right: 20px; top: 44px; z-index: 1; max-width: min(460px, 60vw); padding: 12px; background: #16143ae6; font-size: 13px; white-space: pre-wrap; }
   #fps { right: 20px; top: 16px; font-size: 13px; }
   #reticle { left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: var(--ivory); box-shadow: 0 0 0 1px #16143a99; }
-  #mission { left: 50%; top: 24px; width: min(320px, 80vw); transform: translateX(-50%); text-align: center; }
+  #mission, #story { left: 50%; top: 24px; width: min(320px, 80vw); transform: translateX(-50%); text-align: center; }
+  #story { width: min(460px, 80vw); padding: 8px 16px; background: #16143acc; }
+  #story-title { color: var(--amber); font-size: 14px; font-weight: 700; }
+  #story-goal { font-size: 18px; font-weight: 700; }
+  #story-talk { margin-top: 6px; padding-left: 12px; border-left: 4px solid var(--amber); text-align: left; }
+  #story-speaker { display: block; color: var(--amber); font-size: 13px; }
   #mission-name { font-size: 20px; font-weight: 700; }
   #boss { background: #ff3b30 !important; }
   #shield { background: #6fd3ff !important; }
@@ -152,8 +161,9 @@
   body.touch #arms .row { margin: 0 0 2px; }
   body.touch #arms > :nth-child(n+4) { display: none; }
   body.touch #fps { right: var(--right); top: 10px; font-size: 11px; }
-  body.touch #mission { top: 10px; width: min(300px, 38vw); font-size: 13px; }
-  body.touch #mission-name { font-size: 16px; }
+  body.touch #mission, body.touch #story { top: 10px; width: min(300px, 38vw); font-size: 13px; }
+  body.touch #mission-name, body.touch #story-goal { font-size: 16px; }
+  body.touch #story-title { font-size: 12px; }
   body.touch #notice { bottom: calc(var(--bottom) + 56px); width: min(420px, 42vw); font-size: 14px; }
   body.touch #menu { gap: 14px; padding: 24px max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left)); }
   @media (max-height: 480px) { h1 { font-size: 60px; } #menu .actions > * { padding: 12px 18px; font-size: 16px; } #tutorial h2 { height: 76px; } .turn { padding: 8px 28px 14px; } }
@@ -161,6 +171,7 @@
   @media (orientation: portrait) {
     body.touch #tools { left: var(--left); bottom: calc(var(--bottom) + 262px); transform: none; }
     body.touch #mission { top: 190px; width: 80vw; }
+    body.touch #story { top: 268px; width: 80vw; }
     body.touch #notice { bottom: calc(var(--bottom) + 320px); width: 86vw; }
   }
 </style>
@@ -193,6 +204,11 @@
   <div id="boss-row" hidden><div class="row"><span>Vilão</span></div><div class="bar"><div id="boss"></div></div></div>
   <div id="shield-row"><div class="row"><span>Escudo</span></div><div class="bar"><div id="shield"></div></div></div>
   <div id="quit-hint">T ou seta para cima: sair</div>
+</div>
+<div class="hud" id="story" hidden>
+  <div id="story-title"></div>
+  <div id="story-goal"></div>
+  <div id="story-talk" role="status"><b id="story-speaker"></b><span id="story-line"></span></div>
 </div>
 <div class="hud" id="notice" role="status"></div>
 <div class="hud" id="marker" hidden><span id="marker-label"></span></div>
@@ -227,7 +243,9 @@
   <div id="cover" aria-hidden="true"><img alt=""><canvas></canvas></div>
   <h1 data-estrondo="Estrondo">Carcará</h1>
   <p>Decole, enfrente os vilões e defenda <span id="place">Porto Áureo</span>.<span id="natal-dica" hidden> No especial de Natal apareceu mais um, o Noel Malandro: siga o gorro vermelho no mapa.</span></p>
-  <div class="actions"><button id="play" disabled>Carregando…</button><button id="open-tutorial" class="quiet">Tutorial</button><button id="open-shop" class="quiet" disabled>Loja</button><button id="open-settings" class="quiet" disabled>Configurações</button><a href="/release.html">Conheça o jogo</a></div>
+  <div class="actions"><button id="play" disabled>Carregando…</button><button id="open-tutorial" class="quiet">Tutorial</button><button id="open-shop" class="quiet" disabled>Loja</button><button id="open-settings" class="quiet" disabled>Configurações</button><button id="install" class="quiet" hidden>Instalar</button><a href="/release.html">Conheça o jogo</a></div>
+  <p id="campaign"></p>
+  <p id="offline" hidden>Pronto para jogar sem internet neste aparelho.</p>
   <p class="no-touch" style="max-width: none">No controle do PS5: X joga, Quadrado abre o tutorial, Triângulo abre a loja.</p>
 </main>
 <dialog id="tutorial" aria-label="Tutorial">
@@ -275,17 +293,17 @@
   </section>
   <section data-arte="investida" data-arte-estrondo="dupla" hidden>
     <h2>Missões</h2>
-    <p>Os feixes de luz marcam missões, todas opcionais. Quatro vilões também esperam por você na ilha. Junte moedas pelas ruas, pelos telhados e nas missões, e troque na loja por skins, emblemas, rastros e objetos.</p>
+    <p>Em Porto Áureo, a Nina conta a história pelo rádio: siga o marcador da campanha e vença uma missão de cada vez. Os outros feixes de luz marcam missões opcionais, e quatro vilões esperam por você na ilha. Junte moedas pelas ruas, pelos telhados e nas missões, e troque na loja por skins, emblemas, rastros e objetos.</p>
     <table class="no-touch">
       <thead><tr><th>Teclado e mouse</th><th>Controle</th><th>O que faz</th></tr></thead>
       <tbody>
         <tr><td><kbd>T</kbd></td><td><kbd>Seta ↑</kbd></td><td>Começar ou sair de uma missão</td></tr>
-        <tr><td><kbd>M</kbd></td><td><kbd>Seta ↓</kbd></td><td>Mostrar ou esconder o marcador de missões</td></tr>
+        <tr><td><kbd>M</kbd></td><td><kbd>Seta ↓</kbd></td><td>Trocar o marcador: campanha, missão mais próxima ou nenhum</td></tr>
         <tr data-estrondo=""><td><kbd>V</kbd></td><td><kbd>R3</kbd></td><td>Retirar ou vestir a armadura</td></tr>
         <tr><td><kbd>Esc</kbd></td><td><kbd>Options</kbd></td><td>Pausar; no controle, abre as configurações</td></tr>
       </tbody>
     </table>
-    <p class="touch-only">Chegue perto de um feixe e toque em Missão para começar; toque de novo para sair. Marcador mostra a missão mais próxima, e Pausa volta ao menu.</p>
+    <p class="touch-only">Chegue perto de um feixe e toque em Missão para começar; toque de novo para sair. Marcador alterna entre a campanha, a missão mais próxima e nenhuma, e Pausa volta ao menu.</p>
   </section>
   <div class="turn">
     <button type="button" id="tutorial-back" class="quiet">Anterior</button>

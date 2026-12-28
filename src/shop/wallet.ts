@@ -10,6 +10,8 @@ export const PAY = {
   coin: 1, drone: 3, foe: 2, villain: 150,
   /** Extra for beating a villain for the first time. */
   firstTime: 150,
+  /** For finishing a chapter of the campaign. */
+  chapter: 300,
   missions: { tour: 50, race: 50, delivery: 60, chase: 60, swarm: 60, heavy: 70, guard: 80 } as Partial<Record<Kind, number>>,
   level: { facil: 1, medio: 1.2, dificil: 1.5 } satisfies Record<LevelName, number>,
 };
