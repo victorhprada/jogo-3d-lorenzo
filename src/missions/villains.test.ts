@@ -16,7 +16,7 @@ import { createMotion, stepMotion } from '../hero/movement.ts';
 import { createMissions, KINDS } from './missions.ts';
 import { bodyParts, createBody, HAND_MADE, parentOf, rosterOf, TIDE, VILLAINS, walks } from './villain-body.ts';
 import type { Act, Part, Villain } from './villain-body.ts';
-import { BITES, BURNT, CORE_HEALTH, CRACKED, CRATE, DIZZY, GUST, LOSE, ADRIFT, HEALS, OAR, PERCHED, REFLECTIONS, REAL, RETURNED, SEEK, SHELL, SIP, TURNS, WEAK_BACK, WHISK } from './villains.ts';
+import { BITES, BURNT, CORE_HEALTH, CRACKED, CRATE, DIZZY, GUST, LOSE, ADRIFT, HEALS, NAPS, OAR, PERCHED, REFLECTIONS, REAL, RETURNED, SEEK, SHELL, SIP, TURNS, WEAK_BACK, WHISK, WOUND } from './villains.ts';
 import { setLevel } from '../difficulty.ts';
 import { BEAM_TIME, TICK } from '../hero/beam.ts';
 import { STYLE } from '../hero/storm.ts';
@@ -116,6 +116,13 @@ function treat({ hero, missions, villains, run }: ReturnType<typeof duel>, state
   return sat;
 }
 
+/** Stops every clock around the Cuca and keeps quiet until she yawns. */
+function lull({ hero, missions, villains, run }: ReturnType<typeof duel>) {
+  const before = villains.naps;
+  hero.fired = false;
+  for (const c of villains.cores) if (c.wait <= 0) c.hurt(99);
+  assert.ok(run(9, () => { missions.shield = 1; return !missions.active || villains.naps > before; }), 'she never yawned');
+}
 /** Waits in sight of the Mapinguari until the hour comes and his belly opens at somebody. */
 function alarm({ hero, missions, villains, run, boss }: ReturnType<typeof duel>) {
   const eye = boss.feet.clone(), way = eye.clone();
@@ -426,6 +433,35 @@ test('the belly of the Mapinguari only opens on the hour, pulls the hero in and 
   assert.ok(run(9, () => { missions.shield = 1; return villains.act !== 'stun'; }));
   assert.ok(villains.hour < 0.1);
   assert.equal(hit(), 0);
+});
+
+test('no blow helps against the Cuca: she yawns in silence, once the clocks have stopped, and noise wakes them', () => {
+  const fight = duel('cuca'), { hero, missions, villains, run, boss } = fight, clocks = () => villains.cores.filter((c) => c.wait <= 0).length;
+  assert.equal(clocks(), 3);
+  boss.hurt(5);
+  assert.equal(villains.health, 1);
+  run(8, () => { missions.shield = 1; });
+  assert.equal(villains.naps, 0, 'no sleep while they ring');
+  lull(fight);
+  assert.ok(Math.abs(villains.health! - 2 / 3) < 0.01);
+  assert.equal(clocks(), 3, 'snooze');
+  for (const c of villains.cores) c.hurt(WOUND);
+  assert.equal(clocks(), 0);
+  missions.update(0, false);
+  assert.match(missions.objective, /Shhh/);
+  let shots = 0;
+  assert.ok(run(12, () => { missions.shield = 1; hero.fired = ++shots % 10 === 0; return clocks() > 0; }), 'the spare clock never rang');
+  assert.equal(villains.naps, 1, 'she cannot yawn with shots around her');
+  hero.fired = false;
+  boss.hurt(99);
+  assert.equal(villains.naps, 0);
+  assert.equal(villains.health, 1, 'wide awake again');
+  // The yawn is catching.
+  for (const c of villains.cores) if (c.wait <= 0) c.hurt(99);
+  hero.position.copy(boss.position).x += 8;
+  hero.velocity.set(20, 0, 0);
+  assert.ok(run(9, () => { missions.shield = 1; hero.position.copy(boss.position).x += 8; return villains.naps > 0; }));
+  assert.ok(hero.velocity.length() < 10, 'slow with sleep');
 });
 
 test('the Bicho-Papão is only as big as the distance, and only the small one is real', () => {
@@ -761,6 +797,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
     if (kind === 'mapinguari') alarm(fight);
     if (kind === 'matinta' && villains.act !== 'stun') assert.ok(treat(fight), 'she never came down');
     if (kind === 'jormungandr') for (let i = 0; i < BITES; i++) lure(fight);
+    if (kind === 'cuca') for (let i = 0; i < NAPS; i++) lull(fight);
     if (kind === 'tenaz') boss.hurt(SHELL * 2); // out of his shell
     for (let i = 0; i < 400 && missions.active; i++) {
       missions.shield = 1;
@@ -789,7 +826,7 @@ test('no villain falls to two of the strongest attacks, even on a weak spot and 
   const weak: Partial<Record<Villain, number>> = { ferrugem: WEAK_BACK, noel: DIZZY, thrym: CRACKED, thjazi: BURNT };
   setLevel('facil');
   try {
-    for (const kind of VILLAINS.filter((v) => v !== 'jormungandr')) { // no blow hurts her
+    for (const kind of VILLAINS.filter((v) => v !== 'jormungandr' && v !== 'cuca')) { // no blow hurts them
       const fight = duel(kind), { missions, villains, boss } = fight;
       for (const c of villains.cores) c.hurt(99);
       if (kind === 'boto') gust(fight);

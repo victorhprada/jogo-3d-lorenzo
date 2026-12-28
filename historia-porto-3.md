@@ -95,12 +95,14 @@ No alto do prédio mais alto há uma cama enorme, com sete travesseiros. Ao lado
 | Vigília | A cidade inteira vai cantar pelo rádio. Proteja a antena durante o ensaio, inclusive da Dona Marola. |
 | A Cuca | A luta mais barulhenta do Porto, até deixar de ser. |
 
-- **Como vencer:** golpe nela não serve: ela desperta e recupera a força. O que a mantém acordada são os três despertadores que voam em volta da cama. Quebre os três sem acertar nela e pare de atirar: no silêncio, ela boceja, e cada bocejo leva um pedaço da força embora. Depois do terceiro, os olhos se fecham.
+- **Como vencer:** golpe nela não serve: ela desperta e recupera a força. O que a mantém acordada são os três despertadores que voam em volta da cama. Quebre os três sem acertar nela e pare de atirar: no silêncio, ela boceja, e cada bocejo leva um pedaço da força embora, e os despertadores voltam a tocar, no modo soneca. Depois do terceiro, os olhos se fecham.
 - **Cuidado:** o bocejo pega. Quem estiver perto demais também boceja, e a armadura fica lenta por um instante.
 - **Charada:** "Já fiz dormir o mundo inteiro. Comigo ninguém conseguiu, com esse barulho todo."
 - **Fala dela:** "Silêncio… por favor. É só uma noite."
 - **Final:** a Nina, o Saci, a Dona Marola, o Tenaz, o Boto e o Boitatá cantam baixinho pelo rádio. Desta vez, a cantiga é para a Cuca. Ela solta o último minuto, os relógios marcam 17h48, e a noite cai sobre o Porto. As janelas se acendem, e depois se apagam, uma por uma. A Nina, cochichando: "Missão cumprida, herói. Agora, cama."
 - **Última cena:** de manhã, chega o Ratatosk, sem fôlego: "Bom dia! Quer dizer, mais ou menos. O sol chegou aqui em Asgard atrasado. E com uma mordida!" Nos mitos, o lobo Sköll corre atrás do sol. Com o dia parado, ele enfim alcançou. Gancho para a próxima temporada de Asgard.
+
+**No jogo:** capítulo 4, para sair na terça, 23 de março. Ela luta sentada na cama, em cima de uma nuvem, e atira travesseiros. Depois que o último despertador cai, há alguns segundos de tolerância, para um feixe já ligado terminar. Barulho demais acorda um despertador de reserva.
 
 ## O que vem das lendas e o que mudamos
 
@@ -123,7 +125,7 @@ Essas lendas têm muitas versões pelo Brasil; estas são resumos. **A conferir 
 | 3 | terça, 16 de março | Mapinguari, com a boca que abre | Hora certa, marcada por som e por luz | Médio |
 | 4 | terça, 23 de março | Cuca, cama e despertadores | Vencer pelo silêncio, sem acertar nela | Grande |
 
-- **A noite do final:** o jogo já tem noite, a da Festa da Virada, mas ela é escolhida quando a página abre. A saída mais simples é a tela escurecer depois da luta e o jogo reabrir de noite para a última cena.
+- **A noite do final:** é uma cena desenhada por cima do jogo, depois da luta (`src/party/nightfall.ts`): o relógio da torre passa para 17h48, o sol se põe, e as janelas acendem e apagam enquanto a cidade canta. Depois o jogo continua do ponto em que estava.
 - **Som:** nenhuma pista fica só no áudio, para quem joga sem som. O mostrador do Mapinguari e os despertadores também piscam.
 - **Equilíbrio:** cada duelo passa pelo jogador simulado antes de ser dado como pronto, sabendo e sem saber o segredo.
 - As outras missões são as que o jogo já tem, com falas novas. Os vilões saem primeiro em three.js.

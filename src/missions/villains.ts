@@ -10,6 +10,7 @@ import { GIRTH, LINK } from './bodies/boitata.ts';
 import { GIRTH as THICK, LINK as STEP, TAIL } from './bodies/jormungandr.ts';
 import { SLAB } from './bodies/hrungnir.ts';
 import { BLADE, HELM, OARS } from './bodies/hrym.ts';
+import { buildAlarm } from './bodies/cuca.ts';
 import { buildCoffee } from './bodies/matinta.ts';
 import { LINK as RUNG } from './bodies/nidhogg.ts';
 import { BOX, PLACE, TILT } from './bodies/tenaz.ts';
@@ -36,6 +37,7 @@ const LOOKS: Record<Villain, { size: number; middle: number; radius: number; hea
   hrungnir: { size: 2.7, middle: 2.8, radius: 2.4, health: 400 },
   hel: { size: 2.4, middle: 2.8, radius: 2, health: 480 },
   hrym: { size: 3.6, middle: 2.6, radius: 2.4, health: 480 },
+  cuca: { size: 2.7, middle: 2.6, radius: 2.3, health: 300 },
   mapinguari: { size: 2.8, middle: 2.75, radius: 2.4, health: 400 },
   papao: { size: 2.4, middle: 2.4, radius: 2.1, health: 420 },
   matinta: { size: 2.5, middle: 2.6, radius: 2, health: 440 },
@@ -87,12 +89,15 @@ export const REAL = 0.7;
 const TINY = 0.5, HUGE = 2.2, FACE_TO_FACE = 9, ACROSS = 42, HIDING = 4.2;
 /** Mapinguari: his fur feels nothing. The hand on his belly goes round, faster and faster, and when it gets to the top every alarm rings and the mouth opens: only then, and only from the front, do blows reach him. That is also when he breathes everything in: seconds for a turn, seconds open, how far (m) and how hard (m/s²) he pulls, how close he bites, and the damage. */
 const TURN_OF_HAND = 8, YAWN = 6.5, INHALE = 34, SUCK = 13, MOUTHFUL = 5.5, CHOMP = 0.22;
+/** Cuca: no blow tires her, it only wakes her up. What keeps her awake are the alarm clocks around the bed; without them, and without anybody shooting, she yawns, and each yawn takes a part of her strength. Then the snooze is over and they ring again. Yawns until she sleeps, blows to stop a clock, how far from her they turn (m), seconds of silence for a yawn, seconds of noise until a spare clock rings, how close a yawn is catching (m), and how much she can be hit before she loses a yawn: six times as much while the clocks ring, for they are in front of her. For some seconds after the last clock stops she minds nothing: a beam that began before may finish. */
+export const NAPS = 3, WOUND = 20;
+const ROUND_BED = 7.5, HUSH = 3.2, DIN = 2.2, CATCHING = 13, RUDE = 10, GRACE = 5.5;
 const COFFEES = 4, BESIDE = 4.5, MANNERS = 0.7, DESCENT = 1.3, SWOOP = 44, SWOOP_DAMAGE = 0.18;
 const BITE_REACH = 27, GNAW = 43, GNAW_DAMAGE = 0.2, MAW_UP = [0.62, 1.55], MAW_DOWN = [1.21, 0.28], DIG = 2, RUNGS = 34;
 const DASH = 58, DASH_DAMAGE = 0.2, HELPERS = 3, OPEN_TIME = 11;
 
-/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, a lady who has company at last, somebody's grandmother, whoever sleeps under the bed, or who keeps a promise. */
-const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari'];
+/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, a lady who has company at last, somebody's grandmother, whoever sleeps under the bed, who keeps a promise, or who has just fallen asleep. */
+const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca'];
 
 const rand = (n: number) => (Math.random() - 0.5) * 2 * n;
 const between = (a: number, b: number) => a + Math.random() * (b - a);
@@ -159,6 +164,10 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
   const table = roster.includes('matinta') ? bodyParts(buildCoffee())[0].geometry : null, cloth = new THREE.MeshStandardMaterial({ color: 0xd8322b });
   const coffees = table ? Array.from({ length: COFFEES }, () => { const mesh = add(new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(table, cloth)); mesh.scale.setScalar(1.9); mesh.castShadow = mesh.receiveShadow = true; return { at: new THREE.Vector3(), full: false, mesh }; }) : [];
   if (typeof document !== 'undefined') { const skin = createSkin('matinta'); for (const { mesh } of coffees) mesh.material = skin; }
+  // The alarm clocks of the Cuca.
+  const alarmShape = roster.includes('cuca') ? bodyParts(buildAlarm())[0].geometry : null, enamel = new THREE.MeshStandardMaterial({ color: 0xd8392e });
+  const alarms = alarmShape ? Array.from({ length: CORES }, () => { const mesh = add(new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(alarmShape, enamel)); mesh.castShadow = true; return mesh; }) : [];
+  if (alarms.length && typeof document !== 'undefined') { const skin = createSkin('cuca'); for (const mesh of alarms) mesh.material = skin; }
   // The rings of the ribbon around Fenrir.
   const loopShape = new THREE.TorusGeometry(2.6, 0.13, 6, 32), loops = Array.from({ length: LOOPS }, () => ({ at: new THREE.Vector3(), on: false, done: false, mesh: add(new THREE.Mesh(loopShape, glow(0xff9df0, 3))) }));
   // Containers around the duel with Tenaz: the same ones he wears. They stand on the origin of the mesh.
@@ -257,6 +266,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     for (let i = 0; i < n; i++) combat.particles.emit(at.x + rand(1), at.y + rand(1.8), at.z + rand(1), rand(6), rand(6), rand(6), 0.4 + Math.random() * 0.5, 0.4, hex, 0);
   }
 
+  let naps = 0, quiet = 0, din = 0, rude = 0, drowsy = 0, grace = 0;
   let hour = 0, bitten = 0;
   let grown = 1, shadowy = false;
   let leapt = false, empty = 0, seat: (typeof coffees)[number] | null = null;
@@ -308,6 +318,20 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     if (who === 'hrym' && act !== 'stun') {
       puff(f.position, 0xe8cfa8, 3);
       if (hint <= 0) { say(++round % 2 ? 'O casco cresceu de novo, igualzinho a uma unha!' : 'Não adianta lixar esse casco! Mas alguém está fazendo força para o navio andar…'); hint = 10; }
+      return;
+    }
+    if (who === 'cuca') {
+      if (f.health <= 0) return; // asleep at last
+      puff(f.position, 0xcfc4ee, 4);
+      quiet = 0;
+      if (grace > 0) return;
+      if ((rude += damage) > (cores.some((c) => c.wait <= 0) ? RUDE * 6 : RUDE)) {
+        rude = 0;
+        if (naps) { naps--; f.health = f.full * (1 - naps / NAPS); }
+        if (act !== 'aim') go('dash', 0.8);
+        say(['“Quem me acordou?!” Ela arregalou os olhos e ficou mais forte!', '“Eu estava QUASE dormindo!”', 'Cada golpe acorda a Cuca de novo. Coitada. Olhe essas olheiras!'][tries++ % 3]);
+        hint = 7;
+      } else if (hint <= 0) { say('O golpe afundou no travesseiro.'); hint = 9; }
       return;
     }
     if (who === 'mapinguari' && !(act === 'stun' && facing > 0.2)) {
@@ -383,6 +407,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     if ((c.health -= damage) > 0) return;
     combat.burst(c.position, 0.8);
     remove(c);
+    if (who === 'cuca' && cores.every((o) => o.wait > 0)) { grace = GRACE; rude = 0; say('Clac! O último despertador se calou. Que silêncio…'); }
   }));
   /** The oars of the Naglfar: three on the left from the bow, then three on the right. `goal.y` counts the seconds until each grows again. */
   const oars = roster.includes('hrym') ? Array.from({ length: 6 }, () => figure((o, damage) => {
@@ -1286,6 +1311,55 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     }
   }
 
+  // --- Cuca: a bed on a cloud. She fights whoever makes noise, and there is no fight at all without noise. ---
+  function wind(count: number) {
+    for (const c of cores.filter((o) => o.wait > 0).slice(0, count)) { c.wait = 0; c.health = WOUND * level.health; c.radius = 1.5; c.reload = pause(2, 4); }
+    turnClocks(0);
+    quiet = din = 0;
+  }
+  function turnClocks(dt: number) {
+    spin += dt * (0.55 + naps * 0.2) * level.speed;
+    cores.forEach((c, i) => {
+      if (c.wait > 0) return;
+      const a = spin + (i * Math.PI * 2) / CORES;
+      c.position.copy(boss.position).add(to.set(Math.cos(a) * ROUND_BED, 0.6 + Math.sin(a * 2 + i) * 1.6, Math.sin(a) * ROUND_BED));
+    });
+  }
+  function sleepless(f: Figure, dt: number) {
+    const awake = cores.some((c) => c.wait <= 0), loud = hero.fired || !!hero.beams?.active || combat.ready < 0.05 || hero.state === 'slam' || (hero.thunder?.charge ?? 0) > 0;
+    rude = Math.max(0, rude - 1.2 * dt);
+    grace -= dt;
+    if ((drowsy -= dt) > 0) hero.velocity.multiplyScalar(Math.exp(-2.6 * dt));
+    face(f, dt, awake ? TURN : 0.5);
+    if (act === 'leap') { // the yawn
+      velocity.multiplyScalar(Math.exp(-3 * dt));
+      if (clock > length * 0.4 && drowsy <= 0 && f.position.distanceTo(chest) < CATCHING) { drowsy = 2.6; say('Uaaaah… Bocejo pega! A armadura ficou molinha.'); }
+      if (clock >= length) {
+        f.health = f.full * (1 - ++naps / NAPS);
+        if (naps >= NAPS) { f.health = 0; return; }
+        wind(CORES);
+        say(naps === 1 ? 'TRIM! Modo soneca: os despertadores voltaram!' : 'TRIM! TRIM! Só mais cinco minutinhos… e lá vêm eles de novo!');
+        go('dash', 0.8);
+        cool = 1.4;
+      }
+    } else if (!awake) {
+      velocity.multiplyScalar(Math.exp(-2 * dt));
+      if (act !== 'stun' && act !== 'dash' || act === 'dash' && clock >= length) go('stun', 99);
+      if (loud) { if (quiet > 0.6 && hint <= 4) { say('“Hã? Que barulho foi esse?” Ela abriu um olho.'); hint = 9; } quiet = 0; if (grace <= 0) din += Math.max(dt, hero.fired ? 0.12 : 0); }
+      else if ((quiet += dt) > HUSH) { din = 0; go('leap', 2.4); }
+      if (din > DIN) { wind(1); go('fly'); cool = 1; say('Com esse barulho todo, um despertador de reserva acordou!'); }
+    } else if (act === 'aim') {
+      if (clock >= length) { fan(f, 3 + naps, 0.11, 0.08, 3); go('strike', 0.5); } // pillows, all seven of them
+    } else {
+      if ((act === 'strike' || act === 'dash' || act === 'stun') && clock >= Math.min(length, 1)) go('fly');
+      glide(f, dt, 5.5, 16, 28);
+      if ((cool -= dt) <= 0 && act === 'fly' && sees(f)) { go('aim', 0.85); cool = pause(2.2, 3.2); }
+      for (const c of cores) if (c.wait <= 0 && (c.reload -= dt) <= 0 && sees(c)) { c.flash = 1; fan(c, 1, 0, 0.05); c.reload = pause(3.4, 5); }
+    }
+    middleToFeet(f);
+    turnClocks(dt);
+  }
+
   // --- Mapinguari: on foot, with all the clocks in town in his belly. They only wait for the hour. ---
   function keeper(f: Figure, dt: number) {
     const flat = Math.hypot(chest.x - f.feet.x, chest.z - f.feet.z), up = hero.position.y - f.feet.y;
@@ -1672,7 +1746,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     placeCores(dt);
   }
 
-  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady, matinta: whistler, papao: bogey, mapinguari: keeper };
+  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady, matinta: whistler, papao: bogey, mapinguari: keeper, cuca: sleepless };
 
   function place(body: Body, feet: THREE.Vector3, yaw: number) {
     body.object.visible = true;
@@ -1697,6 +1771,8 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     /** The body in the duel: Loki wears that of others. */
     get form() { return form; },
     get burning() { return burning > 0; },
+    /** The Cuca: how many times she has yawned. */
+    get naps() { return naps; },
     /** The Mapinguari: how far round the hand on his belly is, 0 to 1. */
     get hour() { return hour; },
     /** The Bicho-Papão: how big he looks, times his size. */
@@ -1731,7 +1807,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       wave.live = false;
       waveMesh.material.color.set(name === 'thrym' || name === 'jormungandr' ? 0x59c8ff : 0xff8a2a).multiplyScalar(2.2);
       stuck = spin = volley = hint = empty = 0;
-      hour = bitten = 0;
+      hour = bitten = naps = quiet = din = rude = drowsy = grace = 0;
       if (name === 'papao') volley = -1; // his entrance is still to come
       leapt = false;
       calling = 7;
@@ -1772,6 +1848,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       if (name === 'hrym') oars.forEach(rig);
       if (name === 'matinta') { seat = null; serve(chest); }
       if (name === 'miragem') shuffle();
+      if (name === 'cuca') wind(CORES);
       if (name === 'eclipse') { open = OPEN_TIME; charge(); }
     },
     /** True when the villain is beaten. */
@@ -1793,7 +1870,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       if (who === 'loki' && form !== 'loki') { form = 'loki'; boss.body!.object.visible = false; }
       if (who === 'nidhogg') { boss.feet.copy(den); puff(spot.copy(den).setY(den.y + 1.5), 0x6a4a30, 40); }
       if (won) {
-        const time = who === 'jormungandr' ? ASLEEP : who === 'hel' ? SEATED : FALL;
+        const time = who === 'jormungandr' ? ASLEEP : who === 'hel' ? SEATED : who === 'cuca' ? ASLEEP : FALL;
         Object.assign(falling, { left: time, time, body: bodies[who], name: who }).feet.copy(boss.feet);
         falling.ground = Math.max(0, city.groundHeight(boss.feet.x, boss.feet.z, boss.feet.y + 1));
         falling.yaw = who === 'jormungandr' ? clearing(boss.feet, falling.ground, boss.yaw) : boss.yaw;
@@ -1820,6 +1897,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
           else if (falling.name === 'nidhogg') for (let i = 0; i < 40; i++) combat.particles.emit(falling.feet.x + rand(1.5), falling.feet.y + 1 + rand(1), falling.feet.z + rand(1.5), rand(5), 5 + rand(3), rand(5), 1.6, 0.5, i % 3 ? 0x7fae3a : 0xc9781f, 1);
           else if (falling.name === 'hel') puff(spot.copy(falling.feet).setY(falling.feet.y + 1.5), 0xcfeffa, 60);
           else if (falling.name === 'hrym') for (let i = 0; i < 6; i++) puff(spot.copy(falling.feet).add(to.set(rand(5), 1 + rand(1), rand(5))), 0xcfe6f0, 14);
+          else if (falling.name === 'cuca') for (let i = 0; i < 60; i++) combat.particles.emit(falling.feet.x + rand(2), falling.feet.y + 1.5 + rand(1.5), falling.feet.z + rand(2), rand(1), 1 + rand(0.6), rand(1), 2.6, 0.5, i % 3 ? 0xcfc4ee : 0xffe08a, 0);
           else if (falling.name === 'mapinguari') for (let i = 0; i < 50; i++) combat.particles.emit(falling.feet.x + rand(1.5), falling.feet.y + 1 + rand(1), falling.feet.z + rand(1.5), rand(6), 5 + rand(4), rand(6), 1.5, 0.5, i % 3 ? 0xe0a83c : 0xfff6dc, 0.5);
           else if (falling.name === 'papao') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0x6a549c, 50);
           else if (falling.name === 'matinta') puff(spot.copy(falling.feet).setY(falling.feet.y + 2), 0xb08a62, 60);
@@ -1983,14 +2061,16 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
         waveMesh.material.opacity = 0.6 * (1 - wave.radius / WAVE_END) + 0.08;
       }
       cores.forEach((c, i) => {
-        const mesh = coreMeshes[i];
+        if (who === 'cuca') coreMeshes[i].visible = false; else if (alarms.length) alarms[i].visible = false;
+        const ringing = who === 'cuca' && alarms.length > 0, mesh = ringing ? alarms[i] : coreMeshes[i];
         c.flash = Math.max(0, c.flash - 5 * dt);
         if (!(mesh.visible = c.wait <= 0)) return;
         mesh.position.copy(c.position);
-        mesh.rotation.set(spin * 1.3, spin * 2 + i, 0);
-        mesh.scale.setScalar(1 + c.flash * 0.3);
+        if (ringing) mesh.rotation.set(0, Math.atan2(chest.x - c.position.x, chest.z - c.position.z), Math.sin(performance.now() / 14 + i) * (performance.now() / 1000 % 1 < 0.6 ? 0.14 : 0.02)); // it shakes as it rings
+        else mesh.rotation.set(spin * 1.3, spin * 2 + i, 0);
+        mesh.scale.setScalar((ringing ? 2.1 : 1) * (1 + c.flash * 0.3));
       });
-      if (dome.visible = cores.some((c) => c.wait <= 0)) { dome.position.copy(boss.position); dome.scale.setScalar(4 + Math.sin(spin * 4) * 0.08 + boss.flash * 0.2); }
+      if (dome.visible = who === 'eclipse' && cores.some((c) => c.wait <= 0)) { dome.position.copy(boss.position); dome.scale.setScalar(4 + Math.sin(spin * 4) * 0.08 + boss.flash * 0.2); }
     },
   };
   return villains;

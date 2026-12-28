@@ -13,7 +13,7 @@ export interface Season { name: string; until: string; chapters: Chapter[] }
 export const SEASON_LENGTH = 4;
 
 /** Not Nina: the question mark is the clue. */
-const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
+const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', CUCA = 'A Cuca', RATATOSK = 'Ratatosk, de Asgard', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
 
 const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
 
@@ -553,6 +553,32 @@ const PORTO: Season[] = [
             kind: 'mapinguari', goal: 'Encare o Mapinguari',
             before: [{ who: MAPINGUARI, text: 'Uma senhora muito educada pediu para eu guardar os relógios. Ela disse "por favor". Ninguém nunca me diz "por favor".' }, 'Seu Mapinguari, a cidade precisa deles de volta! Por favor?', { who: MAPINGUARI, text: 'Ela pediu primeiro. Promessa é promessa.' }, 'Procure o X laranja no mapa, herói. Eu fico escutando a barriga dele daqui. Está um barulhão lá dentro!'],
             after: ['Os relógios voltaram! Estão um pouco babados. Mas… nenhum anda. Falta uma pecinha em todos eles!', { who: MAPINGUARI, text: 'O último minuto. Esse ela não me deu. Ficou segurando na mão, assim, bem apertado. E bocejava, coitada.' }, { who: MAROLA, text: 'Uma senhora educada, que canta de ninar e não consegue dormir… Ai, minha Nossa Senhora.' }, { who: SACI, text: 'Ih. Agora eu sei quem é. Nina, fale baixo. Fale bem baixinho.' }],
+          },
+        ],
+      },
+      {
+        name: 'Nana, Cuca', villain: 'cuca',
+        about: 'Uma cama enorme flutua sobre o Porto, com sete travesseiros. Nela, uma senhora de touca, com olheiras até o focinho, segura o último minuto do dia na mão.',
+        steps: [
+          {
+            kind: 'swarm', goal: 'Tire os Ferrões do céu dela',
+            before: [{ who: SACI, text: 'Shhh! É a Cuca. A chefe. Ela só dorme uma noite a cada sete anos, e era para ser ESTA.' }, 'Mas a cidade não para quieta, aí ela segurou a noite do lado de fora. Que nem eu com a mochila na porta!', 'O silêncio tem que começar por alguém. Tire os últimos Ferrões do céu, herói. No feixe rosa. E… baixinho.'],
+            after: ['Pronto. Já dá para ouvir o mar.', { who: CUCA, text: 'Quem está aí? São só cinco para as seis, por favor. Só mais um minutinho.' }, 'Ela foi tão educada. Eu quase pedi desculpa.'],
+          },
+          {
+            kind: 'race', goal: 'Siga o vento atrás dos travesseiros',
+            before: ['O vento levou os travesseiros dela, os sete! Estão dando voltas por cima dos prédios.', { who: MAROLA, text: 'Sete travesseiros! E eu com um só, e de alga.' }, 'Vá até o feixe azul-claro, herói, e passe pelos anéis: é o caminho que o vento fez. Pegue todos antes que caiam no mar!'],
+            after: [{ who: CUCA, text: 'Ah. O de penas. Obrigada, menino. Este é o do lado frio.' }, { who: SACI, text: 'Eu, hã… também devolvo este. Estava emprestado. Desta vez fui eu.' }, 'Saci! Você confessou!'],
+          },
+          {
+            kind: 'guard', goal: 'Proteja a antena durante o ensaio',
+            before: ['Tive uma ideia! Todo mundo dorme com a cantiga dela. Mas quem é que canta para a Cuca? Ninguém!', 'Então a cidade inteira vai cantar pelo rádio. Só falta ensaiar. Proteja a antena do feixe anil!', { who: MAROLA, text: 'Eu faço a voz principal! NAAAANAAAA…' }, 'Proteja… de todo mundo, herói.'],
+            after: [{ who: TENAZ, text: 'O ensaio foi pinça a pinça. Digo, nota a nota. Eu chorei.' }, { who: BOTO, text: 'Afinadíssimos. Menos uma. Mas um cavalheiro não comenta.' }, 'Está tudo pronto. Mas com esse barulho em volta da cama dela, ninguém vai ouvir cantiga nenhuma.'],
+          },
+          {
+            kind: 'cuca', goal: 'Encontre a Cuca',
+            before: [{ who: CUCA, text: 'Silêncio… por favor. É só uma noite. Uma. Eu ponho todos vocês para dormir há séculos.' }, 'Ela está lá em cima, na cama, no X lilás do mapa. Eu não sei como se luta com alguém que só quer dormir, herói.', { who: MAROLA, text: 'Do mesmo jeito que se cuida de neném, ora.' }],
+            after: ['Bom dia, herói! São seis e pouco da manhã. De AMANHÃ! O pão assou, o sinal tocou, e a Matinta já está na porta da padaria. Eu dormi nove horas.', { who: SACI, text: 'Eu dei nó no cadarço de todo mundo enquanto vocês dormiam. Desta vez fui eu, e com muito orgulho.' }, { who: RATATOSK, text: 'Krrr… alô, Porto? Bom dia! Quer dizer, mais ou menos. O sol chegou aqui em Asgard atrasado. E com uma MORDIDA!' }, 'Uma mordida? No SOL?'],
           },
         ],
       },
