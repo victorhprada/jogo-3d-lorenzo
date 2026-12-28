@@ -8,6 +8,7 @@ Textos do jogo, documentos, commits e scripts do Blender em português; código 
 - `src/hero`, `src/combat`, `src/missions`, `src/city`: herói, naves inimigas, missões e vilões, cidade. `src/post.ts`: imagem final.
 - `src/cover`: capa animada e tutorial. Abrem antes do jogo (`src/start.ts`). As artes de `public/capa` saem de `capas/preparar-capa.py`.
   Mudou um controle? Mude também o tutorial, no `index.html`: teclado, controle e toque.
+- Ícone do jogo: cena 3D em `src/icon.ts` (veja em `icone.html?versao=capacete`), gravada em `public/` por `capas/icone.mjs --usar <versao>`. O `icone.svg` antigo fica só como referência da moeda.
 - `src/missions/campaign.ts`: uma campanha para cada mundo, em temporadas: uma por mês, com quatro capítulos, cada um com falas, missões em ordem e um vilão no fim. A tela de release lista os capítulos sozinha. O navegador guarda quantos passos foram vencidos em cada mundo: passos novos, só no fim.
 - A história de Asgard está planejada em `historia-asgard.md`: sai um capítulo por semana, com o vilão dele. Vilões só de Asgard ficam em `NORSE` (`villain-body.ts`).
 - **Toda melhoria nova entra também na tela de release** (`release.html` e `src/release.ts`), na mesma entrega. Sem contagem de heróis, vilões ou itens.
