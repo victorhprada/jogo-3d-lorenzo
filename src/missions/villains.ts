@@ -25,7 +25,7 @@ const LOOKS: Record<Villain, { size: number; middle: number; radius: number; hea
   thjazi: { size: 2.4, middle: 2.8, radius: 2.1, health: 800 },
   loki: { size: 2.3, middle: 2.6, radius: 1.9, health: 480 },
   fenrir: { size: 2.3, middle: 2.7, radius: 2.5, health: 600 },
-  tenaz: { size: 2.6, middle: 2.7, radius: 2.5, health: 480 },
+  tenaz: { size: 2.6, middle: 2.7, radius: 2.5, health: 390 },
   boto: { size: 2.3, middle: 2.6, radius: 1.9, health: 480 },
   boitata: { size: 2.6, middle: 3.3, radius: 2.3, health: 480 },
   jormungandr: { size: 3.8, middle: 4.2, radius: 2.8, health: 600 },
@@ -48,9 +48,9 @@ const UNMASKED = 9, WORN_OUT = 5, MASK_TIME = 30;
 /** Fenrir: turns of the ribbon that hold him, rings in each, how close the hero passes, and the seconds he takes to breathe. */
 export const TURNS = 3;
 const LOOPS = 5, LOOP_REACH = 3.4, BREATH = 15, BITE = 0.18;
-/** Tenaz: what his shell takes, and each container he can move to; how many there are, and the seconds until another one is washed ashore. */
-export const SHELL = 160, CRATE = 30;
-const CRATES = 4, ASHORE = 24, SCUTTLE = 8, CHARGE = 26, PINCH = 0.2;
+/** Tenaz: what his shell takes, and each container he can move to; how many there are, the seconds he stands there in his underpants when it breaks, and those until another one is washed ashore. */
+export const SHELL = 50, CRATE = 30;
+const CRATES = 4, DAZED = 4.5, ASHORE = 24, SCUTTLE = 8, CHARGE = 26, PINCH = 0.2;
 /** Boto: how fast the hero flies to raise a wind (m/s), and how close he passes; seconds without the hat, those in which he holds it with his hand afterwards, and those of a beat of his music. */
 export const GUST = 30, WHISK = 7;
 const BARE = 7, HOLD = 5, BEAT = 0.55, SPIN = 40, SPIN_DAMAGE = 0.14, LYING = 1;
@@ -597,7 +597,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     combat.burst(boss.position, 1);
     hero.shake = Math.max(hero.shake, 0.4);
     say('A casa dele se partiu! Aquilo é uma cueca de bolinhas?');
-    go('stun', 1.3);
+    go('stun', DAZED);
   }
   function tenant(f: Figure, dt: number) {
     crates.forEach((c, i) => { if (c.wait > 0 && (c.back -= dt) <= 0) berth(c, i); });

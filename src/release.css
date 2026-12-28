@@ -95,6 +95,9 @@ header + .event { padding-top: 12px; } /* on season it follows the opening, and 
 #stage { position: relative; height: min(76vh, 660px); border-radius: 20px; overflow: hidden; background: var(--stage); }
 #stage canvas { display: block; cursor: grab; }
 #stage canvas:active { cursor: grabbing; }
+/* Nobody on the stage is better than the wrong character. */
+#stage:is([data-estado=carregando], [data-estado=erro]) canvas { visibility: hidden; }
+#stage:is([data-estado=carregando], [data-estado=erro])::after { inset: 50% 24px auto; }
 #stage::after { position: absolute; inset: auto 0 16px; text-align: center; font-size: 15px; color: var(--soft); content: "Arraste para girar"; pointer-events: none; }
 #stage[data-estado=carregando]::after { content: "Carregando o modelo…"; }
 #stage[data-estado=erro]::after { content: "Não deu para carregar este modelo. Recarregue a página."; }
