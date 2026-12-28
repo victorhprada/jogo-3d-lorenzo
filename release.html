@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Carcará: Porto Áureo — lançamento</title>
-<meta name="description" content="Jogo 3D no navegador, com ou sem internet: campanha em capítulos, dois heróis, dois mundos, quatro vilões, loja de moedas e o especial de Natal.">
+<meta name="description" content="Jogo 3D no navegador, com ou sem internet: uma campanha em capítulos para cada mundo, heróis e vilões em 3D, loja de moedas e o especial de Natal.">
 <link rel="icon" href="/icone-192.png" type="image/png">
 <link rel="apple-touch-icon" href="/icone.png">
 <style>
@@ -29,8 +29,6 @@
   #cast button { padding: 10px 18px; }
   #cast button[aria-pressed=true] { background: var(--amber); color: var(--ink); }
   :focus-visible { outline: 3px solid var(--ivory); outline-offset: 3px; }
-  dl { display: flex; flex-wrap: wrap; gap: 8px 40px; }
-  dt { font-size: 40px; font-weight: 700; line-height: 1; color: var(--amber); }
 
   #viewer { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 32px; align-items: center; margin-top: 32px; }
   #stage { position: relative; height: min(70vh, 640px); background: radial-gradient(circle at 50% 62%, color-mix(in srgb, var(--cor, var(--amber)) 38%, transparent), transparent 62%), #0e0d2a; }
@@ -84,23 +82,16 @@
   <small>Lançamento</small>
   <h1>Carcará:<br>Porto Áureo</h1>
   <p class="lead">Vista a armadura, decole e defenda a ilha. Um jogo 3D de voo e combate que roda direto no navegador, com teclado, controle ou toque.</p>
-  <dl>
-    <div><dt>2</dt><dd>heróis</dd></div>
-    <div><dt>2</dt><dd>mundos</dd></div>
-    <div><dt>7</dt><dd>tipos de missão</dd></div>
-    <div><dt>4</dt><dd>vilões, mais um no Natal</dd></div>
-    <div><dt id="item-count">20</dt><dd>itens na loja</dd></div>
-  </dl>
-  <div class="actions"><a class="button" href="/">Jogar agora</a><a class="button quiet" href="#campanha">Novidade: a campanha</a><a class="button quiet" href="#offline">Novidade: jogar sem internet</a><a class="button quiet" href="#personagens">Ver os personagens</a></div>
+  <div class="actions"><a class="button" href="/">Jogar agora</a><a class="button quiet" href="#campanha">Novidade: a campanha de Asgard</a><a class="button quiet" href="#offline">Novidade: jogar sem internet</a><a class="button quiet" href="#personagens">Ver os personagens</a></div>
 </header>
 
 <section id="campanha">
   <small>Novidade</small>
   <h2>A campanha</h2>
-  <p class="lead">Cada mundo tem a sua história. Em Porto Áureo, naves estranhas tomaram o céu, e a Nina, da torre de rádio, guia você, uma missão de cada vez, até o vilão de cada capítulo.</p>
-  <p>Cada temporada dura um mês e tem quatro capítulos. Completar um capítulo paga <b id="chapter-pay"></b> a mais.</p>
+  <p class="lead">Cada mundo tem a sua história. Em Porto Áureo, naves estranhas tomaram o céu, e quem guia você é a Nina, da torre de rádio. Em Asgard, alguém está roubando os tesouros dos deuses, e quem traz as notícias é Ratatosk, o esquilo mensageiro.</p>
+  <p>Cada temporada tem quatro capítulos. Completar um capítulo paga <b id="chapter-pay"></b> a mais.</p>
   <div id="seasons"></div>
-  <div class="actions"><a class="button" href="/">Jogar a campanha</a></div>
+  <div class="actions"><a class="button" href="/?mundo=asgard">Jogar em Asgard</a><a class="button quiet" href="/?mundo=porto">Jogar em Porto Áureo</a><a class="button quiet" href="#personagens" data-ver="thrym">Ver o Thrym em 3D</a></div>
 </section>
 
 <section id="personagens">
@@ -154,7 +145,7 @@
   <ol class="steps">
     <li><h3>Abra uma vez com internet</h3><p>O jogo se guarda no aparelho enquanto você joga. São cerca de 15 MB.</p></li>
     <li><h3>Espere o aviso</h3><p>Quando o menu mostrar “Pronto para jogar sem internet”, pode desligar a conexão.</p></li>
-    <li><h3>Instale, se quiser</h3><p>O botão Instalar aparece no menu quando o navegador permite. No iPhone e no iPad, use Compartilhar e “Adicionar à Tela de Início”.</p></li>
+    <li><h3>Instale, se quiser</h3><p>O botão Instalar aparece no menu quando o navegador permite. No iPhone e no iPad, use Compartilhar e “Adicionar à Tela de Início”. O ícone é novo: o Carcará em 3D, com o pôr do sol atrás.</p></li>
   </ol>
   <p>Moedas, itens e capítulos ficam salvos no aparelho, com ou sem internet.</p>
 </section>
@@ -162,7 +153,7 @@
 <section id="natal">
   <small>Só em dezembro</small>
   <h2>❄ Especial de Natal</h2>
-  <p class="lead">Durante todo o mês de dezembro neva nos dois mundos, e um quinto vilão aparece na ilha.</p>
+  <p class="lead">Durante todo o mês de dezembro neva nos dois mundos, e mais um vilão aparece na ilha.</p>
   <ul>
     <li>Porto Áureo e Asgard ficam cobertos de neve.</li>
     <li>O Noel Malandro se esconde na ilha: siga o gorro vermelho no mapa.</li>
