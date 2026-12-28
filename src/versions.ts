@@ -5,7 +5,7 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
-  { pull: 31, day: '2027-01-12', area: 'aventura', title: 'O Mar Acordou: capítulo 2, O Baile do Boto', news: [
+  { pull: 33, day: '2027-01-12', area: 'aventura', title: 'O Mar Acordou: capítulo 2, O Baile do Boto', news: [
     'A luz do farol sumiu, e uma música tomou conta de todos os rádios do Porto.',
     'Um vilão novo, saído das lendas do rio: o Boto, que luta no ritmo da dança.',
   ] },
