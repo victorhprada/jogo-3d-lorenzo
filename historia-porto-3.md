@@ -46,6 +46,8 @@ O sol não se mexe, o pão não acaba de assar, e o sinal da escola não toca. A
 
 Sem noite, ninguém vai para a cama. As crianças do Porto já brincaram de tudo, estão cansadas e começaram a chorar sem saber por quê. E sombras compridas aparecem onde não deveria haver sombra.
 
+**No jogo:** capítulo 2, para sair na terça, 9 de março. O Papão tem chifrinhos, orelhas caídas e um ursinho sempre na mão. Grande, ele é uma sombra; pequeno, esconde o rosto e espia por entre os dedos. A história que a Nina conta pelo rádio é a que ele também estava ouvindo.
+
 **Vilão: o Bicho-Papão.** Uma bola de pelo escuro com olhos grandes e chinelos, um pé de cada cor. Vive embaixo das camas e, sem ninguém para assustar, está desempregado. Saiu para trabalhar na rua.
 
 | Missão | O que acontece |

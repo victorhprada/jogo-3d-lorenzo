@@ -16,7 +16,7 @@ import { createMotion, stepMotion } from '../hero/movement.ts';
 import { createMissions, KINDS } from './missions.ts';
 import { bodyParts, createBody, HAND_MADE, parentOf, rosterOf, TIDE, VILLAINS, walks } from './villain-body.ts';
 import type { Act, Part, Villain } from './villain-body.ts';
-import { BITES, BURNT, CORE_HEALTH, CRACKED, CRATE, DIZZY, GUST, LOSE, ADRIFT, HEALS, OAR, PERCHED, REFLECTIONS, RETURNED, SEEK, SHELL, SIP, TURNS, WEAK_BACK, WHISK } from './villains.ts';
+import { BITES, BURNT, CORE_HEALTH, CRACKED, CRATE, DIZZY, GUST, LOSE, ADRIFT, HEALS, OAR, PERCHED, REFLECTIONS, REAL, RETURNED, SEEK, SHELL, SIP, TURNS, WEAK_BACK, WHISK } from './villains.ts';
 import { setLevel } from '../difficulty.ts';
 import { BEAM_TIME, TICK } from '../hero/beam.ts';
 import { STYLE } from '../hero/storm.ts';
@@ -116,6 +116,13 @@ function treat({ hero, missions, villains, run }: ReturnType<typeof duel>, state
   return sat;
 }
 
+/** Goes right up to the Bicho-Papão, or keeps away from him, until his size has changed. */
+function meet({ hero, missions, villains, run, boss }: ReturnType<typeof duel>, away = 7) {
+  run(4, () => { missions.shield = 1; return villains.act === 'walk'; }); // after his entrance
+  hero.position.copy(boss.feet).x += away;
+  run(1, () => { missions.shield = 1; hero.position.copy(boss.feet).x += away; return away < 10 && villains.grown < REAL && villains.act === 'stun'; });
+}
+
 const models: Record<string, { file: { length: number }; parts: Part[] }> = Object.fromEntries(await Promise.all(VILLAINS.map(async (name) => {
   if (HAND_MADE[name]) return [name, { file: '', parts: bodyParts(HAND_MADE[name]!()) }];
   const file = readFileSync(new URL(`../../public/modelos/${name}.glb`, import.meta.url));
@@ -197,7 +204,7 @@ for (const kind of VILLAINS) test(`${kind} hurts an idle hero but never gets los
     least = Math.min(least, missions.shield);
     far = Math.max(far, boss.position.distanceTo(hero.position));
     if (!walks(kind)) assert.equal(city.collide(boss.position.clone().setY(boss.position.y - 1), 0.8, 2), null);
-    else if (villains.act !== 'leap') assert.ok(boss.position.y > 2.5);
+    else if (villains.act !== 'leap') assert.ok(boss.position.y > (kind === 'papao' ? 1 : 2.5));
     return false;
   });
   assert.ok(least < 0.8, `shield never fell below ${least}`);
@@ -374,6 +381,23 @@ test('blows get lost in the feathers of Matinta Perera, but she sits down with w
     assert.equal(hit(), 0, 'she is an owl again');
     assert.ok(served() === left - 1 || left === 1 && served() >= 3, `${served()} left, and new ones when the last is over`);
   }
+});
+
+test('the Bicho-Papão is only as big as the distance, and only the small one is real', () => {
+  const fight = duel('papao'), { missions, villains, run, boss } = fight, hit = () => { const before = boss.health; boss.hurt(1); return Math.round((before - boss.health) * 1000) / 1000; };
+  const seen: number[] = [];
+  for (const away of [45, 30, 18]) { meet(fight, away); seen.push(villains.grown); assert.equal(hit(), 0, `a shadow at ${away} m`); }
+  assert.ok(seen[0] > seen[1] && seen[1] > seen[2] && seen[0] > 2, seen.join());
+  meet(fight);
+  assert.ok(villains.grown < REAL);
+  assert.equal(hit(), 1);
+  missions.update(0, false);
+  assert.match(missions.objective, /tamaninho/);
+  const stood = boss.feet.clone();
+  assert.ok(run(12, () => { missions.shield = 1; return villains.act === 'leap'; }), 'he never runs away');
+  assert.ok(run(4, () => { missions.shield = 1; return villains.act !== 'leap'; }));
+  assert.ok(boss.feet.distanceTo(stood) > 15 && villains.grown > REAL, 'far and big again');
+  assert.equal(hit(), 0);
 });
 
 test('blows only tire Fenrir: three turns of the ribbon hold him', () => {
@@ -688,6 +712,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
     if (kind === 'hrungnir') sneak(fight);
     if (kind === 'hrym') maim(fight);
     if (kind === 'hel') { sit(fight); missions.update(0, false); }
+    if (kind === 'papao') meet(fight);
     if (kind === 'matinta' && villains.act !== 'stun') assert.ok(treat(fight), 'she never came down');
     if (kind === 'jormungandr') for (let i = 0; i < BITES; i++) lure(fight);
     if (kind === 'tenaz') boss.hurt(SHELL * 2); // out of his shell
@@ -696,6 +721,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
       const ring = villains.loops.find((l) => l.on && !l.done);
       if (ring) hero.position.copy(ring.at).y -= 1; // the ribbon ties Fenrir
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
+      if (kind === 'papao') meet(fight);
       if (kind === 'matinta' && villains.act !== 'stun') assert.ok(treat(fight), 'she never came down');
       boss.hurt(boss.full / 10);
       missions.update(DT, false);
@@ -725,6 +751,7 @@ test('no villain falls to two of the strongest attacks, even on a weak spot and 
       if (kind === 'hrungnir') sneak(fight);
       if (kind === 'hrym') maim(fight);
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
+      if (kind === 'papao') meet(fight);
       if (kind === 'matinta' && villains.act !== 'stun') assert.ok(treat(fight), 'she never came down');
       if (kind === 'tenaz') boss.hurt(SHELL * 2);
       const before = boss.health;

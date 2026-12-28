@@ -38,6 +38,7 @@ export const KINDS = {
   hrungnir: { name: 'Hrungnir, o Gigante de Pedra', brief: 'Meu escudo para qualquer golpe. Só preciso saber de onde ele vem', color: 0xe6d3a3, fight: true },
   hel: { name: 'Hel, a Senhora do Mundo de Baixo', brief: 'Metade de mim sente tudo. A outra agradece a visita', color: 0x2fd0b0, fight: true },
   hrym: { name: 'Hrym, o Capitão do Naglfar', brief: 'Cortam, e eu cresço. Só perco a paciência quando ando em círculos', color: 0xb87a45, fight: true },
+  papao: { name: 'Bicho-Papão, o do Embaixo da Cama', brief: 'De longe, sou do tamanho do seu medo. De perto, prefiro que ninguém repare', color: 0x7a55d8, fight: true },
   matinta: { name: 'Matinta Perera, a Dona do Assobio', brief: 'Nenhum vento me derruba. Já uma boa educação me faz sentar', color: 0xe0a060, fight: true },
   jormungandr: { name: 'Jörmungandr, a Serpente do Mundo', brief: 'Dei a volta no mundo inteiro e só encontrei a mim mesma', color: 0xa45cff, fight: true },
 } as const;
@@ -67,6 +68,7 @@ const LINES: Record<Villain, [string, string]> = {
   nidhogg: ['Quem foi que me chamou de minhoca?', 'O Nidhogg largou a raiz! Ele só queria um pedido de desculpas.'],
   hrungnir: ['Pedra não chora!', 'O Hrungnir sentou no escudo e… está chorando?'],
   hel: ['Fique. Todo mundo sempre vai embora.', 'A Hel se sentou… e alguém pulou no colo dela!'],
+  papao: ['Buu! Não? Nem um pouquinho?', 'O Bicho-Papão sentou no chão e abraçou o ursinho. Medo de quem, mesmo?'],
   matinta: ['Prometeu, tem que cumprir!', 'A Matinta Perera pousou de vez! Agora ela quer saber se tem mais bolo.'],
   hrym: ['Todos a bordo! Não é pergunta.', 'O Naglfar encalhou, e o capitão cruzou os braços!'],
   jormungandr: ['Onde está o meu irmão?', 'O círculo se fechou! A serpente dormiu em volta da ilha.'],
@@ -593,6 +595,7 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
         : missions.active === 'tenaz' && !villains.home ? 'Ele está sem casa!'
         : missions.active === 'jormungandr' && villains.act === 'stun' ? 'O círculo se fechou!'
         : missions.active === 'hel' && villains.act === 'leap' ? 'Ela está mudando de lado!'
+        : missions.active === 'papao' && villains.act === 'stun' ? 'Ele é… desse tamaninho?'
         : missions.active === 'matinta' && villains.act === 'leap' ? 'Ela está descendo!'
         : missions.active === 'matinta' && villains.act === 'stun' ? 'Ela parou para o café!'
         : missions.active === 'hrym' && villains.act === 'stun' ? 'O capitão ficou tonto!'

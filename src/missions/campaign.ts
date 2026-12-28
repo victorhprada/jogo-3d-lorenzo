@@ -13,7 +13,7 @@ export interface Season { name: string; until: string; chapters: Chapter[] }
 export const SEASON_LENGTH = 4;
 
 /** Not Nina: the question mark is the clue. */
-const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', MATINTA = 'Matinta Perera', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
+const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
 
 const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
 
@@ -501,6 +501,32 @@ const PORTO: Season[] = [
             kind: 'matinta', goal: 'Encare a Matinta Perera',
             before: [{ who: MATINTA, text: 'Fiiiiiu! Prometeu, tem que cumprir! Eu estou com o avental passado desde as cinco e quarenta e sete!' }, 'É uma velhinha. Não, é uma coruja. Uma coruja enorme, de óculos! Procure o X cor de caramelo no mapa, herói.', { who: MAROLA, text: 'Brigar com ela não adianta, meu filho. Ela passou a vida inteira sendo mal recebida. Lembre-se dos bons modos que a sua mãe ensinou.' }],
             after: [{ who: MATINTA, text: 'Ah, que café bom. Coado no pano. Desculpe as penas, meu filho, é que ninguém gosta de esperar três horas por amanhã.' }, 'A senhora voa por toda a ilha. Viu quem levou os ponteiros?', { who: MATINTA, text: 'Os ponteiros não sumiram. Foram guardados. Por alguém com muito sono.' }, 'Com sono? Então por que não dorme?', { who: MATINTA, text: 'É o que eu também queria saber. Tem mais bolo?' }],
+          },
+        ],
+      },
+      {
+        name: 'Embaixo da Cama', villain: 'papao',
+        about: 'Sem noite, ninguém vai para a cama. As crianças do Porto já brincaram de tudo, estão cansadas e começaram a chorar sem saber por quê. E sombras compridas aparecem onde não deveria haver sombra.',
+        steps: [
+          {
+            kind: 'race', goal: 'Siga a sombra pelos telhados',
+            before: ['Herói, as crianças brincaram o dia inteiro. Só que o dia inteiro não acaba! Já tem gente dormindo em pé no escorregador.', 'E tem uma sombra correndo pelos telhados. Uma sombra enorme, sem ninguém na frente dela! Siga os anéis do feixe azul-claro antes que ela se esconda.'],
+            after: ['Ela entrou debaixo de um banco da praça. Uma sombra do tamanho de um prédio… debaixo de um banco?', { who: SACI, text: 'Hihihi! Eu vi o dono dela! Tem três olhos e mora no poço! Ou tem dois olhos e mora embaixo da cama. Uma das duas, eu inventei.' }],
+          },
+          {
+            kind: 'swarm', goal: 'Faça os Ferrões pararem de zumbir',
+            before: ['Os Ferrões também não dormem, e estão de péssimo humor. Zumbem em cima do berçário, e quando um bebê chora, choram todos!', 'Tire-os de lá no feixe rosa. E sem fazer… tá, vai fazer barulho. Mas rápido!'],
+            after: ['Ufa. Os bebês pararam. As mães também.', { who: MAROLA, text: 'No meu tempo, criança que não queria dormir ouvia: "olhe que o Bicho-Papão te pega". Ia todo mundo para a cama correndo.' }, 'E ele pegava alguém?', { who: MAROLA, text: 'Nunca. Mas fazia um barulhinho muito bem-feito.' }],
+          },
+          {
+            kind: 'guard', goal: 'Proteja a antena até o "felizes para sempre"',
+            before: ['Tive uma ideia. Vou contar uma história pelo rádio para a cidade inteira. A antena é a do feixe azul, e eu preciso chegar até o fim!', 'Era uma vez um dia tão bonito, mas tão bonito, que não quis ir embora…'],
+            after: ['"…e viveram felizes para sempre." Pronto! Está quietinho lá fora. Acho que funcionou.', { who: PAPAO, text: 'Snif. E o dragão? Ele também foi feliz para sempre?' }, 'Quem… quem está na minha frequência?', { who: PAPAO, text: 'Ninguém! Quer dizer… BUU!' }],
+          },
+          {
+            kind: 'papao', goal: 'Encare o Bicho-Papão',
+            before: [{ who: PAPAO, text: 'Tremam! Eu sou o Bicho-Papão, e hoje eu atendo na rua!' }, 'Ele é do tamanho de um prédio! Procure o X roxo no mapa, herói. Daqui da torre, eu estou com medo. E olhe que eu estou longe!', { who: MAROLA, text: 'Medo é assim mesmo, meu filho. Muita gente foge dele a vida toda e nunca viu a cara que ele tem.' }],
+            after: [{ who: PAPAO, text: 'Tá bom, eu conto. Eu tenho medo do claro. Aqui fora não tem cama nenhuma para eu ficar embaixo.' }, 'Ai, que dó! Mas quem não deixa a noite chegar, seu Papão?', { who: PAPAO, text: 'Não posso falar. Só sei que ouvi uma canção de ninar, sem criança nenhuma por perto. Era a minha chefe. Cantando para ela mesma.' }, 'O Bicho-Papão tem CHEFE?', { who: SACI, text: 'Hihi… hi. Olhe só a hora. Quer dizer, não tem hora. Tchau!' }],
           },
         ],
       },
