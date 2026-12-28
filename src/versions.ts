@@ -31,6 +31,9 @@ export const VERSIONS: Version[] = [
     'Os companheiros foram repintados e voam sobre um anel de luz.',
     'Comprou um item? Abra a lembrança dele em 3D no seu aparelho: no celular, ela aparece pela câmera, em cima da mesa.',
   ] },
+  { pull: 34, day: '2026-12-28', area: 'jogar', title: 'Loja arrumada no celular deitado', news: [
+    'Com o celular deitado, a medalha grande escondia a lista de insígnias da loja. Agora a lista aparece inteira.',
+  ] },
   { pull: 31, day: '2026-12-28', area: 'visual', title: 'Insígnias em 3D e dois vilões de cara nova', news: [
     'A medalha da temporada ficou mais bonita: borda em degraus, esmalte gravado e uma fita na cor da temporada.',
     'No Perfil, “Ver de perto” abre a medalha na tela inteira: gire para qualquer lado e aproxime até ver o relevo.',
