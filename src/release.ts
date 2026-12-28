@@ -8,7 +8,7 @@ import { createHero } from './hero/hero.ts';
 import { createStorm } from './hero/storm.ts';
 import { CAMPAIGNS, SEASON_LENGTH } from './missions/campaign.ts';
 import { KINDS } from './missions/missions.ts';
-import { calm, choices, coins, css, startCards } from './release-cards.ts';
+import { calm, choices, coins, css, startCards, theme } from './release-cards.ts';
 import { itemOf, itemsOn, SHELVES, type ItemId, type Shelf } from './shop/catalog.ts';
 import { createOutfit } from './shop/outfit.ts';
 import { picture } from './shop/picture.ts';
@@ -64,6 +64,7 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 stage.prepend(renderer.domElement);
 const environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
 
+const shadow = new THREE.ShadowMaterial(); // only the shadow: the page is the floor
 /** front: the side the character faces, +1 for +Z. Villains and heroes leave Blender turned opposite ways. */
 function room(front: number) {
   const scene = new THREE.Scene();
@@ -76,7 +77,7 @@ function room(front: number) {
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.normalBias = 0.02;
   Object.assign(sun.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3 });
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(6, 64).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.28 })); // only the shadow: the page is the floor
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(6, 64).rotateX(-Math.PI / 2), shadow);
   floor.receiveShadow = true;
   scene.add(sun, rim, floor);
   return scene;
@@ -197,6 +198,7 @@ renderer.setAnimationLoop((now: number) => {
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
   }
+  shadow.opacity = theme() === 'escuro' ? 0.6 : 0.28;
   showing.tick(dt);
   controls.update();
   renderer.render(showing.scene, camera);

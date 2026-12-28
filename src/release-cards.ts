@@ -10,7 +10,6 @@ import { picture } from './shop/picture.ts';
 import { createWallet, missionPay } from './shop/wallet.ts';
 
 const $ = (id: string) => document.getElementById(id)!;
-const BLUE = '#1747ff';
 export const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const css = (color: number) => `#${color.toString(16).padStart(6, '0')}`;
 export const coins = (n: number) => `${n.toLocaleString('pt-BR')} ${n === 1 ? 'moeda' : 'moedas'}`;
@@ -59,10 +58,41 @@ export function choices(row: HTMLElement, options: [value: string, label: string
   return press;
 }
 
+// --- Light or dark: the device decides until somebody picks one here. ---
+export type Theme = 'claro' | 'escuro';
+const THEME = 'carcara-tema', root = document.documentElement;
+export const theme = () => root.dataset.tema as Theme;
+function themes() {
+  const paint = (next: string) => {
+    root.dataset.tema = next;
+    document.querySelector('meta[name=theme-color]')!.setAttribute('content', getComputedStyle(root).getPropertyValue('--paper').trim());
+  };
+  const press = choices($('themes'), [
+    ['claro', '<svg viewBox="0 0 24 24" role="img" aria-label="Claro"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>'],
+    ['escuro', '<svg viewBox="0 0 24 24" role="img" aria-label="Escuro"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></svg>'],
+  ], (next) => {
+    try { localStorage.setItem(THEME, next); } catch { /* storage blocked: it lasts until the page closes */ }
+    if (calm || !document.startViewTransition) paint(next);
+    else document.startViewTransition(() => paint(next));
+  });
+  press(theme());
+  paint(theme());
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', ({ matches }) => {
+    try { if (localStorage.getItem(THEME)) return; } catch { /* storage blocked */ }
+    const next = matches ? 'escuro' : 'claro';
+    press(next);
+    paint(next);
+  });
+}
+
 // --- The island, seen from above during the mission "Volta à Ilha". ---
 function flight() {
   const canvas = $('map') as HTMLCanvasElement, ctx = canvas.getContext('2d')!, card = $('map-card');
-  const detail = 0.5, city = drawCity({ water: '#d5e3f3', street: '#ffffff', block: '#e3e6e9', green: '#d3e6d7', promenade: '#eef0f2' }, detail);
+  const detail = 0.5, looks = {
+    claro: { water: '#d5e3f3', street: '#ffffff', block: '#e3e6e9', green: '#d3e6d7', promenade: '#eef0f2', line: '#1747ff', flown: '#a9bdff', edge: '#ffffff' },
+    escuro: { water: '#13202f', street: '#3d444a', block: '#23272b', green: '#234031', promenade: '#2e3438', line: '#6d8aff', flown: '#3a4a8c', edge: '#191b1d' },
+  };
+  const cities: Partial<Record<Theme, HTMLCanvasElement>> = {};
   // Eight beacons, four on each side, as in the mission.
   const stops = [[-330, -900], [-210, -390], [-420, 130], [-190, 690], [240, 760], [400, 220], [190, -300], [360, -860]].map(([x, z]) => new THREE.Vector3(x, 0, z));
   const route = new THREE.CatmullRomCurve3(stops, true, 'centripetal');
@@ -74,6 +104,7 @@ function flight() {
   const draw = (dt: number) => {
     const ratio = Math.min(devicePixelRatio, 2), w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w) return;
+    const look = looks[theme()], city = (cities[theme()] ??= drawCity(look, detail));
     if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) { canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio); }
     if (!calm) done = (done + (PACE * dt) / length) % 1;
     wide = calm ? goal : wide + (goal - wide) * (1 - Math.exp(-7 * dt));
@@ -82,7 +113,7 @@ function flight() {
     const scale = THREE.MathUtils.lerp(0.42, h / 2500, wide), left = Math.min(150, w * 0.4);
     const x = THREE.MathUtils.lerp(p.x, 0, wide), z = THREE.MathUtils.lerp(p.z, 0, wide), cx = left + (w - left) / 2;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    ctx.fillStyle = '#d5e3f3';
+    ctx.fillStyle = look.water;
     ctx.fillRect(0, 0, w, h);
     ctx.translate(cx, h / 2);
     ctx.scale(scale, scale);
@@ -92,27 +123,27 @@ function flight() {
     ctx.lineCap = ctx.lineJoin = 'round';
     ctx.lineWidth = 7 / scale;
     // The pale loop is what was flown; the bright part leads to the next beacons.
-    ctx.strokeStyle = '#a9bdff';
+    ctx.strokeStyle = look.flown;
     ctx.beginPath();
     for (const q of line) ctx.lineTo(q.x, q.z);
     ctx.closePath();
     ctx.stroke();
-    ctx.strokeStyle = BLUE;
+    ctx.strokeStyle = look.line;
     ctx.beginPath();
     for (let i = 0; i <= 80; i++) { const q = route.getPointAt((done + (i / 80) * 0.3) % 1); ctx.lineTo(q.x, q.z); }
     ctx.stroke();
     for (const stop of stops) {
       ctx.beginPath();
       ctx.arc(stop.x, stop.z, 6 / scale, 0, Math.PI * 2);
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = look.edge;
       ctx.fill();
       ctx.lineWidth = 3 / scale;
-      ctx.strokeStyle = BLUE;
+      ctx.strokeStyle = look.line;
       ctx.stroke();
     }
     ctx.translate(p.x, p.z);
     ctx.scale(1 / scale, 1 / scale);
-    ctx.fillStyle = '#1747ff2e';
+    ctx.fillStyle = `${look.line}2e`;
     ctx.beginPath();
     ctx.arc(0, 0, 24, 0, Math.PI * 2);
     ctx.fill();
@@ -120,8 +151,8 @@ function flight() {
     ctx.beginPath();
     for (const [a, b] of [[0, -14], [11, 12], [0, 6], [-11, 12]]) ctx.lineTo(a, b);
     ctx.closePath();
-    ctx.fillStyle = BLUE;
-    ctx.strokeStyle = '#ffffff';
+    ctx.fillStyle = look.line;
+    ctx.strokeStyle = look.edge;
     ctx.lineWidth = 3;
     ctx.stroke();
     ctx.fill();
@@ -350,5 +381,5 @@ function calendar() {
 }
 
 export function startCards() {
-  for (const card of [flight, radio, pile, storm, mirage, pay, savings, connection, calendar]) card();
+  for (const card of [themes, flight, radio, pile, storm, mirage, pay, savings, connection, calendar]) card();
 }
