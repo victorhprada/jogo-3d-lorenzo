@@ -36,7 +36,8 @@ Já saíram da página, por não contarem nada: a contagem de heróis, vilões e
 - Duas partes: a história no jogo e o mito ou fato real de onde o personagem veio, com “o que mudamos” no fim. Tudo aberto desde o começo.
 - Personagem que é segredo no jogo continua segredo no livro: o rosto de quem veste a armadura do Carcará não aparece.
 - O papel (`--page`) continua claro no tema escuro, só mais apagado. A letra é a mesma das outras páginas.
-- As ilustrações são gravuras: tinta azul-escura, dois tons de cinza e cor só no que brilha (olhos, fita, fogo).
+- As ilustrações são gravuras, e o traço vem do lugar de onde o personagem veio. Fenrir: gravura antiga, em tinta azul-escura, dois tons de cinza e cor só no que brilha.
+  Carcará: xilogravura de cordel, em preto cheio, com cortes claros que seguem as formas, vermelho, azul e amarelo chapados e um sol de raios. Armadura pede este segundo traço: no primeiro ela vira cinza.
 - As folhas viram porque alguém virou. Com menos movimento no aparelho, a troca é direta.
 
 ## Histórico de versões

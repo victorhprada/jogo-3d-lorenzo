@@ -6,7 +6,7 @@ export interface Version { pull: number; day: string; area: Area; title: string;
 
 export const VERSIONS: Version[] = [
   { pull: 46, day: '2026-12-28', area: 'aventura', title: 'O livro do Carcará', news: [
-    'O herói ganhou o livro dele, com ilustrações: abra na página dos personagens.',
+    'O herói ganhou o livro dele, na página dos personagens, com ilustrações no estilo dos folhetos de cordel do Nordeste.',
     'A primeira parte conta o dia em que as naves chegaram. A segunda apresenta a ave de verdade, o carcará do sertão brasileiro.',
     'Quem abre um livro uma vez com internet pode reler depois sem ela. Os outros livros não ocupam espaço no aparelho.',
   ] },
