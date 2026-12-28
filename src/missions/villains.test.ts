@@ -226,6 +226,32 @@ test('a flying villain gets away from the wall that stopped its dive', () => {
   }
 });
 
+test('a flying villain finds its way over the building that hides the hero', () => {
+  let tried = 0;
+  for (const kind of ['thjazi', 'vespeira'] as const) for (let i = 0; i < 4; i++) {
+    const { hero, combat, missions, villains, run, boss } = duel(kind), at = hero.position.clone().setY(hero.position.y + 6), way = new Vector3(), there = new Vector3();
+    // A building nearby with room for the hero right behind it.
+    search: for (let k = 0; k < 32; k++) {
+      way.set(Math.cos(k * Math.PI / 16), 0, Math.sin(k * Math.PI / 16));
+      const wall = city.raycast(at, way, 60);
+      if (!wall) continue;
+      boss.position.copy(at).addScaledVector(way, wall.distance - 2.3);
+      if (combat.blocked(boss.position, 2)) continue;
+      for (let far = 12; far < 34; far += 2) {
+        there.copy(boss.position).addScaledVector(way, far).setY(hero.position.y);
+        if (combat.blocked(there.clone().setY(there.y + 2), 1) || !city.raycast(boss.position, way, far)) continue;
+        // Not a tower, and with open sky over the hero.
+        if (city.raycast(boss.position.clone().setY(there.y + 60), way, far) || city.raycast(there.clone().setY(there.y + 1), new Vector3(0, 1, 0), 60)) continue;
+        hero.position.copy(there);
+        tried++;
+        assert.ok(run(40, () => { missions.shield = 1; hero.position.copy(there); return villains.act === 'dash'; }), `${kind} never dives`);
+        break search;
+      }
+    }
+  }
+  assert.ok(tried, 'a building to hide behind');
+});
+
 test('Loki borrows two faces, and only their weak spots tear the mask off', () => {
   const { hero, missions, villains, run, boss } = duel('loki'), ground = hero.position.y, seen = new Set<string>();
   boss.hurt(10);
