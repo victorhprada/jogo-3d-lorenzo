@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Carcará: Porto Áureo — lançamento</title>
-<meta name="description" content="Jogo 3D no navegador: dois heróis, dois mundos, sete missões, quatro vilões, loja de moedas e o especial de Natal.">
+<meta name="description" content="Jogo 3D no navegador, com ou sem internet: campanha em capítulos, dois heróis, dois mundos, quatro vilões, loja de moedas e o especial de Natal.">
 <link rel="icon" href="/icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icone.png">
 <style>
@@ -43,14 +43,22 @@
   #who-text { font-size: 15px; opacity: .8; }
   @media (max-width: 760px) { #viewer { grid-template-columns: minmax(0, 1fr); } #stage { height: 56vh; } }
 
-  #missions { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; margin-top: 32px; padding: 0; list-style: none; }
-  #missions li { display: grid; gap: 6px; align-content: start; padding: 20px; border-top: 6px solid var(--cor); background: #ffffff0f; }
-  #missions small { color: var(--cor); }
+  #missions, .chapters { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; margin-top: 32px; padding: 0; list-style: none; }
+  #missions li, .chapters li { display: grid; gap: 6px; align-content: start; padding: 20px; border-top: 6px solid var(--cor); background: #ffffff0f; }
+  #missions small, .chapters small { color: var(--cor); }
 
-  #loja { background: #1e1b4d; }
-  #steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 32px; margin: 32px 0 48px; padding: 0; list-style: none; counter-reset: passo; }
-  #steps li { counter-increment: passo; }
-  #steps li::before { content: counter(passo); font-size: 40px; font-weight: 700; line-height: 1.2; color: var(--amber); }
+  #seasons { margin-bottom: 32px; }
+  #seasons h3 { margin-top: 32px; font-size: 32px; }
+  #seasons h4 { margin-top: 8px; font-size: 18px; color: var(--amber); }
+  .chapters { margin-block: 16px 32px; }
+  #seasons li h3 { margin: 0; font-size: 22px; }
+  .chapters .soon { border-top-style: dashed; opacity: .7; }
+  .chapters a { color: var(--amber); font-weight: 700; }
+
+  #loja, #campanha { background: #1e1b4d; }
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 32px; margin: 32px 0 48px; padding: 0; list-style: none; counter-reset: passo; }
+  .steps li { counter-increment: passo; }
+  .steps li::before { content: counter(passo); font-size: 40px; font-weight: 700; line-height: 1.2; color: var(--amber); }
   #earn { max-width: 640px; margin-bottom: 48px; }
   table { width: 100%; margin: 12px 0; border-collapse: collapse; }
   th, td { padding: 10px 0; border-bottom: 1px solid #ffffff2e; text-align: left; font-weight: 500; }
@@ -83,8 +91,17 @@
     <div><dt>4</dt><dd>vilões, mais um no Natal</dd></div>
     <div><dt id="item-count">20</dt><dd>itens na loja</dd></div>
   </dl>
-  <div class="actions"><a class="button" href="/">Jogar agora</a><a class="button quiet" href="#loja">Novidade: moedas e loja</a><a class="button quiet" href="#personagens">Ver os personagens</a></div>
+  <div class="actions"><a class="button" href="/">Jogar agora</a><a class="button quiet" href="#campanha">Novidade: a campanha</a><a class="button quiet" href="#offline">Novidade: jogar sem internet</a><a class="button quiet" href="#personagens">Ver os personagens</a></div>
 </header>
+
+<section id="campanha">
+  <small>Novidade</small>
+  <h2>A campanha</h2>
+  <p class="lead">Cada mundo tem a sua história. Em Porto Áureo, naves estranhas tomaram o céu, e a Nina, da torre de rádio, guia você, uma missão de cada vez, até o vilão de cada capítulo.</p>
+  <p>Cada temporada dura um mês e tem quatro capítulos. Completar um capítulo paga <b id="chapter-pay"></b> a mais.</p>
+  <div id="seasons"></div>
+  <div class="actions"><a class="button" href="/">Jogar a campanha</a></div>
+</section>
 
 <section id="personagens">
   <small>Personagens</small>
@@ -111,10 +128,10 @@
 </section>
 
 <section id="loja">
-  <small>Novidade</small>
+  <small>Loja</small>
   <h2>Moedas e loja</h2>
   <p class="lead">Junte moedas jogando e troque por skins, emblemas, rastros e objetos. Tudo se compra só com as moedas do jogo.</p>
-  <ol id="steps">
+  <ol class="steps">
     <li><h3>Junte moedas</h3><p>Há fileiras de oito moedas nas ruas, nos telhados e no ar: é só passar por elas. Os pontinhos dourados do minimapa mostram onde estão.</p></li>
     <li><h3>Abra a loja</h3><p>Ela fica no menu, no botão Loja. No controle do PS5, aperte Triângulo no menu. Escolha um item e o herói veste na hora, antes de comprar.</p></li>
     <li><h3>Compre e use</h3><p>O item comprado é seu para sempre neste navegador e serve nos dois heróis. Use um de cada tipo ao mesmo tempo e troque quando quiser.</p></li>
@@ -128,6 +145,18 @@
   <p>Toque em um item para o herói experimentar em 3D. Toque de novo para tirar.</p>
   <div id="goods"></div>
   <div class="actions"><a class="button" href="/">Jogar e juntar moedas</a></div>
+</section>
+
+<section id="offline">
+  <small>Novidade</small>
+  <h2>Jogue sem internet</h2>
+  <p class="lead">No carro, no avião ou no sítio: depois da primeira vez, o jogo abre mesmo sem conexão.</p>
+  <ol class="steps">
+    <li><h3>Abra uma vez com internet</h3><p>O jogo se guarda no aparelho enquanto você joga. São cerca de 15 MB.</p></li>
+    <li><h3>Espere o aviso</h3><p>Quando o menu mostrar “Pronto para jogar sem internet”, pode desligar a conexão.</p></li>
+    <li><h3>Instale, se quiser</h3><p>O botão Instalar aparece no menu quando o navegador permite. No iPhone e no iPad, use Compartilhar e “Adicionar à Tela de Início”.</p></li>
+  </ol>
+  <p>Moedas, itens e capítulos ficam salvos no aparelho, com ou sem internet.</p>
 </section>
 
 <section id="natal">

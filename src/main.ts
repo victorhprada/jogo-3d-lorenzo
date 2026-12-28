@@ -11,6 +11,7 @@ import { CARCARA, ESTRONDO, loadArmour } from './hero/blender-armour.ts';
 import { createHero } from './hero/hero.ts';
 import { createStorm } from './hero/storm.ts';
 import { createMinimap } from './minimap.ts';
+import { createCampaign } from './missions/campaign.ts';
 import { createMissions, isVillain, KINDS } from './missions/missions.ts';
 import { VILLAINS } from './missions/villain-body.ts';
 import { loadProgress, saveProgress } from './progress.ts';
@@ -51,6 +52,8 @@ const saved = loadProgress();
 missions.done = saved.missions;
 combat.destroyed = saved.drones;
 for (const v of VILLAINS) if (saved.villains.includes(v)) missions.beaten.add(v);
+// Each world has its own story, and the browser remembers both.
+const story = ASGARD ? 'saga' : 'campaign', campaign = createCampaign(ASGARD ? 'asgard' : 'porto', saved[story]);
 
 const wallet = createWallet(), coins = createCoins(scene, world, combat);
 const outfit = createOutfit(scene, hero);
@@ -88,10 +91,17 @@ let suited = false;
 let yaw = 0;
 let pitch = -0.08;
 
+/** In the menu, how far the story has gone. */
+function showCampaign() {
+  $('campaign').textContent = !campaign.steps ? 'A campanha de Asgard chega em breve. A de Porto Áureo já começou: troque de mundo nas configurações.'
+    : campaign.step ? `Campanha, temporada ${campaign.season}. ${campaign.title}. ${campaign.goal}${campaign.goal.endsWith('!') ? '' : '.'}` : 'Campanha: você completou todos os capítulos. O próximo chega em breve.';
+}
+showCampaign();
 function setPlaying(on: boolean) {
   playing = on;
   $('menu').hidden = on;
   $('touch').hidden = !on;
+  if (!on) showCampaign();
   if (!on) { touch.reset(); keys.clear(); pressed.clear(); firing = false; }
 }
 const settings = $('settings') as HTMLDialogElement, choices = settings.querySelector('form')!;
@@ -244,7 +254,7 @@ function thunderStatus() {
   return blocked ? `bloqueada: ${blocked}` : charge >= 1 ? 'cheia, esperando soltar' : charge > 0 ? 'carregando' : 'pronta';
 }
 let act = false; // start or quit a mission
-let guide = true; // marker to the nearest mission
+let guide: 'story' | 'near' | 'off' = campaign.step ? 'story' : 'near'; // marker to the campaign or to the nearest mission
 const findPad = () => navigator.getGamepads().find((p) => p?.mapping === 'standard');
 
 const sensors = createSensors();
@@ -333,7 +343,7 @@ function readInput(dt: number, now: number) {
   input.thunder = held('Digit3') || padThunder;
   input.toggleSuit = pressed.has('KeyV') || !!hit(PAD.r3);
   act = pressed.has('KeyT') || !!hit(PAD.up);
-  if (pressed.has('KeyM') || hit(PAD.down)) guide = !guide;
+  if (pressed.has('KeyM') || hit(PAD.down)) guide = guide === 'story' ? 'near' : guide === 'near' ? 'off' : campaign.step ? 'story' : 'near';
   padLog.update(navigator.getGamepads(), pad, thunderStatus());
   padBefore = buttons;
   pressed.clear();
@@ -363,6 +373,12 @@ function payCoins(dt: number) {
     const pay = missionPay(kind, first, level.name);
     won += pay;
     missions.notice += ` Você ganhou ${pay} moedas.`;
+    const step = campaign.win(kind);
+    if (step) guide = 'story'; // also when the player had put the story aside
+    if (step === 'chapter') {
+      won += PAY.chapter;
+      missions.notice += ` E mais ${PAY.chapter} por completar o capítulo!`;
+    }
   }
   missions.won.length = 0;
   gainTime -= dt;
@@ -488,6 +504,7 @@ function updateHud(rawDt: number) {
 
 const text = (id: string, value: string) => { if ($(id).textContent !== value) $(id).textContent = value; };
 const mark = new THREE.Vector3();
+let quest: THREE.Vector3 | null = null; // where the campaign goes on, for the minimap
 function updateMissionHud() {
   const { active, offer } = missions;
   $('mission').hidden = !active;
@@ -499,6 +516,15 @@ function updateMissionHud() {
     $('boss-row').hidden = missions.boss === null;
     $('boss').style.transform = `scaleX(${missions.boss ?? 0})`;
   }
+  const telling = !active && guide === 'story' && !!(campaign.step || campaign.line);
+  $('story').hidden = !telling;
+  if (telling) {
+    text('story-title', campaign.title);
+    text('story-goal', campaign.goal);
+    text('story-speaker', campaign.speaker);
+    text('story-line', campaign.line);
+    $('story-talk').hidden = !campaign.line;
+  }
   text('notice', offer ? `${KINDS[offer.kind].name}: ${isVillain(offer.kind) ? 'aceita o duelo?' : `${KINDS[offer.kind].brief}.`} ${byTouch ? 'Toque em Missão' : 'Aperte T ou a seta para cima'} para começar.` : missions.notice);
   text('missions-done', String(missions.done));
   text('villains-done', `${missions.roster.filter((v) => missions.beaten.has(v)).length} de ${missions.roster.length}`);
@@ -506,15 +532,19 @@ function updateMissionHud() {
     saved.missions = missions.done;
     saved.drones = combat.destroyed;
     saved.villains = [...missions.beaten];
+    saved[story] = campaign.done;
     saveProgress(saved);
   }
   $('hurt').style.opacity = String(missions.hit * 0.8);
 
   let to = missions.target, label = '';
-  if (!active && guide && !offer) {
-    const near = missions.beacons.reduce((a, b) => (a.position.distanceTo(hero.position) < b.position.distanceTo(hero.position) ? a : b));
+  quest = null;
+  if (!active && guide !== 'off' && !offer) {
+    const step = guide === 'story' && campaign.step;
+    const near = (step ? missions.beacons.filter((b) => b.kind === step.kind) : missions.beacons).reduce((a, b) => (a.position.distanceTo(hero.position) < b.position.distanceTo(hero.position) ? a : b));
     to = near.position;
     label = KINDS[near.kind].name;
+    if (step) quest = near.position;
   }
   $('marker').hidden = !to || !playing;
   if (!to) return;
@@ -559,6 +589,7 @@ renderer.setAnimationLoop((now: number) => {
     combat.update(dt, input.missiles && hero.suited && !storm, aim);
     missions.update(dt, act);
     payCoins(dt);
+    if (!missions.active && guide === 'story') campaign.update(dt);
     frighten();
     rumble(now);
   }
@@ -569,9 +600,9 @@ renderer.setAnimationLoop((now: number) => {
   post.under.value += (sunk - post.under.value) * (1 - Math.exp(-14 * rawDt));
   updateHud(rawDt);
   updateMissionHud();
-  minimap.update(hero.position, yaw, missions.beacons, missions.active, missions.target, coins.rows.filter((row) => row.coins.length).map((row) => row.centre));
+  minimap.update(hero.position, yaw, missions.beacons, missions.active, missions.target ?? quest, coins.rows.filter((row) => row.coins.length).map((row) => row.centre));
   if (rawDt < 0.5) adaptQuality(rawDt);
   post.render(now);
 });
 
-if (import.meta.env.DEV) Object.assign(window, { game: { post, sensors, get watch() { return watch; }, hero, world, combat, missions, wallet, coins, shop, renderer, camera, scene, director, look(toYaw: number, toPitch: number) { yaw = toYaw; pitch = toPitch; } } });
+if (import.meta.env.DEV) Object.assign(window, { game: { post, sensors, get watch() { return watch; }, hero, world, combat, missions, campaign, wallet, coins, shop, renderer, camera, scene, director, look(toYaw: number, toPitch: number) { yaw = toYaw; pitch = toPitch; } } });

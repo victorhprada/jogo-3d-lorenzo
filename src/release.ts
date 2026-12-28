@@ -6,6 +6,7 @@ import type { Input, World } from './contracts.ts';
 import { CARCARA, ESTRONDO, loadArmour } from './hero/blender-armour.ts';
 import { createHero } from './hero/hero.ts';
 import { createStorm } from './hero/storm.ts';
+import { CAMPAIGNS, SEASON_LENGTH } from './missions/campaign.ts';
 import { isVillain, KINDS } from './missions/missions.ts';
 import type { Kind } from './missions/missions.ts';
 import { itemOf, itemsOn, SHELVES, type ItemId, type Shelf } from './shop/catalog.ts';
@@ -45,6 +46,15 @@ for (const [kind, { name, brief, color, fight }] of Object.entries(KINDS)) {
   item.innerHTML = `<small>${fight ? 'Combate' : 'Voo'}</small><h3>${name}</h3><p>${brief}.</p>`;
   $('missions').append(item);
 }
+
+// --- The campaign: the chapters come from the game, and those still to come keep their place in the season. ---
+$('chapter-pay').textContent = `${PAY.chapter} moedas`;
+$('seasons').innerHTML = Object.values(CAMPAIGNS).map(({ place, seasons }) => `<h3>${place}</h3>${seasons.length ? '' : '<p>Este mundo vai ter a sua própria história, com outros perigos. Em breve.</p>'}${seasons.map(({ name, chapters }, s) => `<h4>Temporada ${s + 1}: ${name}</h4><ol class="chapters">${Array.from({ length: SEASON_LENGTH }, (_, i) => {
+  const chapter = chapters[i], small = `<small>Capítulo ${i + 1}</small>`;
+  if (!chapter) return `<li class="soon" style="--cor: var(--amber)">${small}<h3>Em breve</h3></li>`;
+  const villain = KINDS[chapter.villain], who = villain.name.split(',')[0];
+  return `<li style="--cor: ${css(villain.color)}">${small}<h3>${chapter.name}</h3><p>${chapter.about}</p><p>${chapter.steps.length} missões. Vilão: <a href="#personagens" data-ver="${chapter.villain}">${who}</a></p></li>`;
+}).join('')}</ol>`).join('')}`).join('');
 
 // --- The stage: one scene per character, made when first picked. ---
 const stage = $('stage');

@@ -1,0 +1,18 @@
+{
+  "name": "Carcará: Porto Áureo",
+  "short_name": "Carcará",
+  "description": "Decole, enfrente os vilões e defenda Porto Áureo.",
+  "lang": "pt-BR",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#16143a",
+  "theme_color": "#16143a",
+  "categories": ["games"],
+  "icons": [
+    { "src": "/icone.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icone.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

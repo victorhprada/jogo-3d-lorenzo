@@ -121,7 +121,8 @@ export function createMinimap(canvas: HTMLCanvasElement) {
         ctx.beginPath();
         ctx.arc(x, y, away * scale > rim ? 3 : 4.5, 0, Math.PI * 2);
         paint(colors[kind]);
-      } else if (target) {
+      }
+      if (target) {
         const [x, y] = project(target.x - at.x, target.z - at.z, yaw, scale, rim);
         ctx.beginPath();
         ctx.moveTo(x, y - 7);
