@@ -6,7 +6,6 @@ import { level } from '../difficulty.ts';
 import { createSkin } from './skin.ts';
 import { INNER } from '../city/layout.ts';
 import { contains } from '../city/polygon.ts';
-import { BOX, PLACE, TILT } from './bodies/tenaz.ts';
 import { createBody, loadParts, walks } from './villain-body.ts';
 import type { Act, Body, Villain } from './villain-body.ts';
 
@@ -22,7 +21,6 @@ const LOOKS: Record<Villain, { size: number; middle: number; radius: number; hea
   thjazi: { size: 2.4, middle: 2.8, radius: 2.1, health: 800 },
   loki: { size: 2.3, middle: 2.6, radius: 1.9, health: 480 },
   fenrir: { size: 2.3, middle: 2.7, radius: 2.5, health: 600 },
-  tenaz: { size: 2.6, middle: 2.7, radius: 2.5, health: 480 },
 };
 export const WEAK_BACK = 2, CORE_HEALTH = 6, REFLECTIONS = 4, ROUNDS = 4;
 const CORES = 3, SHOWN = 260, FALL = 2.8;
@@ -41,9 +39,6 @@ const UNMASKED = 9, WORN_OUT = 5, MASK_TIME = 30;
 /** Fenrir: turns of the ribbon that hold him, rings in each, how close the hero passes, and the seconds he takes to breathe. */
 export const TURNS = 3;
 const LOOPS = 5, LOOP_REACH = 3.4, BREATH = 15, BITE = 0.18;
-/** Tenaz: what his shell takes, and each container he can move to; how many there are, and the seconds until another one is washed ashore. */
-export const SHELL = 160, CRATE = 30;
-const CRATES = 4, ASHORE = 24, SCUTTLE = 8, CHARGE = 26, PINCH = 0.2;
 const DASH = 58, DASH_DAMAGE = 0.2, HELPERS = 3, OPEN_TIME = 11;
 
 const rand = (n: number) => (Math.random() - 0.5) * 2 * n;
@@ -70,7 +65,6 @@ export interface Arena {
 interface Figure extends Foe { health: number; /** Health at the start. */ full: number; body: Body | null; feet: THREE.Vector3; goal: THREE.Vector3; yaw: number; reload: number; flash: number }
 
 interface Gift extends Figure { mesh: THREE.Mesh; from: THREE.Vector3; to: THREE.Vector3; /** 0..1 along the throw. */ t: number; time: number; back: boolean }
-interface Crate extends Figure { mesh: THREE.Mesh; /** 1 to 3. */ paint: number; /** Seconds until another one comes. */ back: number }
 
 export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain[]) {
   const natal = roster.includes('noel');
@@ -99,19 +93,6 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
   });
   // The rings of the ribbon around Fenrir.
   const loopShape = new THREE.TorusGeometry(2.6, 0.13, 6, 32), loops = Array.from({ length: LOOPS }, () => ({ at: new THREE.Vector3(), on: false, done: false, mesh: add(new THREE.Mesh(loopShape, glow(0xff9df0, 3))) }));
-  // Containers around the duel with Tenaz: the same ones he wears. They stand on the origin of the mesh.
-  const plain = new THREE.BoxGeometry(...BOX).translate(0, BOX[1] / 2, 0), paints: THREE.BufferGeometry[] = [plain, plain, plain];
-  const crateMeshes = roster.includes('tenaz') ? Array.from({ length: CRATES }, () => {
-    const mesh = add(new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(plain, new THREE.MeshStandardMaterial({ color: 0x1f5f9c, roughness: 0.6 })));
-    mesh.castShadow = mesh.receiveShadow = true;
-    combat.solids.push({ object: mesh, radius: 1.6, height: BOX[1] * LOOKS.tenaz.size });
-    return mesh;
-  }) : [];
-  if (crateMeshes.length && typeof document !== 'undefined') loadParts('tenaz').then((parts) => {
-    [1, 2, 3].forEach((n, i) => { const { geometry, at } = parts.find((p) => p.name === `casca${n}`)!; paints[i] = geometry.clone().translate(at.x - PLACE[0], at.y - PLACE[1], at.z - PLACE[2]).rotateX(-TILT).translate(0, BOX[1] / 2, 0); });
-    const skin = createSkin('tenaz');
-    for (const mesh of crateMeshes) mesh.material = skin;
-  }).catch(() => {});
   const waveMesh = add(new THREE.Mesh(new THREE.CylinderGeometry(1, 1.03, 1, 48, 1, true).translate(0, 0.5, 0), glow(0xff8a2a, 2.2, 0.55)));
   const dome = add(new THREE.Mesh(new THREE.IcosahedronGeometry(1, 3), glow(0xff3a2a, 1.2, 0.09)));
   const coreMeshes = Array.from({ length: CORES }, () => {
@@ -139,7 +120,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
   }
 
   let leapt = false, empty = 0;
-  let form: Villain = 'ferrugem', mask = 0, masked = 0, burning = 0, pace = WALK, bound = 0, home = 0, shell = 0; // form: the body in the duel, which for Loki may be that of another
+  let form: Villain = 'ferrugem', mask = 0, masked = 0, burning = 0, pace = WALK, bound = 0; // form: the body in the duel, which for Loki may be that of another
   let who: Villain | null = null, act: Act = 'idle', clock = 0, length = 1, cool = 0, stuck = 0, round = 0, calling = 0, open = 0, spin = 0, hint = 0, volley = 0;
   const velocity = new THREE.Vector3(), from = new THREE.Vector3(), aimed = new THREE.Vector3();
   const wave = { at: new THREE.Vector3(), radius: 0, live: false, struck: false };
@@ -152,13 +133,6 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       if (cracked || burning) { say('A máscara caiu! Era o Loki!'); unmask(UNMASKED); return; }
       puff(f.position, 0x35d07a, 3);
       if (hint <= 0) { say('O golpe atravessou, como se ele fosse fumaça.'); hint = 9; }
-      return;
-    }
-    if (who === 'tenaz' && home) {
-      f.flash = 1;
-      puff(f.position, 0xc9a27a, 3);
-      if ((shell -= damage) <= 0) evict();
-      else if (hint <= 0) { say('A casa dele aguenta tudo! Mas ouviu esse estalo?'); hint = 10; }
       return;
     }
     if (who === 'fenrir') {
@@ -206,16 +180,6 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     combat.burst(c.position, 0.8);
     remove(c);
   }));
-  const crates: Crate[] = crateMeshes.map((mesh) => {
-    const crate: Crate = Object.assign(figure((c, damage) => {
-      c.flash = 1;
-      if ((c.health -= damage) > 0) return;
-      combat.burst(c.position, 0.9);
-      remove(c);
-      crate.back = ASHORE;
-    }), { mesh, paint: 1, back: 0, hostile: false });
-    return crate;
-  });
   const boxed = new THREE.BoxGeometry(0.34, 0.36, 0.3);
   const gifts: Gift[] = natal ? Array.from({ length: GIFTS }, () => {
     const mesh = add(new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(boxed, new THREE.MeshStandardMaterial({ color: 0xd93a4c })));
@@ -235,15 +199,15 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     const model = parts.find((p) => p.name === 'presente-d')!.geometry.clone().center();
     for (const { mesh } of gifts) Object.assign(mesh, { geometry: model, material: createSkin('noel') });
   }).catch(() => {}); // the body has reported it, and the plain boxes stay
-  combat.foes.push(boss, ...reflections, ...cores, ...gifts, ...crates);
+  combat.foes.push(boss, ...reflections, ...cores, ...gifts);
 
   /** The act changes, and its clock starts again. */
   function go(next: Act, seconds = 1) { act = next; clock = 0; length = next === 'aim' || next === 'stun' ? seconds * level.opening : seconds; }
   /** Seconds until the next attack. */
   const pause = (a: number, b: number) => between(a, b) * level.pause;
   const middle = (f: Figure) => { f.position.copy(f.feet).y += LOOKS[form].middle; };
-  const face = (f: Figure, dt: number, turn = 6, at = chest) => {
-    const want = wrap(Math.atan2(at.x - f.position.x, at.z - f.position.z) - f.yaw);
+  const face = (f: Figure, dt: number, turn = 6) => {
+    const want = wrap(Math.atan2(chest.x - f.position.x, chest.z - f.position.z) - f.yaw);
     f.yaw += THREE.MathUtils.clamp(want, -turn * dt, turn * dt);
   };
   const sees = (f: Figure) => {
@@ -471,102 +435,6 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     }
   }
 
-  // --- Mestre Tenaz: a hermit crab. Blows only crack the container he lives in; once it breaks he is bare until he reaches another one.
-  // Containers can be destroyed before he gets there, which leaves him bare for longer. ---
-  function berth(c: Crate, i: number) {
-    for (let tries = 0; tries < 40; tries++) {
-      const a = (i + Math.random()) * (Math.PI * 2 / CRATES), d = between(16, 28 + tries * 0.5), x = boss.feet.x + Math.cos(a) * d, z = boss.feet.z + Math.sin(a) * d;
-      if (!contains(INNER, x, z) || Math.hypot(x - chest.x, z - chest.z) < 5) continue;
-      const y = city.groundHeight(x, z, boss.feet.y + 1.2);
-      if (y < (city.water?.(x, z) ?? -Infinity) || Math.abs(y - boss.feet.y) > 3 || combat.blocked(spot.set(x, y + 2, z), 2)) continue;
-      Object.assign(c, { wait: 0, radius: 1.9, health: CRATE * level.health, paint: 1 + Math.floor(Math.random() * 3), back: 0 });
-      c.feet.set(x, y, z);
-      c.position.set(x, y + 1.5, z);
-      c.yaw = Math.random() * 6.3;
-      c.mesh.geometry = paints[c.paint - 1];
-      puff(c.position, 0x9fd8ff, 12);
-      return;
-    }
-    c.back = 1; // no room now: tries again later
-  }
-  function evict() {
-    home = 0;
-    velocity.set(0, 0, 0);
-    combat.burst(boss.position, 1);
-    hero.shake = Math.max(hero.shake, 0.4);
-    say('A casa dele se partiu! Aquilo é uma cueca de bolinhas?');
-    go('stun', 1.3);
-  }
-  function tenant(f: Figure, dt: number) {
-    crates.forEach((c, i) => { if (c.wait > 0 && (c.back -= dt) <= 0) berth(c, i); });
-    if (act === 'leap') {
-      arc(f);
-      if (home) face(f, dt, 5);
-      if (clock < length) return;
-      puff(f.feet, 0x8a7a68, 14);
-      if (home && f.position.distanceTo(chest) < 5.5) strike(PINCH);
-      go(home ? 'strike' : 'walk', 0.4);
-      return;
-    }
-    if (!home) {
-      if (act === 'stun') { settle(f, dt); if (clock >= length) go('walk'); return; }
-      const away = (c: Crate) => Math.hypot(c.feet.x - f.feet.x, c.feet.z - f.feet.z);
-      const next = crates.filter((c) => c.wait <= 0).sort((a, b) => away(a) - away(b))[0];
-      if (!next) { // nowhere to go: runs around in circles
-        stride(f, dt, SCUTTLE * level.speed, 0, 5, aimed.set(f.feet.x + Math.sin(f.yaw + 0.9) * 9, 0, f.feet.z + Math.cos(f.yaw + 0.9) * 9));
-        return;
-      }
-      if (away(next) < 2.5) {
-        home = next.paint;
-        shell = SHELL * level.health;
-        remove(next);
-        next.back = ASHORE;
-        puff(f.position, 0xc9a27a, 30);
-        say('Ele achou outra casa!');
-        go('idle');
-        cool = 1.2;
-        return;
-      }
-      stride(f, dt, SCUTTLE * level.speed, 0, 6, next.feet);
-      if (stuck > 0.6) { from.copy(f.feet); aimed.copy(next.feet); stuck = 0; go('leap', LEAP_TIME); }
-      return;
-    }
-    const flat = Math.hypot(chest.x - f.feet.x, chest.z - f.feet.z), up = hero.position.y - f.feet.y;
-    if (act === 'dash') { // tucked in, the whole container slides at the hero
-      settle(f, dt);
-      spot.copy(f.feet);
-      f.feet.addScaledVector(velocity, dt);
-      city.collide(f.feet, 1.7, 4.6);
-      const wall = !contains(INNER, f.feet.x, f.feet.z) || f.feet.distanceTo(spot) < velocity.length() * dt * 0.4;
-      if (!contains(INNER, f.feet.x, f.feet.z)) f.feet.copy(spot);
-      combat.particles.emit(f.feet.x + rand(1.5), f.feet.y + 0.3, f.feet.z + rand(1.5), rand(2), 2, rand(2), 0.6, 1, 0x8a7a68, 1);
-      if (!cool && f.position.distanceTo(chest) < 4.4) { cool = 1; strike(PINCH); }
-      if (!wall && clock < length) return;
-      velocity.set(0, 0, 0);
-      if (wall) { puff(f.position, 0xc9a27a, 14); go('stun', 1.6); } else go('strike', 0.4);
-    } else if (act === 'aim') {
-      settle(f, dt);
-      face(f, dt, TURN * 1.5);
-      if (clock < length) return;
-      if (flat < 9 && up < 6) { if (f.position.distanceTo(chest) < 8) strike(PINCH); go('strike', 0.45); }
-      else if (up < 6 && flat < 45 && ++volley % 2) {
-        const speed = CHARGE * level.speed;
-        velocity.set(chest.x - f.feet.x, 0, chest.z - f.feet.z).setLength(speed);
-        cool = 0; // here: whether the charge has struck already
-        go('dash', Math.min(1.8, (flat + 8) / speed));
-      } else { fan(f, 5, 0.12, 0.09, 2); go('strike', 0.4); }
-    } else if (act === 'strike' || act === 'stun') {
-      settle(f, dt);
-      if (clock >= length) { go('walk'); cool = pause(1.2, 2.1); }
-    } else {
-      stride(f, dt, WALK * level.speed, 7);
-      if ((cool -= dt) > 0) return;
-      if ((flat > 42 || up > 16 || up < -4 || stuck > 0.8) && landing()) { from.copy(f.feet); stuck = 0; go('leap', LEAP_TIME); }
-      else if (flat < 9 || sees(f)) go('aim', flat < 9 ? 0.7 : 0.95);
-      else cool = 0.4;
-    }
-  }
-
   /** A clear place on the ground, street or roof, next to the hero. */
   function landing() {
     for (let i = 0; i < 40; i++) {
@@ -583,17 +451,13 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     f.feet.lerpVectors(from, aimed, t);
     f.feet.y += (12 + Math.abs(aimed.y - from.y) * 0.4 + from.distanceTo(aimed) * 0.12) * (1 - (2 * t - 1) ** 4);
   }
-  /** Keeps the feet on the ground, or lets them fall to it. */
-  function settle(f: Figure, dt: number) {
+  /** Walks towards the hero, up to `near` metres. */
+  function stride(f: Figure, dt: number, walk: number, near: number, turn = TURN) {
+    face(f, dt, turn);
     // Villains stride over water instead of wading out of sight.
     const y = Math.max(city.groundHeight(f.feet.x, f.feet.z, f.feet.y + 1.2), city.water?.(f.feet.x, f.feet.z) ?? -Infinity);
     f.feet.y = Math.max(y, f.feet.y - 18 * dt);
-  }
-  /** Walks towards the hero, or another place, up to `near` metres. */
-  function stride(f: Figure, dt: number, walk: number, near: number, turn = TURN, goal = chest) {
-    face(f, dt, turn, goal);
-    settle(f, dt);
-    const walking = Math.hypot(goal.x - f.feet.x, goal.z - f.feet.z) > near;
+    const walking = Math.hypot(chest.x - f.feet.x, chest.z - f.feet.z) > near;
     pace = walk;
     if (walking) {
       spot.copy(f.feet);
@@ -747,7 +611,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     placeCores(dt);
   }
 
-  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant };
+  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf };
 
   function place(body: Body, feet: THREE.Vector3, yaw: number) {
     body.object.visible = true;
@@ -756,9 +620,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
   }
 
   const villains = {
-    boss, reflections, cores, gifts, roster, fires, loops, crates,
-    /** The container Tenaz lives in, 1 to 3, or 0 when he has none. */
-    get home() { return home; },
+    boss, reflections, cores, gifts, roster, fires, loops,
     /** The body in the duel: Loki wears that of others. */
     get form() { return form; },
     get burning() { return burning > 0; },
@@ -796,7 +658,6 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       for (const g of reflections) g.radius = LOOKS.miragem.radius;
       go(walks(name) ? 'idle' : 'fly');
       if (name === 'thjazi') kindle(chest);
-      if (name === 'tenaz') { home = 1; shell = SHELL * level.health; crates.forEach(berth); }
       if (name === 'miragem') shuffle();
       if (name === 'eclipse') { open = OPEN_TIME; charge(); }
     },
@@ -820,10 +681,10 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       if (won) {
         Object.assign(falling, { left: FALL, body: bodies[who], name: who }).feet.copy(boss.feet);
         falling.ground = Math.max(0, city.groundHeight(boss.feet.x, boss.feet.z, boss.feet.y + 1));
-        if (who !== 'fenrir' && who !== 'tenaz') combat.burst(boss.position, 1); // nobody blows up a puppy, or a crab who gave in
+        if (who !== 'fenrir') combat.burst(boss.position, 1); // nobody blows up a puppy
         for (const g of reflections) if (g.wait <= 0) puff(g.position, 0x6ff5ee);
       }
-      for (const f of [boss, ...reflections, ...cores, ...gifts, ...crates]) remove(f);
+      for (const f of [boss, ...reflections, ...cores, ...gifts]) remove(f);
       wave.live = false;
       who = null;
     },
@@ -838,19 +699,10 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
         if (falling.left <= 0) {
           falling.body!.object.visible = false;
           if (falling.name === 'fenrir') { puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xff9df0, 40); falling.body!.puppy(0); falling.body!.bind(0); }
-          else if (falling.name === 'tenaz') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0x9fd8ff, 40);
           else combat.burst(spot.copy(falling.feet).setY(falling.feet.y + 1.5), 1.6);
         }
       }
       bodies.thrym?.crack(!!who && form === 'thrym' && act === 'stun');
-      bodies.tenaz?.shell(who === 'tenaz' ? home : falling.left > 0 && falling.name === 'tenaz' ? 0 : 1, who === 'tenaz' ? 2 - Math.floor(Math.min(0.99, shell / (SHELL * level.health)) * 3) : 0);
-      for (const c of crates) {
-        c.flash = Math.max(0, c.flash - 5 * dt);
-        if (!(c.mesh.visible = c.wait <= 0)) continue;
-        c.mesh.position.copy(c.feet);
-        c.mesh.rotation.y = c.yaw;
-        c.mesh.scale.setScalar(LOOKS.tenaz.size * (1 + c.flash * 0.05));
-      }
       bodies.noel?.carry(who !== 'noel' || (empty -= dt) <= 0);
       for (const g of gifts) {
         if (!(g.mesh.visible = g.wait <= 0)) continue;

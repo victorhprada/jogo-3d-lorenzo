@@ -2,7 +2,7 @@
 
 Aprovada para janeiro de 2027: quatro capítulos, um por semana. Continua o final de Asgard: o mar do Porto está subindo, e uma coisa muito comprida se mexe lá embaixo.
 
-**No jogo:** capítulo 1, para sair na terça, 5 de janeiro. O Mestre Tenaz esconde uma cueca de bolinhas debaixo da casca. Quem terminar até 31 de janeiro ganha a insígnia da temporada.
+**No jogo:** nada ainda. Quem terminar até 31 de janeiro ganha a insígnia da temporada.
 
 **A história em uma frase:** criaturas do mar e do rio invadem o Porto, uma por semana, e o herói demora a perceber que elas não estão atacando: estão fugindo.
 

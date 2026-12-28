@@ -52,11 +52,6 @@ export const CATALOG = {
     ['M50 42 61 60 64 78 55 91 45 91 36 78 39 60ZM22 14 32 28 21 36ZM78 14 68 28 79 36Z', 0xe8ecef],
     ['M41 74H59L50 85ZM20 46 41 53 31 59ZM80 46 59 53 69 59Z', 0xffc23a],
   ] },
-  'insignia-porto-2': { shelf: 'badge', name: 'Olho do Mar', price: 0, about: 'Para quem ouviu os causos da Dona Marola e não teve medo de olhar para baixo.', world: 'porto', season: 2, enamel: 0x0e4a5c, art: [
-    ['M6 40C12 24 26 16 36 22 42 26 38 34 32 32 38 42 46 40 50 34 56 22 68 16 78 22 84 26 80 34 74 32 80 42 90 42 94 38V48H6Z', 0xbfe9f2],
-    ['M14 70C32 50 68 50 86 70 68 90 32 90 14 70Z', 0xffc23a],
-    ['M50 55C57 62 57 78 50 85 43 78 43 62 50 55Z', 0x10242c],
-  ] },
 } satisfies Record<string, Item>;
 export type ItemId = keyof typeof CATALOG;
 export const isItem = (id: unknown): id is ItemId => typeof id === 'string' && Object.hasOwn(CATALOG, id);
