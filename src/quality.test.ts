@@ -29,14 +29,32 @@ test('a fast machine keeps the best picture, and one hiccup changes nothing', ()
   assert.deepEqual([watch.name, watch.ratio], ['alto', 1.25]);
 });
 
-test('a slow machine loses pixels first and then goes down a level', () => {
+test('a machine that fewer pixels make faster loses pixels first and then goes down a level', () => {
+  const watch = createWatch('auto', false, 2);
+  feed(watch, 35, 3);
+  assert.deepEqual([watch.name, watch.ratio], ['alto', 1]);
+  feed(watch, 40, 3);
+  assert.deepEqual([watch.name, watch.ratio], ['alto', 0.75]);
+  feed(watch, 46, 2);
+  assert.equal(watch.sample(46), true);
+  assert.deepEqual([watch.name, watch.ratio], ['medio', 1]);
+});
+
+test('pixels that bring no speed are given back, and the level pays instead', () => {
   const watch = createWatch('auto', false, 2);
   feed(watch, 45, 3);
   assert.deepEqual([watch.name, watch.ratio], ['alto', 1]);
-  feed(watch, 45, 3);
-  assert.deepEqual([watch.name, watch.ratio], ['alto', 0.75]);
-  assert.equal(watch.sample(45), false);
-  feed(watch, 45, 2);
+  feed(watch, 46, 3);
+  assert.deepEqual([watch.name, watch.ratio], ['medio', 1], 'down a level, with all the pixels of the new one');
+  // A tablet held at 47 fps by something else: at the lowest level it keeps a sharp picture.
+  feed(watch, 47, 60);
+  assert.deepEqual([watch.name, watch.ratio], ['baixo', QUALITIES.baixo.most]);
+  assert.equal(watch.sample(47), false);
+});
+
+test('fifty frames a second is fast enough to be left alone', () => {
+  const watch = createWatch('auto', true, 2);
+  feed(watch, 52, 60);
   assert.deepEqual([watch.name, watch.ratio], ['medio', 1]);
 });
 
@@ -46,8 +64,12 @@ test('a crawling tablet reaches the lowest level in seconds and stays there', ()
   let seconds = 0;
   while ((watch.name as string) !== 'baixo' && seconds < 60) { watch.sample(15); seconds++; }
   assert.ok(seconds <= 5, `${seconds} s`);
-  feed(watch, 15, 60);
+  // Each cut in pixels makes it a little faster, so it gives up all it can.
+  for (let fps = 15; watch.ratio > QUALITIES.baixo.least && fps < 40; fps += 3) feed(watch, fps, 3);
   assert.deepEqual([watch.name, watch.ratio], ['baixo', QUALITIES.baixo.least]);
+  feed(watch, 26, 3);
+  feed(watch, 20, 60);
+  assert.deepEqual([watch.name, watch.ratio], ['baixo', QUALITIES.baixo.least], 'a heavier scene later takes nothing back');
   feed(watch, 60, 60);
   assert.equal(watch.name, 'baixo', 'never climbs back');
 });
@@ -62,10 +84,13 @@ test('the seconds after a change of level do not count against it', () => {
   assert.equal(watch.name, 'medio');
 });
 
-test('a level chosen by hand only loses pixels', () => {
+test('a level chosen by hand only loses pixels, and only those that help', () => {
   const watch = createWatch('alto', true, 3);
-  feed(watch, 10, 60);
+  for (let fps = 10; fps < 40; fps += 3) feed(watch, fps, 3);
   assert.deepEqual([watch.name, watch.ratio], ['alto', QUALITIES.alto.least]);
+  const stuck = createWatch('alto', true, 3);
+  feed(stuck, 10, 60);
+  assert.deepEqual([stuck.name, stuck.ratio], ['alto', QUALITIES.alto.most]);
   assert.equal(createWatch('baixo', false, 3).ratio, QUALITIES.baixo.most);
 });
 
