@@ -16,7 +16,7 @@ import { createMotion, stepMotion } from '../hero/movement.ts';
 import { createMissions, KINDS } from './missions.ts';
 import { bodyParts, createBody, HAND_MADE, parentOf, rosterOf, TIDE, VILLAINS, walks } from './villain-body.ts';
 import type { Act, Part, Villain } from './villain-body.ts';
-import { BITES, BURNT, CORE_HEALTH, CRACKED, CRATE, DIZZY, GUST, LOSE, REFLECTIONS, RETURNED, SEEK, SHELL, TURNS, WEAK_BACK, WHISK } from './villains.ts';
+import { BITES, BURNT, CORE_HEALTH, CRACKED, CRATE, DIZZY, GUST, LOSE, PERCHED, REFLECTIONS, RETURNED, SEEK, SHELL, TURNS, WEAK_BACK, WHISK } from './villains.ts';
 import { setLevel } from '../difficulty.ts';
 import { BEAM_TIME, TICK } from '../hero/beam.ts';
 import { STYLE } from '../hero/storm.ts';
@@ -76,6 +76,19 @@ function jam({ hero, missions, villains, run, boss }: ReturnType<typeof duel>) {
     }
     return villains.act === 'stun';
   }), 'his teeth never got stuck');
+}
+
+/** Flies around Hrungnir, fast and close to the ground, until he climbs on his shield. */
+function sneak({ hero, missions, villains, run, boss }: ReturnType<typeof duel>) {
+  let angle = Math.atan2(hero.position.x - boss.feet.x, hero.position.z - boss.feet.z);
+  assert.ok(run(40, () => {
+    missions.shield = 1;
+    angle += 1.6 * DT;
+    hero.position.set(boss.feet.x + Math.sin(angle) * 12, boss.feet.y + 1, boss.feet.z + Math.cos(angle) * 12);
+    hero.velocity.set(Math.cos(angle) * 19, 0, -Math.sin(angle) * 19);
+    return villains.act === 'stun';
+  }), 'he never looked down');
+  hero.velocity.set(0, 0, 0);
 }
 
 const models: Record<string, { file: { length: number }; parts: Part[] }> = Object.fromEntries(await Promise.all(VILLAINS.map(async (name) => {
@@ -232,7 +245,7 @@ test('the ice of Thrym only cracks after he hits the ground, and only from the f
 
 test('the villains of Asgard never leave it, and those of the tide never go there', () => {
   for (const name of TIDE) assert.ok(rosterOf(false, false).includes(name) && !rosterOf(true, true).includes(name));
-  for (const name of ['thrym', 'thjazi', 'loki', 'fenrir', 'nidhogg'] as const) {
+  for (const name of ['thrym', 'thjazi', 'loki', 'fenrir', 'nidhogg', 'hrungnir'] as const) {
     assert.ok(rosterOf(true, true).includes(name));
     assert.ok(!rosterOf(true, false).includes(name));
   }
@@ -472,6 +485,38 @@ test('Nidhogg chews every blow until he bites the ground, and only a hero who ge
   }
 });
 
+test('nothing goes through the shield of Hrungnir, and he only climbs on it for a hero who flies fast and low', () => {
+  const fight = duel('hrungnir'), { hero, missions, villains, run, boss } = fight, spin = (high: number, speed: number, state: string) => {
+    let angle = 0;
+    hero.state = state as Hero['state'];
+    const fooled = run(12, () => {
+      missions.shield = 1;
+      angle += (speed / 12) * DT;
+      hero.position.set(boss.feet.x + Math.sin(angle) * 12, boss.feet.y + high, boss.feet.z + Math.cos(angle) * 12);
+      hero.velocity.set(Math.cos(angle) * speed, 0, -Math.sin(angle) * speed);
+      return villains.act === 'stun';
+    });
+    hero.state = 'hover';
+    return fooled;
+  };
+  boss.hurt(500);
+  assert.equal(boss.health, boss.full);
+  assert.ok(!spin(9, 25, 'flight'), 'too high');
+  assert.ok(!spin(1, 6, 'hover'), 'too slow');
+  assert.ok(!spin(0, 14, 'ground'), 'on foot');
+  for (let n = 0; n < 2; n++) {
+    sneak(fight);
+    const before = boss.health;
+    boss.hurt(10);
+    assert.equal(boss.health, before - 10);
+    missions.update(DT, false);
+    assert.match(missions.objective, /coração/);
+    assert.ok(run(PERCHED * 1.5, () => { missions.shield = 1; return villains.act !== 'stun'; }), 'he climbs down');
+    boss.hurt(10);
+    assert.equal(boss.health, before - 10);
+  }
+});
+
 test('Nidhogg digs his way to a hero who has gone far, or behind a wall', () => {
   const { hero, missions, villains, run } = duel('nidhogg'), places = missions.beacons.filter((b) => b.kind !== 'nidhogg').map((b) => b.position.clone());
   for (let i = 0; i < 5; i++) {
@@ -543,6 +588,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
     if (kind === 'boto') gust(fight);
     if (kind === 'boitata') hush(fight);
     if (kind === 'nidhogg') jam(fight);
+    if (kind === 'hrungnir') sneak(fight);
     if (kind === 'jormungandr') for (let i = 0; i < BITES; i++) lure(fight);
     if (kind === 'tenaz') boss.hurt(SHELL * 2); // out of his shell
     for (let i = 0; i < 400 && missions.active; i++) {
@@ -574,6 +620,7 @@ test('no villain falls to two of the strongest attacks, even on a weak spot and 
       if (kind === 'boto') gust(fight);
       if (kind === 'boitata') hush(fight);
       if (kind === 'nidhogg') jam(fight);
+      if (kind === 'hrungnir') sneak(fight);
       if (kind === 'tenaz') boss.hurt(SHELL * 2);
       const before = boss.health;
       boss.hurt(1);

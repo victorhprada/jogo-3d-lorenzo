@@ -5,6 +5,11 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 41, day: '2027-02-09', area: 'aventura', title: 'O Convite da Hel: capítulo 2, O Coração de Pedra', news: [
+    'O caminho para o mundo de baixo passa pelo campo dos gigantes, e o dono do campo exige um duelo.',
+    'Um vilão novo, o Hrungnir, o Gigante de Pedra, que usa a porta de casa como escudo e jura que não sente nada.',
+    'O primeiro bilhete de quem está com a luz do Balder.',
+  ] },
   { pull: 40, day: '2027-02-02', area: 'aventura', title: 'O Convite da Hel: capítulo 1, O Dragão na Raiz', news: [
     'Começa a segunda temporada de Asgard, com um capítulo novo por semana. As folhas da Yggdrasil caem, e o Balder não acorda.',
     'Uma voz nova no rádio: o Hermod, o mensageiro dos deuses, educadíssimo e sempre atrasado.',

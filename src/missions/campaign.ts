@@ -15,7 +15,7 @@ export const SEASON_LENGTH = 4;
 /** Not Nina: the question mark is the clue. */
 const FAKE = 'Nina, da torre de rádio?', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
 
-const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor';
+const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HEL = 'Um bilhete com letra bonita';
 
 // The whole season is planned in historia-asgard.md.
 const ASGARD: Season[] = [
@@ -154,6 +154,32 @@ const ASGARD: Season[] = [
             kind: 'nidhogg', goal: 'Enfrente o Nidhogg',
             before: ['Está bem, eu conto! No pé da árvore mora um dragão, o Nidhogg. Eu levo uns recadinhos lá do alto para ele. Uns desaforos. Coisa pouca. Há mil anos.', { who: NIDHOGG, text: 'MINHOCA! Mil anos roendo quieto no meu canto, e me chamam de MINHOCA! Quem foi?' }, { who: HERMOD, text: 'Com todo o respeito, herói: ele está no X laranja do mapa, e me parece do tipo que morde primeiro e pergunta depois.' }],
             after: [{ who: NIDHOGG, text: 'Ai, os meus dentes… Eu só roía a casca, juro! A casca cresce de novo. A luz que descia pela raiz não era minha.' }, { who: HEIMDALL, text: 'Que luz?' }, { who: NIDHOGG, text: 'A do Balder. Quentinha, dourada. A moça lá de baixo me pediu para abrir caminho. Pediu por favor. Ninguém nunca me pede por favor.' }, 'A moça lá de baixo? Ih… E, senhor Nidhogg, sobre a minhoca: desculpe. Fui eu que aumentei um pouquinho.', { who: HERMOD, text: 'Então a luz do Balder está no mundo da Hel. Alguém precisa descer até lá. Eu iria agora mesmo, mas perdi o mapa.' }],
+          },
+        ],
+      },
+      {
+        name: 'O Coração de Pedra', villain: 'hrungnir',
+        about: 'O caminho para o mundo de baixo passa pelo campo dos gigantes. O dono do campo não deixa ninguém passar sem um duelo, e jura que não sente nada.',
+        steps: [
+          {
+            kind: 'race', goal: 'Aceite a corrida do gigante',
+            before: [{ who: HERMOD, text: 'Achei o mapa! Estava dentro da minha bota. Para descer até a Hel, é preciso atravessar o campo dos gigantes.' }, { who: HRUNGNIR, text: 'NINGUÉM passa. Só se for mais rápido do que eu. E ninguém é mais rápido do que eu. Nem Odin!' }, 'Odin ganhou dele, faz mil anos. Ele não aceita até hoje. Siga os anéis azuis!'],
+            after: [{ who: HRUNGNIR, text: 'Não valeu! Eu pisei numa flor e parei para pedir desculpas!' }, 'Pedir desculpas para uma flor? Você ouviu isso?'],
+          },
+          {
+            kind: 'guard', goal: 'Proteja o posto do Heimdall',
+            before: [{ who: HEIMDALL, text: 'Ele perdeu e não gostou. Mandou todo mundo que voa atacar o meu posto.' }, 'Se o posto cair, o Heimdall fica sem ouvir a Hel, e nós ficamos sem saber do Balder. Defenda a antena no feixe anil!'],
+            after: [{ who: HEIMDALL, text: 'Obrigado. Agora silêncio, que estou ouvindo o gigante. Ele diz que não sente nada. Repetiu nove vezes. Quem não sente nada diz uma vez só.' }],
+          },
+          {
+            kind: 'heavy', goal: 'Derrube a cópia dos gigantes',
+            before: ['Os gigantes viram um Couraçado voando no Porto e quiseram um igual. Montaram sem o manual!', { who: HERMOD, text: 'Com licença, sobraram onze parafusos. Isso não me parece bom sinal. Está no feixe laranja, herói.' }],
+            after: ['Caiu! E o Hrungnir viu tudo do alto do muro. Ele marcou o duelo para agora.', 'Escute, eu posso ter espalhado uma fofoca sobre você lá no campo. Uma pequenininha. Ele acreditou em cada palavra e não para de olhar para o chão.'],
+          },
+          {
+            kind: 'hrungnir', goal: 'Vença o duelo com o Hrungnir',
+            before: [{ who: HRUNGNIR, text: 'Trouxe o meu escudo. Era a porta da minha casa. Agora entra vento, mas EU NÃO SINTO.' }, 'Ele está no X cor de areia do mapa. Bater de frente naquela porta não vai adiantar. Pense no que ele teme, herói!'],
+            after: [{ who: HRUNGNIR, text: 'É só um cisco. Um cisco grande. Nos dois olhos.' }, { who: HRUNGNIR, text: 'O Balder passava aqui toda manhã e dizia bom-dia. Ele era o único. Tragam ele de volta, e podem passar quantas vezes quiserem.' }, 'Oh, grandão… Bom dia! Pronto, agora somos dois.', { who: HRUNGNIR, text: 'Uma moça deixou isto para vocês. Pediu para eu não amassar.' }, { who: HEL, text: '“Prezados: se quiserem a luz de volta, venham buscar. Todos. Atenciosamente, H.”' }, { who: HERMOD, text: 'Que letra linda. E que frio nas costas. Repararam que ela escreveu “todos” duas vezes maior?' }],
           },
         ],
       },

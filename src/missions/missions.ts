@@ -33,6 +33,7 @@ export const KINDS = {
   boto: { name: 'O Boto', brief: 'Danço com qualquer vento, menos o que mexe com a minha elegância', color: 0xff6fb5, fight: true },
   boitata: { name: 'Boitatá, a Cobra de Fogo', brief: 'Enxergo tudo o que corre. O resto, para mim, é escuridão', color: 0xb8ff4a, fight: true },
   nidhogg: { name: 'Nidhogg, o Dragão Roedor', brief: 'Mordo antes de pensar. Pensar, só quando não consigo mais abrir a boca', color: 0xff8f3a, fight: true },
+  hrungnir: { name: 'Hrungnir, o Gigante de Pedra', brief: 'Meu escudo para qualquer golpe. Só preciso saber de onde ele vem', color: 0xe6d3a3, fight: true },
   jormungandr: { name: 'Jörmungandr, a Serpente do Mundo', brief: 'Dei a volta no mundo inteiro e só encontrei a mim mesma', color: 0xa45cff, fight: true },
 } as const;
 export type Kind = keyof typeof KINDS;
@@ -52,6 +53,7 @@ const LINES: Record<Villain, [string, string]> = {
   tenaz: ['Alugado! Este porto está alugado!', 'O Mestre Tenaz se rendeu! Agora ele só quer um cantinho para morar.'],
   boitata: ['Fogo contra fogo. Ninguém passa.', 'O Boitatá baixou a cabeça. Ele não era o inimigo.'],
   nidhogg: ['Quem foi que me chamou de minhoca?', 'O Nidhogg largou a raiz! Ele só queria um pedido de desculpas.'],
+  hrungnir: ['Pedra não chora!', 'O Hrungnir sentou no escudo e… está chorando?'],
   jormungandr: ['Onde está o meu irmão?', 'O círculo se fechou! A serpente dormiu em volta da ilha.'],
   boto: ['Tire o pé do chão, meu bem, e não toque no chapéu.', 'Fim do baile! O Boto devolveu a lâmpada do farol.'],
   eclipse: ['O sol desta cidade se apaga hoje!', 'O Barão Eclipse foi derrotado! O sol volta a brilhar.'],
@@ -539,6 +541,7 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
         : missions.active === 'fenrir' && villains.loops.some((l) => l.on) ? `Ele está sem fôlego! Fita: ${villains.loops.filter((l) => l.done).length} de ${villains.loops.length}`
         : missions.active === 'tenaz' && !villains.home ? 'Ele está sem casa!'
         : missions.active === 'jormungandr' && villains.act === 'stun' ? 'O círculo se fechou!'
+        : missions.active === 'hrungnir' && villains.act === 'stun' ? 'O coração dele está à mostra!'
         : missions.active === 'nidhogg' && villains.act === 'stun' ? 'Os dentes dele estão presos!'
         : missions.active === 'nidhogg' && villains.act === 'leap' ? 'Ele sumiu! O chão está tremendo…'
         : villains.unlit && villains.act !== 'aim' ? 'O fogo dele apagou.'

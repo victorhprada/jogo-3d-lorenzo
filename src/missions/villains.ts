@@ -8,6 +8,7 @@ import { INNER } from '../city/layout.ts';
 import { contains } from '../city/polygon.ts';
 import { GIRTH, LINK } from './bodies/boitata.ts';
 import { GIRTH as THICK, LINK as STEP, TAIL } from './bodies/jormungandr.ts';
+import { SLAB } from './bodies/hrungnir.ts';
 import { LINK as RUNG } from './bodies/nidhogg.ts';
 import { BOX, PLACE, TILT } from './bodies/tenaz.ts';
 import { createBody, loadParts, walks } from './villain-body.ts';
@@ -30,6 +31,7 @@ const LOOKS: Record<Villain, { size: number; middle: number; radius: number; hea
   boitata: { size: 2.6, middle: 3.3, radius: 2.3, health: 480 },
   jormungandr: { size: 3.8, middle: 4.2, radius: 2.8, health: 600 },
   nidhogg: { size: 2.8, middle: 4, radius: 2.4, health: 480 },
+  hrungnir: { size: 2.7, middle: 2.8, radius: 2.4, health: 480 },
 };
 export const WEAK_BACK = 2, CORE_HEALTH = 6, REFLECTIONS = 4, ROUNDS = 4;
 const CORES = 3, SHOWN = 260, FALL = 2.8;
@@ -60,13 +62,16 @@ const DARK = 6.5, WARN = 1.3, GLARE = 2.5, STARTLE = 0.6, FLARE = 10, FLARE_DAMA
 /** Jörmungandr: no blow brings her down, but she bites whatever is before her, and her own tail closes the circle. Bites it takes; pieces of her body; how close to the end of the tail her mouth must pass the first time (m), one less each time; seconds she holds it. */
 export const BITES = 3;
 const COILS = 64, CATCH = 6, CLENCH = 3.2, LUNGE = 40, LUNGE_DAMAGE = 0.2, ASLEEP = 11, RAINBOW = [0xff4a4a, 0xff9a3a, 0xffe04a, 0x5ae06a, 0x4ab8ff, 0x7a6aff, 0xc86aff];
+/** Hrungnir: his shield stops everything, but he fears whoever comes from below, and climbs on it. What makes him: how low the hero flies (m over his feet), how fast (m/s), how near, and for how long. Seconds he stands on the shield, and those until he can be fooled again. */
+export const PERCHED = 5.5;
+const LOW = 3.6, SWIFT = 12, BELOW = 26, FOOLED = 0.55, WARY = 6, RUSH = 25, RUSH_DAMAGE = 0.2;
 /** Nidhogg: he chews whatever hits him. A bite that misses near the ground leaves his teeth stuck in it. Seconds stuck; how far he bites (m) and how fast; where the front teeth are, times his size, with the neck up and with the head down; seconds to dig to another place; pieces of his body. */
 export const STUCK = 5.2;
 const BITE_REACH = 27, GNAW = 43, GNAW_DAMAGE = 0.2, MAW_UP = [0.62, 1.55], MAW_DOWN = [1.21, 0.28], DIG = 2, RUNGS = 34;
 const DASH = 58, DASH_DAMAGE = 0.2, HELPERS = 3, OPEN_TIME = 11;
 
-/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, or a dragon who only wants an apology. */
-const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg'];
+/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, or a giant in tears. */
+const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir'];
 
 const rand = (n: number) => (Math.random() - 0.5) * 2 * n;
 const between = (a: number, b: number) => a + Math.random() * (b - a);
@@ -173,6 +178,11 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
   const burrow = add(new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(new THREE.TorusGeometry(0.55, 0.2, 6, 16).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x3b281b, roughness: 1 })));
   burrow.scale.setScalar(LOOKS.nidhogg.size);
   rungs.castShadow = burrow.castShadow = burrow.receiveShadow = true;
+  /** The shield of Hrungnir, when it lies on the ground. */
+  const slab = add(new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(new THREE.BoxGeometry(1.08, 1.62, SLAB), new THREE.MeshStandardMaterial({ color: 0x8f9aa0 })));
+  slab.scale.setScalar(LOOKS.hrungnir.size);
+  slab.castShadow = slab.receiveShadow = true;
+  if (roster.includes('hrungnir') && typeof document !== 'undefined') loadParts('hrungnir').then((parts) => { slab.geometry = parts.find((p) => p.name === 'escudo')!.geometry; slab.material = createSkin('hrungnir'); }).catch(() => {});
   let sill = 0; // from the ground to the origin of the burrow
   if (roster.includes('nidhogg') && typeof document !== 'undefined') loadParts('nidhogg').then((parts) => {
     const hole = parts.find((p) => p.name === 'rolo')!;
@@ -210,7 +220,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
   }
 
   let leapt = false, empty = 0;
-  let form: Villain = 'ferrugem', mask = 0, masked = 0, burning = 0, pace = WALK, bound = 0, home = 0, shell = 0, bare = 0, grip = 0, beats = 0, twirl = 0, still = 0, moved = 0, dark = 0, glare = 0, scorch = 0, bites = 0, bent = 1, slack = 1, bow = 0, depth = 0, tries = 0; // form: the body in the duel, which for Loki may be that of another
+  let form: Villain = 'ferrugem', mask = 0, masked = 0, burning = 0, pace = WALK, bound = 0, home = 0, shell = 0, bare = 0, grip = 0, beats = 0, twirl = 0, still = 0, moved = 0, dark = 0, glare = 0, scorch = 0, bites = 0, bent = 1, slack = 1, bow = 0, depth = 0, tries = 0, below = 0, wary = 0; // form: the body in the duel, which for Loki may be that of another
   let who: Villain | null = null, act: Act = 'idle', clock = 0, length = 1, cool = 0, stuck = 0, round = 0, calling = 0, open = 0, spin = 0, hint = 0, volley = 0;
   const velocity = new THREE.Vector3(), from = new THREE.Vector3(), aimed = new THREE.Vector3();
   const wave = { at: new THREE.Vector3(), radius: 0, live: false, struck: false };
@@ -248,6 +258,11 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       if (act === 'leap') return; // under the ground
       puff(f.position, 0xb98a5a, 3);
       if (hint <= 0) { say('Croc! Ele mastigou o golpe. Esse aí morde qualquer coisa!'); hint = 10; }
+      return;
+    }
+    if (who === 'hrungnir' && act !== 'stun') {
+      puff(spot.copy(f.position).addScaledVector(side.set(Math.sin(f.yaw), 0, Math.cos(f.yaw)), facing > 0 ? 2 : -1), 0xb8b0a4, 4);
+      if (hint <= 0) { say(++volley % 2 ? 'Blém! O golpe bateu na porta, e ninguém atendeu.' : 'Pedra por todo lado! E ele não para de espiar os próprios pés…'); hint = 10; }
       return;
     }
     if (who === 'jormungandr') { // it only calls her
@@ -1104,6 +1119,62 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     }
   }
 
+  // --- Hrungnir: on foot behind a shield that nothing goes through. Somebody told him that the blow would come from below, and he believes it: whoever flies fast and close to the ground sees him climb on the shield, with nothing left before his chest. ---
+  function sentry(f: Figure, dt: number) {
+    const flat = Math.hypot(chest.x - f.feet.x, chest.z - f.feet.z), up = hero.position.y - f.feet.y;
+    wary -= dt;
+    const low = wary <= 0 && hero.state !== 'ground' && Math.abs(up) < LOW && flat < BELOW && Math.hypot(hero.velocity.x, hero.velocity.z) > SWIFT;
+    below = low ? below + dt : Math.max(0, below - dt);
+    if (act === 'stun') {
+      settle(f, dt);
+      face(f, dt, 0.5);
+      if (clock < length) return;
+      below = 0;
+      wary = WARY;
+      quake(f.feet); // jumps off
+      say('Pum! Ele desceu do escudo e fechou a porta.');
+      go('strike', 0.5);
+      cool = pause(1.4, 2.2);
+    } else if (act === 'leap') {
+      arc(f);
+      face(f, dt, 5);
+      if (clock >= length) { quake(f.feet); go('strike', 0.6); }
+    } else if (act === 'dash') {
+      face(f, dt, 0.5);
+      spot.copy(f.feet);
+      f.feet.addScaledVector(side.set(Math.sin(f.yaw), 0, Math.cos(f.yaw)), RUSH * level.speed * dt);
+      const wall = city.collide(f.feet, 1.7, 4.6) !== null || !contains(INNER, f.feet.x, f.feet.z);
+      if (!contains(INNER, f.feet.x, f.feet.z)) f.feet.copy(spot);
+      settle(f, dt);
+      if (Math.random() < dt * 30) combat.particles.emit(f.feet.x + rand(1.5), f.feet.y + 0.3, f.feet.z + rand(1.5), rand(2), 2, rand(2), 0.7, 1.2, 0x8a7a68, 1);
+      const hit = flat < 4 && up < 5.5 && up > -2;
+      if (hit) { strike(RUSH_DAMAGE); puff(chest, 0xb8b0a4, 14); }
+      if (hit || wall && clock > 0.25 || clock >= length) { hero.shake = Math.max(hero.shake, 0.3); go('strike', 0.5); cool = pause(1.2, 2.2); }
+    } else if (below > FOOLED) {
+      below = 0;
+      wave.live = false;
+      puff(spot.copy(f.feet).setY(f.feet.y + 0.6), 0x8a7a68, 24);
+      say('“Vem por baixo! Eu sabia!” Ele subiu em cima do próprio escudo!');
+      go('stun', PERCHED);
+    } else if (act === 'aim') {
+      face(f, dt, TURN * 1.6);
+      settle(f, dt);
+      if (clock < length) return;
+      if (flat < STOMP && up < 9) quake(spot.copy(f.feet).addScaledVector(side.set(Math.sin(f.yaw), 0, Math.cos(f.yaw)), 3));
+      else if (++round % 2 && flat < 36 && Math.abs(up) < 5) { go('dash', Math.min(1.6, (flat + 6) / RUSH)); return; }
+      else fan(f, 3, 0.13, 0.12, 3.2); // stones
+      go('strike', 0.5);
+      cool = pause(1.4, 2.4);
+    } else if (act === 'strike') { settle(f, dt); if (clock >= length) go('walk'); }
+    else {
+      stride(f, dt, WALK * level.speed, 9, TURN * 1.6);
+      if ((cool -= dt) > 0) return;
+      if ((flat > 42 || up > 14 && volley++ % 3 === 0 || up < -4 || stuck > 0.8) && landing()) { from.copy(f.feet); stuck = 0; go('leap', LEAP_TIME); cool = pause(1.4, 2.4); }
+      else if (flat < STOMP || sees(f)) go('aim', 0.95);
+      else cool = 0.5;
+    }
+  }
+
   // --- Vespeira: stings from afar, calls Ferrões and dives; after a dive she is dizzy. ---
   function queen(f: Figure, dt: number) {
     const eagle = form === 'thjazi';
@@ -1219,7 +1290,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     placeCores(dt);
   }
 
-  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer };
+  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry };
 
   function place(body: Body, feet: THREE.Vector3, yaw: number) {
     body.object.visible = true;
@@ -1249,7 +1320,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       falling.left = 0;
       if (falling.body) falling.body.object.visible = false;
       who = form = name;
-      burning = bound = bare = grip = beats = twirl = still = moved = dark = scorch = bites = bow = depth = tries = 0;
+      burning = bound = bare = grip = beats = twirl = still = moved = dark = scorch = bites = bow = depth = tries = below = wary = 0;
       mask = 4;
       bodies[name].bind(0);
       put();
@@ -1344,6 +1415,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
           else if (falling.name === 'tenaz' || falling.name === 'boto') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0x9fd8ff, 40);
           else if (falling.name === 'jormungandr') for (const p of coils) puff(p, 0x9fe8f0, 3);
           else if (falling.name === 'nidhogg') for (let i = 0; i < 40; i++) combat.particles.emit(falling.feet.x + rand(1.5), falling.feet.y + 1 + rand(1), falling.feet.z + rand(1.5), rand(5), 5 + rand(3), rand(5), 1.6, 0.5, i % 3 ? 0x7fae3a : 0xc9781f, 1);
+          else if (falling.name === 'hrungnir') puff(spot.copy(falling.feet).setY(falling.feet.y + 1.5), 0xc9c0b2, 50);
           else if (falling.name === 'boitata') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xffb43a, 40);
           else combat.burst(spot.copy(falling.feet).setY(falling.feet.y + 1.5), 1.6);
         }
@@ -1431,6 +1503,15 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
         place(f.body, f.feet, f.yaw + (1 - (1 - twirl) ** 2) * Math.PI * 2);
         f.body.object.scale.setScalar(LOOKS[form].size * (1 + f.flash * 0.05 + (who === 'fenrir' ? bound * 0.1 : 0)));
         f.body.pose(f === boss ? act : f.reload < 0.6 ? 'aim' : f.reload > 1.7 ? 'strike' : 'fly', dt, clock / length, act === 'walk' ? pace : velocity.length());
+      }
+      // Hrungnir stands on his shield, and sits down on it when he is beaten.
+      const sits = falling.left > 0 && falling.name === 'hrungnir';
+      if (slab.visible = who === 'hrungnir' && act === 'stun' || sits) {
+        const { size } = LOOKS.hrungnir, { object } = bodies.hrungnir;
+        slab.position.copy(sits ? falling.feet : boss.feet).y += SLAB * size * 0.5;
+        slab.rotation.set(-Math.PI / 2, 0, object.rotation.y);
+        object.position.y += SLAB * size;
+        if (sits && Math.random() < dt * 30) { const s = Math.random() < 0.5 ? 1 : -1, y = object.rotation.y; combat.particles.emit(object.position.x + (Math.sin(y) * 0.45 + Math.cos(y) * 0.11 * s) * size, object.position.y + 1.1 * size, object.position.z + (Math.cos(y) * 0.45 - Math.sin(y) * 0.11 * s) * size, Math.cos(y) * s * 2.5, 3, -Math.sin(y) * s * 2.5, 0.9, 0.5, 0x8fd8ff, 1); }
       }
       if (rungs.visible = burrow.visible = who === 'nidhogg') {
         const { size } = LOOKS.nidhogg, { object } = bodies.nidhogg;
