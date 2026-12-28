@@ -10,6 +10,10 @@ export const VERSIONS: Version[] = [
     'A primeira parte conta a história do Fenrir no jogo. A segunda conta o mito nórdico de onde ele veio, e o que mudamos.',
     'As ilustrações são gravuras feitas com os próprios personagens do jogo.',
   ] },
+  { pull: 39, day: '2026-12-28', area: 'jogar', title: 'Jogo mais leve, com a mesma imagem', news: [
+    'O jogo agora desenha só o que aparece na tela: árvores, postes, pessoas, carros e drones atrás da câmera ficam de fora.',
+    'Nada muda na imagem, nem nas sombras. Em aparelhos mais simples, o jogo roda mais solto.',
+  ] },
   { pull: 38, day: '2026-12-28', area: 'visual', title: 'Uma página para os personagens', news: [
     'Todos os heróis e vilões agora têm uma página só deles, com a história de cada um.',
     'O modelo em 3D fica ao lado e troca sozinho conforme você lê.',
