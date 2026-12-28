@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Carcará: Porto Áureo — personagens</title>
+<meta name="description" content="Os heróis e os vilões do jogo Carcará: Porto Áureo, em 3D, com a história de cada um.">
+<link rel="icon" href="/icone-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/icone.png">
+<meta name="theme-color" content="#eef0f1">
+<script>
+  // Before the first paint, so that the page never flashes in the other theme: what was chosen here, or what the device uses.
+  { let tema = null; try { tema = localStorage.getItem('carcara-tema'); } catch { /* storage blocked */ }
+    document.documentElement.dataset.tema = tema === 'claro' || tema === 'escuro' ? tema : matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro'; }
+</script>
+<link rel="stylesheet" href="/src/release.css">
+</head>
+<body>
+<div class="menu">
+  <nav class="pills loose" aria-label="Páginas"><a href="/release.html">O jogo</a><a href="/personagens.html" aria-current="page">Personagens</a><a href="/historico.html">Histórico<span class="long">&nbsp;de versões</span></a></nav>
+  <div class="pills loose" id="themes" role="group" aria-label="Aparência da página"></div>
+</div>
+
+<section class="past">
+  <div class="top">
+    <h1>Personagens</h1>
+    <p class="lead">Quem defende a ilha, quem quer tomar conta dela e o que cada um esconde. Role a página para ler as histórias, e gire o modelo para ver de todos os lados.</p>
+  </div>
+  <nav class="pills loose" id="cast" aria-label="Personagens"></nav>
+  <div id="tales">
+    <div class="show"><div id="stage" role="img" aria-label="Modelo 3D do personagem"></div></div>
+    <div id="stories"></div>
+  </div>
+</section>
+
+<section>
+  <div id="mirage" class="card">
+    <div><h3>Ache o Miragem</h3><p id="mirage-says" class="soft" aria-live="polite"></p><button type="button" class="link" id="mirage-again" hidden>Jogar de novo</button></div>
+    <div id="faces"></div>
+  </div>
+</section>
+
+<footer>Carcará: Porto Áureo. Feito com three.js, TypeScript e Vite.</footer>
+<script type="module" src="/src/characters.ts"></script>
+</body>
+</html>

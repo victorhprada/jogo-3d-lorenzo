@@ -36,6 +36,11 @@ addEventListener('activate', (e) => e.waitUntil(activate()));
 addEventListener('message', (e) => { if (e.data === 'use') self.skipWaiting(); });
 addEventListener('fetch', (e) => {
   const url = new URL(e.request.url), path = url.pathname === '/index.html' ? '/' : url.pathname;
+  // The cover in 4K is not kept: without internet the common one takes its place.
+  if (/^\/capa\/.+-4k\.webp$/.test(path)) {
+    e.respondWith(fetch(e.request).catch(() => caches.open(CACHE).then((cache) => cache.match(path.replace('-4k', '')))).then((file) => file ?? Response.error()));
+    return;
+  }
   if (e.request.method !== 'GET' || url.origin !== location.origin || !Object.hasOwn(FILES, path)) return;
   e.respondWith(caches.open(CACHE).then((cache) => cache.match(path)).then((file) => file ?? fetch(e.request)));
 });

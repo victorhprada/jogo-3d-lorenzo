@@ -100,9 +100,19 @@ header + .event { padding-top: 12px; } /* on season it follows the opening, and 
 #stage[data-estado=erro]::after { content: "Não deu para carregar este modelo. Recarregue a página."; }
 #who { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
 #who-name { font-size: clamp(32px, 3.4vw, 46px); line-height: 1; letter-spacing: -.035em; }
-#who > :nth-child(5) { margin-top: auto; }
+#who-more { align-self: start; min-height: 44px; }
+#who > nav { margin-top: auto; }
 .role { display: flex; align-items: center; gap: 8px; }
 .role::before { width: 10px; height: 10px; border-radius: 50%; background: var(--cor); content: ""; }
+/* The page of the characters: the stage stays while the stories go by */
+#tales { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 56px; align-items: start; }
+.show { position: sticky; top: 20px; }
+.show #stage { height: min(100vh - 40px, 760px); border-radius: var(--round); box-shadow: var(--shade); }
+#stories, .group { display: grid; gap: 72px; }
+#stories { gap: 120px; padding-block: 12px 80px; }
+.group > h2 { font-size: clamp(30px, 3vw, 40px); margin-bottom: -24px; }
+#stories article { display: grid; gap: 16px; scroll-margin-top: 25vh; }
+#stories h3 { font-size: clamp(32px, 3.4vw, 46px); line-height: 1; letter-spacing: -.035em; }
 #mirage { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 32px; align-items: center; margin-top: 20px; padding: 32px; }
 #mirage > div:first-child { display: grid; gap: 10px; justify-items: start; }
 #mirage-says { min-height: 4.4em; }
@@ -224,6 +234,13 @@ footer { padding-block: 72px 40px; font-size: 15px; color: var(--soft); }
   #purse-card { grid-template-columns: 104px minmax(0, 1fr); gap: 18px; }
   #purse { font-size: 32px; }
   .pills button, .menu .pills a { padding: 0 14px; }
+  .menu { gap: 6px; }
+  .menu .pills a { padding: 0 10px; font-size: 16px; }
+  #themes [aria-pressed=true], #themes i { display: none; } /* only the other theme, so that the menu fits in one line */
+  #tales { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .show { z-index: 1; top: 0; margin-inline: -16px; padding: 8px 16px 12px; background: var(--paper); }
+  .show #stage { height: 42svh; }
+  #stories article { scroll-margin-top: calc(42svh + 44px); }
   #shelves button { padding: 0 9px; font-size: 15px; }
   .steps { padding-inline: 20px; }
 }
@@ -241,3 +258,4 @@ footer { padding-block: 72px 40px; font-size: 15px; color: var(--soft); }
 .version li::marker { color: var(--dash); }
 @media (max-width: 760px) { .day { grid-template-columns: minmax(0, 1fr); } .day > h2 { position: static; } #versions { gap: 48px; } .past { gap: 36px; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } html { scroll-behavior: auto; } }
+@media (max-width: 380px) { .menu .pills a { padding: 0 6px; font-size: 15px; } #themes button { width: 44px; } }

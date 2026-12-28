@@ -11,6 +11,18 @@ export const VERSIONS: Version[] = [
     'Um vilão novo, o Mestre Tenaz, o Eremita.',
     'Uma insígnia nova, a Olho do Mar, para quem terminar os quatro capítulos até 7 de fevereiro.',
   ] },
+  { pull: 38, day: '2026-12-28', area: 'visual', title: 'Uma página para os personagens', news: [
+    'Todos os heróis e vilões agora têm uma página só deles, com a história de cada um.',
+    'O modelo em 3D fica ao lado e troca sozinho conforme você lê.',
+    'O jogo “Ache o Miragem” mudou para lá.',
+  ] },
+  { pull: 36, day: '2026-12-28', area: 'visual', title: 'Loja de cara nova e lembranças em 3D', news: [
+    'Cada skin tem o seu acabamento: metal escovado, fosco, geada, neon que brilha e ouro polido.',
+    'Os emblemas agora são de esmalte, com borda dourada.',
+    'Cada rastro risca o céu de um jeito: cometa, aurora, pôr do sol, poeira de ouro e arco-íris.',
+    'Os companheiros foram repintados e voam sobre um anel de luz.',
+    'Comprou um item? Abra a lembrança dele em 3D no seu aparelho: no celular, ela aparece pela câmera, em cima da mesa.',
+  ] },
   { pull: 31, day: '2026-12-28', area: 'visual', title: 'Insígnias em 3D e dois vilões de cara nova', news: [
     'A medalha da temporada ficou mais bonita: borda em degraus, esmalte gravado e uma fita na cor da temporada.',
     'No Perfil, “Ver de perto” abre a medalha na tela inteira: gire para qualquer lado e aproxime até ver o relevo.',
@@ -23,6 +35,9 @@ export const VERSIONS: Version[] = [
     'Missão só da festa: desça em cada feixe dourado e acenda os fogos antes do tempo acabar.',
     'Quem vence a missão durante a festa ganha a insígnia Virada 2027, que depois não volta.',
     'Contagem regressiva até a meia-noite, com um grande show quando o ano começa.',
+  ] },
+  { pull: 20, day: '2026-12-28', area: 'visual', title: 'Capa mais nítida', news: [
+    'As artes da abertura agora são em Full HD, e em 4K nas telas grandes.',
   ] },
   { pull: 30, day: '2026-12-28', area: 'lutas', title: 'Vigília: a antena precisa mesmo de você', news: [
     'Às vezes as naves ficavam paradas atrás de um prédio, e a antena quase não corria perigo. Agora elas passam por cima e atacam.',
