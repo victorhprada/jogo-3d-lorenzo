@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lembrança em 3D</title>
+<style>body { margin: 0; overflow: hidden; background: #23214a; } canvas { display: block; width: 100vw; height: 100vh; }</style>
+</head>
+<body>
+<!-- Página de teste, só no npm run dev: lembranca.html?nome=emblema-estrela mostra a lembrança de um item da loja, a mesma que o jogador abre no aparelho.
+     Também: &giro=40 (graus, parada), &alto=20 e &arquivo (mostra o arquivo já gravado em public/loja). loja/lembrancas.mjs usa esta página para gravar os arquivos de public/loja. -->
+<canvas id="stage"></canvas>
+<script type="module" src="/src/keepsake-viewer.ts"></script>
+</body>
+</html>

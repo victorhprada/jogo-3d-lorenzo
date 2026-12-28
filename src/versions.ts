@@ -5,6 +5,13 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 36, day: '2026-12-28', area: 'visual', title: 'Loja de cara nova e lembranças em 3D', news: [
+    'Cada skin tem o seu acabamento: metal escovado, fosco, geada, neon que brilha e ouro polido.',
+    'Os emblemas agora são de esmalte, com borda dourada.',
+    'Cada rastro risca o céu de um jeito: cometa, aurora, pôr do sol, poeira de ouro e arco-íris.',
+    'Os companheiros foram repintados e voam sobre um anel de luz.',
+    'Comprou um item? Abra a lembrança dele em 3D no seu aparelho: no celular, ela aparece pela câmera, em cima da mesa.',
+  ] },
   { pull: 31, day: '2026-12-28', area: 'visual', title: 'Insígnias em 3D e dois vilões de cara nova', news: [
     'A medalha da temporada ficou mais bonita: borda em degraus, esmalte gravado e uma fita na cor da temporada.',
     'No Perfil, “Ver de perto” abre a medalha na tela inteira: gire para qualquer lado e aproxime até ver o relevo.',

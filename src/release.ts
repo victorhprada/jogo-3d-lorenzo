@@ -191,7 +191,7 @@ const deadline = (id: ItemId) => { const { until } = seasonOf(id); return dayOf(
 const PALE: ItemId[] = ['emblema-carcara', 'objeto-drone'];
 const dress = () => { for (const b of $('goods').querySelectorAll<HTMLElement>('[data-item]')) b.setAttribute('aria-pressed', String(Object.values(look).includes(b.dataset.item as ItemId))); };
 function browse(shelf: string) {
-  $('goods-about').textContent = shelf === 'trail' ? 'Riscos coloridos do voo rápido. Para ver, só jogando.' : shelf === 'badge' ? `Não se compram: ganha quem termina a temporada no prazo${shownOn('badge').some((id) => badgeOf(id).party) ? ' ou vence a missão da festa' : ''}.` : 'Toque em um item para o herói experimentar em 3D. Toque de novo para tirar.';
+  $('goods-about').textContent = shelf === 'trail' ? 'Cada rastro risca o céu de um jeito no voo rápido. Para ver, só jogando.' : shelf === 'badge' ? `Não se compram: ganha quem termina a temporada no prazo${shownOn('badge').some((id) => badgeOf(id).party) ? ' ou vence a missão da festa' : ''}.` : 'Toque em um item para o herói experimentar em 3D. Toque de novo para tirar.';
   $('goods').innerHTML = shownOn(shelf as Shelf).map((id) => {
     const { name, price } = itemOf(id), inside = `${picture(itemOf(id))}<b>${name}</b><span>${shelf === 'badge' ? deadline(id) : coins(price)}</span>`;
     return `<li>${shelf === 'trail' ? `<div>${inside}</div>` : `<button type="button" data-item="${id}"${PALE.includes(id) ? ' data-dark' : ''}>${inside}</button>`}</li>`;

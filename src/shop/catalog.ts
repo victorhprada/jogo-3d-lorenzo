@@ -5,13 +5,19 @@ export const SHELVES = { skin: 'Skins', emblem: 'Emblemas', trail: 'Rastros', ob
 export type Shelf = keyof typeof SHELVES;
 
 interface Goods { name: string; price: number; about: string }
+/** How a paint takes the light. rough and metal: 0 to 1, for the painted plates and for the second metal. glow: how much the paint shines by itself. frost: an icy rim against the light. */
+export interface Finish { rough: [main: number, trim: number]; metal: [main: number, trim: number]; glow?: [main: number, trim: number]; frost?: number }
 /** main: the painted plates (red on Carcará, blue on Estrondo). trim: the second metal (grey on Carcará, copper on Estrondo). */
-export interface Skin extends Goods { shelf: 'skin'; main: number; trim: number }
+export interface Skin extends Goods { shelf: 'skin'; main: number; trim: number; finish: Finish }
 /** path: SVG outline in a box of 100. */
 export interface Emblem extends Goods { shelf: 'emblem'; path: string; color: number }
-export interface Trail extends Goods { shelf: 'trail'; color: number | 'rainbow' }
+/** The shape of a trail: a comet with a hot core, a curtain that waves, a sky of two colours, glitter, or bands. */
+export const TRAILS = ['comet', 'aurora', 'sunset', 'dust', 'rainbow'] as const;
+/** color: the main one. second: the other one, where the shape has two. */
+export interface Trail extends Goods { shelf: 'trail'; color: number; second?: number; style: typeof TRAILS[number] }
 /** A small copy of an enemy ship that flies beside the hero. size: metres from side to side. */
-export interface Companion extends Goods { shelf: 'object'; ship: ShipName; size: number }
+/** paint: what the hull is repainted with, to tell it from the enemies. glow: its lamps and the ring it floats on. */
+export interface Companion extends Goods { shelf: 'object'; ship: ShipName; size: number; paint: number; glow: number }
 /** A party with a medal of its own, from one day to another. how: what the player does to earn it. */
 export interface Party { name: string; from: string; until: string; how: string; code: string }
 /** The medal of a season or of a party, never for sale: see badges.ts. art: solid outlines in a box of 100, from back to front, with their colours. enamel: the ground. */
@@ -20,12 +26,12 @@ export type Item = Skin | Emblem | Trail | Companion | Badge;
 
 /** The keys are saved in the browser: renaming one takes it away from whoever bought it. */
 export const CATALOG = {
-  'skin-oceano': { shelf: 'skin', name: 'Oceano', price: 200, about: 'Azul profundo com placas de aço claro.', main: 0x1450b4, trim: 0x8093a8 },
-  'skin-selva': { shelf: 'skin', name: 'Selva', price: 200, about: 'Verde de mata fechada com detalhes escuros.', main: 0x2c7a30, trim: 0x3b4230 },
-  'skin-gelo': { shelf: 'skin', name: 'Gelo', price: 350, about: 'Branco como a neve com detalhes azuis.', main: 0xdfeaf2, trim: 0x3f7fae },
-  'skin-neon': { shelf: 'skin', name: 'Neon', price: 500, about: 'Rosa forte com roxo escuro.', main: 0xf0228c, trim: 0x3a1c66 },
-  'skin-sombra': { shelf: 'skin', name: 'Sombra', price: 700, about: 'Preto quase total, com um toque de vinho.', main: 0x17171d, trim: 0x4a1020 },
-  'skin-ouro': { shelf: 'skin', name: 'Lenda Dourada', price: 1500, about: 'Ouro dos pés à cabeça, para quem venceu tudo.', main: 0xf2a81d, trim: 0x5a4420 },
+  'skin-oceano': { shelf: 'skin', name: 'Oceano', price: 200, about: 'Azul profundo de metal escovado, com placas de aço claro.', main: 0x1450b4, trim: 0x8093a8, finish: { rough: [0.34, 0.3], metal: [0.75, 1] } },
+  'skin-selva': { shelf: 'skin', name: 'Selva', price: 200, about: 'Verde de mata fechada, fosco, com detalhes escuros.', main: 0x2c7a30, trim: 0x3b4230, finish: { rough: [0.85, 0.7], metal: [0.05, 0.4] } },
+  'skin-gelo': { shelf: 'skin', name: 'Gelo', price: 350, about: 'Branco como a neve, com geada nas bordas e detalhes azuis.', main: 0xdfeaf2, trim: 0x3f7fae, finish: { rough: [0.22, 0.3], metal: [0.2, 0.8], frost: 1 } },
+  'skin-neon': { shelf: 'skin', name: 'Neon', price: 500, about: 'Rosa forte que brilha no escuro, com roxo escuro.', main: 0xf0228c, trim: 0x3a1c66, finish: { rough: [0.3, 0.45], metal: [0.3, 0.7], glow: [0.55, 0.25] } },
+  'skin-sombra': { shelf: 'skin', name: 'Sombra', price: 700, about: 'Preto fosco quase total, com um toque de vinho que brilha.', main: 0x17171d, trim: 0x4a1020, finish: { rough: [0.92, 0.5], metal: [0, 0.6], glow: [0, 0.22] } },
+  'skin-ouro': { shelf: 'skin', name: 'Lenda Dourada', price: 1500, about: 'Ouro polido dos pés à cabeça, para quem venceu tudo.', main: 0xf2a81d, trim: 0x5a4420, finish: { rough: [0.12, 0.25], metal: [1, 1] } },
 
   'emblema-estrela': { shelf: 'emblem', name: 'Estrela', price: 80, about: 'Brilha nos ombros e nas costas.', color: 0xffd24a, path: 'M50 4 63 37 98 39 71 61 80 95 50 76 20 95 29 61 2 39 37 37Z' },
   'emblema-raio': { shelf: 'emblem', name: 'Raio', price: 80, about: 'Para quem chega antes do trovão.', color: 0x6fdcff, path: 'M62 2 18 56H44L34 98 82 40H54Z' },
@@ -34,15 +40,15 @@ export const CATALOG = {
   'emblema-coroa': { shelf: 'emblem', name: 'Coroa', price: 300, about: 'Só um manda no céu desta cidade.', color: 0xffc23a, path: 'M4 24 28 48 50 12 72 48 96 24 87 74H13ZM13 80H87V92H13Z' },
   'emblema-carcara': { shelf: 'emblem', name: 'Asas do Carcará', price: 400, about: 'A ave que deu nome ao herói.', color: 0xf6ead4, path: 'M50 18 58 30 56 40C70 34 84 24 98 10 98 34 90 52 74 62L80 64C72 72 64 74 58 73L64 92 50 82 36 92 42 73C36 74 28 72 20 64L26 62C10 52 2 34 2 10 16 24 30 34 44 40L42 30Z' },
 
-  'rastro-azul': { shelf: 'trail', name: 'Cometa', price: 100, about: 'Risco azul no voo rápido.', color: 0x2f9dff },
-  'rastro-verde': { shelf: 'trail', name: 'Aurora', price: 100, about: 'Risco verde no voo rápido.', color: 0x35ff7a },
-  'rastro-rosa': { shelf: 'trail', name: 'Pôr do Sol', price: 150, about: 'Risco rosa no voo rápido.', color: 0xff3f9e },
-  'rastro-ouro': { shelf: 'trail', name: 'Ouro em Pó', price: 300, about: 'Risco dourado no voo rápido.', color: 0xffb21a },
-  'rastro-arco-iris': { shelf: 'trail', name: 'Arco-Íris', price: 600, about: 'Todas as cores de uma vez no voo rápido.', color: 'rainbow' },
+  'rastro-azul': { shelf: 'trail', name: 'Cometa', price: 100, about: 'Um cometa azul com o miolo branco de tão quente.', color: 0x2f9dff, style: 'comet' },
+  'rastro-verde': { shelf: 'trail', name: 'Aurora', price: 100, about: 'Uma cortina verde e violeta que ondula atrás de você.', color: 0x35ff7a, second: 0x9a5cff, style: 'aurora' },
+  'rastro-rosa': { shelf: 'trail', name: 'Pôr do Sol', price: 150, about: 'O céu do fim da tarde: rosa de um lado, laranja do outro.', color: 0xff3f9e, second: 0xff9a2a, style: 'sunset' },
+  'rastro-ouro': { shelf: 'trail', name: 'Ouro em Pó', price: 300, about: 'Poeira de ouro que fica piscando no ar.', color: 0xffb21a, style: 'dust' },
+  'rastro-arco-iris': { shelf: 'trail', name: 'Arco-Íris', price: 600, about: 'Todas as cores de uma vez, em faixas.', color: 0xffffff, style: 'rainbow' },
 
-  'objeto-drone': { shelf: 'object', name: 'Drone Amigo', price: 250, about: 'Voa ao seu lado aonde você for. Este não ataca!', ship: 'drone', size: 0.85 },
-  'objeto-ferrao': { shelf: 'object', name: 'Ferrãozinho', price: 600, about: 'Um Ferrão que mudou de lado e agora segue você.', ship: 'ferrao', size: 0.75 },
-  'objeto-couracado': { shelf: 'object', name: 'Mini Couraçado', price: 1000, about: 'Toda a blindagem, em tamanho de bolso.', ship: 'couracado', size: 0.7 },
+  'objeto-drone': { shelf: 'object', name: 'Drone Amigo', price: 250, about: 'Voa ao seu lado aonde você for. Este não ataca!', ship: 'drone', size: 0.85, paint: 0xf4f1e8, glow: 0x3fe0c8 },
+  'objeto-ferrao': { shelf: 'object', name: 'Ferrãozinho', price: 600, about: 'Um Ferrão que mudou de lado e agora segue você.', ship: 'ferrao', size: 0.75, paint: 0xffc23a, glow: 0xff8a2a },
+  'objeto-couracado': { shelf: 'object', name: 'Mini Couraçado', price: 1000, about: 'Toda a blindagem, em tamanho de bolso.', ship: 'couracado', size: 0.7, paint: 0x4f8fe8, glow: 0x9fe8ff },
 
   'insignia-porto-1': { shelf: 'badge', name: 'A Voz no Rádio', price: 0, about: 'Para quem descobriu de quem era a voz e devolveu o sol a Porto Áureo.', world: 'porto', season: 1, enamel: 0x14387a, art: [
     ['M17 2C-1 18 -1 38 17 54L23 48C9 36 9 20 23 8ZM83 2C101 18 101 38 83 54L77 48C91 36 91 20 77 8ZM32 10C20 20 20 36 32 46L37 40C29 33 29 23 37 16ZM68 10C80 20 80 36 68 46L63 40C71 33 71 23 63 16Z', 0xffb547],
