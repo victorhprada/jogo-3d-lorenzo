@@ -1279,14 +1279,14 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       if (whirl <= 0) { whirl = 0; go('fly'); cool = Math.max(cool, 1); }
     } else if (act === 'aim') {
       if (clock >= length) {
-        if (++volley % 3) fan(f, 5, 0.13, 0.11, 1.8);
+        if (++volley % 3) fan(f, 5, 0.24, 0.08, 1.8);
         else { // a crown of snowflakes, tilted towards the hero: go above or below it, or between two
           aimed.subVectors(chest, f.position).normalize();
           side.crossVectors(aimed, UP).normalize();
           for (let i = 0; i < 16; i++) {
             const a = (i / 16) * Math.PI * 2;
             to.copy(aimed).multiplyScalar(Math.cos(a)).addScaledVector(side, Math.sin(a));
-            shoot(spot.copy(f.position).addScaledVector(to, 2), to, 0.12, 1.8);
+            shoot(spot.copy(f.position).addScaledVector(to, 2), to, 0.08, 1.8);
           }
         }
         go('strike', 0.6);
