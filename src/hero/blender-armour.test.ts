@@ -14,9 +14,9 @@ async function load({ file: path, prefix }: typeof CARCARA) {
   const json = JSON.parse(file.toString('utf8', 20, 20 + size));
   for (const material of json.materials) for (const part of [material, material.pbrMetallicRoughness]) for (const key of Object.keys(part)) if (key.endsWith('Texture')) delete part[key];
   delete json.textures; delete json.images; delete json.extensionsUsed; delete json.extensionsRequired;
-  // Same length as before, so the rest of the file stays valid.
+  // Pad by UTF-8 bytes, not characters, so the binary chunk stays intact.
   const bytes = new Uint8Array(file);
-  bytes.set(Buffer.from(JSON.stringify(json).padEnd(size)), 20);
+  bytes.fill(32, 20, 20 + size); bytes.set(Buffer.from(JSON.stringify(json)), 20);
   return armourFrom((await new GLTFLoader().parseAsync(bytes.buffer, '')).scene, prefix);
 }
 const armour = await load(CARCARA), storm = await load(ESTRONDO), build = () => armour;

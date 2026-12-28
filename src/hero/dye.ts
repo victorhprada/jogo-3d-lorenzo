@@ -4,7 +4,7 @@ import type { Finish } from '../shop/catalog.ts';
 
 /** Usual linear lightness of each painted region in the textures made in Blender: red, grey, blue and copper.
  *  When the colours of a hero change there, these and the limits in the shader must follow. */
-const RED = 0.09, GREY = 0.048, BLUE = 0.052, COPPER = 0.127;
+const RED = 0.085, GREY = 0.039, BLUE = 0.052, COPPER = 0.127;
 
 const step = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
