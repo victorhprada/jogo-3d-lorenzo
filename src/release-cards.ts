@@ -229,7 +229,7 @@ function pay() {
 
 // --- The coins saved in this browser, and the cheapest thing still to buy. ---
 function savings() {
-  const wallet = createWallet(), wish = (Object.keys(CATALOG) as ItemId[]).filter((id) => !wallet.owns(id)).sort((a, b) => itemOf(a).price - itemOf(b).price);
+  const wallet = createWallet(), wish = (Object.keys(CATALOG) as ItemId[]).filter((id) => itemOf(id).shelf !== 'badge' && !wallet.owns(id)).sort((a, b) => itemOf(a).price - itemOf(b).price);
   const id = wish.find((item) => itemOf(item).price > wallet.coins) ?? wish[0];
   $('purse').textContent = coins(wallet.coins);
   if (!id) {

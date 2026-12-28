@@ -11,6 +11,7 @@ import { KINDS } from './missions/missions.ts';
 import { calm, choices, theme } from './release-base.ts';
 import { coins, css, startCards } from './release-cards.ts';
 import { itemOf, itemsOn, SHELVES, type ItemId, type Shelf } from './shop/catalog.ts';
+import { dayOf, seasonOf, spoken } from './shop/badges.ts';
 import { createOutfit } from './shop/outfit.ts';
 import { picture } from './shop/picture.ts';
 import { PAY, type Look } from './shop/wallet.ts';
@@ -168,13 +169,15 @@ $('pay').innerHTML = [
 ].map(([what, value]) => `<tr><th scope="row">${what}</th><td>${value}</td></tr>`).join('');
 const more = (factor: number) => `${Math.round((factor - 1) * 100)}%`;
 $('pay-more').textContent = `Missões e vilões pagam ${more(PAY.level.medio)} a mais no Médio e ${more(PAY.level.dificil)} a mais no Difícil.`;
+const deadline = (id: ItemId) => { const { until } = seasonOf(id); return dayOf() <= until ? `Grátis até ${spoken(until)}` : 'Prazo encerrado'; };
+$('medals').innerHTML = itemsOn('badge').map((id) => `<li>${picture(itemOf(id))}<h3>${itemOf(id).name}</h3><p class="soft">${deadline(id)}</p></li>`).join('');
 /** Pale drawings, lost on a light card. */
 const PALE: ItemId[] = ['emblema-carcara', 'objeto-drone'];
 const dress = () => { for (const b of $('goods').querySelectorAll<HTMLElement>('[data-item]')) b.setAttribute('aria-pressed', String(Object.values(look).includes(b.dataset.item as ItemId))); };
 function browse(shelf: string) {
-  $('goods-about').textContent = shelf === 'trail' ? 'Riscos coloridos do voo rápido. Para ver, só jogando.' : 'Toque em um item para o herói experimentar em 3D. Toque de novo para tirar.';
+  $('goods-about').textContent = shelf === 'trail' ? 'Riscos coloridos do voo rápido. Para ver, só jogando.' : shelf === 'badge' ? 'Não se compram: ganha quem termina a temporada no prazo.' : 'Toque em um item para o herói experimentar em 3D. Toque de novo para tirar.';
   $('goods').innerHTML = itemsOn(shelf as Shelf).map((id) => {
-    const { name, price } = itemOf(id), inside = `${picture(itemOf(id))}<b>${name}</b><span>${coins(price)}</span>`;
+    const { name, price } = itemOf(id), inside = `${picture(itemOf(id))}<b>${name}</b><span>${shelf === 'badge' ? deadline(id) : coins(price)}</span>`;
     return `<li>${shelf === 'trail' ? `<div>${inside}</div>` : `<button type="button" data-item="${id}"${PALE.includes(id) ? ' data-dark' : ''}>${inside}</button>`}</li>`;
   }).join('');
   dress();

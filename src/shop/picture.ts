@@ -12,6 +12,10 @@ const SHIPS = {
 export function picture(item: Item) {
   if (item.shelf === 'skin') return svg(`<path fill="${css(item.trim)}" d="M50 6C24 6 14 24 14 46v20l12 20 12 8h24l12-8 12-20V46C86 24 76 6 50 6Z"/><path fill="${css(item.main)}" d="M10 28q40-14 80 0v17q-40-11-80 0z"/><path fill="#0b0c18" d="M18 48q32-8 64 0v12L68 72H32L18 60z"/><path fill="none" stroke="#7fdcff" stroke-width="4" d="M20 62l12 11h36l12-11"/>`);
   if (item.shelf === 'emblem') return svg(`<path fill="${css(item.color)}" d="${item.path}"/>`);
+  if (item.shelf === 'badge') {
+    const star = Array.from({ length: 32 }, (_, i) => { const a = (i / 32) * Math.PI * 2, r = i % 2 ? 42 : 50; return `${(50 + Math.sin(a) * r).toFixed(1)} ${(50 - Math.cos(a) * r).toFixed(1)}`; }).join(' ');
+    return svg(`<path fill="#ffbf45" d="M${star}Z"/><circle cx="50" cy="50" r="40" fill="#b9771a"/><circle cx="50" cy="50" r="37" fill="${css(item.enamel)}"/><g transform="translate(23 23) scale(.54)">${item.art.map(([path, color]) => `<path fill="${css(color)}" d="${path}"/>`).join('')}</g>`);
+  }
   if (item.shelf === 'object') return svg(SHIPS[item.ship]);
   return `<i style="background: linear-gradient(90deg, transparent, ${item.color === 'rainbow' ? '#ff3b3b, #ffb21a, #f7ff3b, #35ff7a, #2f9dff, #a866ff' : css(item.color)})"></i>`;
 }

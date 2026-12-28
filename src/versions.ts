@@ -11,6 +11,11 @@ export const VERSIONS: Version[] = [
     'O especial de Natal fica logo no começo, com neve caindo.',
     'Este histórico de versões.',
   ] },
+  { pull: 26, day: '2026-12-28', area: 'aventura', title: 'Insígnias de temporada e perfil do herói', news: [
+    'Quem termina os quatro capítulos de uma temporada no prazo ganha a medalha dela, sem gastar moedas.',
+    'A medalha pode ser presa no peito da armadura dos dois heróis.',
+    'O Perfil mostra o seu nome de herói, os seus números e um cartão em imagem para guardar.',
+  ] },
   { pull: 24, day: '2026-12-27', area: 'aventura', title: 'Asgard completa a primeira temporada', news: [
     'Capítulos 2, 3 e 4: As Maçãs de Iduna, O Homem de Mil Caras e A Fita Impossível.',
     'Três vilões novos, cada um com um jeito próprio de lutar: Thjazi, Loki e Fenrir.',
