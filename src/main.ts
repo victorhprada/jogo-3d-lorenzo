@@ -646,6 +646,7 @@ renderer.setAnimationLoop((now: number) => {
   world.update(dt, hero.position);
   celebrate(dt);
   updateCamera(dt);
+  world.view?.(camera);
   const sunk = camera.position.y < (world.water?.(camera.position.x, camera.position.z) ?? -Infinity) ? 1 : 0;
   post.under.value += (sunk - post.under.value) * (1 - Math.exp(-14 * rawDt));
   updateHud(rawDt);
