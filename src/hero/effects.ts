@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Target, World } from '../contracts.ts';
+import { TRAILS } from '../shop/catalog.ts';
 import type { Rig } from './model.ts';
 import { clamp, damp } from './movement.ts';
 import type { Motion } from './movement.ts';
@@ -82,17 +83,27 @@ function createTrails(scene: THREE.Scene) {
   for (const [name, array, n] of [['position', pos, 3], ['dir', dir, 3], ['edge', edge, 2]] as const) {
     geo.setAttribute(name, new THREE.BufferAttribute(array, n).setUsage(THREE.DynamicDrawUsage));
   }
-  const uniforms = { color: { value: new THREE.Color() }, rainbow: { value: 0 }, wide: { value: 1 } };
+  const uniforms = { color: { value: new THREE.Color() }, second: { value: new THREE.Color() }, style: { value: 0 }, wide: { value: 1 }, time: { value: 0 } };
   const mesh = new THREE.Mesh(geo, new THREE.ShaderMaterial({
     uniforms,
-    vertexShader: `uniform float wide; attribute vec3 dir; attribute vec2 edge; varying vec2 vEdge;
-      void main() { vEdge = edge; vec4 p = modelViewMatrix * vec4(position, 1.0);
+    // style: 0 plain, then the shapes of TRAILS in order.
+    vertexShader: `uniform float wide, style, time; attribute vec3 dir; attribute vec2 edge; varying vec2 vEdge; varying vec3 vPlace;
+      void main() { vEdge = edge; vPlace = position; vec4 p = modelViewMatrix * vec4(position, 1.0);
         vec3 n = cross((modelViewMatrix * vec4(dir, 0.0)).xyz, p.xyz);
-        p.xyz += n / max(length(n), 1e-5) * edge.x * (0.01 + 0.025 * edge.y) * wide; gl_Position = projectionMatrix * p; }`,
-    fragmentShader: `varying vec2 vEdge; uniform vec3 color; uniform float rainbow;
+        // The aurora is a curtain: wider, and it waves along the way.
+        float curtain = style == 2. ? 1.7 + .9 * sin(dot(position, vec3(1.3, 2.1, 1.7)) + time * 3.) : style == 4. ? 1.5 : 1.;
+        p.xyz += n / max(length(n), 1e-5) * edge.x * (0.01 + 0.025 * edge.y) * wide * curtain; gl_Position = projectionMatrix * p; }`,
+    fragmentShader: `varying vec2 vEdge; varying vec3 vPlace; uniform vec3 color, second; uniform float style, time;
+      float grain(vec3 p) { return fract(sin(dot(floor(p), vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
       void main() {
-        vec3 bands = clamp(abs(fract((vEdge.x * 0.5 + 0.5) * 0.85 + vec3(0.0, 0.667, 0.333)) * 6.0 - 3.0) - 1.0, 0.0, 1.0);
-        gl_FragColor = vec4(mix(color, bands * 1.4, rainbow) * vEdge.y * (1.0 - vEdge.x * vEdge.x), 1.0); }`,
+        float side = vEdge.x * .5 + .5, soft = 1. - vEdge.x * vEdge.x;
+        vec3 c = color;
+        if (style == 1.) c = color + vec3(1.6) * pow(soft, 6.);
+        else if (style == 2.) { c = mix(color, second, smoothstep(.15, .85, side + .25 * sin(vPlace.y * 4. + time * 2.))); soft *= .55 + .45 * sin(side * 28. + vPlace.y * 6.) * sin(side * 28. + vPlace.y * 6.); }
+        else if (style == 3.) c = mix(color, second, smoothstep(.3, .7, side)) + vec3(1.2, .9, .4) * pow(soft, 8.);
+        else if (style == 4.) { float spark = grain(vPlace * 14.); c = color * (.35 + 3.2 * step(.8, spark) * (.5 + .5 * sin(time * 9. + spark * 40.))); }
+        else if (style == 5.) c = clamp(abs(fract(side * 0.85 + vec3(0.0, 0.667, 0.333)) * 6.0 - 3.0) - 1.0, 0.0, 1.0) * 1.4;
+        gl_FragColor = vec4(c * vEdge.y * soft, 1.0); }`,
     side: THREE.DoubleSide, ...additive,
   }));
   mesh.frustumCulled = false;
@@ -100,15 +111,16 @@ function createTrails(scene: THREE.Scene) {
   let wait = 0, started = false;
   const tip = new THREE.Vector3();
   /** Colour of the ribbons; one from the shop is also wider, so that it shows from behind. */
-  const paint = (color?: number | 'rainbow') => {
-    uniforms.wide.value = color === undefined ? 1 : 3;
-    uniforms.rainbow.value = color === 'rainbow' ? 1 : 0;
-    if (typeof color === 'number') uniforms.color.value.setHex(color).multiplyScalar(1.6);
+  const paint = (trail?: { color: number; second?: number; style: typeof TRAILS[number] }) => {
+    uniforms.wide.value = trail ? 3 : 1;
+    uniforms.style.value = trail ? TRAILS.indexOf(trail.style) + 1 : 0;
+    if (trail) { uniforms.color.value.setHex(trail.color).multiplyScalar(1.6); uniforms.second.value.setHex(trail.second ?? trail.color).multiplyScalar(1.6); }
     else uniforms.color.value.setRGB(1, 0.62, 0.38);
   };
   paint();
   const draw = (rig: Rig, strength: number, dt: number) => {
     wait += dt;
+    uniforms.time.value += dt;
     const shift = wait >= TRAIL_GAP;
     if (shift) { wait = 0; power.copyWithin(1, 0); }
     power[0] = strength;
