@@ -7,9 +7,9 @@ import { CARCARA, ESTRONDO, loadArmour } from './hero/blender-armour.ts';
 import { createHero } from './hero/hero.ts';
 import { createStorm } from './hero/storm.ts';
 import { CAMPAIGNS, SEASON_LENGTH } from './missions/campaign.ts';
-import { isVillain, KINDS } from './missions/missions.ts';
-import type { Kind } from './missions/missions.ts';
-import { itemOf, itemsOn, SHELVES, type ItemId, type Shelf } from './shop/catalog.ts';
+import { KINDS } from './missions/missions.ts';
+import { calm, choices, coins, css, startCards } from './release-cards.ts';
+import { CATALOG, itemOf, itemsOn, SHELVES, type ItemId, type Shelf } from './shop/catalog.ts';
 import { createOutfit } from './shop/outfit.ts';
 import { picture } from './shop/picture.ts';
 import { PAY, type Look } from './shop/wallet.ts';
@@ -18,7 +18,6 @@ import { createBody, VILLAINS } from './missions/villain-body.ts';
 import type { Villain } from './missions/villain-body.ts';
 
 const $ = (id: string) => document.getElementById(id)!;
-const css = (color: number) => `#${color.toString(16).padStart(6, '0')}`;
 
 const HEROES = {
   carcara: { name: 'Carcará', text: 'Soldado de armadura pesada, vermelha e preta, com reator azul no peito. Voa, dispara, lança mísseis e tem o raio do peito e os lasers das mãos.',
@@ -39,22 +38,22 @@ const CAST = [
   ...VILLAINS.map((id) => ({ id, role: id === 'noel' ? 'Vilão do especial de Natal' : 'Vilão', color: KINDS[id].color, name: KINDS[id].name, story: STORIES[id], text: `Como vencer: ${KINDS[id].brief}.` })),
 ];
 
-for (const [kind, { name, brief, color, fight }] of Object.entries(KINDS)) {
-  if (isVillain(kind as Kind)) continue;
-  const item = document.createElement('li');
-  item.style.setProperty('--cor', css(color));
-  item.innerHTML = `<small>${fight ? 'Combate' : 'Voo'}</small><h3>${name}</h3><p>${brief}.</p>`;
-  $('missions').append(item);
-}
+startCards();
 
 // --- The campaign: the chapters come from the game, and those still to come keep their place in the season. ---
-$('chapter-pay').textContent = `${PAY.chapter} moedas`;
-$('seasons').innerHTML = Object.values(CAMPAIGNS).map(({ place, seasons }) => `<h3>${place}</h3>${seasons.length ? '' : '<p>Este mundo vai ter a sua própria história, com outros perigos. Em breve.</p>'}${seasons.map(({ name, chapters }, s) => `<h4>Temporada ${s + 1}: ${name}</h4><ol class="chapters">${Array.from({ length: SEASON_LENGTH }, (_, i) => {
-  const chapter = chapters[i], small = `<small>Capítulo ${i + 1}</small>`;
-  if (!chapter) return `<li class="soon" style="--cor: var(--amber)">${small}<h3>Em breve</h3></li>`;
-  const villain = KINDS[chapter.villain], who = villain.name.split(',')[0];
-  return `<li style="--cor: ${css(villain.color)}">${small}<h3>${chapter.name}</h3><p>${chapter.about}</p><p>${chapter.steps.length} missões. Vilão: <a href="#personagens" data-ver="${chapter.villain}">${who}</a></p></li>`;
-}).join('')}</ol>`).join('')}`).join('');
+$('chapter-pay').textContent = coins(PAY.chapter);
+const worlds = Object.values(CAMPAIGNS);
+function tell(place: string) {
+  const { seasons } = worlds.find((w) => w.place === place)!;
+  $('seasons').innerHTML = (seasons.length ? seasons : [{ name: 'Este mundo vai ter a sua própria história, com outros perigos', chapters: [] }]).map(({ name, chapters }, s) => `<h3 style="margin: 32px 0 0">${seasons.length ? `Temporada ${s + 1}: ` : ''}${name}</h3><ol class="chapters">${Array.from({ length: SEASON_LENGTH }, (_, i) => {
+    const chapter = chapters[i], number = `<span class="soft">Capítulo ${i + 1}</span>`;
+    if (!chapter) return `<li class="card soon">${number}<h3>Em breve</h3></li>`;
+    const villain = KINDS[chapter.villain], who = villain.name.split(',')[0];
+    return `<li class="card" style="--cor: ${css(villain.color)}">${number}<h3>${chapter.name}</h3><p class="soft">${chapter.about}</p><div class="steps-line" role="img" aria-label="${chapter.steps.length} missões">${'<i></i>'.repeat(chapter.steps.length)}</div><p class="soft">${chapter.steps.length} missões até <a class="link" href="#personagens" data-ver="${chapter.villain}">${who}</a></p></li>`;
+  }).join('')}</ol>`).join('');
+}
+choices($('worlds'), worlds.map(({ place }) => [place, place]), tell)(worlds[0].place);
+tell(worlds[0].place);
 
 // --- The stage: one scene per character, made when first picked. ---
 const stage = $('stage');
@@ -77,7 +76,7 @@ function room(front: number) {
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.normalBias = 0.02;
   Object.assign(sun.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3 });
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(2.4, 64).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x0b0a1c, roughness: 1, envMapIntensity: 0.3 }));
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(6, 64).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.28 })); // only the shadow: the page is the floor
   floor.receiveShadow = true;
   scene.add(sun, rim, floor);
   return scene;
@@ -116,7 +115,7 @@ async function open(id: string): Promise<Show> {
 const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 100), controls = new OrbitControls(camera, renderer.domElement);
 controls.target.set(0, 1.1, 0);
 controls.enableZoom = controls.enablePan = false; // the wheel scrolls the page
-controls.autoRotate = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+controls.autoRotate = !calm;
 controls.autoRotateSpeed = 1.5;
 controls.maxPolarAngle = Math.PI / 2;
 
@@ -127,12 +126,12 @@ async function select(id: string) {
   const who = CAST.find((c) => c.id === id) ?? CAST[0];
   picked = who.id;
   if (picked in HEROES) model = picked;
-  for (const b of $('cast').children) b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.id === picked));
+  pressCast(picked);
   $('who-role').textContent = who.role;
   $('who-name').textContent = who.name;
   $('who-story').textContent = who.story;
   $('who-text').textContent = who.text;
-  stage.style.setProperty('--cor', css(who.color));
+  $('who-role').style.setProperty('--cor', css(who.color));
   if (!shows.has(picked)) shows.set(picked, open(picked));
   stage.dataset.estado = 'carregando';
   const show = await shows.get(picked)!.catch((error) => { console.error(`Modelo ${who.id}:`, error); return null; });
@@ -143,40 +142,45 @@ async function select(id: string) {
   show.wear?.(look);
   camera.position.set(1.6 * show.front, 1.5, 6.4 * show.front);
 }
-for (const { id, name } of CAST) {
-  const button = document.createElement('button');
-  button.textContent = name.split(',')[0];
-  button.dataset.id = id;
-  button.onclick = () => select(id);
-  $('cast').append(button);
-}
-for (const link of document.querySelectorAll<HTMLElement>('[data-ver]')) link.onclick = () => select(link.dataset.ver!);
+const pressCast = choices($('cast'), CAST.map(({ id, name }) => [id, name.split(',')[0]]), select);
+document.addEventListener('click', (e) => {
+  const link = (e.target as Element).closest<HTMLElement>('[data-ver]');
+  if (link) select(link.dataset.ver!);
+});
 
 // --- The shop: prices and pay come from the game, and the goods can be tried on by the hero above. ---
-const coins = (n: number) => `${n.toLocaleString('pt-BR')} ${n === 1 ? 'moeda' : 'moedas'}`;
-const missionPays = Object.values(PAY.missions), more = (factor: number) => `${Math.round((factor - 1) * 100)}%`;
 $('pay').innerHTML = [
   ['Pegar uma moeda pelo caminho', coins(PAY.coin)],
   ['Derrubar um drone', coins(PAY.drone)],
   ['Derrubar um inimigo de missão', coins(PAY.foe)],
-  ['Completar uma missão', `${Math.min(...missionPays)} a ${coins(Math.max(...missionPays))}`],
   ['Vencer um vilão', coins(PAY.villain)],
   ['Vencer um vilão pela primeira vez', `mais ${coins(PAY.firstTime)}`],
 ].map(([what, value]) => `<tr><th scope="row">${what}</th><td>${value}</td></tr>`).join('');
-$('pay-level').textContent = `Missões e vilões pagam ${more(PAY.level.medio)} a mais no Médio e ${more(PAY.level.dificil)} a mais no Difícil.`;
-$('goods').innerHTML = (Object.keys(SHELVES) as Shelf[]).map((shelf) => `<h3>${SHELVES[shelf]}</h3>${shelf === 'trail' ? '<p>Riscos coloridos que aparecem no voo rápido. Para ver, só jogando.</p>' : ''}<ul>${itemsOn(shelf).map((id) => {
-  const { name, price } = itemOf(id), inside = `${picture(itemOf(id))}<b>${name}</b><span>${coins(price)}</span>`;
-  return `<li>${shelf === 'trail' ? `<div>${inside}</div>` : `<button data-item="${id}" aria-pressed="false">${inside}</button>`}</li>`;
-}).join('')}</ul>`).join('');
-$('item-count').textContent = String($('goods').querySelectorAll('li').length);
-const goods = [...$('goods').querySelectorAll<HTMLElement>('[data-item]')];
+const more = (factor: number) => `${Math.round((factor - 1) * 100)}%`;
+$('pay-more').textContent = `Missões e vilões pagam ${more(PAY.level.medio)} a mais no Médio e ${more(PAY.level.dificil)} a mais no Difícil.`;
+$('item-count').textContent = String(Object.keys(CATALOG).length);
+/** Pale drawings, lost on a light card. */
+const PALE: ItemId[] = ['emblema-carcara', 'objeto-drone'];
+const dress = () => { for (const b of $('goods').querySelectorAll<HTMLElement>('[data-item]')) b.setAttribute('aria-pressed', String(Object.values(look).includes(b.dataset.item as ItemId))); };
+function browse(shelf: string) {
+  $('goods-about').textContent = shelf === 'trail' ? 'Riscos coloridos do voo rápido. Para ver, só jogando.' : 'Toque em um item para o herói experimentar em 3D. Toque de novo para tirar.';
+  $('goods').innerHTML = itemsOn(shelf as Shelf).map((id) => {
+    const { name, price } = itemOf(id), inside = `${picture(itemOf(id))}<b>${name}</b><span>${coins(price)}</span>`;
+    return `<li>${shelf === 'trail' ? `<div>${inside}</div>` : `<button type="button" data-item="${id}"${PALE.includes(id) ? ' data-dark' : ''}>${inside}</button>`}</li>`;
+  }).join('');
+  dress();
+}
+choices($('shelves'), Object.entries(SHELVES), browse)('skin');
+browse('skin');
 function tryOn(next: Look) {
   look = next;
-  for (const b of goods) b.setAttribute('aria-pressed', String(Object.values(look).includes(b.dataset.item as ItemId)));
+  dress();
   $('undress').hidden = !Object.values(look).some(Boolean);
   select(model);
 }
-for (const button of goods) button.onclick = () => {
+$('goods').onclick = (e) => {
+  const button = (e.target as Element).closest<HTMLElement>('[data-item]');
+  if (!button) return;
   const id = button.dataset.item as ItemId, { shelf } = itemOf(id), on = look[shelf] !== id;
   tryOn({ ...look, [shelf]: on ? id : undefined });
   if (on) $('viewer').scrollIntoView({ block: 'center' });
