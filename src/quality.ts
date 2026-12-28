@@ -37,17 +37,30 @@ export function saveChoice(name: unknown): Choice | null {
   return name;
 }
 
-const SLOW = 55, CRAWL = 30, PATIENCE = 3, SETTLE = 2, STEP = 0.25;
+const SLOW = 50, CRAWL = 30, PATIENCE = 3, SETTLE = 2, STEP = 0.25, GAIN = 1.08;
 /**
  * Watches the frame rate, one reading a second. After three slow seconds in a row it draws fewer pixels, and when that is
- * not enough, or the game is crawling, it goes down a level. It never goes back up, so the picture does not keep changing.
- * A level chosen by hand only loses pixels. `handheld`: phones and tablets start at the middle level.
+ * not enough, or the game is crawling, it goes down a level. Fewer pixels that brought no speed are given back: on a
+ * machine held up by something else they would only blur the picture. It never goes up a level, so the picture does
+ * not keep changing. A level chosen by hand only loses pixels. `handheld`: phones and tablets start at the middle level.
  */
 export function createWatch(choice: Choice, handheld: boolean, density: number) {
   // Changing hero or world reloads the page: the level found before is kept until the tab closes.
   const found = read(() => sessionStorage, FOUND);
   let name: QualityName = choice !== 'auto' ? choice : isQuality(found) ? found : handheld ? 'medio' : 'alto';
-  let ratio = Math.min(density, QUALITIES[name].most), slow = 0, rest = 0;
+  let ratio = Math.min(density, QUALITIES[name].most), slow = 0, sum = 0, rest = 0;
+  /** The last cut in pixels, until it is known whether it helped: what there was before, and how fast the game ran. */
+  let cut: { ratio: number; fps: number } | null = null;
+  /** At this level, pixels are not what holds the game up. */
+  let idle = false;
+  const lower = () => {
+    name = ORDER[ORDER.indexOf(name) + 1];
+    ratio = Math.min(density, QUALITIES[name].most);
+    rest = SETTLE;
+    cut = null;
+    idle = false;
+    write(() => sessionStorage, FOUND, name);
+  };
   return {
     get name() { return name; },
     get quality(): Quality { return QUALITIES[name]; },
@@ -56,18 +69,25 @@ export function createWatch(choice: Choice, handheld: boolean, density: number) 
     sample(fps: number) {
       // Compiling the materials of a new level takes a moment that says nothing about it.
       if (rest > 0) { rest--; return false; }
-      slow = fps < SLOW ? slow + 1 : 0;
-      if (slow < PATIENCE) return false;
-      slow = 0;
-      const { least } = QUALITIES[name], next = ORDER[ORDER.indexOf(name) + 1];
-      if (choice === 'auto' && next && (fps < CRAWL || ratio <= least)) {
-        name = next;
-        ratio = Math.min(density, QUALITIES[name].most);
-        rest = SETTLE;
-        write(() => sessionStorage, FOUND, name);
+      if (fps >= SLOW) { slow = sum = 0; cut = null; return false; }
+      sum += fps;
+      if (++slow < PATIENCE) return false;
+      const speed = sum / slow, { least } = QUALITIES[name], next = choice === 'auto' && ORDER.indexOf(name) + 1 < ORDER.length;
+      // A cut is judged by the seconds right after it: later the scene is another.
+      const tried = cut;
+      slow = sum = 0;
+      cut = null;
+      if (next && speed < CRAWL) { lower(); return true; }
+      if (tried && speed < tried.fps * GAIN) {
+        // The pixels taken away did not help: they come back, and the level pays instead.
+        ratio = tried.ratio;
+        idle = true;
+        if (next) lower();
         return true;
       }
-      if (ratio <= least) return false;
+      if (idle) return false;
+      if (ratio <= least) { if (next) lower(); return next; }
+      cut = { ratio, fps: speed };
       ratio = Math.max(least, ratio - STEP);
       return true;
     },
