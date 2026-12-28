@@ -48,7 +48,7 @@ void main() {
   }
   vec3 raw = vec3(0); for (int i = 0; i < 9; i++) raw += min(texture2D(image, at + vec2(i % 3 - 1, i / 3 - 1) * px * 1.3).rgb, 1.5) / 9.;
   float top = max(raw.r, max(raw.g, raw.b)), low = min(raw.r, min(raw.g, raw.b)), vivid = smoothstep(.45, .55, (top - low) / max(top, .001)) * smoothstep(.02, .06, top);
-  float l = mix(tone(raw), pow(clamp(top * 1.25, 0., 1.), 1. / 2.2) * 1.12, vivid) + shake * .05;
+  float l = mix(tone(raw), pow(clamp(top * 2.4, 0., 1.), 1. / 2.2) * 1.05, vivid) + shake * .05;
   // Cuts run where slanted planes cross the shape, so they bend around arms and wings. Far things get them as far apart as near ones.
   vec3 w = (world * vec4(v, 1.)).xyz, slant = normalize(vec3(.25, 1., 0) + (world * vec4(0, 0, 1, 0)).xyz * .55);
   float step_ = -v.z * 2. / 118. * unproject[1][1], pace = exp2(floor(log2(step_ * 1.4)));
@@ -64,6 +64,8 @@ void main() {
   float around = 0.; for (int i = 0; i < 8; i++) { float a = float(i) * .7854; around += tone(min(texture2D(image, at + vec2(cos(a), sin(a)) * px * 9.).rgb, 1.)) / 8.; }
   vec2 rim = min(at, 1. - at) * size; float line = max(border, fold) * step(5., min(rim.x, rim.y)), dark = smoothstep(.5, .4, max(around, l));
   taken = mix(taken, dark, line);
+  // What glows blue stays whole: no cut and no line goes over it.
+  float glow = smoothstep(.3, .5, raw.b) * step(raw.r * 1.7, raw.b); taken = max(taken, glow); vivid = max(vivid, glow); line *= 1. - glow;
   vec3 hue = pow(raw / max(top, .001), vec3(.75));
   // Cut on colour shows the colour; anywhere else, the paper. A line on black is always paper.
   float colour = vivid * (1. - line * dark), alpha = max(1. - taken, colour);

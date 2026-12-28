@@ -5,10 +5,22 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
-  { pull: 46, day: '2026-12-28', area: 'aventura', title: 'O livro do Carcará', news: [
+  { pull: 49, day: '2026-12-28', area: 'aventura', title: 'O livro do Carcará', news: [
     'O herói ganhou o livro dele, na página dos personagens, com ilustrações no estilo dos folhetos de cordel do Nordeste.',
     'A primeira parte conta o dia em que as naves chegaram. A segunda apresenta a ave de verdade, o carcará do sertão brasileiro.',
     'Quem abre um livro uma vez com internet pode reler depois sem ela. Os outros livros não ocupam espaço no aparelho.',
+  ] },
+  { pull: 48, day: '2026-12-28', area: 'jogar', title: 'Sempre na versão mais nova', news: [
+    'O jogo e as páginas se atualizam sozinhos quando sai uma versão nova, sem precisar fechar e abrir de novo.',
+    'Se você estiver jogando, nada é interrompido: um botão no menu avisa que a versão nova está pronta.',
+  ] },
+  { pull: 47, day: '2026-12-28', area: 'jogar', title: 'Pipas longe das paredes', news: [
+    'No Festival de Pipas, as pipas soltas agora voam só por caminhos abertos, sem encostar nos prédios.',
+  ] },
+  { pull: 45, day: '2026-12-28', area: 'jogar', title: 'Imagem mais nítida em aparelhos simples', news: [
+    'Em tablets e celulares mais simples, o jogo borrava a imagem para tentar ganhar velocidade, mesmo quando isso não adiantava. Agora ele confere: se não ficou mais rápido, devolve a nitidez.',
+    'Rodar a 50 quadros por segundo já conta como rápido: o jogo não mexe mais na imagem por tão pouco.',
+    'O minimapa só é desenhado de novo quando algo nele muda de lugar. O mapa continua igual.',
   ] },
   { pull: 43, day: '2026-12-28', area: 'aventura', title: 'Calendário de eventos', news: [
     'Uma página nova mostra quando cada evento especial acontece, com a contagem para o próximo.',

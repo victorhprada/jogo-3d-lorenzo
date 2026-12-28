@@ -4,6 +4,7 @@ import { createShipMaterial, dressShip, type ShipName } from '../combat/ships.ts
 import type { Input, World } from '../contracts.ts';
 import { CARCARA as SUIT, ESTRONDO, loadArmour } from '../hero/blender-armour.ts';
 import { createHero } from '../hero/hero.ts';
+import { SHIN } from '../hero/model.ts';
 import { createStorm } from '../hero/storm.ts';
 import { dice, strand } from '../missions/bodies/sculpt.ts';
 import { createBird, type Pose } from './bird.ts';
@@ -16,14 +17,19 @@ const still: Input = { strafe: 0, forward: 0, up: false, down: false, boost: fal
 /** Printed from wood: see woodcut.ts. Under a day or a night sky, with its sun or moon there. */
 const print = (s: Stage, sun: Cut['sun'], night = false, rays?: number): Picture => ({ ...done(s), shine: 0.25, cut: { sun, night, rays } });
 
-interface Stance { turn?: number; act?: 'stand' | 'hover' | 'fly'; /** Of the armour that has already closed, 0..1. */ grown?: number; size?: number; head?: At; tilt?: At }
+interface Stance { turn?: number; act?: 'stand' | 'hover' | 'fly'; /** Without the armour. */ bare?: boolean; size?: number; head?: At; tilt?: At }
 /** A hero of the game, facing the camera on +Z when turn is 0. */
-async function hero(s: Stage, who: 'carcara' | 'estrondo', at: At, { turn = 0, act = 'stand', grown = 1, size = 1, head, tilt = [0, 0, 0] }: Stance = {}) {
+async function hero(s: Stage, who: 'carcara' | 'estrondo', at: At, { turn = 0, act = 'stand', bare = false, size = 1, head, tilt = [0, 0, 0] }: Stance = {}) {
   const storm = who === 'estrondo', own = new THREE.Scene(), made = (storm ? createStorm : createHero)(own, undefined, await loadArmour(storm ? ESTRONDO : SUIT)), aim = new THREE.Vector3(0, act === 'fly' ? 0.12 : 0, -1).normalize();
   if (act !== 'stand') { made.state = act === 'fly' ? 'flight' : 'hover'; made.position.y = 60; }
   const run = (seconds: number, input = still) => { for (let i = 0; i < seconds * 60; i++) made.update(1 / 60, input, aim, world); };
   run(2, act === 'fly' ? { ...still, forward: 1, boost: true } : still);
-  if (grown < 1) { run(1 / 60, { ...still, toggleSuit: true }); run(3); if (grown > 0) { made.suitUp(); run(0.7 + grown * 2); } }
+  if (bare) { run(1 / 60, { ...still, toggleSuit: true }); run(3); }
+  // Arms and legs apart, as on the sheet he was modelled from (imagens/soldado-frente.png).
+  if (act !== 'fly' && !bare) {
+    for (const shoulder of made.outfit.shoulders) shoulder.rotation.z += 0.17;
+    for (const lower of made.outfit.chest.parent!.children) for (const hip of lower.children) if (Math.abs(hip.position.y + 0.04) < 0.001 && hip.position.x > 0.1) { hip.rotation.z += 0.1; hip.traverse((part) => { if (Math.abs(part.position.y + SHIN) < 0.001) part.rotation.z -= 0.1; }); }
+  }
   if (head) made.outfit.chest.children.find((part) => Math.abs(part.position.y - 0.45) < 0.01 && !part.position.x)?.rotation.set(...head);
   const holder = new THREE.Group();
   holder.add(made.object); // only the body: smoke and trails stay in the scene of its own
@@ -133,20 +139,17 @@ export const CARCARA: Record<string, () => Promise<Picture>> = {
     const s = stage([0.7, 0.9, 5.2], [0, 2.45, 0], { fov: 50, sky: [0.95, 0.4], sun: [4, 6, 4] });
     s.put(new THREE.PlaneGeometry(200, 200).rotateX(-Math.PI / 2), PALE);
     for (let i = 0; i < 6; i++) { tower(s, [-5.4 - i * 0.2, 0, -2 - i * 5], 4.4, 9 + ((i * 5) % 7), 3 + i * 5, { pane: 0.6 }); tower(s, [5.6 + i * 0.2, 0, -4 - i * 5], 4.4, 11 + ((i * 3) % 8), 4 + i * 7, { pane: 0.6 }); }
-    await hero(s, 'carcara', [0.1, 0, 0.9], { turn: Math.PI - 0.25, grown: 0, head: [0.5, 0, 0] });
+    await hero(s, 'carcara', [0.1, 0, 0.9], { turn: Math.PI - 0.25, bare: true, head: [0.5, 0, 0] });
     for (const [x, y, z, k, t] of [[0.15, 4.5, -2.5, 0.55, 0.2], [-1.75, 8.6, -7, 0.6, 0.5], [1.7, 9.6, -8, 0.6, -0.4]] as const) await ship(s, 'ferrao', [x, y, z], k, t, 0.15);
     return print(s, [0.02, 0.12, 0.4]);
   },
-  /** The armour half closed. */
+  /** The whole armour, just closed, on a roof at night, with the light of the moon behind the reactor. */
   async 'carcara-armadura'() {
-    const s = stage([0.45, 1.3, 3.5], [0, 1.12, 0], { sky: [0.42, 0.1], sun: [-4, 4, 6] });
-    s.put(new THREE.PlaneGeometry(200, 200).rotateX(-Math.PI / 2), STONE);
-    skyline(s, -16, -12, 12, 3, 7, 9, 0, 0.3);
-    await hero(s, 'carcara', [0, 0, 0], { turn: 0.35, grown: 0.52, head: [-0.5, 1.45, 0] });
-    // The cells still on their way.
-    const roll = dice(6);
-    for (let i = 0; i < 60; i++) { const a = roll(0, 6.3), r = roll(0.45, 1.1), m = s.put(new THREE.BoxGeometry(1, 1, 1), i % 3 ? DARK : new THREE.MeshBasicMaterial({ color: 0x1f9dff }), [Math.cos(a) * r, 1.0 + Math.sin(a) * r * 1.0, roll(-0.4, 0.5)]); m.scale.setScalar(roll(0.012, 0.035)); m.rotation.set(a, a * 2, 0); }
-    return print(s, [0, 0.55, 0.5], true);
+    const s = stage([0, 0.62, 5.1], [0, 0.99, 0], { fov: 25, sun: [-3, 5, 7] });
+    s.put(new THREE.BoxGeometry(12, 0.5, 5), STONE, [0, -0.25, -1]);
+    skyline(s, -24, -18, 18, 3, 8, 31, -4, 0.35);
+    await hero(s, 'carcara', [0, 0, 0], { turn: -0.12 });
+    return print(s, [0, 0.36, 0.62], true);
   },
   /** High over the island. */
   async 'carcara-voo'() {
@@ -161,8 +164,8 @@ export const CARCARA: Record<string, () => Promise<Picture>> = {
     const s = stage([0, 1.0, 5.4], [0, 1.4, 0], { sky: [0.3, 0], sun: [-3, 5, 6] });
     s.put(new THREE.BoxGeometry(6, 0.5, 4), STONE, [0, -0.25, -0.4]);
     skyline(s, -20, -14, 14, 5, 12, 13, -6, 0.45);
-    await hero(s, 'carcara', [-0.55, 0, 0.1], { turn: -0.45 });
-    await hero(s, 'estrondo', [0.6, 0, -0.15], { turn: 0.4 });
+    await hero(s, 'carcara', [-0.68, 0, 0.1], { turn: -0.35 });
+    await hero(s, 'estrondo', [0.7, 0, -0.15], { turn: 0.4 });
     return print(s, [0, 0.5, 0.42], true);
   },
   /** A portrait of the real bird. */
@@ -211,7 +214,7 @@ export const CARCARA: Record<string, () => Promise<Picture>> = {
     const s = stage([0.1, 1.35, 5.0], [0.12, 1.08, 0], { fov: 31, sky: [0.8, 0.28], sun: [-3, 5, 6] });
     s.put(new THREE.BoxGeometry(9, 0.5, 4), STONE, [0, -0.25, -0.4]);
     skyline(s, -20, -14, 14, 4, 7.5, 29, -6, 0.3);
-    await hero(s, 'carcara', [-0.55, 0, 0], { turn: 0.55, head: [0, -0.35, 0] });
+    await hero(s, 'carcara', [-0.48, 0, 0], { turn: 0.55, head: [0, -0.35, 0] });
     s.put(new THREE.BoxGeometry(0.62, 0.95, 0.62), WALL, [0.72, 0.47, 0.15]);
     s.put(new THREE.BoxGeometry(0.74, 0.1, 0.74), PALE, [0.72, 0.98, 0.15]);
     bird(s, [0.76, 1.03, 0.15], 0.85, -1.0, { back: 0.12 });

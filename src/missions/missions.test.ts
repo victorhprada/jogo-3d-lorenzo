@@ -237,6 +237,23 @@ test('the fireworks are there only in the party, and leave time to fly down to e
   }
 });
 
+test('no loose kite brushes a wall, however long it flies', () => {
+  for (let i = 0; i < 40; i++) {
+    const { hero, missions, start } = setup('pipas');
+    start('kites');
+    while (missions.kite) {
+      hero.position.y = 900;
+      for (let t = 0; t < 7 && missions.kite; t += 1 / 20) {
+        missions.update(1 / 20, false);
+        if (missions.kite) assert.equal(city.collide(missions.kite.clone().setY(missions.kite.y - 1), 0.5, 2), null);
+      }
+      if (missions.kite) hero.position.copy(missions.kite).setY(missions.kite.y - 1);
+      missions.update(1 / 60, false);
+    }
+    assert.equal(missions.done, 1, missions.notice);
+  }
+});
+
 test('the loose kites are there only in the festival, stay in open air and can be reached in time', () => {
   for (const event of [null, 'virada'] as const) assert.ok(!setup(event).missions.beacons.some((b) => b.kind === 'kites'));
   assert.ok(!setup('pipas').missions.beacons.some((b) => b.kind === 'fireworks'));
