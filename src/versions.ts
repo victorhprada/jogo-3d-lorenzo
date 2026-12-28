@@ -5,7 +5,7 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
-  { pull: 39, day: '2027-02-02', area: 'aventura', title: 'O Convite da Hel: capítulo 1, O Dragão na Raiz', news: [
+  { pull: 40, day: '2027-02-02', area: 'aventura', title: 'O Convite da Hel: capítulo 1, O Dragão na Raiz', news: [
     'Começa a segunda temporada de Asgard, com um capítulo novo por semana. As folhas da Yggdrasil caem, e o Balder não acorda.',
     'Uma voz nova no rádio: o Hermod, o mensageiro dos deuses, educadíssimo e sempre atrasado.',
     'Um vilão novo, o Nidhogg, o dragão que rói a raiz da árvore do mundo e some por baixo do chão.',
