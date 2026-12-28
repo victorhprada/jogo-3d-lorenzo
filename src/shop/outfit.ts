@@ -12,7 +12,7 @@ export function createOutfit(scene: Scene, hero: Hero) {
   return {
     wear(look: Look) {
       hero.outfit.dye(item(look.skin) as Skin | undefined);
-      hero.outfit.trail((item(look.trail) as Trail | undefined)?.color);
+      hero.outfit.trail(item(look.trail) as Trail | undefined);
       emblems.set(item(look.emblem) as Emblem | undefined);
       companion.set(item(look.object) as Companion | undefined);
       pin.set(item(look.badge) as Badge | undefined);

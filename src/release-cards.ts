@@ -155,7 +155,8 @@ function radio() {
 }
 
 // --- Miragem: the page gives only his riddle, never the answer. The reflections blink, the real one does not. ---
-function mirage() {
+/** On the page of the characters. */
+export function mirage() {
   const row = $('faces'), says = $('mirage-says'), again = $('mirage-again');
   row.innerHTML = Array.from({ length: 5 }, (_, i) => `<button type="button" class="face" aria-label="Miragem número ${i + 1}"><i><b></b></i><i><b></b></i></button>`).join('');
   const faces = [...row.children] as HTMLButtonElement[];
@@ -392,5 +393,5 @@ function snow() {
 }
 
 export function startCards() {
-  for (const card of [startThemes, flight, radio, mirage, pay, savings, connection, calendar, snow, sparks]) card();
+  for (const card of [startThemes, flight, radio, pay, savings, connection, calendar, snow, sparks]) card();
 }

@@ -1,4 +1,5 @@
 import type { Object3D, Scene, Vector3 } from 'three';
+import type { Finish, TRAILS } from './shop/catalog.ts';
 
 // Units: metres, seconds. Y is up. The hero model faces -Z at yaw 0.
 
@@ -121,8 +122,8 @@ export interface Hero {
   pods: Object3D[];
   /** What the shop changes on him; nothing given means as he was made. */
   outfit: {
-    dye(colors?: { main: number; trim: number }): void;
-    trail(color?: number | 'rainbow'): void;
+    dye(colors?: { main: number; trim: number; finish?: Finish }): void;
+    trail(trail?: { color: number; second?: number; style: typeof TRAILS[number] }): void;
     /** Joints that carry the emblem: the chest, the right shoulder and, where it is a plate, the left one. */
     chest: Object3D; shoulders: Object3D[];
   };

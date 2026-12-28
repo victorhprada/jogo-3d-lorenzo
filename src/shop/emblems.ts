@@ -1,4 +1,4 @@
-// Emblems: decals laid over the plates of the back and of both shoulders.
+// Emblems: badges of enamel with a golden rim, in relief, laid over the plates of the back and of both shoulders.
 import * as THREE from 'three';
 import { DecalGeometry } from 'three/addons/geometries/DecalGeometry.js';
 import type { Hero } from '../contracts.ts';
@@ -18,11 +18,12 @@ function decal(joint: THREE.Object3D, from: THREE.Vector3, to: THREE.Vector3, si
 }
 
 export function createEmblems({ outfit: { chest, shoulders } }: Hero) {
-  const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d')!, picture = new THREE.CanvasTexture(canvas);
-  canvas.width = canvas.height = 256;
+  const sheet = () => { const canvas = document.createElement('canvas'); canvas.width = canvas.height = 256; return canvas.getContext('2d')!; };
+  const ctx = sheet(), high = sheet(), picture = new THREE.CanvasTexture(ctx.canvas), relief = new THREE.CanvasTexture(high.canvas);
   picture.colorSpace = THREE.SRGBColorSpace;
-  picture.anisotropy = 8;
-  const material = new THREE.MeshBasicMaterial({ map: picture, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 });
+  picture.anisotropy = relief.anisotropy = 8;
+  // The relief is only in the light: the rim stands above the enamel, and both above the plate.
+  const material = new THREE.MeshStandardMaterial({ map: picture, bumpMap: relief, bumpScale: 3, metalness: 0.75, roughness: 0.3, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 });
   let decals: THREE.Mesh[] | undefined, worn = false, closed = CLOSING;
 
   function lay() {
@@ -47,17 +48,32 @@ export function createEmblems({ outfit: { chest, shoulders } }: Hero) {
       worn = !!item;
       if (!item) return;
       decals ??= lay();
-      const path = new Path2D(item.path);
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.clearRect(0, 0, 256, 256);
-      ctx.setTransform(2.2, 0, 0, 2.2, 18, 18);
-      ctx.lineJoin = 'round';
-      ctx.lineWidth = 10;
-      ctx.strokeStyle = '#0c0b16';
-      ctx.stroke(path);
-      ctx.fillStyle = `#${item.color.toString(16).padStart(6, '0')}`;
+      const path = new Path2D(item.path), css = (color: THREE.Color) => `#${color.getHexString()}`, enamel = new THREE.Color(item.color);
+      for (const c of [ctx, high]) {
+        c.setTransform(1, 0, 0, 1, 0, 0);
+        c.clearRect(0, 0, 256, 256);
+        c.setTransform(2.2, 0, 0, 2.2, 18, 18);
+        c.lineJoin = 'round';
+      }
+      /** From the outside in: [width of the line, its colour, how high it stands]. */
+      const rings: [number, string, number][] = [[13, '#0c0b16', 0.25], [10, '#a86a14', 0.7], [6, '#ffd166', 1], [2, '#c98a1e', 0.75]];
+      for (const [width, color, height] of rings) {
+        ctx.lineWidth = high.lineWidth = width;
+        ctx.strokeStyle = color;
+        ctx.stroke(path);
+        high.strokeStyle = `rgb(${height * 255} ${height * 255} ${height * 255})`;
+        high.stroke(path);
+      }
+      // The enamel is lighter where the light of the sky would fall on it.
+      const shade = ctx.createLinearGradient(0, 0, 0, 100);
+      shade.addColorStop(0, css(enamel.clone().lerp(new THREE.Color(0xffffff), 0.35)));
+      shade.addColorStop(0.55, css(enamel));
+      shade.addColorStop(1, css(enamel.clone().multiplyScalar(0.6)));
+      ctx.fillStyle = shade;
       ctx.fill(path);
-      picture.needsUpdate = true;
+      high.fillStyle = 'rgb(140 140 140)';
+      high.fill(path);
+      picture.needsUpdate = relief.needsUpdate = true;
     },
     update(dt: number, hero: Hero) {
       closed = hero.suited ? closed + dt : 0;
