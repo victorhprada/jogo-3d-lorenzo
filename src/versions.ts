@@ -5,11 +5,14 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[] }
 
 export const VERSIONS: Version[] = [
-  { pull: 30, day: '2026-12-28', area: 'aventura', title: 'Festa da Virada', news: [
+  { pull: 31, day: '2026-12-28', area: 'aventura', title: 'Festa da Virada', news: [
     'Em 31 de dezembro e 1 de janeiro anoitece em Porto Áureo e em Asgard, com janelas acesas, lua, estrelas e fogos no céu.',
     'Missão só da festa: desça em cada feixe dourado e acenda os fogos antes do tempo acabar.',
     'Quem vence a missão durante a festa ganha a insígnia Virada 2027, que depois não volta.',
     'Contagem regressiva até a meia-noite, com um grande show quando o ano começa.',
+  ] },
+  { pull: 30, day: '2026-12-28', area: 'lutas', title: 'Vigília: a antena precisa mesmo de você', news: [
+    'Às vezes as naves ficavam paradas atrás de um prédio, e a antena quase não corria perigo. Agora elas passam por cima e atacam.',
   ] },
   { pull: 28, day: '2026-12-28', area: 'lutas', title: 'Prédios não seguram mais os vilões que voam', news: [
     'Com um prédio no caminho, o Thjazi e a Vespeira podiam ficar parados do outro lado. Agora eles passam por cima e vão atrás de você.',

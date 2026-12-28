@@ -183,6 +183,25 @@ test('deliveries count only when landing on each roof', () => {
   }
 });
 
+test('the attackers of the antenna fly over the building that hides it', () => {
+  const { hero, combat, missions, run, foes, start } = setup(), { position } = start('guard'), core = position.clone().setY(position.y + 7), way = new Vector3();
+  hero.position.y += 300;
+  run(3);
+  const e = foes().find((f) => f.position.y < hero.position.y - 150)!, hides = () => city.raycast(e.position, way.subVectors(core, e.position).normalize(), e.position.distanceTo(core) - 1);
+  assert.ok(e, 'one of them goes for the antenna');
+  // In the streets around, with room to fly and a building in between.
+  let tried = 0;
+  for (let k = 0; k < 16; k++) for (const d of [45, 55, 65]) {
+    e.position.set(core.x + Math.cos(k * Math.PI / 8) * d, core.y + 8, core.z + Math.sin(k * Math.PI / 8) * d);
+    if (tried >= 6 || !hides() || combat.blocked(e.position, 3) || city.groundHeight(e.position.x, e.position.z, 500) > e.position.y) continue;
+    tried++;
+    let seen = false;
+    for (let s = 0; s < 45 && !seen && missions.active; s++) run(1, () => { missions.shield = 1; seen ||= !hides(); }); // the tallest towers take half a minute
+    if (!missions.active) return; // the antenna fell meanwhile, so they do reach it
+    assert.ok(seen, `stuck at ${e.position.toArray().map(Math.round)}`);
+  }
+});
+
 test('the antenna suffers when ignored and survives when defended', () => {
   const idle = setup();
   idle.start('guard');

@@ -239,11 +239,19 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
     // Whoever is left behind or stuck behind a building comes back into the fight.
     if (distance > 170 || e.hidden > 6) return arrive(e);
     const speed = (e.size > 1 ? 9 : 20) * level.speed;
-    if (to.subVectors(e.goal, e.position).length() < 4 || e.goal.distanceTo(e.prey) > 60) around(e.prey, e.goal, 18, 42, e.radius + 1);
+    // Above the antenna any height will do: the way over a tower is long.
+    const astray = e.prey === chest ? e.goal.distanceTo(chest) : Math.hypot(e.goal.x - e.prey.x, e.goal.z - e.prey.z);
+    if (astray > 60 || to.subVectors(e.goal, e.position).length() < 4) around(e.prey, e.goal, 18, 42, e.radius + 1);
     e.velocity.lerp(to.subVectors(e.goal, e.position).setLength(speed), 1 - Math.exp(-2.5 * dt));
     spot.copy(e.position).addScaledVector(e.velocity, dt);
-    if (combat.blocked(spot, e.radius)) { e.velocity.set(0, 0, 0); around(e.prey, e.goal, 18, 42, e.radius + 1); }
-    else e.position.copy(spot);
+    if (!combat.blocked(spot, e.radius)) e.position.copy(spot);
+    else {
+      e.velocity.set(0, 0, 0);
+      // Nobody brings back the ones after the antenna, so with a building in between they go up the wall and over the roof.
+      const behind = e.prey !== chest && !!city.raycast(e.position, to.subVectors(e.prey, e.position).normalize(), distance - 1);
+      if (behind && !combat.blocked(spot.copy(e.position).setY(e.position.y + speed * dt), e.radius)) { e.position.copy(spot); e.goal.set(e.prey.x, e.position.y + 4, e.prey.z); }
+      else around(e.prey, e.goal, 18, 42, e.radius + 1);
+    }
     e.reload -= dt;
     if (e.reload > 0 || distance > FIRE_RANGE) return;
     if (e.prey === chest ? e.visible : !city.raycast(e.position, to.subVectors(e.prey, e.position).normalize(), distance - 1)) shoot(e);
