@@ -1,5 +1,5 @@
 // The clock of the New Year's Eve party. Pure functions of the time where the player is.
-import { partyOn } from '../city/layout.ts';
+import { turnOf } from '../events.ts';
 
 /** Seconds before midnight when the count is shown big, one number at a time. */
 export const FINAL = 10;
@@ -18,7 +18,7 @@ const two = (n: number) => String(n).padStart(2, '0');
 /** label: the small line under the map. count: 10 to 1 just before midnight, or null. */
 export function partyClock(now: Date): { label: string; count: number | null } {
   if (young(now) < Infinity) return { label: `Feliz ${now.getFullYear()}!`, count: null };
-  if (!partyOn(now)) return { label: 'Festa da Virada', count: null }; // only when forced by the address
+  if (!turnOf('virada', now).on) return { label: 'Festa da Virada', count: null }; // only when forced by the address
   const { at, year } = midnight(now), left = Math.ceil((at.getTime() - now.getTime()) / 1000);
   return { label: `${year} em ${two(Math.floor(left / 3600))}:${two(Math.floor(left / 60) % 60)}:${two(left % 60)}`, count: left <= FINAL ? left : null };
 }

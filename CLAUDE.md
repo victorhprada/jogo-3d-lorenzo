@@ -17,16 +17,19 @@ Textos do jogo, documentos, commits e scripts do Blender em português; código 
 - `release.html`: página de release. **Leia `design.md` antes de mudar o visual dela.** `src/release.ts` cuida do 3D, da campanha e da loja; `src/release-cards.ts`, dos cartões que reagem ao toque. Eles usam dados do jogo (mapa, falas, preços): não escreva números à mão.
 - `personagens.html`: todos os personagens em 3D, com a história de cada um. Na release ficam só os principais. Textos em `src/cast.ts` (vilão novo: a história dele em `STORIES`), palco em `src/cast-stage.ts`, página em `src/characters.ts`.
 - `historico.html`: histórico de versões, com o que cada pull request aprovado trouxe. **Todo pull request que muda o jogo põe a sua entrada no começo de `src/versions.ts`**, escrita para quem joga, sem termo técnico.
-  As três páginas dividem `src/release.css` e `src/release-base.ts` (pílulas e temas).
+  As quatro páginas dividem `src/release.css` e `src/release-base.ts` (pílulas e temas).
   Tem tema claro e escuro: cor nova entra como variável nos dois `:root`, e a do mapa em `looks`. Confira nos dois.
 - `src/offline`: jogo sem internet. O `npm run build` lista todos os arquivos em `dist/sw.js`; no `npm run dev` fica desligado.
 - `src/shop`: moedas e loja. Preços e itens em `catalog.ts`, quanto se ganha em `PAY` (`wallet.ts`). As chaves do catálogo ficam salvas no navegador de quem comprou: não renomeie.
 - Insígnias (`src/shop/badges.ts`, `medal.ts`): quem termina os quatro capítulos até o dia `until` da temporada (`campaign.ts`) pega a medalha de graça na loja e a vê no Perfil (`src/profile`).
   O palco 3D dela (`medal-stage.ts`) é o mesmo no Perfil e na loja; a fita só aparece nele. Para ver sozinha: `medalha.html?nome=insignia-porto-1`.
   Temporada nova: ponha o `until` e uma insígnia no catálogo. A medalha sai do desenho do catálogo, em código, e não de um script do Blender. Tudo fica só no navegador do jogador.
-- Festa da Virada, em 31/12 e 1/1 (`VIRADA`, em `layout.ts`; `?virada=1` ou `0` força): noite em `materials.ts`, fogos e contagem em `src/party`, missão `fireworks`, que só existe na festa (`PARTY`).
-  Um evento de cada vez: o Natal sai no dia 31, e antes disso a festa e a insígnia dela não aparecem (`shownOn`, em `badges.ts`).
-  A insígnia dela tem `party`, com os dias, no lugar de `world` e `season`. Ano novo, insígnia nova no catálogo.
+- Eventos especiais: nomes, datas e textos em `src/events.ts`, de onde saem o jogo (`EVENT`, em `layout.ts`), a release e o calendário (`eventos.html`, `src/event-calendar.ts`). O cartão com efeito de cada um é o `src/event-card.ts`.
+  Evento novo: entrada em `EVENTS`, efeito em `EFFECTS`, missão em `PARTY` e aviso em `HELLO` (`missions.ts`), dica no menu (`<id>-dica`, no `index.html`) e insígnia do ano no catálogo. As datas não podem se cruzar: há um teste.
+- Festival de Pipas, de 16 a 24/1 (`PIPAS`; `?pipas=1` ou `0` força): pipas em `src/party/kites.ts`, missão `kites`.
+- Festa da Virada, em 31/12 e 1/1 (`VIRADA`; `?virada=1` ou `0` força): noite em `materials.ts`, fogos e contagem em `src/party`, missão `fireworks`, que só existe na festa (`PARTY`).
+  Um evento de cada vez: na release só aparece o que está em cartaz. O calendário mostra todos, mas a insígnia é surpresa até o evento começar (`shownOn`, em `badges.ts`).
+  A insígnia de um evento tem `party`, com os dias, no lugar de `world` e `season`. Ano novo, insígnia nova no catálogo.
 - Cada item da loja tem um jeito próprio, tudo no catálogo: `finish` nas skins (`src/hero/dye.ts`), `style` nos rastros (`createTrails`, em `effects.ts`), `paint` e `glow` nos companheiros.
 - Lembranças (`src/shop/keepsake.ts`): a estatueta de cada item, que quem comprou abre em 3D no próprio aparelho (`ar.ts`: câmera no celular, arquivo no computador).
   Os arquivos ficam em `public/loja/<item>.glb`. **Mudou um item, a medalha ou o modelo do Carcará ou de uma nave? Grave de novo:** `node loja/lembrancas.mjs`, com o `npm run dev` aberto.

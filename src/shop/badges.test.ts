@@ -43,7 +43,7 @@ test('every insignia belongs to a season with a last day, and a season still bei
   for (const id of itemsOn('badge')) {
     assert.equal(badgeOf(id).price, 0);
     assert.match(seasonOf(id).until, /^\d{4}-\d\d-\d\d$/);
-    assert.match(howToEarn(id), badgeOf(id).party ? /em 31 de dezembro ou 1 de janeiro\.$/ : /até \d+ de [a-zç]+\.$/);
+    assert.match(howToEarn(id), badgeOf(id).party ? /(em 31 de dezembro ou 1 de janeiro|de 16 a 24 de janeiro)\.$/ : /até \d+ de [a-zç]+\.$/);
   }
   for (const world of ['porto', 'asgard'] as const) CAMPAIGNS[world].seasons.forEach(({ chapters }, i) => assert.equal(seasonsDone(world, 999).includes(i + 1), chapters.length === SEASON_LENGTH));
   assert.equal(dayOf(new Date(2027, 0, 5, 23, 59)), '2027-01-05');
@@ -61,6 +61,15 @@ test('the insignia of the party is won only in its two days, and finishing a sea
   assert.equal(awardParty(wallet, '2027-01-01'), false);
   assert.ok(createWallet().buy(id));
   assert.match(createWallet().prize(id)!.code, /^VIRADA-2027-[A-Z2-9]{6}$/);
+});
+
+test('the insignia of the kites is a secret until the festival, and is won only while it lasts', () => {
+  text = null;
+  const wallet = createWallet(), id = 'insignia-pipas-2027';
+  assert.deepEqual(['2027-01-01', '2027-01-15', '2027-01-16'].map((day) => shownOn('badge', day).includes(id)), [false, false, true]);
+  for (const day of ['2027-01-15', '2027-01-25']) assert.equal(awardParty(wallet, day), false, day);
+  assert.equal(awardParty(wallet, '2027-01-24'), true);
+  assert.match(wallet.prize(id)!.code, /^PIPAS-2027-/);
 });
 
 test('the medals are light, one metre across and carry their whole drawing', () => {

@@ -71,6 +71,12 @@ export const CATALOG = {
       ['M50 18 53 25 60 28 53 31 50 38 47 31 40 28 47 25ZM16 14 18 19 23 21 18 23 16 28 14 23 9 21 14 19ZM84 14 86 19 91 21 86 23 84 28 82 23 77 21 82 19Z', 0xff5d7a],
       ['M4 60H24V79H11V85H24V92H4V73H17V67H4ZM28 60H35V92H28ZM41 60H48V92H41ZM35 60H41V67H35ZM35 85H41V92H35ZM52 60H72V79H59V85H72V92H52V73H65V67H52ZM76 60H96V67L87 92H79L88 67H76Z', 0xf6ead4],
     ] },
+  'insignia-pipas-2027': { shelf: 'badge', name: 'Pipas 2027', price: 0, about: 'Para quem não deixou o vento levar nenhuma pipa.', enamel: 0x0b6f9c,
+    party: { name: 'Festival de Pipas', from: '2027-01-16', until: '2027-01-24', how: 'Vença a missão Pipas ao Vento de 16 a 24 de janeiro.', code: 'PIPAS-2027' }, art: [
+      ['M34 66 41 63C46 72 40 78 33 81 26 84 25 88 31 93L26 98C15 90 18 81 28 76 35 73 38 71 34 66ZM36 76 47 74 44 84ZM22 84 14 77 12 88ZM4 22C12 14 18 28 27 18L29 22C19 33 13 19 6 27ZM70 78C78 70 84 84 94 74L96 78C86 90 79 75 72 83Z', 0xf6ead4],
+      ['M62 2 84 38 36 66 30 24Z', 0xffc23a],
+      ['M62 2 57 30 30 24ZM57 30 84 38 36 66Z', 0xff4d7a],
+    ] },
 } satisfies Record<string, Item>;
 export type ItemId = keyof typeof CATALOG;
 export const isItem = (id: unknown): id is ItemId => typeof id === 'string' && Object.hasOwn(CATALOG, id);

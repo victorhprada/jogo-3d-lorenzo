@@ -9,9 +9,9 @@ import type { Kind } from './missions.ts';
 
 const city = createCity(new Scene()), north = new Vector3(0, 0, -1);
 
-function setup(virada = false) {
+function setup(event: 'virada' | 'pipas' | null = null) {
   const hero = { position: city.spawn.clone(), velocity: new Vector3(), shake: 0, state: 'hover', pods: [new Object3D(), new Object3D()] } as unknown as Hero;
-  const combat = createCombat(new Scene(), hero, city), missions = createMissions(new Scene(), hero, city, combat, undefined, undefined, virada);
+  const combat = createCombat(new Scene(), hero, city), missions = createMissions(new Scene(), hero, city, combat, undefined, undefined, event);
   const run = (seconds: number, each = () => {}) => { for (let t = 0; t < seconds; t += 1 / 60) { combat.update(1 / 60, false, north); missions.update(1 / 60, false); each(); } };
   const foes = () => combat.foes.filter((f) => f.wait <= 0);
   const start = (kind: Kind) => {
@@ -219,7 +219,7 @@ test('the antenna suffers when ignored and survives when defended', () => {
 test('the fireworks are there only in the party, and leave time to fly down to each one', () => {
   assert.ok(!setup().missions.beacons.some((b) => b.kind === 'fireworks'));
   for (let i = 0; i < 6; i++) {
-    const { hero, missions, run, start } = setup(true);
+    const { hero, missions, run, start } = setup('virada');
     start('fireworks');
     let high = true, target: Vector3 | null = null;
     run(300, () => {
@@ -235,4 +235,27 @@ test('the fireworks are there only in the party, and leave time to fly down to e
     assert.equal(missions.lit.length, 6);
     assert.deepEqual(missions.won, [{ kind: 'fireworks', first: false }]);
   }
+});
+
+test('the loose kites are there only in the festival, stay in open air and can be reached in time', () => {
+  for (const event of [null, 'virada'] as const) assert.ok(!setup(event).missions.beacons.some((b) => b.kind === 'kites'));
+  assert.ok(!setup('pipas').missions.beacons.some((b) => b.kind === 'fireworks'));
+  for (let i = 0; i < 6; i++) {
+    const { hero, missions, run, start } = setup('pipas');
+    start('kites');
+    run(300, () => {
+      if (!missions.kite) return;
+      assert.equal(missions.target, missions.kite);
+      assert.equal(city.collide(missions.kite.clone().setY(missions.kite.y - 1), 0.5, 2), null);
+      const step = missions.kite.clone().setY(missions.kite.y - 1).sub(hero.position), d = step.length();
+      hero.position.addScaledVector(step, Math.min(1, 30 / 60 / Math.max(d, 0.01)));
+    });
+    assert.equal(missions.done, 1, missions.notice);
+    assert.deepEqual(missions.won, [{ kind: 'kites', first: false }]);
+    assert.ok(missions.caught >= 4 && missions.kite === null, `${missions.caught}`);
+  }
+  const { missions, run, start } = setup('pipas');
+  start('kites');
+  run(120);
+  assert.deepEqual([missions.active, missions.done, missions.caught, missions.kite], [null, 0, 0, null]);
 });
