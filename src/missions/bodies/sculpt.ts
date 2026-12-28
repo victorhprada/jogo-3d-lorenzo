@@ -39,7 +39,11 @@ export const floorAt = (level: number, shape: Shape): Shape => (x, y, z) => Math
 export function skinOver(shape: Shape, min: Point, max: Point, cell: number) {
   const [nx, ny, nz] = min.map((v, i) => Math.ceil((max[i] - v) / cell) + 1), at = (i: number, j: number, k: number) => i + nx * (j + ny * k);
   const field = new Float32Array(nx * ny * nz), cells = new Int32Array(nx * ny * nz).fill(-1), points: number[] = [], normals: number[] = [], index: number[] = [];
-  for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) field[at(i, j, k)] = shape(min[0] + i * cell, min[1] + j * cell, min[2] + k * cell);
+  for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx;) {
+    const d = shape(min[0] + i * cell, min[1] + j * cell, min[2] + k * cell);
+    // Far from the surface, the same sign goes on for a while.
+    for (let jump = Math.max(1, Math.floor(Math.abs(d) / cell / 2.5)); jump > 0 && i < nx; jump--) field[at(i++, j, k)] = d;
+  }
   const n = new THREE.Vector3(), E = 0.004;
   const slope = (x: number, y: number, z: number) => n.set(shape(x + E, y, z) - shape(x - E, y, z), shape(x, y + E, z) - shape(x, y - E, z), shape(x, y, z + E) - shape(x, y, z - E)).normalize();
   for (let k = 0; k < nz - 1; k++) for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
@@ -141,5 +145,76 @@ export function dice(seed: number) {
     let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return from + (((t ^ (t >>> 14)) >>> 0) / 4294967296) * (to - from);
+  };
+}
+
+/** A blade of cloth, feather or metal: a grid of points from a function of 0..1 by 0..1, with a front and a back. */
+export function sheet(at: (u: number, v: number) => Point, across: number, down: number, thick = 0.008) {
+  const front = new THREE.BufferGeometry(), points: number[] = [], index: number[] = [], wide = across + 1;
+  for (let j = 0; j <= down; j++) for (let i = 0; i <= across; i++) points.push(...at(i / across, j / down));
+  for (let j = 0; j < down; j++) for (let i = 0; i < across; i++) { const a = j * wide + i; index.push(a, a + wide, a + 1, a + 1, a + wide, a + wide + 1); }
+  front.setAttribute('position', new THREE.Float32BufferAttribute(points, 3)).setIndex(index).computeVertexNormals();
+  const n = points.length / 3, normals = Array.from(front.attributes.normal.array), back = points.map((v, i) => v - normals[i] * thick);
+  const geometry = new THREE.BufferGeometry().setIndex([...index, ...index.map((_, i) => index[i - (i % 3) + 2 - (i % 3)] + n)]);
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute([...points, ...back], 3));
+  geometry.setAttribute('normal', new THREE.Float32BufferAttribute([...normals, ...normals.map((v) => -v)], 3));
+  return geometry;
+}
+/** A feather from its root, along a direction, with its flat side to `face`. Light at the root and dark at the tip. */
+export function feather(root: Point, along: Point, long: number, wide: number, face: Point = [0, 0, 1], dark = 0.35, steps = 3) {
+  const y = new THREE.Vector3(...along).normalize(), x = new THREE.Vector3().crossVectors(y, new THREE.Vector3(...face)).normalize(), z = new THREE.Vector3().crossVectors(x, y), p = new THREE.Vector3();
+  const geometry = sheet((u, v) => {
+    const w = wide * Math.min(1, 0.45 + v * 2.2) * Math.sqrt(Math.max(0.0004, 1 - v ** 5)), s = u * 2 - 1;
+    p.set(...root).addScaledVector(y, long * v * (1 - Math.abs(s) * 0.06)).addScaledVector(x, s * w).addScaledVector(z, (1 - Math.abs(s)) * wide * 0.28 - v * v * long * 0.06);
+    return [p.x, p.y, p.z];
+  }, 2, steps);
+  const { count } = geometry.attributes.position;
+  geometry.setAttribute('shade', new THREE.BufferAttribute(Float32Array.from({ length: count }, (_, i) => 1.1 - (1.1 - dark) * (Math.floor((i % (count / 2)) / 3) / steps) ** 1.5), 1));
+  return geometry;
+}
+/** Tufts of fur growing from a surface. lay: which way the tuft falls and how long it is, or null for bare skin. */
+export function tufts(skin: THREE.BufferGeometry, every: number, thick: number, roll: (from?: number, to?: number) => number, lay: (p: THREE.Vector3, n: THREE.Vector3) => { to: THREE.Vector3; long: number } | null) {
+  const { position, normal } = skin.attributes, p = new THREE.Vector3(), n = new THREE.Vector3(), out: THREE.BufferGeometry[] = [];
+  for (let i = Math.floor(roll(0, every)); i < position.count; i += Math.max(1, Math.round(every * roll(0.6, 1.4)))) {
+    p.fromBufferAttribute(position, i);
+    n.fromBufferAttribute(normal, i);
+    const found = lay(p, n);
+    if (!found) continue;
+    const long = found.long * roll(0.75, 1.3), t = thick * roll(0.8, 1.2), to = found.to.normalize(), a = p.clone().addScaledVector(n, -t * 0.4), b = p.clone().addScaledVector(n, t * 0.9).addScaledVector(to, long * 0.4), c = p.clone().addScaledVector(n, t * 0.5).addScaledVector(to, long);
+    const lock = strand([a.toArray(), b.toArray(), c.toArray()], [t * 0.7, t, 0], 3, 2, false);
+    lock.setAttribute('shade', new THREE.BufferAttribute(Float32Array.from({ length: lock.attributes.position.count }, (_, k) => 0.55 + 0.3 * Math.min(2, Math.floor(k / 3)) + roll(-0.06, 0.06)), 1));
+    out.push(lock);
+  }
+  return out;
+}
+export function bare(geometry: THREE.BufferGeometry) { geometry.deleteAttribute('uv'); return geometry; }
+export const hoop = (centre: Point, r: number, thick: number, tilt = 0, squash = 1, sides = 14) => bare(new THREE.TorusGeometry(r, thick, 4, sides).rotateX(Math.PI / 2 + tilt).scale(1, 1, squash).translate(...centre));
+
+/** Colour, roughness, metalness and, for what shines by itself, its glow. */
+export type Look = readonly [color: number, rough: number, metal: number, glow?: number];
+/** Puts a character together, as the files from Blender come: one group for each joint, `<Name>-<part>`, and materials `<Name>-<material>`. joints: where each part turns; the left ones serve both sides. */
+export function assemble<Stuff extends string>(name: string, looks: Record<Stuff, Look>, joints: Record<string, Point>) {
+  type Piece = [stuff: Stuff, geometry: THREE.BufferGeometry];
+  const model = new THREE.Group(), materials = {} as Record<Stuff, THREE.MeshStandardMaterial>;
+  for (const key in looks) {
+    const [color, roughness, metalness, glow = 0] = looks[key];
+    materials[key] = Object.assign(new THREE.MeshStandardMaterial({ color, roughness, metalness, emissive: glow ? color : 0, emissiveIntensity: glow }), { name: `${name}-${key}` });
+  }
+  return {
+    model,
+    part(part: string, pieces: Piece[]) {
+      const joint = new THREE.Group(), right = part.endsWith('-d') && !joints[part], [x, y, z] = joints[right ? part.replace('-d', '-e') : part];
+      joint.name = `${name}-${part}`;
+      joint.position.set(right ? -x : x, y, z);
+      for (const [stuff, geometry] of pieces) {
+        const { color } = materials[stuff], shade = geometry.getAttribute('shade'), n = geometry.attributes.position.count, paint = new Float32Array(n * 3);
+        for (let i = 0; i < n; i++) color.clone().multiplyScalar(shade ? shade.getX(i) : 1).toArray(paint, i * 3);
+        geometry.setAttribute('color', new THREE.BufferAttribute(paint, 3));
+        geometry.translate(-joint.position.x, -y, -z);
+        joint.add(new THREE.Mesh(geometry, materials[stuff]));
+      }
+      model.add(joint);
+    },
+    other: (pieces: Piece[]) => pieces.map(([stuff, geometry]): Piece => [stuff, mirrored(geometry)]),
   };
 }

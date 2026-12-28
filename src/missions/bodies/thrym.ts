@@ -2,15 +2,13 @@
 // with these same parts and materials, and he leaves HAND_MADE in villain-body.ts.
 // 2 m tall without the crown, as heavy as Ferrugem and with the same joints, so that he shares his poses.
 import * as THREE from 'three';
-import { ball, carve, crystal, dice, facets, floorAt, limb, melt, mirrored, skinOver, strand, type Point } from './sculpt.ts';
+import { assemble, ball, bare, carve, crystal, dice, facets, floorAt, hoop, limb, melt, skinOver, strand, type Look, type Point } from './sculpt.ts';
 
-type Look = [name: string, color: number, rough: number, metal: number, glow?: number];
 const LOOKS = {
-  pele: ['pele', 0x4d7090, 0.62, 0], gelo: ['gelo', 0x7cc4ea, 0.16, 0.05], barba: ['barba', 0x9fc9e4, 0.4, 0], pelo: ['pelo', 0x6e6660, 0.95, 0],
-  presa: ['presa', 0xe8dcc0, 0.4, 0], couro: ['couro', 0x3d2a20, 0.8, 0], ouro: ['ouro', 0xe0a030, 0.3, 0.95], flor: ['flor', 0xf08fb4, 0.7, 0], olho: ['olho', 0x4fd8ff, 0.3, 0, 5], racha: ['racha', 0x59e4ff, 0.3, 0, 4],
+  pele: [0x4d7090, 0.62, 0], gelo: [0x7cc4ea, 0.16, 0.05], barba: [0x9fc9e4, 0.4, 0], pelo: [0x6e6660, 0.95, 0],
+  presa: [0xe8dcc0, 0.4, 0], couro: [0x3d2a20, 0.8, 0], ouro: [0xe0a030, 0.3, 0.95], flor: [0xf08fb4, 0.7, 0], olho: [0x4fd8ff, 0.3, 0, 5], racha: [0x59e4ff, 0.3, 0, 4],
 } satisfies Record<string, Look>;
-type Stuff = keyof typeof LOOKS;
-type Piece = [stuff: Stuff, geometry: THREE.BufferGeometry];
+type Piece = [stuff: keyof typeof LOOKS, geometry: THREE.BufferGeometry];
 
 /** Where each part turns, as in Ferrugem. */
 const JOINTS: Record<string, Point> = {
@@ -19,24 +17,7 @@ const JOINTS: Record<string, Point> = {
 };
 
 export function buildThrym() {
-  const model = new THREE.Group(), roll = dice(7);
-  const materials = Object.fromEntries(Object.entries(LOOKS as Record<string, Look>).map(([key, [name, color, roughness, metalness, glow = 0]]) =>
-    [key, Object.assign(new THREE.MeshStandardMaterial({ color, roughness, metalness, emissive: glow ? color : 0, emissiveIntensity: glow }), { name: `Thrym-${name}` })])) as Record<Stuff, THREE.MeshStandardMaterial>;
-
-  function part(name: string, pieces: Piece[]) {
-    const joint = new THREE.Group(), right = name.endsWith('-d'), [x, y, z] = JOINTS[right ? name.replace('-d', '-e') : name];
-    joint.name = `Thrym-${name}`;
-    joint.position.set(right ? -x : x, y, z);
-    for (const [stuff, geometry] of pieces) {
-      const { color } = materials[stuff], shade = geometry.getAttribute('shade'), n = geometry.attributes.position.count, paint = new Float32Array(n * 3);
-      for (let i = 0; i < n; i++) color.clone().multiplyScalar(shade ? shade.getX(i) : 1).toArray(paint, i * 3);
-      geometry.setAttribute('color', new THREE.BufferAttribute(paint, 3));
-      geometry.translate(-joint.position.x, -y, -z);
-      joint.add(new THREE.Mesh(geometry, materials[stuff]));
-    }
-    model.add(joint);
-  }
-  const other = (pieces: Piece[]): Piece[] => pieces.map(([stuff, geometry]) => [stuff, mirrored(geometry)]);
+  const { model, part, other } = assemble('Thrym', LOOKS, JOINTS), roll = dice(7);
   const ice = (...from: Parameters<typeof crystal>): Piece[] => crystal(...from).map((g) => ['gelo', g]);
   /** Rows of locks hanging from an oval, the upper ones over the lower ones. */
   function fur(centre: Point, rx: number, rz: number, rows: number, count: number, long: number, thick: number, flare: number, drop: number): Piece[] {
@@ -52,13 +33,12 @@ export function buildThrym() {
     }
     return locks;
   }
-  const ring = (centre: Point, r: number, thick: number, tilt = 0, squash = 1): Piece => ['ouro', bare(new THREE.TorusGeometry(r, thick, 4, 14).rotateX(Math.PI / 2 + tilt).scale(1, 1, squash).translate(...centre))];
-  function bare(g: THREE.BufferGeometry) { g.deleteAttribute('uv'); return g; }
+  const ring = (...from: Parameters<typeof hoop>): Piece => ['ouro', hoop(...from)];
 
   // --- Hips: a kilt of pelts under a belt, and the stolen horn at the side. ---
   part('quadril', [
     ['couro', skinOver(ball([0, 0.86, 0], [0.42, 0.2, 0.33]), [-0.5, 0.6, -0.4], [0.5, 1.1, 0.4], 0.13)],
-    ...fur([0, 0.85, 0.01], 0.42, 0.34, 2, 17, 0.24, 0.055, 0.22, 0.05),
+    ...fur([0, 0.85, 0.01], 0.42, 0.34, 2, 15, 0.24, 0.055, 0.22, 0.05),
     ['couro', bare(new THREE.TorusGeometry(0.43, 0.055, 5, 18).rotateX(Math.PI / 2).scale(1, 1.1, 0.83).translate(0, 0.93, 0.01))],
     ['ouro', facets(new THREE.CylinderGeometry(0.13, 0.15, 0.07, 8).rotateX(Math.PI / 2).translate(0, 0.93, 0.4))],
     ['gelo', facets(new THREE.OctahedronGeometry(0.07).scale(1, 1, 0.6).translate(0, 0.93, 0.45))],
@@ -154,11 +134,11 @@ export function buildThrym() {
   const lower = (): Piece[] => [
     ['pele', skinOver(fist, [0.56, -0.04, -0.2], [1.14, 1.26, 0.42], 0.075)],
     ...fingers(),
-    ['couro', skinOver(limb([0.862, 0.76, 0.045], [0.885, 0.5, 0.065], 0.19, 0.2), [0.6, 0.25, -0.2], [1.15, 1, 0.36], 0.12)],
+    ['couro', skinOver(limb([0.862, 0.76, 0.045], [0.885, 0.5, 0.065], 0.19, 0.2), [0.5, 0.25, -0.36], [1.25, 1.1, 0.5], 0.12)],
     ring([0.857, 0.78, 0.04], 0.188, 0.024, 0.05), ring([0.887, 0.47, 0.068], 0.195, 0.026, 0.05),
     ...ice([1.0, 0.72, 0.03], [0.85, 0.65, -0.1], 0.26, 0.06), ...ice([1.02, 0.58, 0.09], [0.95, 0.4, 0.2], 0.2, 0.05, 0.4), ...ice([0.99, 0.62, -0.05], [0.8, 0.4, -0.55], 0.18, 0.045, 0.2),
   ];
-  part('braco-e', [...upper(), ...fur([0.72, 1.7, 0], 0.2, 0.2, 2, 11, 0.27, 0.065, 0.5, 0.07)]);
+  part('braco-e', [...upper(), ...fur([0.72, 1.7, 0], 0.2, 0.2, 2, 10, 0.27, 0.065, 0.5, 0.07)]);
   part('braco-d', [...other(upper()), ...ice([-0.74, 1.66, 0.02], [-0.45, 1, 0], 0.5, 0.115), ...ice([-0.85, 1.6, 0.1], [-0.9, 0.7, 0.3], 0.36, 0.09, 0.4), ...ice([-0.83, 1.6, -0.12], [-0.8, 0.7, -0.6], 0.34, 0.08, 0.2), ...ice([-0.68, 1.64, 0.17], [-0.25, 0.8, 0.75], 0.27, 0.07, 0.5), ...ice([-0.92, 1.5, 0], [-1, 0.2, 0], 0.24, 0.07)]);
   part('antebraco-e', lower());
   part('antebraco-d', other(lower()));
