@@ -69,6 +69,7 @@ export function createCombat(scene: THREE.Scene, hero: Hero, city: World) {
   const droneMesh = dynamic(new THREE.InstancedMesh(droneGeometry(), new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.4, roughness: 0.45, flatShading: true }), DRONES));
   droneMesh.castShadow = true;
   void dressShip('drone', createShipMaterial(), droneMesh);
+  const sendDrones = city.watch?.(droneMesh);
   const missileMesh = dynamic(new THREE.InstancedMesh(
     new THREE.CapsuleGeometry(0.06, 0.42, 3, 8).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xd9971a, metalness: 0.5, roughness: 0.4 }), SALVO * 2,
   ));
@@ -298,6 +299,7 @@ export function createCombat(scene: THREE.Scene, hero: Hero, city: World) {
         if (d.wait <= 0 && d.visible && inCone(d, aim)) locked.push(d);
       }
       droneMesh.instanceMatrix.needsUpdate = true;
+      sendDrones?.(DRONES);
       const hostile = combat.foes.filter((d) => d.wait <= 0 && d.visible && inCone(d, aim));
       if (hostile.length) locked.splice(0, Infinity, ...hostile);
       const car = hostile.length ? null : carInSight(aim);

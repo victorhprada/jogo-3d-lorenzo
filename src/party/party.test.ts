@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Scene, Vector3 } from 'three';
-import { partyOn } from '../city/layout.ts';
+import { turnOf } from '../events.ts';
 import { midnight, partyClock, showing } from './clock.ts';
 import { createFireworks } from './fireworks.ts';
 
 test('the party lasts from the first minute of December 31 to the last of January 1', () => {
-  assert.deepEqual([new Date(2026, 11, 30, 23, 59), new Date(2026, 11, 31), new Date(2027, 0, 1, 23, 59), new Date(2027, 0, 2), new Date(2027, 0, 31), new Date(2026, 9, 31)].map(partyOn), [false, true, true, false, false, false]);
+  assert.deepEqual([new Date(2026, 11, 30, 23, 59), new Date(2026, 11, 31), new Date(2027, 0, 1, 23, 59), new Date(2027, 0, 2), new Date(2027, 0, 31), new Date(2026, 9, 31)].map((d) => turnOf('virada', d).on), [false, true, true, false, false, false]);
 });
 
 test('the clock counts to midnight, says the last ten seconds aloud and then greets the new year', () => {

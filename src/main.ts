@@ -5,17 +5,19 @@ import { attract, chooseLevel, level, loadLevel, setLevel } from './difficulty.t
 import { createCity } from './city/city.ts';
 import { closeCover } from './cover/cover.ts';
 import { tutorial } from './cover/tutorial.ts';
-import { ASGARD, NATAL, VIRADA } from './city/layout.ts';
+import { ASGARD, EVENT, PIPAS, VIRADA } from './city/layout.ts';
+import { EVENTS } from './events.ts';
 import { SUN } from './city/materials.ts';
 import { CARCARA, ESTRONDO, loadArmour } from './hero/blender-armour.ts';
 import { createHero } from './hero/hero.ts';
 import { createStorm } from './hero/storm.ts';
 import { createMinimap } from './minimap.ts';
 import { createCampaign } from './missions/campaign.ts';
-import { createMissions, isVillain, KINDS } from './missions/missions.ts';
+import { createMissions, isVillain, KINDS, PARTY } from './missions/missions.ts';
 import { VILLAINS } from './missions/villain-body.ts';
 import { partyClock, showing, SHOW } from './party/clock.ts';
 import { createFireworks } from './party/fireworks.ts';
+import { createKites } from './party/kites.ts';
 import { loadProgress, saveProgress } from './progress.ts';
 import { createPadLog } from './pad-log.ts';
 import { createProfile } from './profile/profile.ts';
@@ -49,9 +51,10 @@ const model = loadArmour(storm ? ESTRONDO : CARCARA);
 const world = createCity(scene);
 const hero = (storm ? createStorm : createHero)(scene, undefined, await model);
 if (ASGARD) $('place').textContent = 'Asgard';
-$('natal').hidden = !NATAL && !VIRADA;
-$('natal-dica').hidden = !NATAL || VIRADA;
-$('virada-dica').hidden = !VIRADA;
+if (EVENT) {
+  $('event').hidden = $(`${EVENT}-dica`).hidden = false;
+  $('event').textContent = EVENTS[EVENT].name;
+}
 hero.position.copy(world.spawn);
 const combat = createCombat(scene, hero, world);
 const missions = createMissions(scene, hero, world, combat);
@@ -69,7 +72,10 @@ awardBadges(wallet, stepsWon());
 const outfit = createOutfit(scene, hero);
 outfit.wear(wallet.look);
 
-const fireworks = VIRADA ? createFireworks(scene, !matchMedia('(prefers-reduced-motion: reduce)').matches) : null;
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fireworks = VIRADA ? createFireworks(scene, !still) : null, kites = PIPAS ? createKites(scene, world, still) : null;
+/** The mission of the event, if it has one. */
+const special = EVENT && PARTY[EVENT];
 const minimap = createMinimap($('minimap') as HTMLCanvasElement);
 
 // Porto Áureo is seen in late afternoon; Asgard keeps its own light.
@@ -103,7 +109,7 @@ let yaw = 0;
 let pitch = -0.08;
 
 /** In the menu, how far the story has gone. */
-const partyPrize = VIRADA && partyBadge();
+const partyPrize = !!special && partyBadge();
 function showCampaign() {
   $('campaign').textContent = campaign.step ? `Campanha, temporada ${campaign.season}. ${campaign.title}. ${campaign.goal}${campaign.goal.endsWith('!') ? '' : '.'}` : 'Campanha: você completou todos os capítulos. O próximo chega em breve.';
   const badges = itemsOn('badge'), here = badges.find((id) => badgeOf(id).world === (ASGARD ? 'asgard' : 'porto') && badgeOf(id).season === campaign.season);
@@ -275,8 +281,8 @@ function thunderStatus() {
 let act = false; // start or quit a mission
 /** Marker to the party, to the campaign or to the nearest mission. */
 type Guide = 'party' | 'story' | 'near' | 'off';
-const guides = (): Guide[] => [...(VIRADA ? ['party' as const] : []), ...(campaign.step ? ['story' as const] : []), 'near', 'off'];
-let guide: Guide = VIRADA && !(partyPrize && wallet.prize(partyPrize)) ? 'party' : campaign.step ? 'story' : 'near';
+const guides = (): Guide[] => [...(special ? ['party' as const] : []), ...(campaign.step ? ['story' as const] : []), 'near', 'off'];
+let guide: Guide = special && !(partyPrize && wallet.prize(partyPrize)) ? 'party' : campaign.step ? 'story' : 'near';
 const findPad = () => navigator.getGamepads().find((p) => p?.mapping === 'standard');
 
 const sensors = createSensors();
@@ -400,9 +406,9 @@ function payCoins(dt: number) {
     const pay = missionPay(kind, first, level.name);
     won += pay;
     missions.notice += ` Você ganhou ${pay} moedas.`;
-    if (kind === 'fireworks') {
+    if (kind === special) {
       fireworks?.finale(20);
-      if (awardParty(wallet)) missions.notice += ' E a insígnia da virada: pegue na loja, de graça!';
+      if (partyPrize && awardParty(wallet)) missions.notice += ` E a insígnia “${badgeOf(partyPrize).name}”: pegue na loja, de graça!`;
       if (guide === 'party') guide = campaign.step ? 'story' : 'near';
     }
     const step = campaign.win(kind);
@@ -574,7 +580,7 @@ function updateMissionHud() {
   quest = null;
   if (!active && guide !== 'off' && !offer) {
     const step = guide === 'story' && campaign.step;
-    const kind = guide === 'party' ? 'fireworks' : step && step.kind, near = (kind ? missions.beacons.filter((b) => b.kind === kind) : missions.beacons).reduce((a, b) => (a.position.distanceTo(hero.position) < b.position.distanceTo(hero.position) ? a : b));
+    const kind = guide === 'party' ? special : step && step.kind, near = (kind ? missions.beacons.filter((b) => b.kind === kind) : missions.beacons).reduce((a, b) => (a.position.distanceTo(hero.position) < b.position.distanceTo(hero.position) ? a : b));
     to = near.position;
     label = KINDS[near.kind].name;
     if (kind) quest = near.position;
@@ -597,13 +603,14 @@ function updateMissionHud() {
 let greeted = false;
 /** Fireworks, and the count to midnight. The clock is that of the player's device. */
 function celebrate(dt: number) {
+  kites?.update(dt, hero.position, missions.kite, missions.caught);
   if (!fireworks) return;
   for (const at of missions.lit) fireworks.salute(at);
   missions.lit.length = 0;
   const now = new Date(), { label, count } = partyClock(now), fresh = showing(now);
   if (fresh && !greeted) { greeted = true; fireworks.finale(SHOW); }
   fireworks.update(dt, hero.position);
-  text('natal', label);
+  text('event', label);
   const big = count ? String(count) : fresh && now.getSeconds() < 12 ? label : '';
   $('party-count').hidden = !big || !playing;
   $('party-count').classList.toggle('year', !count);
@@ -646,6 +653,7 @@ renderer.setAnimationLoop((now: number) => {
   world.update(dt, hero.position);
   celebrate(dt);
   updateCamera(dt);
+  world.view?.(camera);
   const sunk = camera.position.y < (world.water?.(camera.position.x, camera.position.z) ?? -Infinity) ? 1 : 0;
   post.under.value += (sunk - post.under.value) * (1 - Math.exp(-14 * rawDt));
   updateHud(rawDt);
@@ -655,4 +663,4 @@ renderer.setAnimationLoop((now: number) => {
   post.render(now);
 });
 
-if (import.meta.env.DEV) Object.assign(window, { game: { post, sensors, get watch() { return watch; }, hero, world, combat, missions, campaign, wallet, outfit, coins, fireworks, shop, profile, renderer, camera, scene, director, look(toYaw: number, toPitch: number) { yaw = toYaw; pitch = toPitch; } } });
+if (import.meta.env.DEV) Object.assign(window, { game: { post, sensors, get watch() { return watch; }, hero, world, combat, missions, campaign, wallet, outfit, coins, fireworks, kites, shop, profile, renderer, camera, scene, director, look(toYaw: number, toPitch: number) { yaw = toYaw; pitch = toPitch; } } });

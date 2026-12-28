@@ -40,6 +40,15 @@ export const VERSIONS: Version[] = [
     'Um vilão novo, o Mestre Tenaz, o Eremita.',
     'Uma insígnia nova, a Olho do Mar, para quem terminar os quatro capítulos até 7 de fevereiro.',
   ] },
+  { pull: 43, day: '2026-12-28', area: 'aventura', title: 'Calendário de eventos', news: [
+    'Uma página nova mostra quando cada evento especial acontece, com a contagem para o próximo.',
+    'De 16 a 24 de janeiro tem Festival de Pipas: o céu fica colorido nos dois mundos.',
+    'O festival traz uma missão só dele, Pipas ao Vento, e uma insígnia para quem vencer.',
+  ] },
+  { pull: 39, day: '2026-12-28', area: 'jogar', title: 'Jogo mais leve, com a mesma imagem', news: [
+    'O jogo agora desenha só o que aparece na tela: árvores, postes, pessoas, carros e drones atrás da câmera ficam de fora.',
+    'Nada muda na imagem, nem nas sombras. Em aparelhos mais simples, o jogo roda mais solto.',
+  ] },
   { pull: 38, day: '2026-12-28', area: 'visual', title: 'Uma página para os personagens', news: [
     'Todos os heróis e vilões agora têm uma página só deles, com a história de cada um.',
     'O modelo em 3D fica ao lado e troca sozinho conforme você lê.',
