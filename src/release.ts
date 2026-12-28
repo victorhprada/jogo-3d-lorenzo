@@ -6,6 +6,7 @@ import { showEvent } from './event-card.ts';
 import { EVENTS, inOrder, turnOf } from './events.ts';
 import { CAMPAIGNS, SEASON_LENGTH, type WorldName } from './missions/campaign.ts';
 import { KINDS } from './missions/missions.ts';
+import { watchVersion } from './offline/offline.ts';
 import { choices } from './release-base.ts';
 import { coins, css, startCards } from './release-cards.ts';
 import { itemOf, SHELVES, type ItemId, type Shelf } from './shop/catalog.ts';
@@ -17,6 +18,7 @@ import { PAY, type Look } from './shop/wallet.ts';
 const $ = (id: string) => document.getElementById(id)!;
 
 startCards();
+watchVersion();
 
 // --- The special event going on gets the best place; the next one is only told of, with the way to the calendar. ---
 if (EVENT) { $('event').hidden = false; showEvent($('event'), EVENT, true); }
