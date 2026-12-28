@@ -17,7 +17,7 @@
 </head>
 <body>
 <div class="menu">
-  <nav class="pills loose" aria-label="Páginas"><a href="/release.html" aria-current="page">O jogo</a><a href="/personagens.html">Personagens</a><a href="/historico.html">Histórico<span class="long">&nbsp;de versões</span></a></nav>
+  <nav class="pills loose" aria-label="Páginas"><a href="/release.html" aria-current="page">O jogo</a><a href="/personagens.html">Personagens</a><a href="/eventos.html">Eventos</a><a href="/historico.html">Histórico<span class="long">&nbsp;de versões</span></a></nav>
   <div class="pills loose" id="themes" role="group" aria-label="Aparência da página"></div>
 </div>
 
@@ -25,7 +25,7 @@
   <div class="hello">
     <img src="/icone-192.png" alt="">
     <h1>Carcará:<br>Porto Áureo</h1>
-    <p class="lead">Vista a armadura, decole e defenda a ilha. Um jogo 3D de voo e combate que roda direto no navegador, com teclado, controle ou toque.</p>
+    <p class="lead">Vista a armadura, decole e defenda a ilha. Um jogo 3D de voo e combate que roda direto no navegador, com teclado, controle ou toque. Agora mais leve: ele desenha só o que aparece na tela, com a mesma imagem.</p>
     <div class="actions"><a class="button dark" href="/">Jogar agora</a><a class="button" href="#campanha" data-mundo="porto">Novidade: o mar acordou</a></div>
   </div>
   <div class="stack">
@@ -44,46 +44,7 @@
   </div>
 </header>
 
-<section id="virada" class="event">
-  <div class="card">
-    <canvas id="sparks" aria-hidden="true"></canvas>
-    <div class="top">
-      <h2>Festa da Virada</h2>
-      <p class="lead">Em 31 de dezembro e 1 de janeiro anoitece nos dois mundos, e o ano novo chega com fogos sobre a cidade.</p>
-      <ul>
-        <li>Janelas acesas, lua, estrelas e fogos no céu de Porto Áureo e de Asgard.</li>
-        <li>Fogos da Virada, uma missão só da festa: desça em cada feixe dourado e acenda os fogos antes do tempo acabar.</li>
-        <li>À meia-noite, contagem regressiva e um grande show.</li>
-      </ul>
-    </div>
-    <div>
-      <h3 id="virada-when"></h3>
-      <div class="clock" role="timer"><div><b></b><span>dias</span></div><div><b></b><span>horas</span></div><div><b></b><span>min</span></div><div><b></b><span>s</span></div></div>
-      <div id="virada-prize"></div>
-      <div class="actions"><a class="button" id="virada-play" href="/?virada=1"></a></div>
-    </div>
-  </div>
-</section>
-
-<section id="natal" class="event">
-  <div class="card">
-    <canvas id="snow" aria-hidden="true"></canvas>
-    <div class="top">
-      <h2>Especial de Natal</h2>
-      <p class="lead">De 1 a 30 de dezembro neva nos dois mundos, e mais um vilão aparece na ilha.</p>
-      <ul>
-        <li>Porto Áureo e Asgard ficam cobertos de neve.</li>
-        <li>O Noel Malandro se esconde na ilha: siga o gorro vermelho no mapa.</li>
-        <li>Os presentes dele são bombas. E ele não gosta nada de devolução.</li>
-      </ul>
-    </div>
-    <div>
-      <h3 id="noel-when"></h3>
-      <div class="clock" role="timer"><div><b></b><span>dias</span></div><div><b></b><span>horas</span></div><div><b></b><span>min</span></div><div><b></b><span>s</span></div></div>
-      <div class="actions"><a class="button dark" href="/?natal=1">Jogar o especial</a><a class="button" href="/personagens.html#noel">Ver o Noel em 3D</a></div>
-    </div>
-  </div>
-</section>
+<section id="event" class="event" hidden></section>
 
 <section id="campanha">
   <div class="top">
@@ -183,6 +144,13 @@
       <li><h3>Espere o aviso</h3><p>Quando o menu mostrar “Pronto para jogar sem internet”, pode desligar a conexão.</p></li>
       <li><h3>Instale, se quiser</h3><p>O botão Instalar aparece no menu quando o navegador permite. No iPhone e no iPad, use Compartilhar e “Adicionar à Tela de Início”. O ícone é novo: o Carcará em 3D, com o pôr do sol atrás.</p></li>
     </ol>
+  </div>
+</section>
+
+<section id="next">
+  <div class="card next">
+    <div><h3 id="next-name"></h3><p id="next-when" class="soft"></p></div>
+    <a class="button dark" href="/eventos.html">Ver o calendário</a>
   </div>
 </section>
 

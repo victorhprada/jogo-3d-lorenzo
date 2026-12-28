@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Carcará: Porto Áureo — calendário de eventos</title>
+<meta name="description" content="Os eventos especiais do jogo Carcará: Porto Áureo, com as datas de cada um.">
+<link rel="icon" href="/icone-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/icone.png">
+<meta name="theme-color" content="#eef0f1">
+<script>
+  // Before the first paint, so that the page never flashes in the other theme: what was chosen here, or what the device uses.
+  { let tema = null; try { tema = localStorage.getItem('carcara-tema'); } catch { /* storage blocked */ }
+    document.documentElement.dataset.tema = tema === 'claro' || tema === 'escuro' ? tema : matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro'; }
+</script>
+<link rel="stylesheet" href="/src/release.css">
+</head>
+<body>
+<div class="menu">
+  <nav class="pills loose" aria-label="Páginas"><a href="/release.html">O jogo</a><a href="/personagens.html">Personagens</a><a href="/eventos.html" aria-current="page">Eventos</a><a href="/historico.html">Histórico<span class="long">&nbsp;de versões</span></a></nav>
+  <div class="pills loose" id="themes" role="group" aria-label="Aparência da página"></div>
+</div>
+
+<section class="past">
+  <div class="top">
+    <h1>Calendário de eventos</h1>
+    <p class="lead">Em alguns dias do ano a ilha muda, e aparece coisa que só existe naqueles dias. Escolha um evento para ver o que vem por aí.</p>
+  </div>
+  <div class="year">
+    <div class="card" id="month">
+      <div class="under"><button type="button" class="turn" id="before" aria-label="Mês anterior">‹</button><h2 id="month-name" aria-live="polite"></h2><button type="button" class="turn" id="after" aria-label="Próximo mês">›</button></div>
+      <table><thead><tr><th scope="col" abbr="domingo">D</th><th scope="col" abbr="segunda">S</th><th scope="col" abbr="terça">T</th><th scope="col" abbr="quarta">Q</th><th scope="col" abbr="quinta">Q</th><th scope="col" abbr="sexta">S</th><th scope="col" abbr="sábado">S</th></tr></thead><tbody id="days"></tbody></table>
+    </div>
+    <ol class="card" id="events"></ol>
+  </div>
+</section>
+
+<section id="event" class="event" aria-live="polite"></section>
+
+<footer>Carcará: Porto Áureo. Feito com three.js, TypeScript e Vite.</footer>
+<script type="module" src="/src/event-calendar.ts"></script>
+</body>
+</html>
