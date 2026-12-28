@@ -3,11 +3,9 @@ import * as THREE from 'three';
 import { NATAL } from './city/layout.ts';
 import { LEVELS, type LevelName } from './difficulty.ts';
 import { drawCity } from './minimap.ts';
-import { CAMPAIGNS, SEASON_LENGTH } from './missions/campaign.ts';
+import { CAMPAIGNS } from './missions/campaign.ts';
 import { isVillain, KINDS, type Kind } from './missions/missions.ts';
-import { loadProgress } from './progress.ts';
-import { badgeOf, badgeState, seasonOf, spoken } from './shop/badges.ts';
-import { CATALOG, itemOf, itemsOn, type ItemId } from './shop/catalog.ts';
+import { CATALOG, itemOf, type ItemId } from './shop/catalog.ts';
 import { picture } from './shop/picture.ts';
 import { createWallet, missionPay } from './shop/wallet.ts';
 import { calm, choices, startThemes, theme, type Theme } from './release-base.ts';
@@ -247,28 +245,6 @@ function savings() {
   $('wish').textContent = left > 0 ? `${left === 1 ? 'Falta' : 'Faltam'} ${coins(left)} para ${name}.` : `Já dá para comprar ${name}.`;
 }
 
-// --- The insignias: how much of each season this browser has won, and how long there is to finish it. ---
-function insignias() {
-  const wallet = createWallet(), { campaign, saga } = loadProgress(), all = itemsOn('badge');
-  const show = (value: string) => {
-    const id = value as ItemId, { name, about, world, season } = badgeOf(id), { chapters, until } = seasonOf(id), { place, seasons } = CAMPAIGNS[world], state = badgeState(id, wallet);
-    let steps = seasons.slice(0, season - 1).flatMap((s) => s.chapters.flatMap((c) => c.steps)).length;
-    const won = chapters.filter((c) => (steps += c.steps.length) <= (world === 'asgard' ? saga : campaign)).length;
-    const [y, m, d] = until.split('-').map(Number), days = Math.ceil((new Date(y, m - 1, d + 1).getTime() - Date.now()) / 86_400_000);
-    $('badge-picture').innerHTML = picture(itemOf(id));
-    $('badge-name').textContent = name;
-    $('badge-about').textContent = `${about} ${place}, temporada ${season}.`;
-    $('badge-steps').innerHTML = Array.from({ length: SEASON_LENGTH }, (_, i) => `<i${i < won ? ' class="on"' : ''}></i>`).join('');
-    $('badge-steps').setAttribute('aria-label', `${won} de ${SEASON_LENGTH} capítulos vencidos neste navegador`);
-    $('badge-left').textContent = state === 'mine' ? 'Esta já é sua!' : state === 'ready' ? 'Você ganhou! Ela espera por você na loja do jogo.'
-      : state === 'over' ? `O prazo acabou em ${spoken(until)}.` : `Você venceu ${won} de ${SEASON_LENGTH} capítulos. ${days === 1 ? 'Hoje é o último dia' : `Faltam ${days} dias`} para terminar.`;
-    $('badge-try').dataset.id = id;
-  };
-  const last = all.filter((id) => badgeOf(id).world === 'porto').at(-1) ?? all[0];
-  choices($('badge-pick'), all.map((id) => [id, itemOf(id).name]), show)(last);
-  show(last);
-}
-
 // --- Without internet: turning it off changes nothing for the game. ---
 function connection() {
   const wifi = $('wifi');
@@ -345,5 +321,5 @@ function snow() {
 }
 
 export function startCards() {
-  for (const card of [startThemes, flight, radio, mirage, pay, savings, insignias, connection, calendar, snow]) card();
+  for (const card of [startThemes, flight, radio, mirage, pay, savings, connection, calendar, snow]) card();
 }

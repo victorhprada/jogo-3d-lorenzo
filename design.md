@@ -32,7 +32,7 @@ Já saíram da página, por não contarem nada: a contagem de heróis, vilões e
 
 1. **Abertura:** nome, uma frase, dois botões e os cartões do mapa e do rádio. Mais nada.
 2. **Evento especial**, só durante a época dele.
-3. Campanha, personagens, missões, loja, insígnias, jogar sem internet.
+3. Campanha, personagens, missões, loja, jogar sem internet.
 4. Evento fora de época, antes do rodapé.
 
 ## Eventos especiais

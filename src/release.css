@@ -143,6 +143,8 @@ table { width: 100%; border-collapse: collapse; }
 th, td { padding: 9px 0; border-bottom: 1px solid var(--well); text-align: left; }
 tr:last-child > * { border: 0; }
 td { padding-left: 16px; text-align: right; white-space: nowrap; }
+#medals { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); align-items: center; gap: 20px; list-style: none; text-align: center; }
+#medals svg { width: min(100%, 200px); margin-bottom: 16px; }
 #goods-card { margin-top: 20px; }
 .goods-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
 #goods { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-top: 20px; padding: 0; list-style: none; }
@@ -154,14 +156,6 @@ td { padding-left: 16px; text-align: right; white-space: nowrap; }
 #goods [data-dark] svg { padding: 10px; border-radius: 22px; background: #26282b; }
 #goods li > * > i { width: 86%; height: 14px; margin: 31px 0 39px; border-radius: 7px; }
 #goods span { font-size: 15px; color: color-mix(in srgb, var(--ink) 74%, var(--tile)); }
-
-/* Insignias */
-#badge-card { display: grid; justify-items: center; align-content: center; gap: 10px; text-align: center; }
-#badge-picture svg { display: block; width: clamp(150px, 16vw, 200px); height: auto; margin: 12px 0 4px; }
-#badge-about { max-width: 40ch; }
-#badge-steps { display: flex; gap: 6px; width: min(260px, 100%); margin: 8px 0 2px; }
-#badge-steps i { flex: 1; height: 10px; border-radius: 5px; background: var(--faint); }
-#badge-steps .on { background: var(--blue); }
 
 /* Without internet */
 #wifi-card { display: grid; justify-items: center; align-content: center; gap: 8px; min-height: 340px; text-align: center; }
