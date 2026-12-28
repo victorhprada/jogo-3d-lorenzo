@@ -5,6 +5,11 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 59, day: '2027-03-09', area: 'aventura', title: 'O Dia que Não Acabava: capítulo 2, Embaixo da Cama', news: [
+    'Sem noite, ninguém vai para a cama. E sombras compridas correm pelos telhados do Porto, sem ninguém na frente delas.',
+    'Um vilão novo, o Bicho-Papão, de chinelos trocados e ursinho na mão, que saiu para trabalhar na rua.',
+    'A Nina conta uma história pelo rádio para a cidade inteira, e alguém que ela não esperava está ouvindo.',
+  ] },
   { pull: 58, day: '2027-03-02', area: 'aventura', title: 'O Dia que Não Acabava: capítulo 1, Cinco e Quarenta e Sete', news: [
     'Começa a terceira temporada de Porto Áureo, com um capítulo novo por semana. Todos os relógios pararam na mesma hora, e o sol não se põe.',
     'Uma voz nova no rádio: o Saci, que entra em todas as estações e jura que desta vez não foi ele.',
