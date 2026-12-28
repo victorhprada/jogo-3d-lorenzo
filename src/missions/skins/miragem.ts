@@ -32,9 +32,17 @@ if (wool || satin) {
     paint *= mix(1., .68 + weave * .55, close);
     height += weave * .0005 * close;
     rough = .82 + (grain - .5) * .15;
+    // A repeated lozenge border on the robe, like silver thread on an illusionist's costume.
+    float hem = abs(p.y + .48);
+    float diamond = abs(fract(atan(p.x, p.z + .001) * 3.) - .5) + abs(fract(p.y * 18.) - .5);
+    float ribbon = (1. - smoothstep(.024, .045, hem)) * (1. - smoothstep(.035, .10, abs(diamond - .45)));
+    paint = mix(paint * vec3(.98, .89, 1.16), vec3(.40, .43, .60) * shade, ribbon * .82);
+    metal = mix(metal, .65, ribbon);
+    rough = mix(rough, .40, ribbon);
+    height += ribbon * .0007;
 
     // The hem drags on the ground: only the skirt reaches this far below its joint.
-    float low = smoothstep(-.45, -.85, p.y + (fbm(vec3(p.x * 15., p.y * 4., p.z * 15.)) - .5) * .4);
+    float low = 1. - smoothstep(-.85, -.45, p.y + (fbm(vec3(p.x * 15., p.y * 4., p.z * 15.)) - .5) * .4);
     paint = mix(paint, (paint * .9 + vec3(.045, .052, .08) * shade) * mix(.8, 1.2, grain), low);
     rough = mix(rough, .95, low);
 
@@ -51,7 +59,8 @@ if (wool || satin) {
 } else if (is(k_prata)) {
   // Tarnish gathers where hands and cloth do not rub it off.
   float tarnish = smoothstep(.4, 1., fbm(p * 14. + 4.) * .75 + (1. - min(shade, 1.)) * 1.1 + .1 - edge * .15);
-  paint = mix(paint * mix(.85, 1.08, broad), vec3(.05, .045, .06), tarnish * .85);
+  paint = mix(paint * mix(.85, 1.08, broad), vec3(.05, .045, .06), tarnish * .65);
+  paint = mix(paint, vec3(.56, .65, .80) * shade, edge * .22);
   rough = mix(rough + (grain - .5) * .12, .42, tarnish);
   metal = mix(metal, .85, tarnish);
 } else {
