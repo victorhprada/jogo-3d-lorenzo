@@ -13,7 +13,7 @@ export interface Season { name: string; until: string; chapters: Chapter[] }
 export const SEASON_LENGTH = 4;
 
 /** Not Nina: the question mark is the clue. */
-const FAKE = 'Nina, da torre de rádio?', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá';
+const FAKE = 'Nina, da torre de rádio?', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
 
 const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio';
 
@@ -334,6 +334,32 @@ const PORTO: Season[] = [
             kind: 'boitata', goal: 'Encare o Boitatá',
             before: [{ who: BOITATA, text: 'Fogo contra fogo. Ninguém passa.' }, 'Ele não deixa barco nenhum sair! Procure o X verde-limão no mapa, herói.', { who: MAROLA, text: 'Minha avó encontrou o Boitatá uma vez e voltou para contar. Ela dizia que quem corre dele não volta.' }],
             after: [{ who: BOITATA, text: 'Você tem calma. Quem tem calma não põe fogo no campo. Então por que apagou o meu?' }, 'Espere… a cerca. Ele não estava prendendo a gente. Estava impedindo outra coisa de entrar!', { who: MAROLA, text: 'Eu falei que servia para outra coisa.' }, 'E nós acabamos de apagar o fogo.', { who: BOITATA, text: 'Ela já está dando a volta. Dos dois lados.' }],
+          },
+        ],
+      },
+      {
+        name: 'A Volta do Mundo', villain: 'jormungandr',
+        about: 'A água se abre dos dois lados da ilha ao mesmo tempo. De um lado sai uma cabeça. Do outro, uma cauda. E as duas são da mesma cobra.',
+        steps: [
+          {
+            kind: 'delivery', goal: 'Junte a ajuda dos três vencidos',
+            before: ['Herói, tem uma cabeça saindo do mar! Não, uma cauda! Não, espere… são as duas, uma de cada lado da ilha!', { who: TENAZ, text: 'Eu avisei que era comprida. Podem usar os meus contêineres. Emprestados! Empréstimo, ouviram?' }, { who: BOTO, text: 'E eu toco para acalmar a cidade, meu bem. O Boitatá cuida das fogueiras. Leve tudo aos telhados marcados, no feixe amarelo.' }],
+            after: ['Contêiner, música e fogo em volta da cidade inteira. Eu nunca pensei que fosse dizer isto, mas obrigada, lendas!', { who: MAROLA, text: 'Anotou a data, minha filha? Eu quero isso por escrito.' }],
+          },
+          {
+            kind: 'heavy', goal: 'Tire o último Couraçado do caminho',
+            before: ['As ondas acordaram o último Couraçado do Barão, e ele está atirando no mar! Só vai deixar a cobra mais nervosa.', 'Procure o feixe laranja e pare essa máquina antes que ela acerte quem não deve.'],
+            after: ['Silêncio de novo. Quer dizer… quase. Escute: ela não está rugindo. Ela está chamando alguém.', { who: SERPENT, text: 'Irmão… irmão…' }],
+          },
+          {
+            kind: 'race', goal: 'Descubra onde a serpente termina',
+            before: ['Preciso saber o tamanho dela. Voe pelos anéis do feixe azul-claro, em volta da serpente inteira.'],
+            after: ['Eu medi três vezes. Ela dá a volta na ilha, no oceano e no resto do mundo, e termina… onde começa?', { who: MAROLA, text: 'Cobra assim dorme com o rabo na boca, minha filha, para não se perder. Se ela acordou, foi porque soltou.' }],
+          },
+          {
+            kind: 'jormungandr', goal: 'Faça a Jörmungandr dormir de novo',
+            before: [{ who: SERPENT, text: 'Eu ouvi um uivo. Onde está o meu irmão?' }, 'Irmão? Uivo? Herói, eu acho que ela não veio brigar. Mas também não vai parar! Procure o X roxo no mapa.', { who: MAROLA, text: 'Força não resolve com quem segura o mundo. E repare numa coisa: ela morde primeiro e olha depois.' }],
+            after: [{ who: LOKI, text: 'Cheguei, cheguei! A ponte estava cheia. Filha, olhe só quem eu trouxe no colo.' }, { who: SERPENT, text: 'Fenrir… Você está tão pequeno. Eu dei a volta no mundo inteiro para achar você.' }, 'O mar está descendo! Ela dormiu em volta da ilha, com o focinho encostado nele. Eu não estou chorando, é maresia.', { who: MAROLA, text: 'Eu falei que o mar estava com medo. Me enganei, minha filha. Era saudade.' }, { who: COLD, text: 'Krrr… Que reunião bonita. Esqueceram de me chamar?' }, 'Quem disse isso? O rádio congelou! Herói… por que o Loki ficou branco?'],
           },
         ],
       },

@@ -5,6 +5,11 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 36, day: '2027-01-26', area: 'aventura', title: 'O Mar Acordou: capítulo 4, A Volta do Mundo', news: [
+    'O final da temporada: a água se abre dos dois lados da ilha, e os vencidos dos outros capítulos vêm ajudar.',
+    'A maior vilã do jogo: a Jörmungandr, a Serpente do Mundo, com corais, navios presos nas escamas e um corpo que dobra a esquina atrás dela.',
+    'Quem terminar os quatro capítulos até 7 de fevereiro pega de graça a insígnia da temporada, na loja.',
+  ] },
   { pull: 35, day: '2027-01-19', area: 'aventura', title: "O Mar Acordou: capítulo 3, O Fogo Debaixo d'Água", news: [
     'Uma linha de fogo apareceu no mar em volta da ilha, e a Nina escuta o que se mexe lá embaixo.',
     'Um vilão novo, saído das lendas do Brasil: o Boitatá, a cobra de fogo, com o corpo inteiro serpenteando pelo céu.',

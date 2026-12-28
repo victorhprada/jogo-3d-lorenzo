@@ -16,7 +16,7 @@ import { createMotion, stepMotion } from '../hero/movement.ts';
 import { createMissions, KINDS } from './missions.ts';
 import { bodyParts, createBody, HAND_MADE, parentOf, rosterOf, TIDE, VILLAINS, walks } from './villain-body.ts';
 import type { Act, Part, Villain } from './villain-body.ts';
-import { BURNT, CORE_HEALTH, CRACKED, CRATE, DIZZY, GUST, LOSE, REFLECTIONS, RETURNED, SEEK, SHELL, TURNS, WEAK_BACK, WHISK } from './villains.ts';
+import { BITES, BURNT, CORE_HEALTH, CRACKED, CRATE, DIZZY, GUST, LOSE, REFLECTIONS, RETURNED, SEEK, SHELL, TURNS, WEAK_BACK, WHISK } from './villains.ts';
 import { setLevel } from '../difficulty.ts';
 import { BEAM_TIME, TICK } from '../hero/beam.ts';
 import { STYLE } from '../hero/storm.ts';
@@ -54,6 +54,14 @@ function hush({ hero, missions, villains, run }: ReturnType<typeof duel>) {
   assert.ok(run(20, () => { missions.shield = 1; return villains.unlit; }), 'it never lost sight of the hero');
 }
 
+/** Waits by the end of the tail of Jörmungandr, always on the move, until she bites it. */
+function lure({ hero, missions, villains }: ReturnType<typeof duel>) {
+  const before = villains.bites;
+  for (let i = 0; i < 60 * 40 && missions.active && villains.bites === before; i++) { missions.shield = 1; hero.position.copy(villains.tail).y -= 1; hero.velocity.set(9, 0, 0); missions.update(DT, false); }
+  hero.velocity.set(0, 0, 0);
+  assert.equal(villains.bites, before + 1, 'she never bit it');
+}
+
 const models: Record<string, { file: { length: number }; parts: Part[] }> = Object.fromEntries(await Promise.all(VILLAINS.map(async (name) => {
   if (HAND_MADE[name]) return [name, { file: '', parts: bodyParts(HAND_MADE[name]!()) }];
   const file = readFileSync(new URL(`../../public/modelos/${name}.glb`, import.meta.url));
@@ -66,7 +74,7 @@ for (const name of VILLAINS) test(`the ${name} model is light, stands on its fee
   t.diagnostic(`${triangles} triangles, ${parts.length} parts, ${Math.round(file.length / 1024)} kB`);
   // Noel, the star of the special, is sculpted in more detail; he is only downloaded in December.
   assert.ok(name === 'noel' ? triangles < 60_000 && file.length < 2_300_000 : triangles < 12_000 && file.length < 600_000);
-  for (const part of ['quadril', 'tronco', 'cabeca', ...(name === 'boitata' ? ['mandibula', 'rolo', 'gomo'] : ['braco-e', 'braco-d', 'antebraco-e', 'antebraco-d'])]) assert.ok(names.includes(part), part);
+  for (const part of ['quadril', 'tronco', 'cabeca', ...(name === 'boitata' || name === 'jormungandr' ? ['mandibula', 'rolo', 'gomo'] : ['braco-e', 'braco-d', 'antebraco-e', 'antebraco-d'])]) assert.ok(names.includes(part), part);
   for (const p of names) if (p !== 'quadril') assert.ok(names.includes(parentOf(p)), `${p} hangs from ${parentOf(p)}`);
   for (const { geometry, name: part } of parts) for (const key of ['position', 'normal', 'color', 'aMat']) assert.ok(geometry.attributes[key].array.every(Number.isFinite), `${part} ${key}`);
   const body = createBody(name, 2, new MeshBasicMaterial());
@@ -404,6 +412,25 @@ test('the fire of the Boitatá swallows every blow, until a hero who keeps still
   assert.ok(run(12, () => { up(); return !villains.unlit; }));
 });
 
+test('no blow brings Jörmungandr down: only her own tail, three times, and never by chance', () => {
+  const fight = duel('jormungandr'), { hero, missions, villains, run, boss } = fight, up = () => { missions.shield = 1; };
+  boss.hurt(5000);
+  assert.equal(boss.health, boss.full);
+  // Whoever stands still by the tail is bitten, and she never catches herself.
+  run(25, () => { up(); hero.position.copy(villains.tail); });
+  assert.equal(villains.bites, 0);
+  for (let n = 1; n < BITES; n++) {
+    lure(fight);
+    assert.ok(Math.abs(villains.health! - (1 - n / BITES)) < 1e-9);
+    missions.update(DT, false);
+    assert.match(missions.objective, /círculo/);
+    assert.ok(run(15, () => { up(); return villains.act !== 'stun'; }), 'she lets go');
+  }
+  lure(fight);
+  missions.update(DT, false);
+  assert.ok(missions.beaten.has('jormungandr'));
+});
+
 test('no riddle or line at the start of a duel gives the weak spot away', () => {
   for (const name of VILLAINS) assert.doesNotMatch(KINDS[name].brief, /dano|acerte|atire|destrua|esquive|voe |mire/i, name);
 });
@@ -465,6 +492,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
     for (const c of villains.cores) c.hurt(CORE_HEALTH);
     if (kind === 'boto') gust(fight);
     if (kind === 'boitata') hush(fight);
+    if (kind === 'jormungandr') for (let i = 0; i < BITES; i++) lure(fight);
     if (kind === 'tenaz') boss.hurt(SHELL * 2); // out of his shell
     for (let i = 0; i < 400 && missions.active; i++) {
       missions.shield = 1;
@@ -489,7 +517,7 @@ test('no villain falls to two of the strongest attacks, even on a weak spot and 
   const weak: Partial<Record<Villain, number>> = { ferrugem: WEAK_BACK, noel: DIZZY, thrym: CRACKED, thjazi: BURNT };
   setLevel('facil');
   try {
-    for (const kind of VILLAINS) {
+    for (const kind of VILLAINS.filter((v) => v !== 'jormungandr')) { // no blow hurts her
       const fight = duel(kind), { missions, villains, boss } = fight;
       for (const c of villains.cores) c.hurt(99);
       if (kind === 'boto') gust(fight);

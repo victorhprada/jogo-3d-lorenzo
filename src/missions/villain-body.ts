@@ -6,18 +6,19 @@ import { ASGARD } from '../city/layout.ts';
 import { buildBoitata } from './bodies/boitata.ts';
 import { buildBoto } from './bodies/boto.ts';
 import { buildFenrir } from './bodies/fenrir.ts';
+import { buildJormungandr } from './bodies/jormungandr.ts';
 import { buildLoki } from './bodies/loki.ts';
 import { buildTenaz } from './bodies/tenaz.ts';
 import { buildThjazi } from './bodies/thjazi.ts';
 import { buildThrym } from './bodies/thrym.ts';
 import { createCold, skinOf } from './skin.ts';
 
-export const VILLAINS = ['ferrugem', 'vespeira', 'miragem', 'eclipse', 'noel', 'thrym', 'thjazi', 'loki', 'fenrir', 'tenaz', 'boto', 'boitata'] as const;
+export const VILLAINS = ['ferrugem', 'vespeira', 'miragem', 'eclipse', 'noel', 'thrym', 'thjazi', 'loki', 'fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr'] as const;
 export type Villain = (typeof VILLAINS)[number];
 /** Villains who never leave Asgard. */
 const NORSE: readonly Villain[] = ['thrym', 'thjazi', 'loki', 'fenrir'];
 /** Those who came in with the tide of Porto Áureo, and stay there. */
-export const TIDE: readonly Villain[] = ['tenaz', 'boto', 'boitata'];
+export const TIDE: readonly Villain[] = ['tenaz', 'boto', 'boitata', 'jormungandr'];
 /** Who is on the island: Noel only comes for the Christmas special. */
 export const rosterOf = (natal: boolean, asgard = ASGARD): Villain[] => VILLAINS.filter((v) => (natal || v !== 'noel') && !(asgard ? TIDE : NORSE).includes(v));
 /** Those that go on foot; the others hover. */
@@ -32,6 +33,7 @@ const PARENT: Record<string, string> = {
   barriga: 'quadril', casca1: 'quadril', casca2: 'quadril', casca3: 'quadril', trinca1: 'quadril', trinca2: 'quadril', patab: 'quadril', patac: 'quadril', pinca: 'antebraco',
   chapeu: 'cabeca', boto: 'quadril', rabo: 'boto',
   rolo: 'quadril', fogueira: 'rolo', gomo: 'quadril', labareda: 'quadril', chama: 'tronco', juba: 'cabeca',
+  crista: 'tronco', palpebra: 'cabeca', recife: 'rolo', navio: 'rolo', leque: 'rolo',
 };
 export function parentOf(part: string) {
   const [name, side] = part.split('-'), parent = PARENT[name];
@@ -58,7 +60,7 @@ export function bodyParts(model: THREE.Object3D, skins?: Parameters<typeof skinO
 }
 
 /** Villains made in code, without a file to download. */
-export const HAND_MADE: Partial<Record<Villain, () => THREE.Object3D>> = { thrym: buildThrym, thjazi: buildThjazi, loki: buildLoki, fenrir: buildFenrir, tenaz: buildTenaz, boto: buildBoto, boitata: buildBoitata };
+export const HAND_MADE: Partial<Record<Villain, () => THREE.Object3D>> = { thrym: buildThrym, thjazi: buildThjazi, loki: buildLoki, fenrir: buildFenrir, tenaz: buildTenaz, boto: buildBoto, boitata: buildBoitata, jormungandr: buildJormungandr };
 let making = Promise.resolve();
 /** One at a time, with room for a frame between them. */
 const make = (build: () => THREE.Object3D) => { const made = making.then(() => new Promise<Part[]>((done, fail) => setTimeout(() => { try { done(bodyParts(build())); } catch (error) { fail(error); } }))); making = made.then(() => {}, () => {}); return made; };
@@ -125,7 +127,7 @@ export function createBody(name: Villain, size: number, material: THREE.Material
       rest.set(part, place);
       (from ? joints.get(parent!)! : object).add(joints.get(part)!);
     }
-    for (const later of ['racha', 'laco1', 'laco2', 'laco3', 'casca2', 'casca3', 'trinca1', 'trinca2', 'boto', 'gomo', 'labareda']) { const joint = joints.get(later); if (joint) joint.visible = false; } // shown by the duel
+    for (const later of ['racha', 'laco1', 'laco2', 'laco3', 'casca2', 'casca3', 'trinca1', 'trinca2', 'boto', 'gomo', 'labareda', 'palpebra']) { const joint = joints.get(later); if (joint) joint.visible = false; } // shown by the duel
     object.remove(simple);
     simple.geometry.dispose();
   }
@@ -190,6 +192,12 @@ export function createBody(name: Villain, size: number, material: THREE.Material
       lit = on;
       cold ??= createCold();
       for (const joint of joints.values()) (joint as THREE.Mesh).material = on ? material : cold;
+    },
+    /** Jörmungandr: whether she lies in her coil, or the game trails the body behind her, and whether she sleeps. */
+    coil(on: boolean, asleep: boolean) {
+      if (name !== 'jormungandr' || !joints.size) return;
+      joints.get('rolo')!.visible = on;
+      joints.get('palpebra')!.visible = asleep;
     },
     /** Where the music is, in beats: the Boto dances to it. */
     dance(beats: number) { beat = beats; },
@@ -457,9 +465,10 @@ export function createBody(name: Villain, size: number, material: THREE.Material
         }
       }
 
-      if (name === 'boitata') { // a neck that never stops swaying over the coil
+      const serpent = name === 'jormungandr';
+      if (name === 'boitata' || serpent) { // a neck that never stops swaying over the coil
         goals.clear();
-        const jaw = (x: number) => set('mandibula', x), slow = Math.sin(time * 1.3), quick = Math.sin(time * 7);
+        const jaw = (x: number) => set('mandibula', x), slow = Math.sin(time * (serpent ? 0.8 : 1.3)), quick = Math.sin(time * 7);
         drop = 0;
         rate = 9;
         set('tronco', 0.05 + breath * 0.04, slow * 0.25, sway * 0.1);
@@ -469,6 +478,8 @@ export function createBody(name: Villain, size: number, material: THREE.Material
         else if (act === 'aim') { set('tronco', -0.42, 0, quick * 0.04); set('cabeca', 0.45); jaw(0.75); rate = 11; }
         else if (act === 'strike') { set('tronco', 0.3); set('cabeca', -0.25); jaw(0.8); rate = 26; }
         else if (act === 'dash' || act === 'leap') { set('tronco', 0.95, 0, quick * 0.05); set('cabeca', -0.85); jaw(t < 0.8 ? 0.8 : 0.1); rate = 18; }
+        else if (act === 'stun' && serpent) { set('tronco', 0.95 + quick * 0.03, 0, quick * 0.05); set('cabeca', -0.75, 0, quick * 0.09); jaw(0.3 + quick * 0.04); } // tugs at her own tail
+        else if (act === 'down' && serpent) { set('tronco', 1.2, 0, 0); set('cabeca', -0.95, 0, 0.1); jaw(0.04 + breath * 0.02); rate = 2.5; } // lays it down
         else if (act === 'stun') { set('tronco', 0.5 + breath * 0.05, slow * 0.55, sway * 0.12); set('cabeca', -0.2, Math.sin(time * 2.6) * 0.5, slow * 0.2); jaw(0.06 + Math.max(0, quick) * 0.05); } // feels its way in the dark
         else if (act === 'down') { set('tronco', 0.75, 0, 0.12); set('cabeca', 0.35, sway * 0.12); jaw(0.03); rate = 4; } // bows its head
       }
