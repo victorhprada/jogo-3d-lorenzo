@@ -31,7 +31,7 @@ const LOOKS: Record<Villain, { size: number; middle: number; radius: number; hea
   boitata: { size: 2.6, middle: 3.3, radius: 2.3, health: 480 },
   jormungandr: { size: 3.8, middle: 4.2, radius: 2.8, health: 600 },
   nidhogg: { size: 2.8, middle: 4, radius: 2.4, health: 480 },
-  hrungnir: { size: 2.7, middle: 2.8, radius: 2.4, health: 480 },
+  hrungnir: { size: 2.7, middle: 2.8, radius: 2.4, health: 400 },
 };
 export const WEAK_BACK = 2, CORE_HEALTH = 6, REFLECTIONS = 4, ROUNDS = 4;
 const CORES = 3, SHOWN = 260, FALL = 2.8;
@@ -63,8 +63,8 @@ const DARK = 6.5, WARN = 1.3, GLARE = 2.5, STARTLE = 0.6, FLARE = 10, FLARE_DAMA
 export const BITES = 3;
 const COILS = 64, CATCH = 6, CLENCH = 3.2, LUNGE = 40, LUNGE_DAMAGE = 0.2, ASLEEP = 11, RAINBOW = [0xff4a4a, 0xff9a3a, 0xffe04a, 0x5ae06a, 0x4ab8ff, 0x7a6aff, 0xc86aff];
 /** Hrungnir: his shield stops everything, but he fears whoever comes from below, and climbs on it. What makes him: how low the hero flies (m over his feet), how fast (m/s), how near, and for how long. Seconds he stands on the shield, and those until he can be fooled again. */
-export const PERCHED = 5.5;
-const LOW = 3.6, SWIFT = 12, BELOW = 26, FOOLED = 0.55, WARY = 6, RUSH = 25, RUSH_DAMAGE = 0.2;
+export const PERCHED = 8;
+const LOW = 2.4, SWIFT = 12, BELOW = 26, FOOLED = 1, WARY = 6, RUSH = 25, RUSH_DAMAGE = 0.2;
 /** Nidhogg: he chews whatever hits him. A bite that misses near the ground leaves his teeth stuck in it. Seconds stuck; how far he bites (m) and how fast; where the front teeth are, times his size, with the neck up and with the head down; seconds to dig to another place; pieces of his body. */
 export const STUCK = 5.2;
 const BITE_REACH = 27, GNAW = 43, GNAW_DAMAGE = 0.2, MAW_UP = [0.62, 1.55], MAW_DOWN = [1.21, 0.28], DIG = 2, RUNGS = 34;
