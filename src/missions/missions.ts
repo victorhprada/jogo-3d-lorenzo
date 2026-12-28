@@ -36,6 +36,7 @@ export const KINDS = {
   boitata: { name: 'Boitatá, a Cobra de Fogo', brief: 'Enxergo tudo o que corre. O resto, para mim, é escuridão', color: 0xb8ff4a, fight: true },
   nidhogg: { name: 'Nidhogg, o Dragão Roedor', brief: 'Mordo antes de pensar. Pensar, só quando não consigo mais abrir a boca', color: 0xff8f3a, fight: true },
   hrungnir: { name: 'Hrungnir, o Gigante de Pedra', brief: 'Meu escudo para qualquer golpe. Só preciso saber de onde ele vem', color: 0xe6d3a3, fight: true },
+  hel: { name: 'Hel, a Senhora do Mundo de Baixo', brief: 'Metade de mim sente tudo. A outra agradece a visita', color: 0x2fd0b0, fight: true },
   hrym: { name: 'Hrym, o Capitão do Naglfar', brief: 'Cortam, e eu cresço. Só perco a paciência quando ando em círculos', color: 0xb87a45, fight: true },
   jormungandr: { name: 'Jörmungandr, a Serpente do Mundo', brief: 'Dei a volta no mundo inteiro e só encontrei a mim mesma', color: 0xa45cff, fight: true },
 } as const;
@@ -64,6 +65,7 @@ const LINES: Record<Villain, [string, string]> = {
   boitata: ['Fogo contra fogo. Ninguém passa.', 'O Boitatá baixou a cabeça. Ele não era o inimigo.'],
   nidhogg: ['Quem foi que me chamou de minhoca?', 'O Nidhogg largou a raiz! Ele só queria um pedido de desculpas.'],
   hrungnir: ['Pedra não chora!', 'O Hrungnir sentou no escudo e… está chorando?'],
+  hel: ['Fique. Todo mundo sempre vai embora.', 'A Hel se sentou… e alguém pulou no colo dela!'],
   hrym: ['Todos a bordo! Não é pergunta.', 'O Naglfar encalhou, e o capitão cruzou os braços!'],
   jormungandr: ['Onde está o meu irmão?', 'O círculo se fechou! A serpente dormiu em volta da ilha.'],
   boto: ['Tire o pé do chão, meu bem, e não toque no chapéu.', 'Fim do baile! O Boto devolveu a lâmpada do farol.'],
@@ -588,6 +590,7 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
         : missions.active === 'fenrir' && villains.loops.some((l) => l.on) ? `Ele está sem fôlego! Fita: ${villains.loops.filter((l) => l.done).length} de ${villains.loops.length}`
         : missions.active === 'tenaz' && !villains.home ? 'Ele está sem casa!'
         : missions.active === 'jormungandr' && villains.act === 'stun' ? 'O círculo se fechou!'
+        : missions.active === 'hel' && villains.act === 'leap' ? 'Ela está mudando de lado!'
         : missions.active === 'hrym' && villains.act === 'stun' ? 'O capitão ficou tonto!'
         : missions.active === 'hrungnir' && villains.act === 'stun' ? 'O coração dele está à mostra!'
         : missions.active === 'nidhogg' && villains.act === 'stun' ? 'Os dentes dele estão presos!'

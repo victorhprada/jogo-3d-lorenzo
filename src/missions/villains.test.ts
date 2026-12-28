@@ -16,7 +16,7 @@ import { createMotion, stepMotion } from '../hero/movement.ts';
 import { createMissions, KINDS } from './missions.ts';
 import { bodyParts, createBody, HAND_MADE, parentOf, rosterOf, TIDE, VILLAINS, walks } from './villain-body.ts';
 import type { Act, Part, Villain } from './villain-body.ts';
-import { BITES, BURNT, CORE_HEALTH, CRACKED, CRATE, DIZZY, GUST, LOSE, ADRIFT, OAR, PERCHED, REFLECTIONS, RETURNED, SEEK, SHELL, TURNS, WEAK_BACK, WHISK } from './villains.ts';
+import { BITES, BURNT, CORE_HEALTH, CRACKED, CRATE, DIZZY, GUST, LOSE, ADRIFT, HEALS, OAR, PERCHED, REFLECTIONS, RETURNED, SEEK, SHELL, TURNS, WEAK_BACK, WHISK } from './villains.ts';
 import { setLevel } from '../difficulty.ts';
 import { BEAM_TIME, TICK } from '../hero/beam.ts';
 import { STYLE } from '../hero/storm.ts';
@@ -98,6 +98,12 @@ function maim({ missions, villains }: ReturnType<typeof duel>, right = false) {
   missions.update(DT, false);
   assert.equal(villains.act, 'stun', 'the ship goes on');
   missions.update(DT, false);
+}
+
+/** Goes to the warm side of Hel, or to the icy one. */
+function sit({ hero, villains, boss }: ReturnType<typeof duel>, warm = true) {
+  const s = villains.half * (warm ? 1 : -1);
+  hero.position.set(boss.position.x + Math.cos(boss.yaw) * 9 * s, boss.position.y - 1, boss.position.z - Math.sin(boss.yaw) * 9 * s);
 }
 
 const models: Record<string, { file: { length: number }; parts: Part[] }> = Object.fromEntries(await Promise.all(VILLAINS.map(async (name) => {
@@ -254,7 +260,7 @@ test('the ice of Thrym only cracks after he hits the ground, and only from the f
 
 test('the villains of Asgard never leave it, and those of the tide never go there', () => {
   for (const name of TIDE) assert.ok(rosterOf(false, false).includes(name) && !rosterOf(true, true).includes(name));
-  for (const name of ['thrym', 'thjazi', 'loki', 'fenrir', 'nidhogg', 'hrungnir', 'hrym'] as const) {
+  for (const name of ['thrym', 'thjazi', 'loki', 'fenrir', 'nidhogg', 'hrungnir', 'hrym', 'hel'] as const) {
     assert.ok(rosterOf(true, true).includes(name));
     assert.ok(!rosterOf(true, false).includes(name));
   }
@@ -555,6 +561,28 @@ test('the hull of the Naglfar takes every blow; without the oars of one side it 
   }
 });
 
+test('Hel only feels a blow on her warm side, the icy one gives it back, and she changes sides', () => {
+  const fight = duel('hel'), { hero, missions, villains, run, boss } = fight, safe = () => { missions.shield = 1; };
+  // The arena only reads where the hero is when it moves on.
+  const hit = (warm: boolean, damage: number) => { sit(fight, warm); missions.shield = 1; missions.update(0, false); boss.hurt(damage); };
+  hit(true, 100);
+  assert.equal(boss.health, boss.full - 100);
+  hit(false, 60);
+  assert.equal(boss.health, boss.full - 100 + 60 * HEALS);
+  hit(false, 9999);
+  assert.equal(boss.health, boss.full, 'never more than she had');
+  // To whoever stands still she shows her cold shoulder.
+  hero.position.copy(boss.position).add(new Vector3(0, 0, 14));
+  assert.ok(run(12, () => { safe(); const before = boss.health; boss.health -= 1; boss.hurt(1); const cold = boss.health > before - 1; boss.health = before; return cold; }), 'the icy side comes round');
+  const { half } = villains;
+  assert.ok(run(40, () => { safe(); return villains.half !== half; }), 'she changes sides with time');
+  run(1.5, safe);
+  const now = villains.half;
+  hit(true, boss.full * 0.3);
+  assert.ok(boss.health < boss.full * 0.75);
+  assert.ok(run(6, () => { safe(); return villains.half !== now; }), 'and when she is hurt');
+});
+
 test('Nidhogg digs his way to a hero who has gone far, or behind a wall', () => {
   const { hero, missions, villains, run } = duel('nidhogg'), places = missions.beacons.filter((b) => b.kind !== 'nidhogg').map((b) => b.position.clone());
   for (let i = 0; i < 5; i++) {
@@ -628,12 +656,14 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
     if (kind === 'nidhogg') jam(fight);
     if (kind === 'hrungnir') sneak(fight);
     if (kind === 'hrym') maim(fight);
+    if (kind === 'hel') { sit(fight); missions.update(0, false); }
     if (kind === 'jormungandr') for (let i = 0; i < BITES; i++) lure(fight);
     if (kind === 'tenaz') boss.hurt(SHELL * 2); // out of his shell
     for (let i = 0; i < 400 && missions.active; i++) {
       missions.shield = 1;
       const ring = villains.loops.find((l) => l.on && !l.done);
       if (ring) hero.position.copy(ring.at).y -= 1; // the ribbon ties Fenrir
+      if (kind === 'hel') { sit(fight); missions.update(0, false); }
       boss.hurt(boss.full / 10);
       missions.update(DT, false);
     }
@@ -661,6 +691,7 @@ test('no villain falls to two of the strongest attacks, even on a weak spot and 
       if (kind === 'nidhogg') jam(fight);
       if (kind === 'hrungnir') sneak(fight);
       if (kind === 'hrym') maim(fight);
+      if (kind === 'hel') { sit(fight); missions.update(0, false); }
       if (kind === 'tenaz') boss.hurt(SHELL * 2);
       const before = boss.health;
       boss.hurt(1);

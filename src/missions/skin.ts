@@ -10,6 +10,7 @@ import { ferrugem } from './skins/ferrugem.ts';
 import { jormungandr } from './skins/jormungandr.ts';
 import { loki } from './skins/loki.ts';
 import { miragem } from './skins/miragem.ts';
+import { hel } from './skins/hel.ts';
 import { hrungnir } from './skins/hrungnir.ts';
 import { hrym } from './skins/hrym.ts';
 import { nidhogg } from './skins/nidhogg.ts';
@@ -29,7 +30,7 @@ import { vespeira } from './skins/vespeira.ts';
  */
 export interface Skin { parts: string[]; code: string }
 
-export const SKINS: Record<string, Skin | undefined> = { boitata: { ...boitata, code: `const float ember = 1.;${boitata.code}` }, boto, eclipse, fenrir, ferrugem, jormungandr, loki, miragem, nidhogg, hrungnir, hrym, tenaz, thjazi, thrym, vespeira };
+export const SKINS: Record<string, Skin | undefined> = { boitata: { ...boitata, code: `const float ember = 1.;${boitata.code}` }, boto, eclipse, fenrir, ferrugem, jormungandr, loki, miragem, nidhogg, hrungnir, hrym, hel, tenaz, thjazi, thrym, vespeira };
 
 /** For each corner of a mesh: which part of the skin it is, -1 for none, and the usual lightness of that part. */
 export function skinOf(mesh: THREE.Mesh, skins = SKINS): Float32Array {

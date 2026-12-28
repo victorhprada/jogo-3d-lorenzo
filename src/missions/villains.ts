@@ -33,6 +33,7 @@ const LOOKS: Record<Villain, { size: number; middle: number; radius: number; hea
   jormungandr: { size: 3.8, middle: 4.2, radius: 2.8, health: 600 },
   nidhogg: { size: 2.8, middle: 4, radius: 2.4, health: 480 },
   hrungnir: { size: 2.7, middle: 2.8, radius: 2.4, health: 480 },
+  hel: { size: 2.4, middle: 2.8, radius: 2, health: 480 },
   hrym: { size: 3.6, middle: 2.6, radius: 2.4, health: 480 },
 };
 export const WEAK_BACK = 2, CORE_HEALTH = 6, REFLECTIONS = 4, ROUNDS = 4;
@@ -70,13 +71,16 @@ const LOW = 3.6, SWIFT = 12, BELOW = 26, FOOLED = 0.55, WARY = 6, RUSH = 25, RUS
 /** Hrym: the hull grows back like a nail, and so do the oars. Without those of one side the ship turns in circles, and the captain, dizzy at the helm, is within reach. What each oar takes; seconds until it grows again, and those the ship spins. */
 export const OAR = 6, ADRIFT = 6.5;
 const REGROW = 11, RAM = 30, RAM_DAMAGE = 0.2;
+/** Hel: a blow on her warm side hurts, and on the icy one it gives her part of it back. She keeps her cold shoulder towards the hero, but turns slower than he flies, and stands still to attack. Part of a blow that heals; how far she turns that shoulder (rad) and how fast (rad/s); seconds between changes of side, and those a change takes; those she sits at the end. */
+export const HEALS = 0.5;
+const SHOULDER = 1, REGAL = 1, CHANGE = 17, WHIRL = 0.9, SEATED = 8;
 /** Nidhogg: he chews whatever hits him. A bite that misses near the ground leaves his teeth stuck in it. Seconds stuck; how far he bites (m) and how fast; where the front teeth are, times his size, with the neck up and with the head down; seconds to dig to another place; pieces of his body. */
 export const STUCK = 5.2;
 const BITE_REACH = 27, GNAW = 43, GNAW_DAMAGE = 0.2, MAW_UP = [0.62, 1.55], MAW_DOWN = [1.21, 0.28], DIG = 2, RUNGS = 34;
 const DASH = 58, DASH_DAMAGE = 0.2, HELPERS = 3, OPEN_TIME = 11;
 
-/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, or the driver of a bus. */
-const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym'];
+/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, or a lady who has company at last. */
+const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel'];
 
 const rand = (n: number) => (Math.random() - 0.5) * 2 * n;
 const between = (a: number, b: number) => a + Math.random() * (b - a);
@@ -188,6 +192,12 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
   slab.scale.setScalar(LOOKS.hrungnir.size);
   slab.castShadow = slab.receiveShadow = true;
   if (roster.includes('hrungnir') && typeof document !== 'undefined') loadParts('hrungnir').then((parts) => { slab.geometry = parts.find((p) => p.name === 'escudo')!.geometry; slab.material = createSkin('hrungnir'); }).catch(() => {});
+  /** The chair of Hel, and who jumps into her lap. */
+  const chair = add(new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(new THREE.BoxGeometry(0.6, 0.5, 0.5).translate(0, 0.25, 0), new THREE.MeshStandardMaterial({ color: 0x9fd2e8 })));
+  chair.scale.setScalar(LOOKS.hel.size);
+  chair.castShadow = chair.receiveShadow = true;
+  if (roster.includes('hel') && typeof document !== 'undefined') loadParts('hel').then((parts) => { chair.geometry = parts.find((p) => p.name === 'cadeira')!.geometry; chair.material = createSkin('hel'); }).catch(() => {});
+  let lap: Body | null = null;
   let sill = 0; // from the ground to the origin of the burrow
   if (roster.includes('nidhogg') && typeof document !== 'undefined') loadParts('nidhogg').then((parts) => {
     const hole = parts.find((p) => p.name === 'rolo')!;
@@ -225,7 +235,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
   }
 
   let leapt = false, empty = 0;
-  let form: Villain = 'ferrugem', mask = 0, masked = 0, burning = 0, pace = WALK, bound = 0, home = 0, shell = 0, bare = 0, grip = 0, beats = 0, twirl = 0, still = 0, moved = 0, dark = 0, glare = 0, scorch = 0, bites = 0, bent = 1, slack = 1, bow = 0, depth = 0, tries = 0, below = 0, wary = 0, veer = 0; // form: the body in the duel, which for Loki may be that of another
+  let form: Villain = 'ferrugem', mask = 0, masked = 0, burning = 0, pace = WALK, bound = 0, home = 0, shell = 0, bare = 0, grip = 0, beats = 0, twirl = 0, still = 0, moved = 0, dark = 0, glare = 0, scorch = 0, bites = 0, bent = 1, slack = 1, bow = 0, depth = 0, tries = 0, below = 0, wary = 0, veer = 0, half: 1 | -1 = 1, whirl = 0, change = 0; // form: the body in the duel, which for Loki may be that of another
   let who: Villain | null = null, act: Act = 'idle', clock = 0, length = 1, cool = 0, stuck = 0, round = 0, calling = 0, open = 0, spin = 0, hint = 0, volley = 0;
   const velocity = new THREE.Vector3(), from = new THREE.Vector3(), aimed = new THREE.Vector3();
   const wave = { at: new THREE.Vector3(), radius: 0, live: false, struck: false };
@@ -274,6 +284,15 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       puff(f.position, 0xe8cfa8, 3);
       if (hint <= 0) { say(++round % 2 ? 'O casco cresceu de novo, igualzinho a uma unha!' : 'Não adianta lixar esse casco! Mas alguém está fazendo força para o navio andar…'); hint = 10; }
       return;
+    }
+    if (who === 'hel') {
+      if (whirl > 0) return; // the gown sweeps it away
+      if (half * to.dot(side.set(Math.cos(f.yaw), 0, -Math.sin(f.yaw))) <= 0) {
+        f.health = Math.min(f.full, f.health + damage * HEALS);
+        puff(f.position, 0x8fe8ff, 4);
+        if (hint <= 0) { say(++round % 2 ? '“Obrigada pela visita.” O golpe virou neve, e ela ficou mais forte!' : 'O gelo dela gostou! Só metade do rosto fez careta até agora…'); hint = 10; }
+        return;
+      }
     }
     if (who === 'jormungandr') { // it only calls her
       f.flash = 0.6;
@@ -1250,6 +1269,49 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     });
   }
 
+  // --- Hel: half of her is ice and loves a blow. She shows that side, and changes it from time to time. ---
+  function lady(f: Figure, dt: number) {
+    if (whirl > 0) {
+      const before = whirl;
+      whirl -= dt;
+      f.yaw += (dt / WHIRL) * Math.PI * 2;
+      if (before > WHIRL / 2 && whirl <= WHIRL / 2) { half = half > 0 ? -1 : 1; puff(f.position, 0xcfeffa, 30); }
+      if (whirl <= 0) { whirl = 0; go('fly'); cool = Math.max(cool, 1); }
+    } else if (act === 'aim') {
+      if (clock >= length) {
+        if (++volley % 3) fan(f, 5, 0.13, 0.11, 1.8);
+        else { // a crown of snowflakes, tilted towards the hero: go above or below it, or between two
+          aimed.subVectors(chest, f.position).normalize();
+          side.crossVectors(aimed, UP).normalize();
+          for (let i = 0; i < 16; i++) {
+            const a = (i / 16) * Math.PI * 2;
+            to.copy(aimed).multiplyScalar(Math.cos(a)).addScaledVector(side, Math.sin(a));
+            shoot(spot.copy(f.position).addScaledVector(to, 2), to, 0.12, 1.8);
+          }
+        }
+        go('strike', 0.6);
+        cool = pause(1.6, 2.6);
+      }
+    } else {
+      if (act === 'strike' && clock >= length) go('fly');
+      if (act === 'fly') {
+        glide(f, dt, 6, 9, 20);
+        const want = Math.atan2(chest.x - f.position.x, chest.z - f.position.z) + half * SHOULDER;
+        f.yaw += THREE.MathUtils.clamp(wrap(want - f.yaw), -REGAL * dt, REGAL * dt);
+      }
+      const quarter = Math.ceil((f.health / f.full) * ROUNDS);
+      if ((change -= dt) <= 0 || quarter < bound) {
+        bound = Math.min(bound, quarter);
+        change = CHANGE;
+        whirl = WHIRL;
+        velocity.set(0, 0, 0);
+        go('leap', WHIRL);
+        say('Ela rodopiou! Olhe bem: o rosto dela mudou de lado!');
+      } else if ((cool -= dt) <= 0 && act === 'fly') { if (sees(f)) go('aim', 1.1); else cool = 0.4; }
+    }
+    middleToFeet(f);
+  }
+
   // --- Vespeira: stings from afar, calls Ferrões and dives; after a dive she is dizzy. ---
   function queen(f: Figure, dt: number) {
     const eagle = form === 'thjazi';
@@ -1365,7 +1427,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     placeCores(dt);
   }
 
-  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper };
+  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady };
 
   function place(body: Body, feet: THREE.Vector3, yaw: number) {
     body.object.visible = true;
@@ -1374,6 +1436,8 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
   }
 
   const villains = {
+    /** The side of Hel that is warm: 1 for her left, -1 for her right. */
+    get half() { return half; },
     boss, oars, reflections, cores, gifts, roster, fires, loops, crates,
     /** The container Tenaz lives in, 1 to 3, or 0 when he has none. */
     get home() { return home; },
@@ -1443,6 +1507,14 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
           hang(boss);
       }
       if (name === 'tenaz') { home = 1; shell = SHELL * level.health; crates.forEach(berth); }
+      if (name === 'hel') {
+        half = 1;
+        whirl = 0;
+        change = CHANGE;
+        bound = ROUNDS;
+        round = 0;
+        if (typeof document !== 'undefined' && !lap) { lap = createBody('fenrir', LOOKS.fenrir.size * 0.5, createSkin('fenrir')); scene.add(lap.object); }
+      }
       if (name === 'hrym') oars.forEach(rig);
       if (name === 'miragem') shuffle();
       if (name === 'eclipse') { open = OPEN_TIME; charge(); }
@@ -1466,7 +1538,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       if (who === 'loki' && form !== 'loki') { form = 'loki'; boss.body!.object.visible = false; }
       if (who === 'nidhogg') { boss.feet.copy(den); puff(spot.copy(den).setY(den.y + 1.5), 0x6a4a30, 40); }
       if (won) {
-        const time = who === 'jormungandr' ? ASLEEP : FALL;
+        const time = who === 'jormungandr' ? ASLEEP : who === 'hel' ? SEATED : FALL;
         Object.assign(falling, { left: time, time, body: bodies[who], name: who }).feet.copy(boss.feet);
         falling.ground = Math.max(0, city.groundHeight(boss.feet.x, boss.feet.z, boss.feet.y + 1));
         falling.yaw = who === 'jormungandr' ? clearing(boss.feet, falling.ground, boss.yaw) : boss.yaw;
@@ -1491,6 +1563,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
           else if (falling.name === 'tenaz' || falling.name === 'boto') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0x9fd8ff, 40);
           else if (falling.name === 'jormungandr') for (const p of coils) puff(p, 0x9fe8f0, 3);
           else if (falling.name === 'nidhogg') for (let i = 0; i < 40; i++) combat.particles.emit(falling.feet.x + rand(1.5), falling.feet.y + 1 + rand(1), falling.feet.z + rand(1.5), rand(5), 5 + rand(3), rand(5), 1.6, 0.5, i % 3 ? 0x7fae3a : 0xc9781f, 1);
+          else if (falling.name === 'hel') puff(spot.copy(falling.feet).setY(falling.feet.y + 1.5), 0xcfeffa, 60);
           else if (falling.name === 'hrym') for (let i = 0; i < 6; i++) puff(spot.copy(falling.feet).add(to.set(rand(5), 1 + rand(1), rand(5))), 0xcfe6f0, 14);
           else if (falling.name === 'hrungnir') puff(spot.copy(falling.feet).setY(falling.feet.y + 1.5), 0xc9c0b2, 50);
           else if (falling.name === 'boitata') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xffb43a, 40);
@@ -1580,6 +1653,22 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
         place(f.body, f.feet, f.yaw + (1 - (1 - twirl) ** 2) * Math.PI * 2);
         f.body.object.scale.setScalar(LOOKS[form].size * (1 + f.flash * 0.05 + (who === 'fenrir' ? bound * 0.1 : 0)));
         f.body.pose(f === boss ? act : f.reload < 0.6 ? 'aim' : f.reload > 1.7 ? 'strike' : 'fly', dt, clock / length, act === 'walk' ? pace : velocity.length());
+      }
+      // Hel sits down in her chair, and a puppy runs to her and jumps into her lap.
+      bodies.hel?.half(who === 'hel' || falling.left > 0 && falling.name === 'hel' ? half : 1);
+      const seated = falling.left > 0 && falling.name === 'hel';
+      if (chair.visible = seated) { chair.position.copy(falling.feet); chair.rotation.y = falling.body!.object.rotation.y; chair.scale.x = LOOKS.hel.size * half; }
+      if (lap) {
+        const since = SEATED - falling.left;
+        if (lap.object.visible = seated && since > 1.4) {
+          const { size } = LOOKS.hel, yaw = falling.body!.object.rotation.y, run = Math.min(1, (since - 1.4) / 1.3), jump = THREE.MathUtils.clamp((since - 2.4) / 0.6, 0, 1), ahead = THREE.MathUtils.lerp(12, 0.42 * size, run);
+          spot.set(falling.feet.x + Math.sin(yaw) * ahead, 0, falling.feet.z + Math.cos(yaw) * ahead);
+          spot.y = THREE.MathUtils.lerp(floor(spot.x, spot.z, falling.feet.y + 3), falling.feet.y + 0.57 * size, jump) + Math.sin(jump * Math.PI) * 0.8;
+          place(lap, spot, yaw + Math.PI * (1 - jump * 0.6));
+          lap.puppy(1);
+          lap.pose(run < 1 ? 'walk' : 'idle', dt, 0, run < 1 ? 5 : 0);
+          if (jump === 1 && Math.random() < dt * 5) combat.particles.emit(spot.x + rand(0.6), spot.y + 1, spot.z + rand(0.6), rand(0.5), 1.6, rand(0.5), 1.1, 0.4, 0xff9df0, 0);
+        }
       }
       bodies.hrym?.row((i) => who !== 'hrym' || oars[i].wait <= 0);
       // Hrungnir stands on his shield, and sits down on it when he is beaten.

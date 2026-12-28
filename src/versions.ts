@@ -5,6 +5,11 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 49, day: '2027-02-23', area: 'aventura', title: 'O Convite da Hel: capítulo 4, Uma Cadeira Vazia', news: [
+    'O final da temporada: o herói chega ao portão do mundo de baixo e encontra uma mesa posta para cem pessoas, sem ninguém sentado.',
+    'Uma vilã nova, a Hel, a Senhora do Mundo de Baixo: metade gente, metade gelo.',
+    'Com os quatro capítulos completos, a insígnia A Cadeira da Hel já pode ser sua, até 7 de março.',
+  ] },
   { pull: 46, day: '2027-02-16', area: 'aventura', title: 'O Convite da Hel: capítulo 3, O Navio de Unhas', news: [
     'Um navio enorme, feito de unhas cortadas, subiu o rio congelado até Asgard.',
     'Uma batalha contra um navio inteiro: o Naglfar, com o Hrym, o capitão de barba de gelo, no leme.',

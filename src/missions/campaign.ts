@@ -15,7 +15,7 @@ export const SEASON_LENGTH = 4;
 /** Not Nina: the question mark is the clue. */
 const FAKE = 'Nina, da torre de rádio?', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
 
-const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', HEL = 'Um bilhete com letra bonita';
+const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
 
 // The whole season is planned in historia-asgard.md.
 const ASGARD: Season[] = [
@@ -206,6 +206,32 @@ const ASGARD: Season[] = [
             kind: 'hrym', goal: 'Pare o Naglfar',
             before: [{ who: HRYM, text: 'Atenção, senhores passageiros! Embarque imediato! Todos os lugares são na janela!' }, 'Ele está no X marrom do mapa. Lixar aquele casco não adianta, cresce tudo de novo. Mas ninguém empurra um navio desse tamanho sozinho…'],
             after: [{ who: HRYM, text: 'Encalhei. Vou chegar atrasado outra vez. Ela já pôs a mesa, sabiam?' }, 'Que mesa? Isto não é um navio de guerra?', { who: HRYM, text: 'Guerra? Isto é a condução da festa! A senhora Hel convidou todo mundo. Eu venho buscar, e todo mundo sai correndo.' }, { who: HERMOD, text: 'Então a luz do Balder… era o convite. E nós fugimos.' }, 'Acho que devemos uma visita a ela, herói. E desta vez vamos pela porta da frente.'],
+          },
+        ],
+      },
+      {
+        name: 'Uma Cadeira Vazia', villain: 'hel',
+        about: 'No fim do caminho há um portão, e atrás dele uma mesa posta para cem pessoas. A comida esfriou, e ninguém está sentado.',
+        steps: [
+          {
+            kind: 'race', goal: 'Desça atrás do Hermod',
+            before: [{ who: HERMOD, text: 'O caminho para baixo é fácil. À esquerda, depois à esquerda de novo. Ou seria à direita? Já errei duas vezes.' }, 'Ele sumiu na neblina! Siga os anéis azuis, herói, antes que a gente perca o mensageiro também.'],
+            after: [{ who: HERMOD, text: 'Chegamos! Eu sabia o tempo todo. Olhem só: uma mesa enorme, cem pratos, cem guardanapos dobrados em forma de cisne.' }, 'E ninguém sentado. Nem um farelo no chão. Que tristeza de festa.'],
+          },
+          {
+            kind: 'tour', goal: 'Junte as lágrimas de Asgard',
+            before: [{ who: HEL_LADY, text: 'Boa noite. A luz do Balder está comigo. Devolvo se todos sentirem falta dele. Todos. Tragam uma lágrima de cada canto.' }, 'Uma lágrima de cada canto? Asgard inteira está chorando desde segunda-feira! Voe pelos feixes brancos e recolha tudo.'],
+            after: ['O ferreiro chorou. O padeiro chorou. O Thrym chorou em cima do bolo. Até o Hrungnir mandou um baldinho!', { who: HERMOD, text: 'Contei duas vezes. Falta uma. Adivinhem de quem.' }],
+          },
+          {
+            kind: 'guard', goal: 'Proteja o rádio do Loki',
+            before: [{ who: LOKI, text: 'Não me olhem assim. Eu não choro. E ela não vai querer falar comigo. Faz muito tempo que eu… bom, que eu não ligo.' }, 'Ela é filha dele, herói! O Loki vai tentar pelo rádio. Proteja a antena, no feixe anil, até ele criar coragem.'],
+            after: [{ who: LOKI, text: 'Filha? Sou eu. Eu ia contar uma piada, mas… esqueci a piada.' }, { who: HEL_LADY, text: 'Todo mundo sempre tem uma desculpa. Eu não acredito em lágrima nenhuma. Venham dizer na minha frente.' }],
+          },
+          {
+            kind: 'hel', goal: 'Vença a Hel',
+            before: ['Ela está no X verde-água do mapa. Vá com cuidado e com educação.', { who: HERMOD, text: 'Reparem no rosto dela. Metade está brava. A outra metade… acho que está com saudade.' }],
+            after: ['Olhem quem veio correndo! O Fenrir! Pulou direto no colo da irmã!', { who: LOKI, text: 'Filha, desculpe. Eu devia ter vindo antes. Não tem piada nenhuma. Eu só devia ter vindo.' }, 'Ele está… O Loki está chorando! É a última! É a última lágrima!', { who: HEL_LADY, text: 'Fiquem para o jantar. Eu esquento a sopa.' }, { who: HEIMDALL, text: 'Ouço um bocejo. E uma barriga roncando. O Balder acordou, e está perguntando se tem pão.' }, 'A mesa encheu! Cem lugares, e ainda faltou cadeira. A da Hel, agora, fica guardada em Asgard, para quando ela quiser.', { who: NINA, text: 'Krrr… herói? Desculpe estragar a festa. Os relógios daqui pararam. Todos, na mesma hora… krrr…' }],
           },
         ],
       },
