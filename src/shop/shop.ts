@@ -2,6 +2,7 @@
 import { CATALOG, itemOf, itemsOn, SHELVES, type ItemId, type Shelf } from './catalog.ts';
 import { badgeState, howToEarn, seasonOf, spoken } from './badges.ts';
 import { moveFocus } from './focus.ts';
+import { createStage } from './medal-stage.ts';
 import { picture } from './picture.ts';
 import type { Look, Wallet } from './wallet.ts';
 
@@ -11,6 +12,27 @@ const $ = (id: string) => document.getElementById(id)!;
 export function createShop(wallet: Wallet, wear: (look: Look) => void, closed: () => void) {
   const dialog = $('shop') as HTMLDialogElement, shelves = $('shelves'), goods = $('goods'), act = $('item-act') as HTMLButtonElement;
   let shelf: Shelf = 'skin', picked: ItemId = itemsOn(shelf)[0];
+  // The insignias are also shown in 3D, above their text; the stage only lives while their shelf is open.
+  let stage: ReturnType<typeof createStage> | null = null, staged: string | null = null;
+  function showMedal() {
+    const state = shelf === 'badge' && dialog.open ? badgeState(picked, wallet) : null;
+    if (!state) {
+      stage?.close();
+      stage = staged = null;
+      $('shop-medal').hidden = true;
+      return;
+    }
+    if (!stage) {
+      // A canvas whose context was given up cannot be used again.
+      const old = $('shop-medal'), canvas = old.cloneNode() as HTMLCanvasElement;
+      old.replaceWith(canvas);
+      canvas.hidden = false;
+      stage = createStage(canvas, true);
+    }
+    const lit = state === 'mine' || state === 'ready';
+    if (staged !== `${picked} ${lit}`) stage.show(picked, lit);
+    staged = `${picked} ${lit}`;
+  }
 
   shelves.innerHTML = Object.entries(SHELVES).map(([id, name]) => `<button type="button" data-shelf="${id}">${name}</button>`).join('');
   goods.innerHTML = (Object.keys(CATALOG) as ItemId[]).map((id) => {
@@ -35,6 +57,7 @@ export function createShop(wallet: Wallet, wear: (look: Look) => void, closed: (
     act.textContent = worn ? 'Tirar' : wallet.owns(picked) ? 'Usar' : medal === 'ready' ? 'Pegar de graça' : medal ? (medal === 'open' ? 'Termine a temporada' : 'Temporada encerrada') : missing > 0 ? `Faltam ${missing.toLocaleString('pt-BR')} moedas` : `Comprar por ${item.price.toLocaleString('pt-BR')}`;
     // Not `disabled`, which would throw the focus away under the player's finger.
     act.setAttribute('aria-disabled', String(!wallet.owns(picked) && (medal ? medal !== 'ready' : missing > 0)));
+    showMedal();
   }
   function pick(id: ItemId) {
     picked = id;
@@ -58,7 +81,7 @@ export function createShop(wallet: Wallet, wear: (look: Look) => void, closed: (
   for (const card of cards) for (const event of ['click', 'focus']) card.addEventListener(event, () => { if (picked !== card.dataset.item) pick(card.dataset.item as ItemId); });
   act.addEventListener('click', trade);
   $('close-shop').addEventListener('click', () => dialog.close());
-  dialog.addEventListener('close', () => { document.body.classList.remove('shopping'); wear(wallet.look); closed(); });
+  dialog.addEventListener('close', () => { document.body.classList.remove('shopping'); showMedal(); wear(wallet.look); closed(); });
 
   return {
     get open() { return dialog.open; },
