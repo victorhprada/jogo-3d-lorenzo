@@ -3,11 +3,13 @@ import { CAST, chaptersOf } from './cast.ts';
 import { BOOKS } from './books/books.ts';
 import { startBooks } from './books/reader.ts';
 import { createCastStage } from './cast-stage.ts';
+import { watchVersion } from './offline/offline.ts';
 import { calm, choices, startThemes } from './release-base.ts';
 import { css, mirage } from './release-cards.ts';
 
 const $ = (id: string) => document.getElementById(id)!;
 startThemes();
+watchVersion();
 mirage();
 
 $('stories').innerHTML = [...new Set(CAST.map(({ group }) => group))].map((group) => `<div class="group"><h2>${group}</h2>${CAST.filter((who) => who.group === group).map(({ id, name, color, story, text }) => {
