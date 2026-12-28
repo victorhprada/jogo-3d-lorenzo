@@ -14,7 +14,7 @@ import { createOutfit } from './shop/outfit.ts';
 import { picture } from './shop/picture.ts';
 import { PAY, type Look } from './shop/wallet.ts';
 import { createSkin } from './missions/skin.ts';
-import { createBody, VILLAINS } from './missions/villain-body.ts';
+import { createBody, rosterOf, VILLAINS } from './missions/villain-body.ts';
 import type { Villain } from './missions/villain-body.ts';
 
 const $ = (id: string) => document.getElementById(id)!;
@@ -32,11 +32,12 @@ const STORIES: Record<Villain, string> = {
   vespeira: 'A Vespeira se coroou rainha dos Ferrões, as naves que zumbem sobre a ilha, e trata Porto Áureo como a colmeia dela. Rápida e vaidosa, jura que ninguém escapa do seu ferrão. Só que cada mergulho errado a deixa tonta por alguns segundos.',
   miragem: 'O Miragem foi o maior ilusionista dos palcos de Porto Áureo, até o dia em que a plateia descobriu os truques dele. Trocou o teatro pelos telhados e agora se esconde entre reflexos de si mesmo. Dizem que os reflexos piscam, e o verdadeiro não.',
   eclipse: 'O Barão Eclipse não suporta a luz. De armadura forjada e capa escura, veio apagar o sol de Porto Áureo para governar a ilha no escuro. Três núcleos alimentam o escudo dele: enquanto brilharem, nada o atinge.',
+  thrym: 'Rei dos gigantes de gelo, dono de montanhas de ouro e muito vaidoso. Thrym só acha que falta uma coisa no seu palácio: uma noiva. Por isso guardou a trombeta de Heimdall e já vestiu a coroa de flores para a festa. O gelo no peito dele é grosso, mas racha quando ele bate no chão com força demais.',
   noel: 'Este Noel cansou de entregar presente de graça. De óculos escuros e corrente de ouro, ele só aparece em dezembro, quando a neve cobre os dois mundos, e sai distribuindo pacotes que explodem. No dia 1º de janeiro some sem deixar rastro, e só volta no Natal seguinte.',
 };
 const CAST = [
   ...Object.entries(HEROES).map(([id, hero]) => ({ id, role: 'Herói', color: 0xffb547, ...hero })),
-  ...VILLAINS.map((id) => ({ id, role: id === 'noel' ? 'Vilão do especial de Natal' : 'Vilão', color: KINDS[id].color, name: KINDS[id].name, story: STORIES[id], text: `Como vencer: ${KINDS[id].brief}.` })),
+  ...VILLAINS.map((id) => ({ id, role: id === 'noel' ? 'Vilão do especial de Natal' : rosterOf(true, false).includes(id) ? 'Vilão' : 'Vilão de Asgard', color: KINDS[id].color, name: KINDS[id].name, story: STORIES[id], text: `Como vencer: ${KINDS[id].brief}.` })),
 ];
 
 for (const [kind, { name, brief, color, fight }] of Object.entries(KINDS)) {
@@ -49,7 +50,7 @@ for (const [kind, { name, brief, color, fight }] of Object.entries(KINDS)) {
 
 // --- The campaign: the chapters come from the game, and those still to come keep their place in the season. ---
 $('chapter-pay').textContent = `${PAY.chapter} moedas`;
-$('seasons').innerHTML = Object.values(CAMPAIGNS).map(({ place, seasons }) => `<h3>${place}</h3>${seasons.length ? '' : '<p>Este mundo vai ter a sua própria história, com outros perigos. Em breve.</p>'}${seasons.map(({ name, chapters }, s) => `<h4>Temporada ${s + 1}: ${name}</h4><ol class="chapters">${Array.from({ length: SEASON_LENGTH }, (_, i) => {
+$('seasons').innerHTML = Object.values(CAMPAIGNS).map(({ place, seasons }) => `<h3>${place}</h3>${seasons.map(({ name, chapters }, s) => `<h4>Temporada ${s + 1}: ${name}</h4><ol class="chapters">${Array.from({ length: SEASON_LENGTH }, (_, i) => {
   const chapter = chapters[i], small = `<small>Capítulo ${i + 1}</small>`;
   if (!chapter) return `<li class="soon" style="--cor: var(--amber)">${small}<h3>Em breve</h3></li>`;
   const villain = KINDS[chapter.villain], who = villain.name.split(',')[0];
@@ -168,7 +169,6 @@ $('goods').innerHTML = (Object.keys(SHELVES) as Shelf[]).map((shelf) => `<h3>${S
   const { name, price } = itemOf(id), inside = `${picture(itemOf(id))}<b>${name}</b><span>${coins(price)}</span>`;
   return `<li>${shelf === 'trail' ? `<div>${inside}</div>` : `<button data-item="${id}" aria-pressed="false">${inside}</button>`}</li>`;
 }).join('')}</ul>`).join('');
-$('item-count').textContent = String($('goods').querySelectorAll('li').length);
 const goods = [...$('goods').querySelectorAll<HTMLElement>('[data-item]')];
 function tryOn(next: Look) {
   look = next;

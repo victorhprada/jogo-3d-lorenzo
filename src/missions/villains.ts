@@ -6,7 +6,7 @@ import { level } from '../difficulty.ts';
 import { createSkin } from './skin.ts';
 import { INNER } from '../city/layout.ts';
 import { contains } from '../city/polygon.ts';
-import { createBody, loadParts, rosterOf, walks } from './villain-body.ts';
+import { createBody, loadParts, walks } from './villain-body.ts';
 import type { Act, Body, Villain } from './villain-body.ts';
 
 /** size: times the 2 m of the model. middle: from the feet to the point that is aimed at.
@@ -17,6 +17,7 @@ const LOOKS: Record<Villain, { size: number; middle: number; radius: number; hea
   miragem: { size: 2.2, middle: 2.6, radius: 1.9, health: 480 },
   eclipse: { size: 2.6, middle: 3.2, radius: 2.3, health: 450 },
   noel: { size: 2.4, middle: 2.6, radius: 2.3, health: 800 },
+  thrym: { size: 2.7, middle: 2.8, radius: 2.4, health: 900 },
 };
 export const WEAK_BACK = 2, CORE_HEALTH = 6, REFLECTIONS = 4, ROUNDS = 4;
 const CORES = 3, SHOWN = 260, FALL = 2.8;
@@ -24,6 +25,9 @@ const WAVE_SPEED = 24, WAVE_END = 26, WAVE_TALL = 2.4, WAVE_DAMAGE = 0.3, STOMP 
 /** Presents of Noel: whoever shoots one in the air sends it back, and he is dizzy for a while. */
 export const DIZZY = 2, RETURNED = 60;
 const GIFTS = 6, GIFT_SPEED = 24, GIFT_BLAST = 4.5, GIFT_DAMAGE = 0.2, GIFT_BACK = 60, DIZZY_TIME = 3.2;
+/** Thrym: how much deeper a blow goes into the open crack, and the seconds until it freezes again. */
+export const CRACKED = 2;
+const THAW = 2.8;
 const DASH = 58, DASH_DAMAGE = 0.2, HELPERS = 3, OPEN_TIME = 11;
 
 const rand = (n: number) => (Math.random() - 0.5) * 2 * n;
@@ -51,12 +55,12 @@ interface Figure extends Foe { health: number; /** Health at the start. */ full:
 
 interface Gift extends Figure { mesh: THREE.Mesh; from: THREE.Vector3; to: THREE.Vector3; /** 0..1 along the throw. */ t: number; time: number; back: boolean }
 
-export function createVillains(scene: THREE.Scene, arena: Arena, natal: boolean) {
+export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain[]) {
+  const natal = roster.includes('noel');
   const { hero, chest, city, combat, around, shoot, strike, send, helpers, say } = arena;
   const to = new THREE.Vector3(), spot = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), side = new THREE.Vector3();
   const ghostly = createSkin('miragem');
   ghostly.transparent = true;
-  const roster = rosterOf(natal);
   const bodies = Object.fromEntries(roster.map((v) => [v, createBody(v, LOOKS[v].size, createSkin(v))])) as Record<Villain, Body>;
   const ghosts = Array.from({ length: REFLECTIONS }, () => createBody('miragem', LOOKS.miragem.size, ghostly, false));
   for (const { object } of [...Object.values(bodies), ...ghosts]) {
@@ -114,6 +118,11 @@ export function createVillains(scene: THREE.Scene, arena: Arena, natal: boolean)
     if (who === 'noel' && act === 'stun') {
       damage *= DIZZY;
       puff(f.position, 0xffe08a, 4);
+    }
+    // The ice on the chest of Thrym is open: from the front it goes twice as deep.
+    if (who === 'thrym' && act === 'stun' && to.subVectors(chest, f.position).setY(0).dot(side.set(Math.sin(f.yaw), 0, Math.cos(f.yaw))) > 0) {
+      damage *= CRACKED;
+      puff(f.position, 0x9fe8ff, 5);
     }
     f.health = Math.max(0, f.health - damage);
     f.flash = 1;
@@ -266,7 +275,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, natal: boolean)
       face(f, dt, 5);
       if (t < 1) return;
       if (noel) { puff(f.feet, 0xf4f8ff); go('strike', 0.35); }
-      else { quake(f.feet); go('stun', 1.3); }
+      else { quake(f.feet); go('stun', who === 'thrym' ? THAW : 1.3); }
     } else if (act === 'aim') {
       face(f, dt, TURN);
       if (clock < length) return;
@@ -275,7 +284,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, natal: boolean)
       else fan(f, 3, 0.13, 0.12, 3.2); // scrap for whoever keeps away
       go('strike', 0.5);
     } else if (act === 'strike' || act === 'stun') {
-      if (clock >= length) { if (act === 'strike' && wave.live) go('stun', 1.5); else { go('walk'); cool = angry ? pause(0.6, 1.1) : pause(1.4, 2.4); } }
+      if (clock >= length) { if (act === 'strike' && wave.live) go('stun', who === 'thrym' ? THAW : 1.5); else { go('walk'); cool = angry ? pause(0.6, 1.1) : pause(1.4, 2.4); } }
     } else {
       face(f, dt, TURN);
       // Villains stride over water instead of wading out of sight.
@@ -405,7 +414,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, natal: boolean)
     placeCores(dt);
   }
 
-  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute };
+  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute };
 
   function place(body: Body, feet: THREE.Vector3, yaw: number) {
     body.object.visible = true;
@@ -434,6 +443,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, natal: boolean)
       boss.yaw = bodies[name].object.rotation.y;
       velocity.set(0, 0, 0);
       wave.live = false;
+      waveMesh.material.color.set(name === 'thrym' ? 0x59c8ff : 0xff8a2a).multiplyScalar(2.2);
       stuck = spin = volley = hint = empty = 0;
       leapt = false;
       calling = 7;
@@ -480,6 +490,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, natal: boolean)
           combat.burst(spot.copy(falling.feet).setY(falling.feet.y + 1.5), 1.6);
         }
       }
+      bodies.thrym?.crack(who === 'thrym' && act === 'stun');
       bodies.noel?.carry(who !== 'noel' || (empty -= dt) <= 0);
       for (const g of gifts) {
         if (!(g.mesh.visible = g.wait <= 0)) continue;

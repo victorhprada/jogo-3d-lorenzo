@@ -23,6 +23,7 @@ export const KINDS = {
   miragem: { name: 'Miragem, o Ilusionista', brief: 'Só um é verdadeiro. Os reflexos piscam: acerte o que não pisca', color: 0x1ff0d8, fight: true },
   eclipse: { name: 'Barão Eclipse', brief: 'Destrua os três núcleos para derrubar o escudo dele e ataque', color: 0xff2a2a, fight: true },
   noel: { name: 'Noel Malandro', brief: 'Atire nos presentes no ar para devolver: ele fica tonto e leva dano dobrado', color: 0xff4d5e, fight: true },
+  thrym: { name: 'Thrym, o Rei do Gelo', brief: 'Voe quando ele bater no chão e acerte a rachadura que se abre no peito dele: dano dobrado', color: 0x8fdcff, fight: true },
 } as const;
 export type Kind = keyof typeof KINDS;
 export const isVillain = (kind: Kind): kind is Villain => (VILLAINS as readonly string[]).includes(kind);
@@ -32,6 +33,7 @@ const LINES: Record<Villain, [string, string]> = {
   vespeira: ['Ninguém escapa do meu ferrão!', 'A Vespeira caiu e o enxame ficou sem rainha!'],
   miragem: ['Tem certeza de que está me vendo?', 'O Miragem foi desmascarado!'],
   noel: ['Ho, ho, ho! Você foi um herói levado: seu presente é uma bomba!', 'O Noel Malandro foi vencido! O Natal está salvo.'],
+  thrym: ['Você não é a noiva!', 'O Thrym derreteu! A Gjallarhorn está de volta.'],
   eclipse: ['O sol desta cidade se apaga hoje!', 'O Barão Eclipse foi derrotado! O sol volta a brilhar.'],
 };
 
@@ -107,7 +109,7 @@ const antennaGeometry = () => weld([
 export const stingGlow = () => mergeGeometries([box(0.24, 0.045, 0.04, 0, 0.02, 1.19), ...[1, -1].flatMap((s) => [box(0.05, 0.05, 0.3, s * 0.36, 0.09, 0.72), tube(0.11, 0.11, 0.03, s * 0.36, 0.04, -0.92)])].map((g) => g.toNonIndexed()));
 export const heavyGlow = () => mergeGeometries([box(0.6, 0.05, 0.05, 0, 0.05, 1.08), box(0.3, 0.04, 0.05, 0, -0.07, 1.08), ...[1, -1].flatMap((s) => [tube(0.16, 0.16, 0.03, s * 0.4, 0.06, -1.29), tube(0.05, 0.05, 0.03, s * 1.12, -0.08, 1.06), tube(0.12, 0.12, 0.03, s * 1.12, 0, -0.84)])].map((g) => g.toNonIndexed()));
 
-export function createMissions(scene: THREE.Scene, hero: Hero, city: World, combat: ReturnType<typeof createCombat>, natal = NATAL) {
+export function createMissions(scene: THREE.Scene, hero: Hero, city: World, combat: ReturnType<typeof createCombat>, natal = NATAL, roster = rosterOf(natal)) {
   const chest = new THREE.Vector3(), to = new THREE.Vector3(), spot = new THREE.Vector3(), matrix = new THREE.Matrix4();
   const quat = new THREE.Quaternion(), scale = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), FORWARD = new THREE.Vector3(0, 0, 1);
   const instanced = (geo: THREE.BufferGeometry, material: THREE.Material, n: number) => {
@@ -266,7 +268,6 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
   const beaconGeo = new THREE.CylinderGeometry(4, 4, 170, 28, 1, true).translate(0, 85, 0);
   const common = (Object.keys(KINDS) as Kind[]).filter((kind) => !isVillain(kind));
   // Villains first: they get the best places, one in each quarter of the island.
-  const roster = rosterOf(natal);
   const beacons: Beacon[] = [...roster, ...Array.from({ length: COPIES }, () => common).flat()].map((kind) => {
     const mesh = new THREE.Mesh(beaconGeo, new THREE.ShaderMaterial({
       uniforms: { color: { value: new THREE.Color(KINDS[kind].color) }, power: { value: 1 } },
@@ -301,7 +302,7 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
   const lengthOf = (points: THREE.Vector3[], from: THREE.Vector3) => points.reduce((sum, p, i) => sum + p.distanceTo(i ? points[i - 1] : from), 0);
   /** Moves a beacon to the emptiest of some random spots, also away from where it was; its own kind counts as twice as near. */
   function settle(b: Beacon) {
-    const noel = b.kind === 'noel', quarter = noel ? -1 : VILLAINS.indexOf(b.kind as Villain);
+    const noel = b.kind === 'noel', order = VILLAINS.indexOf(b.kind as Villain), quarter = order < 4 ? order : -1; // whoever came later takes the emptiest place
     let best: THREE.Vector3 | null = null, room = 0;
     for (let i = 0, found = 0; i < (noel ? NOEL_TRIES + 2000 : 2000) && found < 30; i++) {
       if (noel && i === NOEL_TRIES && best) break;
@@ -358,7 +359,7 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
   let here: Beacon | null = null, wave = 0, pause = 0, left = 0, next = 0, heavy: Enemy | null = null, runner: Enemy | null = null, power = 1;
   let route: THREE.Vector3[] = [], noticeTime = 0, warn = natal; // Noel is announced when the game starts, not over the menu
   const say = (text: string, seconds = 5) => { missions.notice = text; noticeTime = seconds; };
-  const villains = createVillains(scene, { hero, chest, city, combat, around, shoot: launch, strike, send, helpers: () => alive().length, say }, natal);
+  const villains = createVillains(scene, { hero, chest, city, combat, around, shoot: launch, strike, send, helpers: () => alive().length, say }, roster);
 
   function begin(b: Beacon) {
     here = b;
@@ -477,6 +478,7 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
       missions.boss = villains.health;
       const left = villains.cores.filter((c) => c.wait <= 0).length, helpers = foes.length ? ` Ferrões por perto: ${foes.length}.` : '';
       missions.objective = missions.active === 'eclipse' ? (left ? `Escudo ligado: ${left === 1 ? 'falta 1 núcleo' : `faltam ${left} núcleos`}` : 'Escudo caído: ataque!')
+        : villains.act === 'stun' && missions.active === 'thrym' ? 'O gelo rachou! Acerte o peito dele: dano dobrado!'
         : villains.act === 'stun' && missions.active === 'noel' ? 'Está tonto: dano dobrado!' : villains.gifts.some((g) => g.wait <= 0 && !g.back) ? 'Atire no presente para devolver!'
         : villains.act === 'stun' ? 'Está tonto: ataque!' : villains.act === 'aim' && missions.active !== 'miragem' ? 'Cuidado, vai atacar!' : `Derrote o vilão.${helpers}`;
     } else if (missions.active === 'guard') {

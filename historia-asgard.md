@@ -2,6 +2,8 @@
 
 Quatro capítulos, um por semana. Continua o final de Porto Áureo: o rádio da Nina liga sozinho com um trovão que vem de Asgard.
 
+**No jogo:** capítulo 1 (`src/missions/campaign.ts`). Os outros entram um por semana.
+
 **A história em uma frase:** alguém está roubando os tesouros de Asgard, um por um, e cada roubo deixa a cidade mais indefesa contra o lobo que dorme acorrentado.
 
 **O segredo da temporada:** aquilo que a Nina ouviu não era trovão. Era a corrente do lobo Fenrir se partindo. Quem está por trás é Loki, e o motivo é de pai: nos mitos, Fenrir é filho dele.

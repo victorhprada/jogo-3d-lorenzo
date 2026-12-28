@@ -93,8 +93,7 @@ let pitch = -0.08;
 
 /** In the menu, how far the story has gone. */
 function showCampaign() {
-  $('campaign').textContent = !campaign.steps ? 'A campanha de Asgard chega em breve. A de Porto Áureo já começou: troque de mundo nas configurações.'
-    : campaign.step ? `Campanha, temporada ${campaign.season}. ${campaign.title}. ${campaign.goal}${campaign.goal.endsWith('!') ? '' : '.'}` : 'Campanha: você completou todos os capítulos. O próximo chega em breve.';
+  $('campaign').textContent = campaign.step ? `Campanha, temporada ${campaign.season}. ${campaign.title}. ${campaign.goal}${campaign.goal.endsWith('!') ? '' : '.'}` : 'Campanha: você completou todos os capítulos. O próximo chega em breve.';
 }
 showCampaign();
 function setPlaying(on: boolean) {

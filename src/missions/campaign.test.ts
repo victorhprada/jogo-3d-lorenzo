@@ -5,7 +5,7 @@ import { rosterOf } from './villain-body.ts';
 import { isVillain } from './missions.ts';
 
 const { seasons } = CAMPAIGNS.porto, CHAPTERS = seasons.flatMap((s) => s.chapters), steps = CHAPTERS.flatMap((c) => c.steps), STEPS = steps.length;
-const everywhere = Object.values(CAMPAIGNS).flatMap((c) => c.seasons), textOf = (line: Line) => (typeof line === 'string' ? line : line.text);
+const WORLDS = Object.keys(CAMPAIGNS) as WorldName[], stepsOf = (world: WorldName) => CAMPAIGNS[world].seasons.flatMap((s) => s.chapters.flatMap((c) => c.steps)), textOf = (line: Line) => (typeof line === 'string' ? line : line.text);
 
 test('the campaign goes on only with the mission of the story, in order, to the end', () => {
   const campaign = createCampaign('porto', 0);
@@ -40,8 +40,8 @@ test('it picks up where the browser left it, also when finished or beyond the en
   }
 });
 
-test('no step depends on a villain who is only here in December', () => {
-  for (const { kind } of everywhere.flatMap((s) => s.chapters.flatMap((c) => c.steps))) if (isVillain(kind)) assert.ok(rosterOf(false).includes(kind));
+test('no step depends on a villain from another world, or who is only here in December', () => {
+  for (const world of WORLDS) for (const { kind } of stepsOf(world)) if (isVillain(kind)) assert.ok(rosterOf(false, world === 'asgard').includes(kind), `${kind} is not in ${world}`);
 });
 
 test('the end of a chapter is told under its own title, before the next one opens', () => {
@@ -61,12 +61,16 @@ test('each chapter ends in its villain, and only the season being written may be
   });
 });
 
-test('a world still without a story just has its loose missions', () => {
-  for (const world of Object.keys(CAMPAIGNS) as WorldName[]) if (!CAMPAIGNS[world].seasons.length) {
-    const campaign = createCampaign(world, 0);
-    assert.equal(campaign.win('tour'), null);
-    assert.deepEqual([campaign.steps, campaign.step, campaign.line, campaign.title, campaign.goal], [0, null, '', '', '']);
+test('Asgard tells a story of its own, with its own voice', () => {
+  const asgard = stepsOf('asgard'), campaign = createCampaign('asgard', 0), porto = new Set(steps.flatMap((s) => [...s.before, ...s.after]).map(textOf));
+  assert.ok(asgard.length && CAMPAIGNS.asgard.speaker !== CAMPAIGNS.porto.speaker);
+  for (const line of asgard.flatMap((s) => [...s.before, ...s.after])) assert.ok(!porto.has(textOf(line)), textOf(line));
+  const ends = new Set(CAMPAIGNS.asgard.seasons.flatMap((s) => s.chapters.map((c) => c.steps.at(-1))));
+  for (const step of asgard) {
+    assert.equal(campaign.step, step);
+    assert.equal(campaign.win(step.kind), ends.has(step) ? 'chapter' : 'step');
   }
+  assert.equal(campaign.step, null);
 });
 
 test('whoever is not the usual speaker says so', () => {
