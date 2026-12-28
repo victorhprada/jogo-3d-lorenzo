@@ -81,7 +81,7 @@ const OFF_ROAD = 4; // room between a waiting villain and the road
 const CLEAR = 4; // and the leaves
 const NOEL_NEAR = 160, NOEL_FAR = 420; // how far from the hero Noel hides
 const TOUR_ROWS = 4, TOUR_REACH = 14, TOUR_PACE = 42;
-const DROPS = 5, DROP_PACE = 11, FUSES = 6, FUSE_PACE = 17, FUSE_REACH = 9, FUSE_HIGH = 14, KITES = 6, KITE_SPEED = 7, KITE_PACE = 17, KITE_REACH = 6, GUARD_TIME = 75, CORE_HEIGHT = 7, CORE_DAMAGE = 0.035;
+const DROPS = 5, DROP_PACE = 11, FUSES = 6, FUSE_PACE = 17, FUSE_REACH = 9, FUSE_HIGH = 14, KITES = 6, KITE_ROOM = 2, KITE_SPEED = 7, KITE_PACE = 17, KITE_REACH = 6, GUARD_TIME = 75, CORE_HEIGHT = 7, CORE_DAMAGE = 0.035;
 
 interface Enemy extends Foe { velocity: THREE.Vector3; goal: THREE.Vector3; health: number; /** Health at the start. */ full: number; size: number; reload: number; hidden: number; flash: number; /** What it shoots at. */ prey: THREE.Vector3 }
 export interface Beacon { kind: Kind; position: THREE.Vector3; mesh: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> }
@@ -143,7 +143,7 @@ export const stingGlow = () => mergeGeometries([box(0.24, 0.045, 0.04, 0, 0.02, 
 export const heavyGlow = () => mergeGeometries([box(0.6, 0.05, 0.05, 0, 0.05, 1.08), box(0.3, 0.04, 0.05, 0, -0.07, 1.08), ...[1, -1].flatMap((s) => [tube(0.16, 0.16, 0.03, s * 0.4, 0.06, -1.29), tube(0.05, 0.05, 0.03, s * 1.12, -0.08, 1.06), tube(0.12, 0.12, 0.03, s * 1.12, 0, -0.84)])].map((g) => g.toNonIndexed()));
 
 export function createMissions(scene: THREE.Scene, hero: Hero, city: World, combat: ReturnType<typeof createCombat>, natal = NATAL, roster = rosterOf(natal), event = EVENT) {
-  const chest = new THREE.Vector3(), to = new THREE.Vector3(), spot = new THREE.Vector3(), matrix = new THREE.Matrix4();
+  const chest = new THREE.Vector3(), to = new THREE.Vector3(), spot = new THREE.Vector3(), probe = new THREE.Vector3(), matrix = new THREE.Matrix4();
   const quat = new THREE.Quaternion(), scale = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), FORWARD = new THREE.Vector3(0, 0, 1);
   const instanced = (geo: THREE.BufferGeometry, material: THREE.Material, n: number) => {
     const mesh = new THREE.InstancedMesh(geo, material, n);
@@ -391,8 +391,14 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
     return [...stops.slice(first), ...stops.slice(0, first)];
   }
 
-  /** Points in open air, each in sight of the one before. */
-  function plotRoute(from: THREE.Vector3, length: number) {
+  /** Whether something this wide goes from one point to the other without touching a wall. */
+  function clearWay(a: THREE.Vector3, b: THREE.Vector3, radius: number) {
+    const steps = Math.ceil(a.distanceTo(b) / radius);
+    for (let i = 0; i <= steps; i++) if (combat.blocked(probe.lerpVectors(a, b, i / steps), radius)) return false;
+    return true;
+  }
+  /** Points in open air, each in sight of the one before. room: also with this many metres free all the way between them. */
+  function plotRoute(from: THREE.Vector3, length: number, room = 0) {
     let best: THREE.Vector3[] = [];
     for (let attempt = 0; attempt < 12 && best.length < length; attempt++) {
       const route: THREE.Vector3[] = [];
@@ -402,6 +408,7 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
         const p = new THREE.Vector3(last.x + Math.cos(a) * d, between(18, 75), last.z + Math.sin(a) * d);
         if (!contains(INNER, p.x, p.z) || combat.blocked(p, RING_RADIUS + 1)) continue;
         if (city.raycast(last, to.subVectors(p, last).normalize(), p.distanceTo(last))) continue;
+        if (room && route.length && !clearWay(last, p, room)) continue; // the first leg starts at the beacon, and only the hero flies it
         route.push(p);
         last = p;
         heading = a;
@@ -451,7 +458,7 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
     }
     if (b.kind === 'kites') {
       // Each kite goes back and forth on one leg of the route, which is known to be clear.
-      route = plotRoute(b.position, KITES * 2 + 1);
+      route = plotRoute(b.position, KITES * 2 + 1, KITE_ROOM);
       next = 0;
       left = HEAD_START + lengthOf(route, b.position) / KITE_PACE;
       release(0);

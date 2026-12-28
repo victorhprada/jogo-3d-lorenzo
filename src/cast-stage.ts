@@ -87,7 +87,7 @@ export function createCastStage(stage: HTMLElement) {
   renderer.setAnimationLoop((now: number) => {
     const dt = Math.min(Math.max(0, now - last) / 1000, 0.05), { clientWidth: w, clientHeight: h } = stage;
     last = now;
-    if (!showing || !w || !seen) return;
+    if (!showing || !w || !seen || document.querySelector('dialog[open]')) return; // nor behind an open book
     if (renderer.domElement.clientWidth !== w || renderer.domElement.clientHeight !== h) {
       renderer.setSize(w, h);
       camera.aspect = w / h;
