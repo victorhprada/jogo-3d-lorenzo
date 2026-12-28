@@ -16,10 +16,13 @@ import { createMissions, isVillain, KINDS } from './missions/missions.ts';
 import { VILLAINS } from './missions/villain-body.ts';
 import { loadProgress, saveProgress } from './progress.ts';
 import { createPadLog } from './pad-log.ts';
+import { createProfile } from './profile/profile.ts';
 import { createPost } from './post.ts';
 import { createWatch, loadChoice, QUALITY_NAMES, saveChoice } from './quality.ts';
 import { createLatch, stick } from './gamepad.ts';
 import { connectSensors, createSensors } from './sensors.ts';
+import { awardBadges, badgeState, badgeOf, seasonOf, spoken, type Steps } from './shop/badges.ts';
+import { itemsOn, type ItemId } from './shop/catalog.ts';
 import { createCoins } from './shop/coins.ts';
 import { createOutfit } from './shop/outfit.ts';
 import { createShop } from './shop/shop.ts';
@@ -56,6 +59,9 @@ for (const v of VILLAINS) if (saved.villains.includes(v)) missions.beaten.add(v)
 const story = ASGARD ? 'saga' : 'campaign', campaign = createCampaign(ASGARD ? 'asgard' : 'porto', saved[story]);
 
 const wallet = createWallet(), coins = createCoins(scene, world, combat);
+/** Steps won in both worlds, also those of this game. */
+const stepsWon = (): Steps => ({ ...saved, [story]: campaign.done });
+awardBadges(wallet, stepsWon());
 const outfit = createOutfit(scene, hero);
 outfit.wear(wallet.look);
 
@@ -94,6 +100,9 @@ let pitch = -0.08;
 /** In the menu, how far the story has gone. */
 function showCampaign() {
   $('campaign').textContent = campaign.step ? `Campanha, temporada ${campaign.season}. ${campaign.title}. ${campaign.goal}${campaign.goal.endsWith('!') ? '' : '.'}` : 'Campanha: você completou todos os capítulos. O próximo chega em breve.';
+  const badges = itemsOn('badge'), here = badges.find((id) => badgeOf(id).world === (ASGARD ? 'asgard' : 'porto') && badgeOf(id).season === campaign.season);
+  $('prize').textContent = badges.some((id) => badgeState(id, wallet) === 'ready') ? 'Você ganhou uma insígnia! Pegue na loja, sem pagar nada.'
+    : here && badgeState(here, wallet) === 'open' ? `Termine a temporada até ${spoken(seasonOf(here).until)} e ganhe a insígnia “${badgeOf(here).name}”.` : '';
 }
 showCampaign();
 function setPlaying(on: boolean) {
@@ -127,15 +136,18 @@ choices.addEventListener('submit', (e) => {
   e.preventDefault();
   start();
 });
-const shop = createShop(wallet, outfit.wear, () => $('open-shop').focus());
-function openShop() {
+const shop = createShop(wallet, outfit.wear, () => { showCampaign(); $('open-shop').focus(); });
+function openShop(id?: ItemId) {
   // Before the first game he has not been placed in the city yet.
   if (!suited) hero.update(1 / 60, idle, aim.set(0, 0, -1), combat.world);
   spin = 0;
-  shop.show();
+  shop.show(id);
 }
-$('open-shop').addEventListener('click', openShop);
+$('open-shop').addEventListener('click', () => openShop());
 ($('open-shop') as HTMLButtonElement).disabled = false;
+const profile = createProfile(wallet, () => [['Missões', missions.done], ['Vilões vencidos', missions.beaten.size], ['Drones derrubados', combat.destroyed], ['Passos da campanha', stepsWon().campaign + stepsWon().saga]], openShop, () => outfit.wear(wallet.look));
+$('open-profile').addEventListener('click', () => profile.show());
+($('open-profile') as HTMLButtonElement).disabled = false;
 const rows = [...choices.querySelectorAll('fieldset, .actions')].map((row) => [...row.querySelectorAll<HTMLElement>('input, button')]);
 /** Gamepad in the settings: down and up change row, right and left pick an option or a button of it. */
 function moveChoice(right: number, down: number) {
@@ -160,6 +172,7 @@ function start() {
   tutorial.close();
   closeCover();
   if (shop.open) shop.close();
+  if (profile.open) profile.close();
   setPlaying(true);
   if (!suited) hero.suitUp();
   suited = true;
@@ -299,7 +312,12 @@ function readInput(dt: number, now: number) {
     else if (hit(PAD.r1)) shop.turn(1);
     else if (hit(PAD.cross)) shop.confirm();
     else if (hit(PAD.circle)) shop.close();
-  } else if (!playing && hit(PAD.triangle)) openShop();
+  } else if (profile.open) {
+    profile.move(Number(!!hit(PAD.right)) - Number(!!hit(PAD.left)) || pushX, Number(!!hit(PAD.down)) - Number(!!hit(PAD.up)) || pushY);
+    if (hit(PAD.cross)) profile.confirm();
+    else if (hit(PAD.circle)) profile.close();
+  } else if (!playing && hit(PAD.r1)) profile.show();
+  else if (!playing && hit(PAD.triangle)) openShop();
   else if (!playing && hit(PAD.square)) tutorial.show();
   else if (!playing && hit(PAD.options)) openSettings();
   else if (!playing && hit(PAD.cross)) start();
@@ -377,6 +395,7 @@ function payCoins(dt: number) {
     if (step === 'chapter') {
       won += PAY.chapter;
       missions.notice += ` E mais ${PAY.chapter} por completar o capítulo!`;
+      if (awardBadges(wallet, stepsWon()).length) missions.notice += ' Temporada completa: sua insígnia está na loja, de graça!';
     }
   }
   missions.won.length = 0;
@@ -604,4 +623,4 @@ renderer.setAnimationLoop((now: number) => {
   post.render(now);
 });
 
-if (import.meta.env.DEV) Object.assign(window, { game: { post, sensors, get watch() { return watch; }, hero, world, combat, missions, campaign, wallet, coins, shop, renderer, camera, scene, director, look(toYaw: number, toPitch: number) { yaw = toYaw; pitch = toPitch; } } });
+if (import.meta.env.DEV) Object.assign(window, { game: { post, sensors, get watch() { return watch; }, hero, world, combat, missions, campaign, wallet, coins, shop, profile, renderer, camera, scene, director, look(toYaw: number, toPitch: number) { yaw = toYaw; pitch = toPitch; } } });

@@ -123,8 +123,33 @@
   #goods .dear span { color: #b9b2c8; }
   #item-act[aria-disabled=true] { background: #ffffff26; color: var(--ivory); cursor: default; }
   #shop button:focus { outline: 3px solid var(--ivory); outline-offset: 2px; }
+  @media (max-width: 480px) { #shelves { gap: 5px; } #shelves button { padding: 8px 7px; font-size: 13px; } }
   @media (orientation: portrait) { #shop { inset: auto 0 0; width: 100%; max-width: none; height: 58%; padding: 18px; gap: 12px; } }
   @media (max-height: 480px) { #shop { padding: 14px 20px; gap: 8px; } #goods svg { width: 40px; height: 40px; } #goods i { margin: 14px 0; } #shop .actions button { padding: 8px 24px; } }
+  #prize { color: var(--amber); font-weight: 700; }
+  #prize:empty { display: none; }
+  #profile { margin: auto; padding: 28px 32px; border: 0; width: min(760px, 94vw); max-height: 94vh; overflow: auto; background: var(--ink); color: var(--ivory); }
+  #profile[open] { display: grid; gap: 18px; }
+  #profile::backdrop { background: #0b0a1fb3; }
+  .who { display: flex; flex-wrap: wrap; align-items: end; gap: 14px 32px; }
+  .name { font-size: 14px; color: var(--amber); }
+  #hero-name { display: block; width: min(270px, 100%); margin-top: 4px; padding: 10px 14px; border: 2px solid var(--amber); background: #ffffff12; color: var(--ivory); font: inherit; font-size: 22px; font-weight: 700; }
+  #hero-name::placeholder { color: #b9b2c8; font-weight: 400; }
+  #figures { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0; }
+  #figures dt { font-size: 14px; }
+  #figures dd { margin: 0; font-size: 28px; font-weight: 700; line-height: 1.1; }
+  .prize { display: grid; grid-template-columns: 230px 1fr; gap: 24px; align-items: center; }
+  #medal { width: 230px; height: 230px; cursor: grab; touch-action: none; }
+  #badge-name { font-size: 26px; line-height: 1.1; }
+  .prize p { margin: 8px 0 16px; }
+  .prize button { padding: 12px 22px; }
+  #badges { display: flex; flex-wrap: wrap; gap: 12px; }
+  #badges button { display: grid; justify-items: center; gap: 6px; width: 128px; padding: 12px 8px; background: #ffffff12; color: var(--ivory); font-size: 14px; line-height: 1.2; }
+  #badges [aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--amber); }
+  #badges svg { width: 56px; height: 56px; }
+  #badges .locked svg { filter: grayscale(1) brightness(.55); }
+  #profile button:focus, #hero-name:focus { outline: 3px solid var(--ivory); outline-offset: 2px; }
+  @media (max-width: 640px) { #profile { padding: 18px; } .prize { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 8px; } .prize .actions { justify-content: center; } #medal { width: 200px; height: 200px; } }
   .actions { display: flex; flex-wrap: wrap; gap: 12px; }
   button.quiet, .actions a { background: none; box-shadow: inset 0 0 0 2px var(--amber); color: var(--ivory); }
   button.quiet:hover, .actions a:hover { background: var(--ivory); color: var(--ink); }
@@ -243,10 +268,11 @@
   <div id="cover" aria-hidden="true"><img alt=""><canvas></canvas></div>
   <h1 data-estrondo="Estrondo">Carcará</h1>
   <p>Decole, enfrente os vilões e defenda <span id="place">Porto Áureo</span>.<span id="natal-dica" hidden> No especial de Natal apareceu mais um, o Noel Malandro: siga o gorro vermelho no mapa.</span></p>
-  <div class="actions"><button id="play" disabled>Carregando…</button><button id="open-tutorial" class="quiet">Tutorial</button><button id="open-shop" class="quiet" disabled>Loja</button><button id="open-settings" class="quiet" disabled>Configurações</button><button id="install" class="quiet" hidden>Instalar</button><a href="/release.html">Conheça o jogo</a></div>
+  <div class="actions"><button id="play" disabled>Carregando…</button><button id="open-tutorial" class="quiet">Tutorial</button><button id="open-shop" class="quiet" disabled>Loja</button><button id="open-profile" class="quiet" disabled>Perfil</button><button id="open-settings" class="quiet" disabled>Configurações</button><button id="install" class="quiet" hidden>Instalar</button><a href="/release.html">Conheça o jogo</a></div>
   <p id="campaign"></p>
+  <p id="prize"></p>
   <p id="offline" hidden>Pronto para jogar sem internet neste aparelho.</p>
-  <p class="no-touch" style="max-width: none">No controle do PS5: X joga, Quadrado abre o tutorial, Triângulo abre a loja.</p>
+  <p class="no-touch" style="max-width: none">No controle do PS5: X joga, Quadrado abre o tutorial, Triângulo abre a loja, R1 abre o perfil.</p>
 </main>
 <dialog id="tutorial" aria-label="Tutorial">
   <section data-arte="portal" data-arte-estrondo="portal">
@@ -293,7 +319,7 @@
   </section>
   <section data-arte="investida" data-arte-estrondo="dupla" hidden>
     <h2>Missões</h2>
-    <p>Cada mundo tem a sua história: em Porto Áureo quem conta é a Nina, pelo rádio, e em Asgard é o esquilo Ratatosk. Siga o marcador da campanha e vença uma missão de cada vez. Os outros feixes de luz marcam missões opcionais, e os vilões esperam por você na ilha. Junte moedas pelas ruas, pelos telhados e nas missões, e troque na loja por skins, emblemas, rastros e objetos.</p>
+    <p>Cada mundo tem a sua história: em Porto Áureo quem conta é a Nina, pelo rádio, e em Asgard é o esquilo Ratatosk. Siga o marcador da campanha e vença uma missão de cada vez. Os outros feixes de luz marcam missões opcionais, e os vilões esperam por você na ilha. Junte moedas pelas ruas, pelos telhados e nas missões, e troque na loja por skins, emblemas, rastros e objetos. Quem termina uma temporada da campanha no prazo ganha uma insígnia, que fica exposta no Perfil.</p>
     <table class="no-touch">
       <thead><tr><th>Teclado e mouse</th><th>Controle</th><th>O que faz</th></tr></thead>
       <tbody>
@@ -319,6 +345,17 @@
   <p id="item-about" role="status"></p>
   <div class="actions"><button type="button" id="item-act">Comprar</button><button type="button" id="close-shop" class="quiet">Voltar</button></div>
   <p class="no-touch">No controle: L1 e R1 trocam de prateleira, X compra ou usa, Círculo volta.</p>
+</dialog>
+<dialog id="profile" aria-labelledby="profile-title">
+  <h2 id="profile-title">Perfil do herói</h2>
+  <div class="who"><label class="name">Nome de herói <input id="hero-name" maxlength="18" autocomplete="off" spellcheck="false" placeholder="Escolha um apelido"></label>
+  <dl id="figures"></dl></div>
+  <div class="prize">
+    <canvas id="medal" role="img" aria-label="Insígnia em 3D: arraste para girar"></canvas>
+    <div><h3 id="badge-name"></h3><p id="badge-text" role="status"></p><div class="actions"><button type="button" id="badge-use"></button><button type="button" id="badge-keep" class="quiet">Guardar cartão</button></div></div>
+  </div>
+  <div id="badges" role="group" aria-label="Insígnias"></div>
+  <div class="actions"><button type="button" id="close-profile" class="quiet">Voltar</button></div>
 </dialog>
 <dialog id="settings" aria-labelledby="settings-title">
   <form>

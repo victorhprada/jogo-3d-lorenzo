@@ -8,8 +8,8 @@ export type Line = string | { who: string; text: string };
 export interface Step { kind: Kind; goal: string; before: Line[]; after: Line[] }
 /** about: what the release page tells, without giving the end away. villain: who waits at the end. */
 export interface Chapter { name: string; villain: Villain; about: string; steps: Step[] }
-/** A month of the story, with a chapter a week. */
-export interface Season { name: string; chapters: Chapter[] }
+/** A month of the story, with a chapter a week. until: the last day to finish it and earn its insignia (see shop/badges.ts). */
+export interface Season { name: string; until: string; chapters: Chapter[] }
 export const SEASON_LENGTH = 4;
 
 /** Not Nina: the question mark is the clue. */
@@ -20,7 +20,7 @@ const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', I
 // The whole season is planned in historia-asgard.md.
 const ASGARD: Season[] = [
   {
-    name: 'O Lobo Acordou',
+    name: 'O Lobo Acordou', until: '2027-01-31', // the insignias began when this season was already out, so it has a month more
     chapters: [
       {
         name: 'O Ladrão da Trombeta', villain: 'thrym',
@@ -132,7 +132,7 @@ const ASGARD: Season[] = [
 
 const PORTO: Season[] = [
   {
-    name: 'A Voz no Rádio',
+    name: 'A Voz no Rádio', until: '2027-01-31',
     chapters: [
       {
         name: 'Sucata no Céu', villain: 'ferrugem',
@@ -266,6 +266,14 @@ export const CAMPAIGNS = {
 export type WorldName = keyof typeof CAMPAIGNS;
 
 const planOf = (seasons: Season[]) => seasons.flatMap(({ chapters }, s) => chapters.flatMap((chapter, i) => chapter.steps.map((step, k) => ({ step, chapter, season: s + 1, number: i + 1, at: k + 1 }))));
+/** The seasons with all their chapters out and won, from 1. done: steps won in that world. */
+export function seasonsDone(world: WorldName, done: number) {
+  let end = 0;
+  return CAMPAIGNS[world].seasons.flatMap(({ chapters }, i) => {
+    end += chapters.reduce((n, { steps }) => n + steps.length, 0);
+    return chapters.length === SEASON_LENGTH && done >= end ? [i + 1] : [];
+  });
+}
 /** Seconds a line stays on screen: enough for a child to read it. */
 const timeFor = (line: string) => 2.5 + line.length * 0.065;
 

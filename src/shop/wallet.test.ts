@@ -51,7 +51,7 @@ test('harder levels pay more and the first win over a villain has a bonus', () =
 });
 
 test('every shelf has goods, and something a beginner can soon pay for', () => {
-  for (const shelf of Object.keys(SHELVES) as Shelf[]) {
+  for (const shelf of (Object.keys(SHELVES) as Shelf[]).filter((s) => s !== 'badge')) {
     const prices = itemsOn(shelf).map((id) => CATALOG[id].price);
     assert.ok(prices.length >= 3 && prices.every((p) => Number.isInteger(p) && p > 0) && Math.min(...prices) <= 250, shelf);
   }
