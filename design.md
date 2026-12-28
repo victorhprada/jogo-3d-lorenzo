@@ -26,7 +26,7 @@ Já saíram da página, por não contarem nada: a contagem de heróis, vilões e
 
 O evento em cartaz é a novidade mais importante da página.
 
-- Vem logo depois da abertura, e a borda dele aparece na primeira tela do computador.
+- Vem logo depois da abertura. Na primeira tela do computador aparece a borda dele, ou o título inteiro; evite o título cortado ao meio, que parece coberto por outro bloco.
 - É uma `<section class="event">` com um cartão só, de fora a fora. Na época, fica depois do `header`; fora dela, o código o leva para o fim (`calendar`, em `src/release-cards.ts`).
 - É o único bloco com fundo colorido: uma cor, a do evento. Dois eventos ao mesmo tempo: só o que acaba antes ganha a cor.
 - Tem um efeito próprio atrás do texto (no Natal, neve que cai, se junta embaixo e segue o vento do ponteiro). O efeito nunca passa na frente das letras e fica mais fraco atrás delas.
