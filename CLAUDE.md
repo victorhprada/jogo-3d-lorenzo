@@ -16,8 +16,9 @@ Textos do jogo, documentos, commits e scripts do Blender em português; código 
 - **Toda melhoria nova entra também na tela de release** (`release.html` e `src/release.ts`), na mesma entrega. Sem contagem de heróis, vilões ou itens.
 - **Não conte como vencer os vilões**, nem no jogo nem na release: o `brief` deles é uma charada, e as falas só dão pistas. A resposta fica nos comentários de `villains.ts`.
 - `release.html`: página de release. **Leia `design.md` antes de mudar o visual dela.** `src/release.ts` cuida do 3D, da campanha e da loja; `src/release-cards.ts`, dos cartões que reagem ao toque. Eles usam dados do jogo (mapa, falas, preços): não escreva números à mão.
+- `personagens.html`: todos os personagens em 3D, com a história de cada um. Na release ficam só os principais. Textos em `src/cast.ts` (vilão novo: a história dele em `STORIES`), palco em `src/cast-stage.ts`, página em `src/characters.ts`.
 - `historico.html`: histórico de versões, com o que cada pull request aprovado trouxe. **Todo pull request que muda o jogo põe a sua entrada no começo de `src/versions.ts`**, escrita para quem joga, sem termo técnico.
-  As duas páginas dividem `src/release.css` e `src/release-base.ts` (pílulas e temas).
+  As três páginas dividem `src/release.css` e `src/release-base.ts` (pílulas e temas).
   Tem tema claro e escuro: cor nova entra como variável nos dois `:root`, e a do mapa em `looks`. Confira nos dois.
 - `src/offline`: jogo sem internet. O `npm run build` lista todos os arquivos em `dist/sw.js`; no `npm run dev` fica desligado.
 - `src/shop`: moedas e loja. Preços e itens em `catalog.ts`, quanto se ganha em `PAY` (`wallet.ts`). As chaves do catálogo ficam salvas no navegador de quem comprou: não renomeie.
@@ -27,6 +28,10 @@ Textos do jogo, documentos, commits e scripts do Blender em português; código 
 - Festa da Virada, em 31/12 e 1/1 (`VIRADA`, em `layout.ts`; `?virada=1` ou `0` força): noite em `materials.ts`, fogos e contagem em `src/party`, missão `fireworks`, que só existe na festa (`PARTY`).
   Um evento de cada vez: o Natal sai no dia 31, e antes disso a festa e a insígnia dela não aparecem (`shownOn`, em `badges.ts`).
   A insígnia dela tem `party`, com os dias, no lugar de `world` e `season`. Ano novo, insígnia nova no catálogo.
+- Cada item da loja tem um jeito próprio, tudo no catálogo: `finish` nas skins (`src/hero/dye.ts`), `style` nos rastros (`createTrails`, em `effects.ts`), `paint` e `glow` nos companheiros.
+- Lembranças (`src/shop/keepsake.ts`): a estatueta de cada item, que quem comprou abre em 3D no próprio aparelho (`ar.ts`: câmera no celular, arquivo no computador).
+  Os arquivos ficam em `public/loja/<item>.glb`. **Mudou um item, a medalha ou o modelo do Carcará ou de uma nave? Grave de novo:** `node loja/lembrancas.mjs`, com o `npm run dev` aberto.
+  Veja em `lembranca.html?nome=skin-gelo` (`&arquivo` mostra o arquivo já gravado). Só materiais simples: o que o jogo faz por shader é pintado na textura ou nos cantos. Não ficam guardadas para jogar sem internet.
 - As skins acham as placas dos heróis pela cor da textura (`src/hero/dye.ts`). Mudou as cores no Blender, confira as skins na loja.
 - `src/quality.ts`: níveis de gráficos (alto, médio, baixo) e a queda automática quando o jogo fica lento. `?graficos=baixo` força um nível.
 
@@ -120,6 +125,7 @@ A geração é feita por quem tem a conta do Meshy; o resto é por script.
 | Couraçado / Ferrão / Drone | 12 mil / 6 mil / 950 | 700 / 350 / 80 kB |
 | Moeda, mais de 100 por vez | 700 | 60 kB |
 | Pedestre, de perto / médio / longe | 2.600 / 560 / 130 | 500 kB no total |
+| Lembrança da loja: skin / os outros itens | | 2.100 / 700 kB |
 
 Quem manda são os testes em `src/`; `conferir.py` repete os números. Mudar um limite é decisão de quem pediu o modelo: não aumente para passar.
 Modelo novo: ponha em `MODELOS`, no `conferir.py`, e crie o teste dele.

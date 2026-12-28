@@ -1,4 +1,5 @@
 // The shop window: a panel on the left, while the hero on the right tries on whatever is selected.
+import { view, viewLabel } from './ar.ts';
 import { CATALOG, itemOf, itemsOn, SHELVES, type ItemId, type Shelf } from './catalog.ts';
 import { badgeOf, shownOn, badgeState, howToEarn, seasonOf, spoken } from './badges.ts';
 import { moveFocus } from './focus.ts';
@@ -10,7 +11,7 @@ const $ = (id: string) => document.getElementById(id)!;
 
 /** wear: shows a look on the hero, bought or only being tried on. */
 export function createShop(wallet: Wallet, wear: (look: Look) => void, closed: () => void) {
-  const dialog = $('shop') as HTMLDialogElement, shelves = $('shelves'), goods = $('goods'), act = $('item-act') as HTMLButtonElement;
+  const dialog = $('shop') as HTMLDialogElement, shelves = $('shelves'), goods = $('goods'), act = $('item-act') as HTMLButtonElement, take = $('item-view') as HTMLButtonElement;
   let shelf: Shelf = 'skin', picked: ItemId = itemsOn(shelf)[0];
   // The insignias are also shown in 3D, above their text; the stage only lives while their shelf is open.
   let stage: ReturnType<typeof createStage> | null = null, staged: string | null = null;
@@ -57,6 +58,9 @@ export function createShop(wallet: Wallet, wear: (look: Look) => void, closed: (
     act.textContent = worn ? 'Tirar' : wallet.owns(picked) ? 'Usar' : medal === 'ready' ? 'Pegar de graça' : medal ? (medal === 'open' ? (badgeOf(picked).party ? 'Participe da festa' : 'Termine a temporada') : badgeOf(picked).party ? 'Festa encerrada' : 'Temporada encerrada') : missing > 0 ? `Faltam ${missing.toLocaleString('pt-BR')} moedas` : `Comprar por ${item.price.toLocaleString('pt-BR')}`;
     // Not `disabled`, which would throw the focus away under the player's finger.
     act.setAttribute('aria-disabled', String(!wallet.owns(picked) && (medal ? medal !== 'ready' : missing > 0)));
+    // Whoever owns it can take its keepsake out of the game.
+    take.hidden = !wallet.owns(picked);
+    if (!busy) take.textContent = viewLabel();
     showMedal();
   }
   function pick(id: ItemId) {
@@ -80,6 +84,13 @@ export function createShop(wallet: Wallet, wear: (look: Look) => void, closed: (
   shelves.addEventListener('click', (e) => { const to = (e.target as HTMLElement).closest('button')?.dataset.shelf; if (to) browse(to as Shelf); });
   for (const card of cards) for (const event of ['click', 'focus']) card.addEventListener(event, () => { if (picked !== card.dataset.item) pick(card.dataset.item as ItemId); });
   act.addEventListener('click', trade);
+  let busy = false;
+  take.addEventListener('click', () => {
+    if (busy || !wallet.owns(picked)) return;
+    busy = true;
+    take.textContent = 'Preparando…';
+    view(picked, itemOf(picked).name).then(() => { take.textContent = viewLabel(); }, () => { take.textContent = 'Precisa de internet'; }).finally(() => { busy = false; });
+  });
   $('close-shop').addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => { document.body.classList.remove('shopping'); showMedal(); wear(wallet.look); closed(); });
 
