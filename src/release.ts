@@ -9,7 +9,7 @@ import { createStorm } from './hero/storm.ts';
 import { CAMPAIGNS, SEASON_LENGTH } from './missions/campaign.ts';
 import { KINDS } from './missions/missions.ts';
 import { calm, choices, coins, css, startCards } from './release-cards.ts';
-import { CATALOG, itemOf, itemsOn, SHELVES, type ItemId, type Shelf } from './shop/catalog.ts';
+import { itemOf, itemsOn, SHELVES, type ItemId, type Shelf } from './shop/catalog.ts';
 import { createOutfit } from './shop/outfit.ts';
 import { picture } from './shop/picture.ts';
 import { PAY, type Look } from './shop/wallet.ts';
@@ -158,7 +158,6 @@ $('pay').innerHTML = [
 ].map(([what, value]) => `<tr><th scope="row">${what}</th><td>${value}</td></tr>`).join('');
 const more = (factor: number) => `${Math.round((factor - 1) * 100)}%`;
 $('pay-more').textContent = `Missões e vilões pagam ${more(PAY.level.medio)} a mais no Médio e ${more(PAY.level.dificil)} a mais no Difícil.`;
-$('item-count').textContent = String(Object.keys(CATALOG).length);
 /** Pale drawings, lost on a light card. */
 const PALE: ItemId[] = ['emblema-carcara', 'objeto-drone'];
 const dress = () => { for (const b of $('goods').querySelectorAll<HTMLElement>('[data-item]')) b.setAttribute('aria-pressed', String(Object.values(look).includes(b.dataset.item as ItemId))); };
