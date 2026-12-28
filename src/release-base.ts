@@ -16,6 +16,16 @@ export function whileSeen(element: Element, tick: (dt: number) => void) {
   }).observe(element);
 }
 
+/** Calls make once, when the element is within a screen of showing: what is far down the page costs nothing until then. */
+export function whenNear(element: Element, make: () => void) {
+  const watch = new IntersectionObserver((entries) => {
+    if (!entries.some((e) => e.isIntersecting)) return;
+    watch.disconnect();
+    make();
+  }, { rootMargin: '100% 0px' });
+  watch.observe(element);
+}
+
 /** A row of buttons with a dark pill that slides under the pressed one. */
 function pills(row: HTMLElement) {
   const thumb = document.createElement('i');
