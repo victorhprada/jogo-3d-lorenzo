@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { Box3, MeshBasicMaterial, Object3D, Scene, Vector3 } from 'three';
+import { Box3, MeshBasicMaterial, Object3D, Scene, Texture, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { Mesh } from 'three';
 import type { Hero, Input } from '../contracts.ts';
@@ -20,6 +20,9 @@ import { BURNT, CORE_HEALTH, CRACKED, CRATE, DIZZY, GUST, REFLECTIONS, RETURNED,
 import { setLevel } from '../difficulty.ts';
 import { BEAM_TIME, TICK } from '../hero/beam.ts';
 import { STYLE } from '../hero/storm.ts';
+
+// Node cannot open pictures: the textures of a model arrive blank, which is enough to measure it.
+const noPictures = () => ({ name: 'EXT_texture_webp', loadTexture: async () => new Texture() });
 
 const city = createCity(new Scene()), DT = 1 / 60;
 
@@ -48,7 +51,7 @@ function gust({ hero, missions, villains }: ReturnType<typeof duel>) {
 const models: Record<string, { file: { length: number }; parts: Part[] }> = Object.fromEntries(await Promise.all(VILLAINS.map(async (name) => {
   if (HAND_MADE[name]) return [name, { file: '', parts: bodyParts(HAND_MADE[name]!()) }];
   const file = readFileSync(new URL(`../../public/modelos/${name}.glb`, import.meta.url));
-  return [name, { file, parts: bodyParts((await new GLTFLoader().parseAsync(new Uint8Array(file).buffer, '')).scene) }];
+  return [name, { file, parts: bodyParts((await new GLTFLoader().register(noPictures).parseAsync(new Uint8Array(file).buffer, '')).scene) }];
 })));
 
 for (const name of VILLAINS) test(`the ${name} model is light, stands on its feet and keeps together in every pose`, (t) => {
