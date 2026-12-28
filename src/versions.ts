@@ -5,6 +5,12 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[] }
 
 export const VERSIONS: Version[] = [
+  { pull: 29, day: '2027-01-05', area: 'aventura', title: 'O Mar Acordou: capítulo 1, Maré Alta', news: [
+    'Começa a segunda temporada de Porto Áureo, com um capítulo novo por semana. A maré subiu, e os contêineres somem do cais.',
+    'Uma voz nova no rádio: a Dona Marola, a pescadora mais velha do porto.',
+    'Um vilão novo, o Mestre Tenaz, o Eremita.',
+    'Uma insígnia nova, a Olho do Mar, para quem terminar os quatro capítulos até 7 de fevereiro.',
+  ] },
   { pull: 27, day: '2026-12-28', area: 'lutas', title: 'Vilões que voam não ficam mais presos', news: [
     'O Thjazi e a Vespeira às vezes paravam no ar, encostados numa parede, até o fim do duelo. Agora eles se soltam e voltam para a luta.',
   ] },

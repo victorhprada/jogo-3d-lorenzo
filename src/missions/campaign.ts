@@ -257,7 +257,7 @@ const PORTO: Season[] = [
   },
   // Planned in historia-porto-2.md, a chapter a week.
   {
-    name: 'O Mar Acordou', until: '2027-01-31',
+    name: 'O Mar Acordou', until: '2027-02-07', // the last chapter comes out on January 26: a week more to finish it
     chapters: [
       {
         name: 'Maré Alta', villain: 'tenaz',
