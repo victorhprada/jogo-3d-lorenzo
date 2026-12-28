@@ -67,7 +67,7 @@ export const BITES = 3;
 const COILS = 64, CATCH = 6, CLENCH = 3.2, LUNGE = 40, LUNGE_DAMAGE = 0.2, ASLEEP = 11, RAINBOW = [0xff4a4a, 0xff9a3a, 0xffe04a, 0x5ae06a, 0x4ab8ff, 0x7a6aff, 0xc86aff];
 /** Hrungnir: his shield stops everything, but he fears whoever comes from below, and climbs on it. What makes him: how low the hero flies (m over his feet), how fast (m/s), how near, and for how long. Seconds he stands on the shield, and those until he can be fooled again. */
 export const PERCHED = 8;
-const LOW = 2.4, SWIFT = 12, BELOW = 26, FOOLED = 1, WARY = 6, RUSH = 25, RUSH_DAMAGE = 0.2;
+const LOW = 3, SWIFT = 12, BELOW = 26, FOOLED = 0.8, WARY = 6, RUSH = 25, RUSH_DAMAGE = 0.2;
 /** Hrym: the hull grows back like a nail, and so do the oars. Without those of one side the ship turns in circles, and the captain, dizzy at the helm, is within reach. What each oar takes; seconds until it grows again, and those the ship spins. */
 export const OAR = 22, ADRIFT = 6.5;
 const REGROW = 9, RAM = 30, RAM_DAMAGE = 0.2;
