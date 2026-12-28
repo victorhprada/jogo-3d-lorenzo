@@ -1,7 +1,7 @@
 // Everything the shop sells. Pure data: no three.js or DOM, so prices and drawings are easy to change here.
 import type { ShipName } from '../combat/ships.ts';
 
-export const SHELVES = { skin: 'Skins', emblem: 'Emblemas', trail: 'Rastros', object: 'Objetos' } as const;
+export const SHELVES = { skin: 'Skins', emblem: 'Emblemas', trail: 'Rastros', object: 'Objetos', badge: 'Insígnias' } as const;
 export type Shelf = keyof typeof SHELVES;
 
 interface Goods { name: string; price: number; about: string }
@@ -12,7 +12,9 @@ export interface Emblem extends Goods { shelf: 'emblem'; path: string; color: nu
 export interface Trail extends Goods { shelf: 'trail'; color: number | 'rainbow' }
 /** A small copy of an enemy ship that flies beside the hero. size: metres from side to side. */
 export interface Companion extends Goods { shelf: 'object'; ship: ShipName; size: number }
-export type Item = Skin | Emblem | Trail | Companion;
+/** The medal of a season, never for sale: see badges.ts. art: solid outlines in a box of 100, from back to front, with their colours. enamel: the ground. */
+export interface Badge extends Goods { shelf: 'badge'; world: 'porto' | 'asgard'; season: number; art: [path: string, color: number][]; enamel: number }
+export type Item = Skin | Emblem | Trail | Companion | Badge;
 
 /** The keys are saved in the browser: renaming one takes it away from whoever bought it. */
 export const CATALOG = {
@@ -39,6 +41,17 @@ export const CATALOG = {
   'objeto-drone': { shelf: 'object', name: 'Drone Amigo', price: 250, about: 'Voa ao seu lado aonde você for. Este não ataca!', ship: 'drone', size: 0.85 },
   'objeto-ferrao': { shelf: 'object', name: 'Ferrãozinho', price: 600, about: 'Um Ferrão que mudou de lado e agora segue você.', ship: 'ferrao', size: 0.75 },
   'objeto-couracado': { shelf: 'object', name: 'Mini Couraçado', price: 1000, about: 'Toda a blindagem, em tamanho de bolso.', ship: 'couracado', size: 0.7 },
+
+  'insignia-porto-1': { shelf: 'badge', name: 'A Voz no Rádio', price: 0, about: 'Para quem descobriu de quem era a voz e devolveu o sol a Porto Áureo.', world: 'porto', season: 1, enamel: 0x14387a, art: [
+    ['M17 2C-1 18 -1 38 17 54L23 48C9 36 9 20 23 8ZM83 2C101 18 101 38 83 54L77 48C91 36 91 20 77 8ZM32 10C20 20 20 36 32 46L37 40C29 33 29 23 37 16ZM68 10C80 20 80 36 68 46L63 40C71 33 71 23 63 16Z', 0xffb547],
+    ['M46 34H54L72 94H60L56 80H44L40 94H28ZM14 92H86V99H14Z', 0xf6ead4],
+    ['M50 18C56 18 60 22 60 28 60 34 56 38 50 38 44 38 40 34 40 28 40 22 44 18 50 18Z', 0xff4a2f],
+  ] },
+  'insignia-asgard-1': { shelf: 'badge', name: 'O Lobo Acordou', price: 0, about: 'Para quem seguiu a corrente partida até o fim e fez um amigo de quatro patas.', world: 'asgard', season: 1, enamel: 0x4b2a78, art: [
+    ['M50 28 63 24 82 2 88 34 97 58 80 68 71 84 58 97 42 97 29 84 20 68 3 58 12 34 18 2 37 24Z', 0x6f7686],
+    ['M50 42 61 60 64 78 55 91 45 91 36 78 39 60ZM22 14 32 28 21 36ZM78 14 68 28 79 36Z', 0xe8ecef],
+    ['M41 74H59L50 85ZM20 46 41 53 31 59ZM80 46 59 53 69 59Z', 0xffc23a],
+  ] },
 } satisfies Record<string, Item>;
 export type ItemId = keyof typeof CATALOG;
 export const isItem = (id: unknown): id is ItemId => typeof id === 'string' && Object.hasOwn(CATALOG, id);

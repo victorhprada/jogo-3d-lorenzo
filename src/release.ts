@@ -10,6 +10,7 @@ import { CAMPAIGNS, SEASON_LENGTH } from './missions/campaign.ts';
 import { isVillain, KINDS } from './missions/missions.ts';
 import type { Kind } from './missions/missions.ts';
 import { itemOf, itemsOn, SHELVES, type ItemId, type Shelf } from './shop/catalog.ts';
+import { seasonOf, spoken } from './shop/badges.ts';
 import { createOutfit } from './shop/outfit.ts';
 import { picture } from './shop/picture.ts';
 import { PAY, type Look } from './shop/wallet.ts';
@@ -168,8 +169,8 @@ $('pay').innerHTML = [
   ['Vencer um vilão pela primeira vez', `mais ${coins(PAY.firstTime)}`],
 ].map(([what, value]) => `<tr><th scope="row">${what}</th><td>${value}</td></tr>`).join('');
 $('pay-level').textContent = `Missões e vilões pagam ${more(PAY.level.medio)} a mais no Médio e ${more(PAY.level.dificil)} a mais no Difícil.`;
-$('goods').innerHTML = (Object.keys(SHELVES) as Shelf[]).map((shelf) => `<h3>${SHELVES[shelf]}</h3>${shelf === 'trail' ? '<p>Riscos coloridos que aparecem no voo rápido. Para ver, só jogando.</p>' : ''}<ul>${itemsOn(shelf).map((id) => {
-  const { name, price } = itemOf(id), inside = `${picture(itemOf(id))}<b>${name}</b><span>${coins(price)}</span>`;
+$('goods').innerHTML = (Object.keys(SHELVES) as Shelf[]).map((shelf) => `<h3>${SHELVES[shelf]}</h3>${shelf === 'trail' ? '<p>Riscos coloridos que aparecem no voo rápido. Para ver, só jogando.</p>' : shelf === 'badge' ? '<p>Medalhas em 3D que não se compram: ganha quem termina os quatro capítulos da temporada no prazo.</p>' : ''}<ul>${itemsOn(shelf).map((id) => {
+  const { name, price } = itemOf(id), inside = `${picture(itemOf(id))}<b>${name}</b><span>${shelf === 'badge' ? `Grátis até ${spoken(seasonOf(id).until)}` : coins(price)}</span>`;
   return `<li>${shelf === 'trail' ? `<div>${inside}</div>` : `<button data-item="${id}" aria-pressed="false">${inside}</button>`}</li>`;
 }).join('')}</ul>`).join('');
 const goods = [...$('goods').querySelectorAll<HTMLElement>('[data-item]')];
