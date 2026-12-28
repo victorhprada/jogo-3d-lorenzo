@@ -5,6 +5,12 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 58, day: '2027-03-02', area: 'aventura', title: 'O Dia que Não Acabava: capítulo 1, Cinco e Quarenta e Sete', news: [
+    'Começa a terceira temporada de Porto Áureo, com um capítulo novo por semana. Todos os relógios pararam na mesma hora, e o sol não se põe.',
+    'Uma voz nova no rádio: o Saci, que entra em todas as estações e jura que desta vez não foi ele.',
+    'Uma vilã nova, a Matinta Perera, uma velhinha de xale de penas que vira uma coruja enorme quando se irrita.',
+    'Uma insígnia nova, O Último Minuto, para quem terminar os quatro capítulos até 4 de abril.',
+  ] },
   { pull: 49, day: '2027-02-23', area: 'aventura', title: 'O Convite da Hel: capítulo 4, Uma Cadeira Vazia', news: [
     'O final da temporada: o herói chega ao portão do mundo de baixo e encontra uma mesa posta para cem pessoas, sem ninguém sentado.',
     'Uma vilã nova, a Hel, a Senhora do Mundo de Baixo: metade gente, metade gelo.',
