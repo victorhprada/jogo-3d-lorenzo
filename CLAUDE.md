@@ -22,6 +22,7 @@ Textos do jogo, documentos, commits e scripts do Blender em português; código 
   As quatro páginas dividem `src/release.css` e `src/release-base.ts` (pílulas e temas).
   Tem tema claro e escuro: cor nova entra como variável nos dois `:root`, e a do mapa em `looks`. Confira nos dois.
 - `src/offline`: jogo sem internet. O `npm run build` lista todos os arquivos em `dist/sw.js`; no `npm run dev` fica desligado.
+  A versão nova entra sozinha: nas páginas, assim que termina de baixar; no jogo, só no menu e se ninguém jogou ainda, senão espera o botão `#update` (`src/start.ts`). Página nova chama `watchVersion()`.
 - `src/shop`: moedas e loja. Preços e itens em `catalog.ts`, quanto se ganha em `PAY` (`wallet.ts`). As chaves do catálogo ficam salvas no navegador de quem comprou: não renomeie.
 - Insígnias (`src/shop/badges.ts`, `medal.ts`): quem termina os quatro capítulos até o dia `until` da temporada (`campaign.ts`) pega a medalha de graça na loja e a vê no Perfil (`src/profile`).
   O palco 3D dela (`medal-stage.ts`) é o mesmo no Perfil e na loja; a fita só aparece nele. Para ver sozinha: `medalha.html?nome=insignia-porto-1`.

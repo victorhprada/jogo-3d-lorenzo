@@ -1,11 +1,13 @@
 // The calendar of special events: a month at a time, the list of what comes and the card of the chosen one.
 import { showEvent } from './event-card.ts';
 import { EVENT_IDS, EVENTS, inOrder, turnOf, type EventId } from './events.ts';
+import { watchVersion } from './offline/offline.ts';
 import { calm, startThemes } from './release-base.ts';
 import { dayOf, spoken } from './shop/badges.ts';
 
 const $ = (id: string) => document.getElementById(id)!;
 startThemes();
+watchVersion();
 const now = new Date(), order = inOrder(now), paint = (id: EventId) => `--cor: var(${EVENTS[id].color})`;
 /** Months ahead of this one that the calendar goes to: a whole year, so that every event is there. */
 const AHEAD = 12;
