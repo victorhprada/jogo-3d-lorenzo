@@ -10,6 +10,7 @@ import { rosterOf, VILLAINS } from './villain-body.ts';
 import type { Villain } from './villain-body.ts';
 import { createVillains } from './villains.ts';
 
+/** brief: how a mission is won. For a villain it is only a riddle: finding out how is part of the duel. */
 export const KINDS = {
   swarm: { name: 'Enxame', brief: 'Derrube três ondas de Ferrões', color: 0xff3fa4, fight: true },
   race: { name: 'Rota Veloz', brief: 'Atravesse os anéis antes do tempo acabar', color: 0x3fe0ff, fight: false },
@@ -18,12 +19,15 @@ export const KINDS = {
   delivery: { name: 'Entrega Expressa', brief: 'Pouse nos telhados marcados antes do tempo acabar', color: 0xffe45c, fight: false },
   guard: { name: 'Vigília', brief: 'Proteja a antena até o sinal ser enviado', color: 0x6a7dff, fight: true },
   tour: { name: 'Volta à Ilha', brief: 'Voe pelos feixes brancos, de uma ponta da cidade à outra', color: 0xf2f4ff, fight: false },
-  ferrugem: { name: 'Ferrugem, o Esmagador', brief: 'Voe quando ele bater no chão e acerte a fornalha nas costas dele: dano dobrado', color: 0xff6a1f, fight: true },
-  vespeira: { name: 'Vespeira, a Rainha do Enxame', brief: 'Esquive do mergulho e ataque enquanto ela estiver tonta', color: 0xffc400, fight: true },
-  miragem: { name: 'Miragem, o Ilusionista', brief: 'Só um é verdadeiro. Os reflexos piscam: acerte o que não pisca', color: 0x1ff0d8, fight: true },
-  eclipse: { name: 'Barão Eclipse', brief: 'Destrua os três núcleos para derrubar o escudo dele e ataque', color: 0xff2a2a, fight: true },
-  noel: { name: 'Noel Malandro', brief: 'Atire nos presentes no ar para devolver: ele fica tonto e leva dano dobrado', color: 0xff4d5e, fight: true },
-  thrym: { name: 'Thrym, o Rei do Gelo', brief: 'Voe quando ele bater no chão e acerte a rachadura que se abre no peito dele: dano dobrado', color: 0x8fdcff, fight: true },
+  ferrugem: { name: 'Ferrugem, o Esmagador', brief: 'Carrego fogo comigo, mas nunca vi a minha própria fogueira', color: 0xff6a1f, fight: true },
+  vespeira: { name: 'Vespeira, a Rainha do Enxame', brief: 'Quem tem pressa de picar perde o rumo quando erra', color: 0xffc400, fight: true },
+  miragem: { name: 'Miragem, o Ilusionista', brief: 'Somos cinco iguais, mas só quatro têm sono', color: 0x1ff0d8, fight: true },
+  eclipse: { name: 'Barão Eclipse', brief: 'Três luas vermelhas me guardam. Sem elas, tenho medo de você', color: 0xff2a2a, fight: true },
+  noel: { name: 'Noel Malandro', brief: 'Dar presente é comigo. Receber de volta eu detesto', color: 0xff4d5e, fight: true },
+  thrym: { name: 'Thrym, o Rei do Gelo', brief: 'Quanto mais forte eu bato, mais o meu coração se parte', color: 0x8fdcff, fight: true },
+  thjazi: { name: 'Thjazi, a Águia Gigante', brief: 'O céu inteiro é meu, mas nunca faço ninho perto da lareira', color: 0x9a86ff, fight: true },
+  loki: { name: 'Loki, o Homem de Mil Caras', brief: 'Roubo a cara dos outros, e o ponto fraco vem junto', color: 0x35d07a, fight: true },
+  fenrir: { name: 'Fenrir, o Lobo Gigante', brief: 'Ferro nenhum me prende. Já um laço de fita, quando perco o fôlego…', color: 0xffc9f4, fight: true },
 } as const;
 export type Kind = keyof typeof KINDS;
 export const isVillain = (kind: Kind): kind is Villain => (VILLAINS as readonly string[]).includes(kind);
@@ -34,6 +38,9 @@ const LINES: Record<Villain, [string, string]> = {
   miragem: ['Tem certeza de que está me vendo?', 'O Miragem foi desmascarado!'],
   noel: ['Ho, ho, ho! Você foi um herói levado: seu presente é uma bomba!', 'O Noel Malandro foi vencido! O Natal está salvo.'],
   thrym: ['Você não é a noiva!', 'O Thrym derreteu! A Gjallarhorn está de volta.'],
+  thjazi: ['Tudo o que voa em Asgard é meu!', 'O Thjazi caiu do céu! Iduna e as maçãs estão a salvo.'],
+  loki: ['Eu nunca minto. Só mudo de cara.', 'As máscaras do Loki acabaram!'],
+  fenrir: ['Auuuuu!', 'A fita segurou! E o Fenrir… virou filhote?'],
   eclipse: ['O sol desta cidade se apaga hoje!', 'O Barão Eclipse foi derrotado! O sol volta a brilhar.'],
 };
 
@@ -405,7 +412,7 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
     else (shots.material as THREE.MeshBasicMaterial).color.setRGB(5, 0.7, 3);
     if (isVillain(b.kind)) {
       villains.begin(b.kind, b.position);
-      say(`“${LINES[b.kind][0]}” ${KINDS[b.kind].brief}.`, 9);
+      say(`“${LINES[b.kind][0]}” ${KINDS[b.kind].brief}${/[.…]$/.test(KINDS[b.kind].brief) ? '' : '.'}`, 9);
     } else say(KINDS[b.kind].brief);
   }
   function end(won: boolean, text: string) {
@@ -477,10 +484,12 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
       if (villains.update(dt)) return end(true, LINES[missions.active][1]);
       missions.boss = villains.health;
       const left = villains.cores.filter((c) => c.wait <= 0).length, helpers = foes.length ? ` Ferrões por perto: ${foes.length}.` : '';
-      missions.objective = missions.active === 'eclipse' ? (left ? `Escudo ligado: ${left === 1 ? 'falta 1 núcleo' : `faltam ${left} núcleos`}` : 'Escudo caído: ataque!')
-        : villains.act === 'stun' && missions.active === 'thrym' ? 'O gelo rachou! Acerte o peito dele: dano dobrado!'
-        : villains.act === 'stun' && missions.active === 'noel' ? 'Está tonto: dano dobrado!' : villains.gifts.some((g) => g.wait <= 0 && !g.back) ? 'Atire no presente para devolver!'
-        : villains.act === 'stun' ? 'Está tonto: ataque!' : villains.act === 'aim' && missions.active !== 'miragem' ? 'Cuidado, vai atacar!' : `Derrote o vilão.${helpers}`;
+      missions.objective = missions.active === 'eclipse' ? (left ? `O escudo dele está ligado${left < 3 ? ', mas enfraqueceu!' : '.'}` : 'O escudo caiu!')
+        : missions.active === 'loki' ? (villains.form === 'loki' ? 'É o Loki de verdade!' : `Aquele é mesmo o ${KINDS[villains.form].name.split(',')[0]}?`)
+        : missions.active === 'fenrir' && villains.loops.some((l) => l.on) ? `Ele está sem fôlego! Fita: ${villains.loops.filter((l) => l.done).length} de ${villains.loops.length}`
+        : villains.burning ? 'As asas dele pegaram fogo!'
+        : villains.act === 'stun' && missions.active === 'thrym' ? 'O gelo do peito dele rachou!'
+        : villains.act === 'stun' ? 'Está tonto!' : villains.act === 'aim' && missions.active !== 'miragem' ? 'Cuidado, vai atacar!' : `Derrote o vilão.${helpers}`;
     } else if (missions.active === 'guard') {
       if (power <= 0) return end(false, 'A antena caiu. O feixe continua lá se quiser repetir.');
       if ((left -= dt) <= 0) return end(true, 'Sinal enviado, antena salva!');
@@ -509,7 +518,7 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
     if (missions.active && isVillain(missions.active)) {
       // Pointing at the real Miragem would spoil the trick.
       const core = villains.cores.find((c) => c.wait <= 0);
-      missions.target = missions.active === 'miragem' ? null : core?.position ?? villains.boss.position;
+      missions.target = missions.active === 'miragem' ? null : villains.loops.find((l) => l.on && !l.done)?.at ?? core?.position ?? villains.boss.position;
       return;
     }
     missions.target = missions.active === 'race' || missions.active === 'delivery' || missions.active === 'tour' ? route[next]

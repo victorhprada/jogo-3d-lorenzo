@@ -10,8 +10,9 @@ Textos do jogo, documentos, commits e scripts do Blender em português; código 
   Mudou um controle? Mude também o tutorial, no `index.html`: teclado, controle e toque.
 - Ícone do jogo: cena 3D em `src/icon.ts` (veja em `icone.html?versao=capacete`), gravada em `public/` por `capas/icone.mjs --usar <versao>`. O `icone.svg` antigo fica só como referência da moeda.
 - `src/missions/campaign.ts`: uma campanha para cada mundo, em temporadas: uma por mês, com quatro capítulos, cada um com falas, missões em ordem e um vilão no fim. A tela de release lista os capítulos sozinha. O navegador guarda quantos passos foram vencidos em cada mundo: passos novos, só no fim.
-- A história de Asgard está planejada em `historia-asgard.md`: sai um capítulo por semana, com o vilão dele. Vilões só de Asgard ficam em `NORSE` (`villain-body.ts`).
+- A história de Asgard está planejada em `historia-asgard.md`: cada capítulo entra com o vilão dele. Vilões só de Asgard ficam em `NORSE` (`villain-body.ts`).
 - **Toda melhoria nova entra também na tela de release** (`release.html` e `src/release.ts`), na mesma entrega. Sem contagem de heróis, vilões ou itens.
+- **Não conte como vencer os vilões**, nem no jogo nem na release: o `brief` deles é uma charada, e as falas só dão pistas. A resposta fica nos comentários de `villains.ts`.
 - `src/offline`: jogo sem internet. O `npm run build` lista todos os arquivos em `dist/sw.js`; no `npm run dev` fica desligado.
 - `src/shop`: moedas e loja. Preços e itens em `catalog.ts`, quanto se ganha em `PAY` (`wallet.ts`). As chaves do catálogo ficam salvas no navegador de quem comprou: não renomeie.
 - As skins acham as placas dos heróis pela cor da textura (`src/hero/dye.ts`). Mudou as cores no Blender, confira as skins na loja.

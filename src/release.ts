@@ -28,16 +28,19 @@ const HEROES = {
 };
 /** A short tale for each villain, read on this page only. */
 const STORIES: Record<Villain, string> = {
-  ferrugem: 'Era uma máquina do porto, feita para amassar sucata. Esquecida num galpão, a fornalha nas costas dela nunca apagou, e um dia a máquina acordou sozinha, enferrujada e furiosa. Agora o Ferrugem quer transformar a cidade inteira em sucata.',
-  vespeira: 'A Vespeira se coroou rainha dos Ferrões, as naves que zumbem sobre a ilha, e trata Porto Áureo como a colmeia dela. Rápida e vaidosa, jura que ninguém escapa do seu ferrão. Só que cada mergulho errado a deixa tonta por alguns segundos.',
-  miragem: 'O Miragem foi o maior ilusionista dos palcos de Porto Áureo, até o dia em que a plateia descobriu os truques dele. Trocou o teatro pelos telhados e agora se esconde entre reflexos de si mesmo. Dizem que os reflexos piscam, e o verdadeiro não.',
-  eclipse: 'O Barão Eclipse não suporta a luz. De armadura forjada e capa escura, veio apagar o sol de Porto Áureo para governar a ilha no escuro. Três núcleos alimentam o escudo dele: enquanto brilharem, nada o atinge.',
-  thrym: 'Rei dos gigantes de gelo, dono de montanhas de ouro e muito vaidoso. Thrym só acha que falta uma coisa no seu palácio: uma noiva. Por isso guardou a trombeta de Heimdall e já vestiu a coroa de flores para a festa. O gelo no peito dele é grosso, mas racha quando ele bate no chão com força demais.',
+  ferrugem: 'Era uma máquina do porto, feita para amassar sucata. Esquecida num galpão, nunca se apagou de verdade, e um dia a máquina acordou sozinha, enferrujada e furiosa. Agora o Ferrugem quer transformar a cidade inteira em sucata.',
+  vespeira: 'A Vespeira se coroou rainha dos Ferrões, as naves que zumbem sobre a ilha, e trata Porto Áureo como a colmeia dela. Rápida e vaidosa, jura que ninguém escapa do seu ferrão.',
+  miragem: 'O Miragem foi o maior ilusionista dos palcos de Porto Áureo, até o dia em que a plateia descobriu os truques dele. Trocou o teatro pelos telhados e agora se esconde entre reflexos de si mesmo. Nem o espelho dele sabe mais quem é quem.',
+  eclipse: 'O Barão Eclipse não suporta a luz. De armadura forjada e capa escura, veio apagar o sol de Porto Áureo para governar a ilha no escuro. Dizem que nada o atinge, e ele faz questão de repetir isso todos os dias.',
+  thrym: 'Rei dos gigantes de gelo, dono de montanhas de ouro e muito vaidoso. Thrym só acha que falta uma coisa no seu palácio: uma noiva. Por isso guardou a trombeta de Heimdall e já vestiu a coroa de flores para a festa. Só não perguntem a ele por que ninguém aceitou o convite.',
+  thjazi: 'Gigante das montanhas que se veste de águia e acha que tudo o que voa em Asgard pertence a ele. Quis as maçãs que mantêm os deuses jovens, mas não sabia colher. Então levou a dona delas, Iduna, transformada em noz e presa na garra. O ninho dele fica no pico mais gelado que existe, e não é por acaso.',
+  loki: 'Loki já foi salmão, égua, velhinha e até mosca. Com meia máscara de cobre e um sorriso de lado, ele diz que nunca mente: só muda de cara. Conhece todos os segredos de Asgard e guarda um que não conta a ninguém. Repare no elo de corrente partido que ele leva no cinto.',
+  fenrir: 'Quando era filhote, os deuses tiveram medo do tamanho que o Fenrir poderia ter e o prenderam no escuro. Ele cresceu sozinho, puxando a corrente, até o dia em que ela se partiu com um barulho de trovão. Agora o lobo está solto e furioso. Mas quem ouve o uivo com atenção percebe que ele parece mais triste do que bravo.',
   noel: 'Este Noel cansou de entregar presente de graça. De óculos escuros e corrente de ouro, ele só aparece em dezembro, quando a neve cobre os dois mundos, e sai distribuindo pacotes que explodem. No dia 1º de janeiro some sem deixar rastro, e só volta no Natal seguinte.',
 };
 const CAST = [
   ...Object.entries(HEROES).map(([id, hero]) => ({ id, role: 'Herói', color: 0xffb547, ...hero })),
-  ...VILLAINS.map((id) => ({ id, role: id === 'noel' ? 'Vilão do especial de Natal' : rosterOf(true, false).includes(id) ? 'Vilão' : 'Vilão de Asgard', color: KINDS[id].color, name: KINDS[id].name, story: STORIES[id], text: `Como vencer: ${KINDS[id].brief}.` })),
+  ...VILLAINS.map((id) => ({ id, role: id === 'noel' ? 'Vilão do especial de Natal' : rosterOf(true, false).includes(id) ? 'Vilão' : 'Vilão de Asgard', color: KINDS[id].color, name: KINDS[id].name, story: STORIES[id], text: `Charada: “${KINDS[id].brief}”` })),
 ];
 
 for (const [kind, { name, brief, color, fight }] of Object.entries(KINDS)) {
