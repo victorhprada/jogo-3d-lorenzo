@@ -1,6 +1,6 @@
 # Campanha de Asgard: temporada 3, "Uma Mordida no Sol"
 
-**Proposta, à espera de aprovação.** Para abril de 2027: quatro capítulos, um por semana, às terças (6, 13, 20 e 27). Continua o final da temporada 3 de Porto Áureo: o sol chegou a Asgard atrasado, e com uma mordida.
+Aprovada para abril de 2027: quatro capítulos, um por semana, às terças (6, 13, 20 e 27). Continua o final da temporada 3 de Porto Áureo: o sol chegou a Asgard atrasado, e com uma mordida.
 
 **A história em uma frase:** falta um pedaço do sol, os dias de Asgard estão ficando curtos e frios, e o herói segue o pedaço de mão em mão até descobrir quem o encomendou.
 
