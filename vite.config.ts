@@ -14,7 +14,7 @@ function offline(): Plugin {
     closeBundle() {
       const files: Record<string, string> = {};
       for (const entry of readdirSync(out, { recursive: true, withFileTypes: true })) {
-        if (!entry.isFile() || entry.name === 'sw.js' || entry.name.endsWith('-4k.webp') /* only for large screens, see worker.js */ || entry.name.startsWith('.') || entry.parentPath.endsWith(`${sep}loja`) /* keepsakes: only fetched by who asks for one */) continue;
+        if (!entry.isFile() || entry.name === 'sw.js' || entry.name.endsWith('-4k.webp') /* only for large screens, see worker.js */ || entry.name.startsWith('.') || entry.parentPath.endsWith(`${sep}loja`) /* keepsakes: only fetched by who asks for one */ || entry.parentPath.endsWith(`${sep}livros`) /* books: kept when somebody opens one, see worker.js */) continue;
         const file = join(entry.parentPath, entry.name), path = file.slice(out.length).split(sep).join('/');
         files[path === '/index.html' ? '/' : path] = hash(readFileSync(file));
       }

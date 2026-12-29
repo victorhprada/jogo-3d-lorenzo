@@ -5,9 +5,42 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 84, day: '2026-12-29', area: 'visual', title: 'Falas e avisos de cara nova', news: [
+    'Durante o jogo, as falas da campanha, os avisos e o painel da missão aparecem em cartões de cantos redondos, mais fáceis de ler sobre a cidade.',
+    'Um ponto azul ao lado do nome mostra quem está falando.',
+  ] },
+  { pull: 57, day: '2026-12-28', area: 'visual', title: 'Vilões de Porto Áureo mais caprichados', news: [
+    'O Ferrugem mostra melhor o que é aço e o que é ferrugem, e a Vespeira tem a casca dourada e as asas cor de âmbar mais vivas.',
+    'O Miragem ganhou uma faixa de losangos prateados na túnica, e a capa do Barão Eclipse, dois filetes de ouro.',
+    'A roupa do Noel Malandro parece mais de veludo, com as botas de couro e a corrente de latão mais gastas.',
+  ] },
+  { pull: 56, day: '2026-12-28', area: 'visual', title: 'Vilões de Asgard mais caprichados', news: [
+    'O Loki ganhou cabelo mais cheio e um casaco bordado em losangos de cobre.',
+    'O Thrym está com a barba mais volumosa e o gelo em camadas, e a águia Thjazi tem penas mais largas, com brilho azulado.',
+    'O Fenrir ficou com as orelhas mais fortes e o pelo cinza-azulado, com a gola prateada bem separada.',
+  ] },
+  { pull: 55, day: '2026-12-28', area: 'visual', title: 'Estrondo com acabamento novo', news: [
+    'A armadura do Estrondo ficou com cara de mais usada: aço azul-petróleo riscado e cobre envelhecido.',
+    'A pele do ombro ficou mais curta e cheia, e o raio do peito agora desce pela couraça.',
+    'As skins da loja continuam pintando as mesmas placas.',
+  ] },
+  { pull: 54, day: '2026-12-28', area: 'visual', title: 'Carcará com acabamento novo', news: [
+    'A armadura do Carcará ficou mais parecida com o desenho original: vermelho mais fechado, preto mais escuro e luzes de um azul mais forte.',
+    'Os propulsores das costas ganharam reforços com aletas e luz, e as botas ganharam travas na sola.',
+    'As skins da loja continuam pintando as mesmas placas.',
+  ] },
+  { pull: 53, day: '2026-12-28', area: 'jogar', title: 'Página do jogo mais leve', news: [
+    'A página do jogo abre sem travar: os personagens e a insígnia em 3D só são buscados quando você rola até perto deles.',
+    'Quem só quer ler o começo da página gasta bem menos internet.',
+  ] },
   { pull: 51, day: '2026-12-28', area: 'visual', title: 'Personagens sem cápsula cinza', news: [
     'Na página dos personagens, com a internet lenta, aparecia uma cápsula cinza no lugar do vilão. Agora a página avisa que está carregando e só mostra o personagem certo.',
     'Se a internet falhar no meio, o jogo e a página tentam buscar o vilão de novo sozinhos.',
+  ] },
+  { pull: 50, day: '2026-12-28', area: 'aventura', title: 'O livro do Carcará', news: [
+    'O herói ganhou o livro dele, na página dos personagens, com ilustrações no estilo dos folhetos de cordel do Nordeste.',
+    'A primeira parte conta o dia em que as naves chegaram. A segunda apresenta a ave de verdade, o carcará do sertão brasileiro.',
+    'Quem abre um livro uma vez com internet pode reler depois sem ela. Os outros livros não ocupam espaço no aparelho.',
   ] },
   { pull: 48, day: '2026-12-28', area: 'jogar', title: 'Sempre na versão mais nova', news: [
     'O jogo e as páginas se atualizam sozinhos quando sai uma versão nova, sem precisar fechar e abrir de novo.',

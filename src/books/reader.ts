@@ -73,6 +73,8 @@ export function startBooks() {
     label();
     document.getElementById(id)?.scrollIntoView({ behavior: 'instant' });
     if (!dialog.open) dialog.showModal();
+    // The whole book comes at once, and stays in the browser to be read without internet (offline/worker.js).
+    for (const { picture } of BOOKS[id].pages) new Image().src = source(picture);
     next.focus();
     requestAnimationFrame(pad);
   }

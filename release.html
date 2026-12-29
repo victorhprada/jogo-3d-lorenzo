@@ -23,9 +23,9 @@
 
 <header>
   <div class="hello">
-    <img src="/icone-192.png" alt="">
+    <img src="/icone-136.webp" width="68" height="68" alt="">
     <h1>Carcará:<br>Porto Áureo</h1>
-    <p class="lead">Vista a armadura, decole e defenda a ilha. Um jogo 3D de voo e combate que roda direto no navegador, com teclado, controle ou toque. Agora mais leve: ele desenha só o que aparece na tela, e em aparelhos simples só troca nitidez por velocidade quando isso adianta.</p>
+    <p class="lead">Vista a armadura, decole e defenda a ilha. Um jogo 3D de voo e combate que roda direto no navegador, com teclado, controle ou toque. Agora mais leve: ele desenha só o que aparece na tela, e em aparelhos simples só troca nitidez por velocidade quando isso adianta. Esta página também: os modelos 3D só são buscados quando você chega perto deles.</p>
     <div class="actions"><a class="button dark" href="/">Jogar agora</a><a class="button" href="#campanha" data-mundo="asgard">Novidade: a campanha de Asgard</a></div>
   </div>
   <div class="stack">
@@ -49,7 +49,7 @@
 <section id="campanha">
   <div class="top">
     <h2>A campanha</h2>
-    <p class="lead">Cada mundo tem a sua história. Em Porto Áureo, naves estranhas tomaram o céu, e quem guia você é a Nina, da torre de rádio. Em Asgard, alguém está roubando os tesouros dos deuses, e quem traz as notícias é Ratatosk, o esquilo mensageiro.</p>
+    <p class="lead">Cada mundo tem a sua história. Em Porto Áureo, naves estranhas tomaram o céu, e quem guia você é a Nina, da torre de rádio. Em Asgard, alguém está roubando os tesouros dos deuses, e quem traz as notícias é Ratatosk, o esquilo mensageiro. Durante o jogo, as falas e os avisos chegam em cartões como os desta página.</p>
   </div>
   <nav class="pills loose" id="worlds" aria-label="Mundos"></nav>
   <div id="seasons" aria-live="polite"></div>
@@ -74,10 +74,10 @@
 <section id="personagens">
   <div class="top">
     <h2>Heróis e vilões</h2>
-    <p class="lead">Os mesmos modelos do jogo, em 3D. Estes são os principais: os heróis e quem fecha a história de cada mundo. O Fenrir já tem um livro ilustrado, com a história dele no jogo e o mito que o inspirou.</p>
+    <p class="lead">Os mesmos modelos do jogo, em 3D. Estes são os principais: os heróis e quem fecha a história de cada mundo. O Carcará e o Fenrir já têm livros ilustrados: a história no jogo e, depois, a ave de verdade e o mito que os inspiraram.</p>
   </div>
   <div id="viewer" class="card">
-    <div id="stage" role="img" aria-label="Modelo 3D do personagem escolhido"></div>
+    <div id="stage" data-estado="carregando" role="img" aria-label="Modelo 3D do personagem escolhido"></div>
     <div id="who">
       <span id="who-role" class="role soft"></span>
       <h3 id="who-name"></h3>
@@ -140,7 +140,7 @@
   <div class="two">
     <div class="card" id="wifi-card"><button type="button" id="wifi" aria-pressed="true" aria-label="Internet"></button><h3 id="wifi-title">Com internet</h3><p class="soft" id="wifi-text" aria-live="polite">O jogo se guarda no aparelho enquanto você joga.</p></div>
     <ol class="card steps">
-      <li><h3>Abra uma vez com internet</h3><p>O jogo se guarda no aparelho enquanto você joga. São cerca de 19 MB. Quando sai uma versão nova, ele se atualiza sozinho.</p></li>
+      <li><h3>Abra uma vez com internet</h3><p>O jogo se guarda no aparelho enquanto você joga. São cerca de 17 MB. Quando sai uma versão nova, ele se atualiza sozinho. Os livros dos personagens ficam guardados quando você os abre.</p></li>
       <li><h3>Espere o aviso</h3><p>Quando o menu mostrar “Pronto para jogar sem internet”, pode desligar a conexão.</p></li>
       <li><h3>Instale, se quiser</h3><p>O botão Instalar aparece no menu quando o navegador permite. No iPhone e no iPad, use Compartilhar e “Adicionar à Tela de Início”. O ícone é novo: o Carcará em 3D, com o pôr do sol atrás.</p></li>
     </ol>

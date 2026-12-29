@@ -1,6 +1,6 @@
 # Design das páginas de release
 
-Diretrizes do visual de `release.html`, `personagens.html`, `eventos.html` e `historico.html`. Valem para tudo o que entrar nelas. O jogo, a capa e a loja de dentro do jogo têm outro visual.
+Diretrizes do visual de `release.html`, `personagens.html`, `eventos.html` e `historico.html`. Valem para tudo o que entrar nelas. O menu do jogo, a capa, o tutorial e a loja de dentro do jogo têm outro visual; os textos que aparecem sobre o jogo seguem este: veja “Textos sobre o jogo”.
 
 Os valores vivem nas variáveis do `:root`, em `src/release.css`, que as quatro páginas usam. Se este texto e o código discordarem, corrija um dos dois.
 
@@ -34,8 +34,10 @@ Já saíram da página, por não contarem nada: a contagem de heróis, vilões e
 - Um livro por personagem, aberto em tela cheia pelo botão “Abrir o livro” de `personagens.html`. Link direto: `/personagens.html#livro-fenrir`.
 - Capa e páginas duplas: ilustração à esquerda, texto curto à direita. No celular, a ilustração fica em cima.
 - Duas partes: a história no jogo e o mito ou fato real de onde o personagem veio, com “o que mudamos” no fim. Tudo aberto desde o começo.
+- Personagem que é segredo no jogo continua segredo no livro: o rosto de quem veste a armadura do Carcará não aparece.
 - O papel (`--page`) continua claro no tema escuro, só mais apagado. A letra é a mesma das outras páginas.
-- As ilustrações são gravuras: tinta azul-escura, dois tons de cinza e cor só no que brilha (olhos, fita, fogo).
+- As ilustrações são gravuras, e o traço vem do lugar de onde o personagem veio. Fenrir: gravura antiga, em tinta azul-escura, dois tons de cinza e cor só no que brilha.
+  Carcará: xilogravura de cordel, em preto cheio, com cortes claros que seguem as formas, vermelho, azul e amarelo chapados e um sol de raios. Armadura pede este segundo traço: no primeiro ela vira cinza.
 - As folhas viram porque alguém virou. Com menos movimento no aparelho, a troca é direta.
 
 ## Histórico de versões
@@ -125,6 +127,16 @@ Cartão novo: uma função em `src/release-cards.ts`, chamada em `startCards`.
 - O que muda de lugar usa a mola `--spring`, por volta de meio segundo. Cor e opacidade, de 0,2 a 0,3 s.
 - Ao apertar, o botão encolhe um pouco.
 - Quem pede menos movimento no aparelho (`calm`) vê tudo parado, mas completo.
+
+## Textos sobre o jogo
+
+As falas da campanha (`#story`), o painel da missão (`#mission`) e os avisos (`#notice`), no `index.html`.
+
+- São cartões como os daqui: mesma letra, peso normal, cantos de 24 px, área funda de 16 px para a fala.
+- Sempre os do tema escuro, como vidro fumê: o herói e a cidade continuam aparecendo atrás, e o desfoque leve mantém a letra legível sobre o céu claro e sobre a noite da festa.
+- O ponto azul ao lado do nome diz quem está falando agora. As barras do vilão e do escudo mantêm as cores do jogo.
+- No celular ficam menores, para não cobrir a mira nem os botões. Com ele em pé, sobem para o lado do minimapa: o meio da tela é do herói.
+- Em tela pequena (até 380 px de largura em pé, ou 370 px de altura deitado) saem os contadores, o nome do evento, o nome do capítulo e a dica de sair da missão. Deitado, a fala ocupa o lugar do objetivo enquanto é dita.
 
 ## Antes de enviar
 
