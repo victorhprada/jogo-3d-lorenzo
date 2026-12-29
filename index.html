@@ -215,9 +215,17 @@
   @media (max-width: 560px) { #menu .actions > * { padding: 12px 20px; font-size: 16px; } #tutorial section > :not(h2) { margin: 14px 16px; } #tutorial table { width: calc(100% - 32px); font-size: 14px; } #tutorial td { padding-right: 8px; } #tutorial td:not(:last-child) { white-space: normal; } .turn { padding: 12px 16px 16px; } .turn button { padding: 12px 16px; font-size: 16px; } }
   @media (orientation: portrait) {
     body.touch #tools { left: var(--left); bottom: calc(var(--bottom) + 262px); transform: none; }
-    body.touch #mission { top: 190px; width: min(72vw, 320px); }
-    body.touch #story { top: 268px; width: min(72vw, 320px); }
-    body.touch #notice { bottom: calc(var(--bottom) + 320px); max-width: min(72vw, 320px); }
+    /* The cards keep to the top, beside the minimap and under the counters: the middle of the screen is the hero's. */
+    body.touch #mission, body.touch #story { left: calc(var(--left) + 114px); right: var(--right); top: 100px; width: auto; transform: none; }
+    body.touch #notice { top: 284px; bottom: auto; max-width: min(78vw, 330px); }
+    /* A small phone has no room left: the chapter's name goes, the names stay in one line, and the notice, which is brief, passes over the keys. */
+    @media (max-width: 380px) {
+      body.touch #story-title { display: none; }
+      body.touch #mission-name, body.touch #story-goal { font-size: 15px; }
+      body.touch #story-speaker { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+      body.touch #story-speaker::before { display: inline-block; margin-right: 6px; vertical-align: 1px; }
+      body.touch #notice { z-index: 3; top: 296px; max-width: 88vw; }
+    }
   }
 </style>
 </head>
