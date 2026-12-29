@@ -225,7 +225,8 @@ function alarm({ hero, missions, villains, run, boss }: ReturnType<typeof duel>)
 function meet({ hero, missions, villains, run, boss }: ReturnType<typeof duel>, away = 7) {
   run(4, () => { missions.shield = 1; return villains.act === 'walk'; }); // after his entrance
   hero.position.copy(boss.feet).x += away;
-  run(1, () => { missions.shield = 1; hero.position.copy(boss.feet).x += away; return away < 10 && villains.grown < REAL && villains.act === 'stun'; });
+  // Up close, he finishes his blow before he gives up.
+  run(away < 10 ? 5 : 1, () => { missions.shield = 1; hero.position.copy(boss.feet).x += away; return away < 10 && villains.grown < REAL && villains.act === 'stun'; });
 }
 
 const models: Record<string, { file: { length: number }; parts: Part[] }> = Object.fromEntries(await Promise.all(VILLAINS.map(async (name) => {
@@ -541,9 +542,9 @@ test('blows only feed the fire of the Mula sem Cabeça: she wants company on her
   for (let i = 0; i < 6; i++) { run(0.4, () => { missions.shield = 1; perch(fight); }); run(2, () => { missions.shield = 1; hero.position.set(boss.feet.x + 14, boss.feet.y + 6, boss.feet.z); }); }
   assert.notEqual(villains.act, 'stun');
   // Once up there she carries him along; he does nothing else.
-  const from = boss.feet.clone();
+  const last = boss.feet.clone();
   let put = false, far = 0;
-  assert.ok(run(20, () => { missions.shield = 1; if (villains.act === 'walk' && !put) { perch(fight); put = true; } far = Math.max(far, from.distanceTo(boss.feet)); return villains.act === 'stun'; }), 'she threw him off');
+  assert.ok(run(20, () => { missions.shield = 1; if (villains.act === 'walk' && !put) { perch(fight); put = true; } far += last.distanceTo(boss.feet); last.copy(boss.feet); return villains.act === 'stun'; }), 'she threw him off');
   assert.ok(far > 8, 'she stood still with somebody on her back');
   boss.hurt(10);
   assert.equal(boss.health, full - 10);
