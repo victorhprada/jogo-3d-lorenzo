@@ -18,21 +18,24 @@ if (is(k_pele)) {
 } else if (is(k_gelo)) {
   // Deep blue inside, milky where it is thin, with fractures that catch the light.
   float deep = smoothstep(.3, .75, broad);
-  paint = mix(paint * vec3(.32, .62, .86), paint, deep);
+  paint = mix(paint * vec3(.22, .53, .92), paint * vec3(.80, 1.04, 1.16), deep);
+  float stratum = sin(p.y * 32. + broad * 9. + p.x * 8.);
+  paint *= mix(.88, 1.09, stratum * .5 + .5);
   float split = 1. - smoothstep(.0, .012, abs(fbm(p * 7. + 4.) - .5));
-  paint = mix(paint, vec3(.8, .93, 1.), max(split * .5, smoothstep(.6, .8, mid) * .3));
+  paint = mix(paint, vec3(.8, .93, 1.), max(split * .68, smoothstep(.6, .8, mid) * .3));
   paint = mix(paint, vec3(.85, .95, 1.), edge * .5);
   rough = mix(.08, .5, max(smoothstep(.55, .7, mid), split * .6));
   height = (mid - .5) * .005;
 } else if (is(k_barba)) {
   float hair = noise(vec3(p.x * 90., p.y * 7., p.z * 90.));
-  paint *= mix(.55, 1.1, hair);
+  paint *= mix(.68, 1.17, hair);
+  paint = mix(paint, vec3(.58, .77, .93) * shade, smoothstep(.55, .78, hair) * .38);
   rough = mix(.25, .7, hair);
   height = hair * .003;
 } else if (is(k_pelo)) {
   float hair = noise(vec3(p.x * 80., p.y * 9., p.z * 80.));
   paint *= mix(.5, 1.3, hair) * mix(vec3(.75, .7, .68), vec3(1.1), broad);
-  paint = mix(paint, vec3(.7, .8, .88) * shade, smoothstep(.62, .85, mid) * .4);
+  paint = mix(paint, vec3(.7, .8, .88) * shade, smoothstep(.55, .78, mid) * .48);
   height = hair * .005;
 } else if (is(k_couro)) {
   paint *= mix(.6, 1.35, mid);
