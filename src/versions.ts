@@ -5,6 +5,11 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 81, day: '2027-08-24', area: 'aventura', title: 'O Mel das Palavras: capítulo 4, A Folha em Branco', news: [
+    'O fim da temporada. Proteja a conversa da Iduna no rádio, alcance uma folha que fugiu com o vento e recolha cem anos de rascunhos.',
+    'Bragi, o Poeta sem Ideia, com um manto de folhas em branco e uma harpa de uma corda só. Ele já ouviu de tudo.',
+    'Quem completar os quatro capítulos até 5 de setembro pega a insígnia “O Pote de Mel” na loja, de graça.',
+  ] },
   { pull: 80, day: '2027-08-17', area: 'aventura', title: 'O Mel das Palavras: capítulo 3, A Guardiã dos Três Potes', news: [
     'Dentro da montanha oca mora uma giganta que nunca quebrou uma promessa. Leve notícias para ela, espante os ferrões e devolva o eco à montanha.',
     'Gunnlöð, a Guardiã, com tranças até os joelhos e três potes que flutuam e cantam em volta dela.',
