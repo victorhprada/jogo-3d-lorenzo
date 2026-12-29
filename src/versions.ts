@@ -5,6 +5,11 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 90, day: '2027-10-26', area: 'aventura', title: 'A Vez do Vigia: capítulo 4, A Outra Ponta', news: [
+    'O Heimdall finalmente dormiu. Leve cobertores sem barulho, fique de vigia no lugar dele e corra atrás da última brasa vermelha.',
+    'Surt, o Vigia do Fogo: um gigante de carvão, muito cansado e muito educado, que nunca saiu do posto.',
+    'O fim da temporada: a ponte recebe de volta a cor que faltava. Quem terminar os quatro capítulos até 7 de novembro pega a insígnia “A Faixa Vermelha” de graça na loja.',
+  ] },
   { pull: 89, day: '2027-10-19', area: 'aventura', title: 'A Vez do Vigia: capítulo 3, A Senhora de Preto', news: [
     'A noite chegou cedo e não quer ir embora. Acenda os faróis, espante quem só voa no escuro e siga o rastro de orvalho na grama.',
     'Nótt, a Senhora de Preto: a própria Noite, de manto estrelado e lua no cabelo. O cavalo dela, o Hrímfaxi, vem junto.',
