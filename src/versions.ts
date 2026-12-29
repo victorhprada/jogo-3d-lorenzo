@@ -5,6 +5,11 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 89, day: '2027-10-19', area: 'aventura', title: 'A Vez do Vigia: capítulo 3, A Senhora de Preto', news: [
+    'A noite chegou cedo e não quer ir embora. Acenda os faróis, espante quem só voa no escuro e siga o rastro de orvalho na grama.',
+    'Nótt, a Senhora de Preto: a própria Noite, de manto estrelado e lua no cabelo. O cavalo dela, o Hrímfaxi, vem junto.',
+    'No fim, o Heimdall faz uma coisa que ninguém nunca o viu fazer.',
+  ] },
   { pull: 88, day: '2027-10-12', area: 'aventura', title: 'A Vez do Vigia: capítulo 2, O Peito Vermelho', news: [
     'Um capítulo para o Dia das Crianças: leve petiscos a quem ficou do lado de fora, alcance um pote de tinta fujão e tome conta do posto do Heimdall enquanto ele… pisca.',
     'Garm, o Cão da Porta: o maior cachorro do mundo, caramelo, gordo e orelhudo. Está com o peito todo vermelho e cara de culpado.',
