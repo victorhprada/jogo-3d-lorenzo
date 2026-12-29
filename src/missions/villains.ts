@@ -201,8 +201,8 @@ const GALE = 14, BLOWN = 0.06, SACI_SIZE = 2.2, HOPPING = 3.4; // m/s; part of t
 export const KNOTTED = 9, NET = { wide: 28, tall: 15, x: 6.5, y: 2.5, gap: 3.3 };
 const UNFOLD = 1, NET_SPEED = 11, NET_REACH = 34, NETTED = 0.13; // seconds in which it opens; m/s; metres it goes; part of the shield
 /** Garm: his paw swats every blow away, and he never leaves his door. But whoever hits his ball, as big as a car, sends it bouncing: he forgets everything, runs after it and brings it back. With his mouth full he cannot bite, and he lies down with his belly up, for BELLY seconds. For DROOL seconds after that the ball is too slippery to throw again. */
-export const BELLY = 10, DROOL = 5;
-const TOY = 1.25, IN_AIR = 1.1, FETCHING = 14, GIVE_UP = 11; // the radius of the ball (m), seconds in the air, how fast he runs after it (m/s) and for how long
+export const BELLY = 12, DROOL = 3;
+const TOY = 1.25, IN_AIR = 1.1, FETCHING = 18, GIVE_UP = 9; // the radius of the ball (m), seconds in the air, how fast he runs after it (m/s) and for how long
 /** The Old Lady of the Iron Wood: her shawl of mail stops everything. When she lifts her needles she pulls all the iron there is, the armour of the hero too. Without his armour there is nothing to pull: what she had gathered flies back at her all at once, and she is dizzy, without the shawl. Estrondo cannot undress, but his axe, thrown while she pulls, arrives so fast that it does the same. Seconds of pulling and of being dizzy, how far (m) and how hard (m/s²) she pulls, how near (m) is in her lap and what that costs, seconds from the needles going up until the pull works. */
 export const SPUN = 13;
 const PULLING = 5.5, MAGNET = 55, TOW = 15, LAP = 5.5, HUG = 0.24, HUM = 0.5;
@@ -3069,7 +3069,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     const { from: start, to: end } = pitch, b = toy!, yaw = Math.atan2(b.feet.x - hero.position.x, b.feet.z - hero.position.z);
     start.copy(b.feet);
     end.copy(b.feet);
-    search: for (const far of [24, 18, 12, 7]) for (const turn of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.4, -2.4]) {
+    search: for (const far of [20, 15, 10, 7]) for (const turn of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.4, -2.4]) {
       const x = b.feet.x + Math.sin(yaw + turn) * far, z = b.feet.z + Math.cos(yaw + turn) * far;
       if (!contains(INNER, x, z)) continue;
       const y = floor(x, z, b.feet.y + 1.5);
