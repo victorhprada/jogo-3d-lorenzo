@@ -13,9 +13,9 @@ export interface Season { name: string; until: string; chapters: Chapter[] }
 export const SEASON_LENGTH = 4;
 
 /** Not Nina: the question mark is the clue. */
-const FAKE = 'Nina, da torre de rádio?', BARON = 'Barão Eclipse';
+const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', LOBISOMEM = 'Lobisomem', IARA = 'Iara', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', CUCA = 'A Cuca', RATATOSK = 'Ratatosk, de Asgard', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
 
-const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio';
+const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', ALVISS = 'Alvíss, o Sabe-Tudo', VELHA = 'Velha do Bosque de Ferro', FILHA = 'A filha da Sól', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
 
 // The whole season is planned in historia-asgard.md.
 const ASGARD: Season[] = [
@@ -123,6 +123,232 @@ const ASGARD: Season[] = [
             kind: 'fenrir', goal: 'Acalme o Fenrir',
             before: [{ who: HEIMDALL, text: 'É agora. Toque de trombeta em Asgard inteira! O lobo é o X cor-de-rosa no mapa.' }, 'Força só deixa ele cansado. E, quando ele cansar, a fita está com você. Dê muitas voltas, como eu faço na árvore!'],
             after: ['Ele está encolhendo! Olhe o tamanho da pata! Olhe a orelhinha! É um filhote!', { who: LOKI, text: 'Fenrir… Deixem que eu cuido dele. Desta vez, sem corrente e sem mentira.' }, { who: HEIMDALL, text: 'Está bem, Loki. Mas eu fico de olho nos dois. Eu fico sempre de olho.' }, 'Asgard está a salvo, e eu tenho fofoca para mil anos! Obrigado, herói!', { who: NINA, text: 'Krrr… herói? É a Nina. O mar daqui do Porto está subindo. E tem uma coisa muito comprida se mexendo lá embaixo… krrr…' }],
+          },
+        ],
+      },
+    ],
+  },
+  { // planned in historia-asgard-2.md
+    name: 'O Convite da Hel', until: '2027-03-07',
+    chapters: [
+      {
+        name: 'O Dragão na Raiz', villain: 'nidhogg',
+        about: 'As folhas da Yggdrasil estão caindo, e o Balder não acordou para o café. Alguma coisa rói a árvore por baixo, e não gostou nada dos recados que recebeu.',
+        steps: [
+          {
+            kind: 'tour', goal: 'Descubra onde a árvore está doente',
+            before: ['Herói! Caiu uma folha na minha cabeça. E outra. E mais quarenta! A Yggdrasil não perde folha desde que o mundo é mundo!', { who: HEIMDALL, text: 'E o Balder não acordou para o café. O Balder, que acorda até o sol. Chamamos, cantamos, e ele nem se mexe.' }, 'Uma coisa de cada vez! Siga os feixes brancos e olhe bem para os galhos.'],
+            after: ['Você viu? Lá em cima está tudo verde. Embaixo está seco. A doença sobe de baixo para cima!', { who: HERMOD, text: 'Bom dia! Hermod, mensageiro dos deuses, com sua licença. Vim avisar que as folhas vão começar a cair. Cheguei tarde, não é?' }],
+          },
+          {
+            kind: 'delivery', goal: 'Leve água da fonte à árvore',
+            before: [{ who: HERMOD, text: 'Peço mil desculpas pelo atraso, meu cavalo tem oito patas e tropeça em todas. Mas trouxe água da fonte de Urd, que cura qualquer raiz.' }, 'A árvore se apoia nos telhados. Vá até o feixe amarelo e regue um por um, antes que a água esquente!'],
+            after: ['Olhe, um brotinho! E… murchou. Ué.', 'Espere. Encoste o ouvido no chão. Croc, croc, croc. Tem alguém mastigando!'],
+          },
+          {
+            kind: 'swarm', goal: 'Acalme quem ficou sem casa',
+            before: ['Tudo o que morava nas folhas ficou sem casa, e pôs a culpa em quem? No herói! Vá até o feixe rosa e se defenda.'],
+            after: [{ who: HEIMDALL, text: 'Ouço melhor agora. Alguma coisa comprida vem subindo pela raiz. E vem reclamando. Ratatosk, ela disse o seu nome.' }, 'O meu? Que coincidência! Deve ser outro Ratatosk. Existem tantos por aí…'],
+          },
+          {
+            kind: 'nidhogg', goal: 'Enfrente o Nidhogg',
+            before: ['Está bem, eu conto! No pé da árvore mora um dragão, o Nidhogg. Eu levo uns recadinhos lá do alto para ele. Uns desaforos. Coisa pouca. Há mil anos.', { who: NIDHOGG, text: 'MINHOCA! Mil anos roendo quieto no meu canto, e me chamam de MINHOCA! Quem foi?' }, { who: HERMOD, text: 'Com todo o respeito, herói: ele está no X laranja do mapa, e me parece do tipo que morde primeiro e pergunta depois.' }],
+            after: [{ who: NIDHOGG, text: 'Ai, os meus dentes… Eu só roía a casca, juro! A casca cresce de novo. A luz que descia pela raiz não era minha.' }, { who: HEIMDALL, text: 'Que luz?' }, { who: NIDHOGG, text: 'A do Balder. Quentinha, dourada. A moça lá de baixo me pediu para abrir caminho. Pediu por favor. Ninguém nunca me pede por favor.' }, 'A moça lá de baixo? Ih… E, senhor Nidhogg, sobre a minhoca: desculpe. Fui eu que aumentei um pouquinho.', { who: HERMOD, text: 'Então a luz do Balder está no mundo da Hel. Alguém precisa descer até lá. Eu iria agora mesmo, mas perdi o mapa.' }],
+          },
+        ],
+      },
+      {
+        name: 'O Coração de Pedra', villain: 'hrungnir',
+        about: 'O caminho para o mundo de baixo passa pelo campo dos gigantes. O dono do campo não deixa ninguém passar sem um duelo, e jura que não sente nada.',
+        steps: [
+          {
+            kind: 'race', goal: 'Aceite a corrida do gigante',
+            before: [{ who: HERMOD, text: 'Achei o mapa! Estava dentro da minha bota. Para descer até a Hel, é preciso atravessar o campo dos gigantes.' }, { who: HRUNGNIR, text: 'NINGUÉM passa. Só se for mais rápido do que eu. E ninguém é mais rápido do que eu. Nem Odin!' }, 'Odin ganhou dele, faz mil anos. Ele não aceita até hoje. Siga os anéis azuis!'],
+            after: [{ who: HRUNGNIR, text: 'Não valeu! Eu pisei numa flor e parei para pedir desculpas!' }, 'Pedir desculpas para uma flor? Você ouviu isso?'],
+          },
+          {
+            kind: 'guard', goal: 'Proteja o posto do Heimdall',
+            before: [{ who: HEIMDALL, text: 'Ele perdeu e não gostou. Mandou todo mundo que voa atacar o meu posto.' }, 'Se o posto cair, o Heimdall fica sem ouvir a Hel, e nós ficamos sem saber do Balder. Defenda a antena no feixe anil!'],
+            after: [{ who: HEIMDALL, text: 'Obrigado. Agora silêncio, que estou ouvindo o gigante. Ele diz que não sente nada. Repetiu nove vezes. Quem não sente nada diz uma vez só.' }],
+          },
+          {
+            kind: 'heavy', goal: 'Derrube a cópia dos gigantes',
+            before: ['Os gigantes viram um Couraçado voando no Porto e quiseram um igual. Montaram sem o manual!', { who: HERMOD, text: 'Com licença, sobraram onze parafusos. Isso não me parece bom sinal. Está no feixe laranja, herói.' }],
+            after: ['Caiu! E o Hrungnir viu tudo do alto do muro. Ele marcou o duelo para agora.', 'Escute, eu posso ter espalhado uma fofoca sobre você lá no campo. Uma pequenininha. Ele acreditou em cada palavra e não para de olhar para o chão.'],
+          },
+          {
+            kind: 'hrungnir', goal: 'Vença o duelo com o Hrungnir',
+            before: [{ who: HRUNGNIR, text: 'Trouxe o meu escudo. Era a porta da minha casa. Agora entra vento, mas EU NÃO SINTO.' }, 'Ele está no X cor de areia do mapa. Bater de frente naquela porta não vai adiantar. Pense no que ele teme, herói!'],
+            after: [{ who: HRUNGNIR, text: 'É só um cisco. Um cisco grande. Nos dois olhos.' }, { who: HRUNGNIR, text: 'O Balder passava aqui toda manhã e dizia bom-dia. Ele era o único. Tragam ele de volta, e podem passar quantas vezes quiserem.' }, 'Oh, grandão… Bom dia! Pronto, agora somos dois.', { who: HRUNGNIR, text: 'Uma moça deixou isto para vocês. Pediu para eu não amassar.' }, { who: HEL, text: '“Prezados: se quiserem a luz de volta, venham buscar. Todos. Atenciosamente, H.”' }, { who: HERMOD, text: 'Que letra linda. E que frio nas costas. Repararam que ela escreveu “todos” duas vezes maior?' }],
+          },
+        ],
+      },
+      {
+        name: 'O Navio de Unhas', villain: 'hrym',
+        about: 'O rio do mundo de baixo congelou, e um navio enorme subiu por ele até Asgard. É todo feito de unhas cortadas, e o capitão tem uma lista de nomes.',
+        steps: [
+          {
+            kind: 'delivery', goal: 'Leve tesourinhas para os telhados',
+            before: ['UM NAVIO! De UNHAS! Cada unha comprida vira mais um pedaço dele! Ninguém aqui corta as unhas desde o verão!', { who: HERMOD, text: 'Eu cortei as minhas. Ontem. Só as da mão esquerda.' }, 'Leve estas tesourinhas de telhado em telhado, antes que o navio fique maior do que a cidade! Siga o feixe amarelo!'],
+            after: ['Tec, tec, tec! Asgard inteira cortando as unhas. Que barulho lindo.', { who: HEIMDALL, text: 'Ouço outra coisa. Remos. Já estão no nevoeiro.' }],
+          },
+          {
+            kind: 'guard', goal: 'Proteja o farol do Heimdall',
+            before: [{ who: HEIMDALL, text: 'O navio procura a Bifröst no meio do nevoeiro. Enquanto o meu farol estiver aceso, eu vejo por onde ele anda.' }, 'E ele mandou gente para apagar o farol! O feixe anil mostra onde é. Corra!'],
+            after: [{ who: HEIMDALL, text: 'O farol ficou de pé. E vi uma coisa estranha: os bancos do navio têm almofadas. Uma para cada um.' }, 'Almofadas? Num navio de guerra?'],
+          },
+          {
+            kind: 'chase', goal: 'Alcance o mensageiro do navio',
+            before: ['Um mensageiro do navio passou voando com um rolo de papel. É uma lista! Tem nomes nela!', { who: HERMOD, text: 'Uma lista de prisioneiros, aposto. Alcance ele, herói, e não o perca de vista. Ele sai do feixe verde-limão.' }],
+            after: [{ who: HERMOD, text: 'Vamos ver… Odin, Thor, Loki, Balder. Eu também. E o seu nome, herói! Do lado de cada um está escrito: “confirmar presença”.' }, 'Prisioneiro confirma presença?'],
+          },
+          {
+            kind: 'hrym', goal: 'Pare o Naglfar',
+            before: [{ who: HRYM, text: 'Atenção, senhores passageiros! Embarque imediato! Todos os lugares são na janela!' }, 'Ele está no X marrom do mapa. Lixar aquele casco não adianta, cresce tudo de novo. Mas ninguém empurra um navio desse tamanho sozinho…'],
+            after: [{ who: HRYM, text: 'Encalhei. Vou chegar atrasado outra vez. Ela já pôs a mesa, sabiam?' }, 'Que mesa? Isto não é um navio de guerra?', { who: HRYM, text: 'Guerra? Isto é a condução da festa! A senhora Hel convidou todo mundo. Eu venho buscar, e todo mundo sai correndo.' }, { who: HERMOD, text: 'Então a luz do Balder… era o convite. E nós fugimos.' }, 'Acho que devemos uma visita a ela, herói. E desta vez vamos pela porta da frente.'],
+          },
+        ],
+      },
+      {
+        name: 'Uma Cadeira Vazia', villain: 'hel',
+        about: 'No fim do caminho há um portão, e atrás dele uma mesa posta para cem pessoas. A comida esfriou, e ninguém está sentado.',
+        steps: [
+          {
+            kind: 'race', goal: 'Desça atrás do Hermod',
+            before: [{ who: HERMOD, text: 'O caminho para baixo é fácil. À esquerda, depois à esquerda de novo. Ou seria à direita? Já errei duas vezes.' }, 'Ele sumiu na neblina! Siga os anéis azuis, herói, antes que a gente perca o mensageiro também.'],
+            after: [{ who: HERMOD, text: 'Chegamos! Eu sabia o tempo todo. Olhem só: uma mesa enorme, cem pratos, cem guardanapos dobrados em forma de cisne.' }, 'E ninguém sentado. Nem um farelo no chão. Que tristeza de festa.'],
+          },
+          {
+            kind: 'tour', goal: 'Junte as lágrimas de Asgard',
+            before: [{ who: HEL_LADY, text: 'Boa noite. A luz do Balder está comigo. Devolvo se todos sentirem falta dele. Todos. Tragam uma lágrima de cada canto.' }, 'Uma lágrima de cada canto? Asgard inteira está chorando desde segunda-feira! Voe pelos feixes brancos e recolha tudo.'],
+            after: ['O ferreiro chorou. O padeiro chorou. O Thrym chorou em cima do bolo. Até o Hrungnir mandou um baldinho!', { who: HERMOD, text: 'Contei duas vezes. Falta uma. Adivinhem de quem.' }],
+          },
+          {
+            kind: 'guard', goal: 'Proteja o rádio do Loki',
+            before: [{ who: LOKI, text: 'Não me olhem assim. Eu não choro. E ela não vai querer falar comigo. Faz muito tempo que eu… bom, que eu não ligo.' }, 'Ela é filha dele, herói! O Loki vai tentar pelo rádio. Proteja a antena, no feixe anil, até ele criar coragem.'],
+            after: [{ who: LOKI, text: 'Filha? Sou eu. Eu ia contar uma piada, mas… esqueci a piada.' }, { who: HEL_LADY, text: 'Todo mundo sempre tem uma desculpa. Eu não acredito em lágrima nenhuma. Venham dizer na minha frente.' }],
+          },
+          {
+            kind: 'hel', goal: 'Vença a Hel',
+            before: ['Ela está no X verde-água do mapa. Vá com cuidado e com educação.', { who: HERMOD, text: 'Reparem no rosto dela. Metade está brava. A outra metade… acho que está com saudade.' }],
+            after: ['Olhem quem veio correndo! O Fenrir! Pulou direto no colo da irmã!', { who: LOKI, text: 'Filha, desculpe. Eu devia ter vindo antes. Não tem piada nenhuma. Eu só devia ter vindo.' }, 'Ele está… O Loki está chorando! É a última! É a última lágrima!', { who: HEL_LADY, text: 'Fiquem para o jantar. Eu esquento a sopa.' }, { who: HEIMDALL, text: 'Ouço um bocejo. E uma barriga roncando. O Balder acordou, e está perguntando se tem pão.' }, 'A mesa encheu! Cem lugares, e ainda faltou cadeira. A da Hel, agora, fica guardada em Asgard, para quando ela quiser.', { who: NINA, text: 'Krrr… herói? Desculpe estragar a festa. Os relógios daqui pararam. Todos, na mesma hora… krrr…' }],
+          },
+        ],
+      },
+    ],
+  },
+  // Planned in historia-asgard-3.md.
+  {
+    name: 'Uma Mordida no Sol', until: '2027-05-09',
+    chapters: [
+      {
+        name: 'O Lobo que Alcançou', villain: 'skoll',
+        about: 'O sol nasceu atrasado, torto e com um pedaço faltando. E um lobo enorme corre pelos telhados de Asgard, com soluço e a barriga acesa.',
+        steps: [
+          {
+            kind: 'tour', goal: 'Veja onde o dia ficou escuro',
+            before: ['Herói! Estou de cachecol! Eu tenho PELO e estou de cachecol! Olhe para o sol. Devagar, com cuidado. Está vendo? Falta um pedaço!', { who: SOL, text: 'Aqui é a Sól, eu dirijo o sol, não posso parar, tenho horário! Alguém me mordeu na curva! Vejam aí embaixo onde ficou escuro, por favor, obrigada, já passei!' }, 'Ela fala mais depressa que eu! Siga os feixes brancos e olhe a cidade lá de cima.'],
+            after: ['O norte está no escuro, e tem gelo na minha noz preferida.', { who: HEIMDALL, text: 'Ouço patas. Quatro. Correndo nos telhados, sempre para o mesmo lado. E, de vez em quando… hic.' }],
+          },
+          {
+            kind: 'delivery', goal: 'Leve cobertores aos telhados frios',
+            before: [{ who: HEIMDALL, text: 'As casas do norte estão congelando. Não vou deixar meus vizinhos no frio.' }, 'Cobertor, lenha e chocolate quente! Está tudo no feixe amarelo, herói. O chocolate eu já provei. Duas vezes.'],
+            after: ['Todo mundo de cobertor! Até o Thrym pediu um. Ele é feito de gelo, mas achou bonito.', { who: SOL, text: 'Eu vi, passei por cima, muito gentil! Uma faísca minha caiu por aí, alguém pegue antes que ela aprenda a dirigir!' }],
+          },
+          {
+            kind: 'chase', goal: 'Alcance a faísca do sol',
+            before: ['Uma faísca do sol, solta, e com pressa! Puxou a mãe. Vá até o feixe verde e alcance a danada antes que ela suma no mar!'],
+            after: ['Pegou! Está quentinha. Posso guardar no bolso? Não tenho bolso.', { who: HEIMDALL, text: 'Repare para onde ela aponta. Ela quer voltar para o resto do pedaço. E o resto do pedaço está correndo.' }],
+          },
+          {
+            kind: 'skoll', goal: 'Pare o Sköll',
+            before: ['É o Sköll! O lobo que corre atrás do sol desde que o mundo é mundo! Ele alcançou! Ninguém tinha combinado nada para se ele alcançasse!', { who: SKOLL, text: 'Eu também não sei o que… hic… o que se faz agora! Continuo correndo, por garantia!' }, 'Ele está no X dourado do mapa. Se é que ele está em algum lugar por mais de um segundo.'],
+            after: [{ who: SKOLL, text: 'Hic… HIC! Saiu! Ai, que alívio. Desculpe, dona Sól. Eu abri a boca de susto. A senhora parou, e a senhora nunca para!' }, { who: SOL, text: 'Eu parei por causa de Porto Áureo, foi UM dia, desculpas aceitas, cadê o meu pedaço?' }, 'Caiu ali, na pilha de lenha. Bem no meio da… da lenha. Herói? A lenha está rindo.'],
+          },
+        ],
+      },
+      {
+        name: 'O Fogo que Come Tudo', villain: 'logi',
+        about: 'A lenha criou pernas, guardanapo e muito apetite. Já comeu a serraria, dois bancos e uma placa de “não alimente o fogo”.',
+        steps: [
+          {
+            kind: 'race', goal: 'Siga as migalhas quentes',
+            before: ['A lenha levantou, pôs um guardanapo e saiu andando! Está provando as chaminés, uma por uma!', { who: LOGI, text: 'Hummm! Esta aqui tem gosto de sopa! E esta… mais sopa! Que bairro bom!' }, 'Ele deixa migalhas pegando fogo no caminho. Siga os anéis azuis antes que esfriem!'],
+            after: ['Ele comeu a placa. A placa dizia “não alimente o fogo”.', { who: LOKI, text: 'Conheço esse guardanapo. É o Logi. Nós já… jantamos juntos.' }],
+          },
+          {
+            kind: 'guard', goal: 'Proteja a despensa',
+            before: [{ who: HEIMDALL, text: 'Ele virou para o lado de Valhalla. A despensa. Tem queijo de trezentos anos lá dentro.' }, 'E as minhas nozes! Todas as minhas nozes, herói! Defenda a porta, no feixe anil. É pessoal!'],
+            after: ['Nenhuma noz a menos. Contei duas vezes. Está bem, três.', { who: LOKI, text: 'Ele me ganhou num concurso, sabiam? Eu comi toda a carne. Ele comeu a carne, os ossos e a travessa. Travessa não conta!' }],
+          },
+          {
+            kind: 'heavy', goal: 'Desligue a máquina do lanche',
+            before: [{ who: LOKI, text: 'Quero a revanche! Montei uma máquina que come por mim. É genial. Ela só… está comendo o telhado do vizinho.' }, 'A máquina do Loki saiu do controle. Que surpresa. Ela está no feixe laranja!'],
+            after: [{ who: LOKI, text: 'Perdi de novo. Para uma torradeira.' }, 'O Fenrir está rindo de você. Eu não sabia que lobo ria.', { who: HEIMDALL, text: 'O Logi parou na praça. Está sentado, batendo os talheres. Ele quer o prato principal.' }],
+          },
+          {
+            kind: 'logi', goal: 'Encare o Logi',
+            before: [{ who: LOGI, text: 'Boa noite! Mesa para um. O que tem hoje? Raio? Míssil? Aceito os dois, com molho!' }, 'Os vizinhos já estão levando água para a praça. É o que se faz com fogo, não é? Ele está no X laranja do mapa!'],
+            after: [{ who: LOGI, text: 'Desculpem, hic! Faz mil anos que ninguém me convida para comer. Eu exagerei. Devolvo os bancos.' }, { who: SOL, text: 'E o meu pedaço? Cadê o meu pedaço? Estou atrasada, estou atrasadíssima!' }, { who: LOGI, text: 'Ah, a brasa brilhante? Troquei por sobremesa. Com um senhor baixinho, de guarda-chuva. Ele fala muito.' }, 'De guarda-chuva? Mas não está chovendo.'],
+          },
+        ],
+      },
+      {
+        name: 'O Anão que Sabia Tudo', villain: 'alviss',
+        about: 'Alguém trancou o pedaço de sol numa lanterna de chumbo. O dono da lanterna tem resposta para tudo e nunca pede licença para dar.',
+        steps: [
+          {
+            kind: 'delivery', goal: 'Devolva os livros atrasados',
+            before: ['Achei a porta do anão! Ela fica embaixo da cidade, e tem um bilhete: “Só abro para quem devolver os livros da biblioteca.”', { who: HEIMDALL, text: 'Os livros estão atrasados há duzentos anos. Um deles é meu. Não quero falar sobre isso.' }, 'Estão todos no feixe amarelo, herói. Leve de telhado em telhado, e não dobre a pontinha da página!'],
+            after: ['A porta abriu! Só um pouquinho. Saiu um dedo lá de dentro.', { who: ALVISS, text: 'Na verdade, não é uma porta. É um portal. E faltou um marcador de página. Vou anotar.' }],
+          },
+          {
+            kind: 'swarm', goal: 'Espante as traças',
+            before: ['Ele abriu a biblioteca, e saíram as traças! São do tamanho de Ferrões!', { who: ALVISS, text: 'Tecnicamente, são Ferrões que comeram a letra F da minha enciclopédia. Agora se chamam “errões”.' }, 'Que piada horrível. Gostei! Estão no feixe rosa!'],
+            after: ['Chega de traça. E eu vi a lanterna, herói! Está em cima da pilha de livros, nas costas dele!', { who: SOL, text: 'Nas costas?! O MEU pedaço, num engradado?! Peguem logo, que já são… que horas são? Ninguém sabe que horas são!' }],
+          },
+          {
+            kind: 'chase', goal: 'Alcance o ajudante',
+            before: ['O ajudante do anão fugiu com a chave da lanterna! Está no feixe verde, e corre muito para quem mora num porão!'],
+            after: ['Pegamos a chave! O ajudante até agradeceu. Disse que não aguenta mais nota de rodapé.', { who: HEIMDALL, text: 'Curioso. O anão atravessou a praça inteira, e só andou onde havia sombra.' }],
+          },
+          {
+            kind: 'alviss', goal: 'Encare o Alvíss',
+            before: [{ who: ALVISS, text: 'Um duelo? Na verdade, chama-se “divergência acadêmica”. Trouxe quarenta e oito argumentos. Sete são de capa dura.' }, 'Está no X lilás do mapa, embaixo daquele guarda-chuva. É de pedra, herói! Quem carrega um guarda-chuva de PEDRA num dia de sol?'],
+            after: [{ who: ALVISS, text: 'Eu… não sei. Olhe só. Eu disse, e não caiu nada. Que alívio! Sentem, sentem, alguém quer perguntar alguma coisa?' }, 'Eu quero! Cadê a lanterna? Estava aí nas suas costas agora mesmo!', { who: ALVISS, text: 'Era uma encomenda. Uma senhora do Bosque de Ferro já tinha pago, e levou enquanto nós discutíamos. Ela disse que é a mãe do lobo.' }, { who: ALVISS, text: 'Tecnicamente, dos lobos.' }],
+          },
+        ],
+      },
+      {
+        name: 'O Bosque de Ferro', villain: 'velha',
+        about: 'A leste de tudo há um bosque onde as folhas fazem barulho de talher. Ali nunca bateu sol. No meio, uma senhora rega um vaso vazio.',
+        steps: [
+          {
+            kind: 'race', goal: 'Alcance os cavalos do sol',
+            before: [{ who: SOL, text: 'Minha filha pegou o carro! O carro do SOL! E está sem freio, porque o freio ficou no meu bolso!' }, 'Os cavalos dispararam para leste, herói! Siga os anéis azuis e alcance a menina antes que ela vire amanhã!'],
+            after: [{ who: FILHA, text: 'Oi! Eu estava indo muito bem, tirando a parte de parar. Sabe o que eu vi lá embaixo? Um bosque todo cinza, e uma velhinha regando nada.' }, { who: SOL, text: 'O Bosque de Ferro? Ninguém passa por lá. Nem eu. Não está no caminho.' }],
+          },
+          {
+            kind: 'guard', goal: 'Esconda a lua do Hati',
+            before: ['O Hati, irmão do Sköll, ouviu dizer que o céu está servindo almoço. Ele quer a LUA!', { who: HEIMDALL, text: 'Eu a escondi atrás da minha luz. Ela é uma boa vizinha, e não faz barulho. Guardem o feixe anil até ele desistir.' }],
+            after: ['Ele desistiu! Deitou a cabeça nas patas e ficou olhando para leste.', { who: HEIMDALL, text: 'Eu ouvi o que ele estava uivando. Era “mãe”.' }],
+          },
+          {
+            kind: 'swarm', goal: 'Tire os Ferrões do bosque',
+            before: ['Achei o Bosque de Ferro! As árvores puxaram a minha fivela, o meu cadarço e DUZENTOS Ferrões! Estão todos no feixe rosa, e furiosos!'],
+            after: [{ who: VELHA, text: 'Quem está derrubando os meus passarinhos? Eu tinha dado nome para cada um.' }, 'Herói… ela está com a lanterna. E está falando com um vaso.'],
+          },
+          {
+            kind: 'velha', goal: 'Encare a Velha do Bosque de Ferro',
+            before: [{ who: VELHA, text: 'Eu paguei por ela. Uma vida inteira de colheres. Só peço uma tarde. Uma tarde de sol, e depois podem levar.' }, { who: SOL, text: 'É o MEU sol! Eu tenho horário! …Uma tarde? Para quê?' }, 'Ela está no X cinza-azulado do mapa. Cuidado com as agulhas, herói. A minha fivela ainda não voltou.'],
+            after: [
+              { who: VELHA, text: 'Eu só queria ver nascer uma flor. Uma. Aqui nunca bateu sol.' },
+              { who: SOL, text: 'Nunca? …Nunca. Eu passo correndo há mil anos e nunca olhei para este lado. Meninos, PAREM O CARRO.' },
+              'Ela parou! O sol PAROU, herói! Um minutinho só, em cima do bosque! E no vaso… olhe o vaso!',
+              { who: FILHA, text: 'Mãe, o caminho podia ter uma curva a mais. Eu faço essa parte. Um dia por semana?' },
+              'O pedaço voltou para o lugar! E os lobos chegaram, os dois. Viram o Fenrir filhote e chamaram ele de “pai”. Ele abanou o rabo e caiu sentado.',
+              { who: NINA, text: 'Alô, Asgard? Aqui é a Nina, de Porto Áureo. Vocês perderam algum lobo? É que tem um uivando aqui no porto. E ele usa gravata.' },
+            ],
           },
         ],
       },
@@ -250,6 +476,310 @@ const PORTO: Season[] = [
             kind: 'eclipse', goal: 'Vença o Barão Eclipse',
             before: ['É ele, o dono da voz. Procure o X vermelho no mapa.', 'O escudo dele aguenta tudo. Mas lembre-se do que você achou voando pela ilha: a força dele vem de algum lugar.', 'A cidade inteira está torcendo por você, herói.'],
             after: [{ who: BARON, text: 'Não… A luz… Tanta luz…' }, 'O sol voltou! Está todo mundo na rua, olhando para o céu e gritando o seu nome!', 'Obrigada, herói. A voz no rádio se calou, e Porto Áureo pode dormir em paz.', 'Espere. O rádio ligou sozinho. Isso é… um trovão? Parece vir de outro mundo. Parece vir de Asgard.'],
+          },
+        ],
+      },
+    ],
+  },
+  // Planned in historia-porto-2.md, a chapter a week.
+  {
+    name: 'O Mar Acordou', until: '2027-02-07', // the last chapter comes out on January 26: a week more to finish it
+    chapters: [
+      {
+        name: 'Maré Alta', villain: 'tenaz',
+        about: 'A maré subiu e não desceu mais. Toda noite some um contêiner do cais, e tem pegada do tamanho de um carro na areia.',
+        steps: [
+          {
+            kind: 'tour', goal: 'Veja até onde a água subiu',
+            before: ['Bom dia, herói! Sou eu mesma, a Nina, pode confiar. Aconteceu uma coisa esquisita: a maré subiu e esqueceu de descer.', 'Siga os feixes brancos e dê uma volta pela ilha. Quero saber até onde a água chegou.'],
+            after: ['A água está em toda parte! Deve ser a lua. Ou o vento. Tem que ter uma explicação.', { who: MAROLA, text: 'Lua coisa nenhuma, minha filha. Eu pesco aqui há setenta anos. O mar está é com medo.' }, 'Dona Marola! A senhora entrou na minha frequência de novo? E medo de quê, gente?'],
+          },
+          {
+            kind: 'delivery', goal: 'Leve boias e lanternas aos telhados',
+            before: ['Com medo ou sem medo, a água não para de subir. Precisamos nos preparar.', 'Pegue as boias e as lanternas no feixe amarelo e pouse em cada telhado marcado.'],
+            after: ['Agora, se a água subir mais, todo mundo tem luz e boia. Boa, herói!', { who: MAROLA, text: 'E alguém viu os meus vizinhos, os contêineres azuis do cais? Ontem eram doze. Hoje são sete.' }, 'Contêiner não anda sozinho, Dona Marola.', { who: MAROLA, text: 'Pois este andou. E de lado.' }],
+          },
+          {
+            kind: 'heavy', goal: 'Destrua o Couraçado esquecido',
+            before: ['Olha isso: o Barão esqueceu um Couraçado aqui, e a maré o empurrou até a cidade. Ele acordou de mau humor!', 'Vá até o feixe laranja e destrua a máquina antes que ela machuque alguém.'],
+            after: ['Que estranho. A blindagem já estava cheia de mordidas antes de você chegar. Mordidas, não… beliscões.', { who: MAROLA, text: 'Beliscão desse tamanho só pode ser do Tenaz. Meu avô falava dele: nasceu pelado e morre de vergonha disso.' }],
+          },
+          {
+            kind: 'tenaz', goal: 'Vença o Mestre Tenaz',
+            before: [{ who: TENAZ, text: 'Que barulheira é essa na minha rua? Sim, minha! Já aluguei tudo!' }, 'É um caranguejo-eremita gigante, vestido de contêiner! Procure o X azul no mapa.', { who: MAROLA, text: 'Bicho assim só fica valente dentro de casa, meu filho. E casa velha estala antes de cair.' }],
+            after: [{ who: TENAZ, text: 'Está bem, está bem! Eu devolvo os contêineres. Mas… posso ficar? Lá embaixo não dá mais para morar.' }, 'Lá embaixo? No fundo do mar? O que aconteceu lá?', { who: TENAZ, text: 'Alguma coisa se mexeu. Uma coisa comprida. Eu não fiquei para ver o fim dela.' }, { who: MAROLA, text: 'Eu não falei? Com medo.' }],
+          },
+        ],
+      },
+      {
+        name: 'O Baile do Boto', villain: 'boto',
+        about: 'Um moço elegante, de terno branco e chapéu, dança melhor do que todo mundo. Desde que ele chegou, a luz do farol sumiu, e ninguém consegue parar de dançar para procurar.',
+        steps: [
+          {
+            kind: 'guard', goal: 'Proteja a antena até a música parar',
+            before: ['Herói… um, dois, três… desculpa! Tem uma música em todos os rádios, e o meu pé não para sozinho!', 'Vou bloquear esse som com a antena do feixe azul. Fique de guarda até eu terminar. Um, dois, três…'],
+            after: ['Silêncio! Ai, que alívio. Eu já tinha dançado até com a vassoura.', { who: MAROLA, text: 'Pois eu dancei com um moço muito do bonito. Terno branco, chapéu na cabeça. Chovia dentro do salão, e ele não tirou o chapéu.' }, 'Dentro do salão não chove, Dona Marola.', { who: MAROLA, text: 'Então por que o chão estava todo molhado?' }],
+          },
+          {
+            kind: 'race', goal: 'Siga o rastro de espuma no céu',
+            before: ['Olhe para cima: tem uma linha de espuma no céu, dando voltas entre os prédios. Quem deixa espuma no ar?', 'Siga os anéis do feixe azul-claro antes que o rastro se desfaça.'],
+            after: ['O rastro termina no farol, e o farol está apagado! Levaram a lâmpada!', { who: MAROLA, text: 'Sem farol, barco nenhum acha o caminho de casa. Isso não é brincadeira de festa.' }],
+          },
+          {
+            kind: 'chase', goal: 'Alcance quem levou a lâmpada',
+            before: ['Achei! Um mensageiro está fugindo com uma coisa enorme e brilhante. É a lâmpada do farol!', 'Alcance-o no feixe verde, herói. E cuidado com a lâmpada: aquilo é vidro!'],
+            after: ['Ele deixou cair um convite: "Baile hoje, até o sol raiar. Traje: elegante." E a lâmpada já foi entregue ao dono da festa.', { who: MAROLA, text: 'Meu avô contava de um moço assim. Só aparece em noite de festa, cheira a rio e não deixa ninguém chegar perto do chapéu.' }, 'Isso é lenda, Dona Marola.', { who: MAROLA, text: 'O caranguejo de contêiner também era.' }],
+          },
+          {
+            kind: 'boto', goal: 'Vença o Boto',
+            before: [{ who: BOTO, text: 'Boa noite, Porto Áureo! A pista é minha, e a próxima dança é com o herói.' }, 'É ele! Procure o X cor-de-rosa no mapa. E não vale dançar junto!', { who: MAROLA, text: 'Ele não erra um passo, meu filho. Mas repare no que ele faz quando o vento aperta.' }],
+            after: [{ who: BOTO, text: 'Que vergonha… me ver assim, sem chapéu, na frente de todo mundo. Tome a lâmpada. Eu só queria apagar o farol.' }, 'Mas por quê? Os barcos precisam da luz!', { who: BOTO, text: 'Ela também, meu bem. A luz mostra para ela onde a gente está.' }, '"Ela"? Ela quem?', { who: MAROLA, text: 'A coisa comprida, minha filha. O caranguejo viu. O Boto viu. Só falta você acreditar.' }],
+          },
+        ],
+      },
+      {
+        name: "O Fogo Debaixo d'Água", villain: 'boitata',
+        about: 'À noite, uma linha de fogo comprida risca o mar em volta da ilha. A Nina acha que encontrou a coisa que se mexia lá embaixo. A Dona Marola diz que não: aquilo tem nome, e é bom.',
+        steps: [
+          {
+            kind: 'swarm', goal: 'Limpe o céu em volta do fogo',
+            before: ['Herói, olhe para o mar! Tem uma linha de fogo lá embaixo, e a água não apaga!', 'A luz está atraindo os últimos Ferrões da ilha, como mariposa em volta de lâmpada. Espante todos no feixe rosa.'],
+            after: ['Céu limpo. Agora eu consigo medir aquilo: é comprido, é quente e se mexe. Achei a sua coisa comprida, Dona Marola!', { who: MAROLA, text: 'Achou nada. Fogo na água é o Boitatá, e o Boitatá é dos nossos.' }],
+          },
+          {
+            kind: 'guard', goal: 'Proteja a antena enquanto a Nina escuta o fundo do mar',
+            before: ['Lenda não aparece em gráfico. Vou apontar a antena do feixe azul para o fundo do mar e escutar.', 'Fique de guarda, e fale baixinho!'],
+            after: ['Escutei duas coisas. Uma estala, feito fogueira. A outra… a outra só respira.', 'São duas cobras, herói. Não é uma. E a segunda não cabe na tela.', { who: MAROLA, text: 'Agora a menina ficou com cara de quem acredita.' }],
+          },
+          {
+            kind: 'tour', goal: 'Siga as marcas de queimado em volta da cidade',
+            before: ['Tem marca de queimado em todos os cantos da ilha. Voe pelos feixes brancos e veja até onde elas vão.'],
+            after: ['Elas dão a volta inteira e se encontram! É um círculo fechado, como uma cerca. Ele está nos prendendo aqui dentro!', { who: MAROLA, text: 'Cerca serve para prender, minha filha. Mas também serve para outra coisa.' }],
+          },
+          {
+            kind: 'boitata', goal: 'Encare o Boitatá',
+            before: [{ who: BOITATA, text: 'Fogo contra fogo. Ninguém passa.' }, 'Ele não deixa barco nenhum sair! Procure o X verde-limão no mapa, herói.', { who: MAROLA, text: 'Minha avó encontrou o Boitatá uma vez e voltou para contar. Ela dizia que quem corre dele não volta.' }],
+            after: [{ who: BOITATA, text: 'Você tem calma. Quem tem calma não põe fogo no campo. Então por que apagou o meu?' }, 'Espere… a cerca. Ele não estava prendendo a gente. Estava impedindo outra coisa de entrar!', { who: MAROLA, text: 'Eu falei que servia para outra coisa.' }, 'E nós acabamos de apagar o fogo.', { who: BOITATA, text: 'Ela já está dando a volta. Dos dois lados.' }],
+          },
+        ],
+      },
+      {
+        name: 'A Volta do Mundo', villain: 'jormungandr',
+        about: 'A água se abre dos dois lados da ilha ao mesmo tempo. De um lado sai uma cabeça. Do outro, uma cauda. E as duas são da mesma cobra.',
+        steps: [
+          {
+            kind: 'delivery', goal: 'Junte a ajuda dos três vencidos',
+            before: ['Herói, tem uma cabeça saindo do mar! Não, uma cauda! Não, espere… são as duas, uma de cada lado da ilha!', { who: TENAZ, text: 'Eu avisei que era comprida. Podem usar os meus contêineres. Emprestados! Empréstimo, ouviram?' }, { who: BOTO, text: 'E eu toco para acalmar a cidade, meu bem. O Boitatá cuida das fogueiras. Leve tudo aos telhados marcados, no feixe amarelo.' }],
+            after: ['Contêiner, música e fogo em volta da cidade inteira. Eu nunca pensei que fosse dizer isto, mas obrigada, lendas!', { who: MAROLA, text: 'Anotou a data, minha filha? Eu quero isso por escrito.' }],
+          },
+          {
+            kind: 'heavy', goal: 'Tire o último Couraçado do caminho',
+            before: ['As ondas acordaram o último Couraçado do Barão, e ele está atirando no mar! Só vai deixar a cobra mais nervosa.', 'Procure o feixe laranja e pare essa máquina antes que ela acerte quem não deve.'],
+            after: ['Silêncio de novo. Quer dizer… quase. Escute: ela não está rugindo. Ela está chamando alguém.', { who: SERPENT, text: 'Irmão… irmão…' }],
+          },
+          {
+            kind: 'race', goal: 'Descubra onde a serpente termina',
+            before: ['Preciso saber o tamanho dela. Voe pelos anéis do feixe azul-claro, em volta da serpente inteira.'],
+            after: ['Eu medi três vezes. Ela dá a volta na ilha, no oceano e no resto do mundo, e termina… onde começa?', { who: MAROLA, text: 'Cobra assim dorme com o rabo na boca, minha filha, para não se perder. Se ela acordou, foi porque soltou.' }],
+          },
+          {
+            kind: 'jormungandr', goal: 'Faça a Jörmungandr dormir de novo',
+            before: [{ who: SERPENT, text: 'Eu ouvi um uivo. Onde está o meu irmão?' }, 'Irmão? Uivo? Herói, eu acho que ela não veio brigar. Mas também não vai parar! Procure o X roxo no mapa.', { who: MAROLA, text: 'Força não resolve com quem segura o mundo. E repare numa coisa: ela morde primeiro e olha depois.' }],
+            after: [{ who: LOKI, text: 'Cheguei, cheguei! A ponte estava cheia. Filha, olhe só quem eu trouxe no colo.' }, { who: SERPENT, text: 'Fenrir… Você está tão pequeno. Eu dei a volta no mundo inteiro para achar você.' }, 'O mar está descendo! Ela dormiu em volta da ilha, com o focinho encostado nele. Eu não estou chorando, é maresia.', { who: MAROLA, text: 'Eu falei que o mar estava com medo. Me enganei, minha filha. Era saudade.' }, { who: COLD, text: 'Krrr… Que reunião bonita. Esqueceram de me chamar?' }, 'Quem disse isso? O rádio congelou! Herói… por que o Loki ficou branco?'],
+          },
+        ],
+      },
+    ],
+  },
+  // Planned in historia-porto-3.md.
+  {
+    name: 'O Dia que Não Acabava', until: '2027-04-04',
+    chapters: [
+      {
+        name: 'Cinco e Quarenta e Sete', villain: 'matinta',
+        about: 'O sol não se mexe, o pão não acaba de assar, e o sinal da escola não toca. As crianças adoraram. E um assobio fino passa de telhado em telhado, cada vez mais irritado.',
+        steps: [
+          {
+            kind: 'tour', goal: 'Confira os relógios da cidade',
+            before: ['Herói, que horas são aí? Aqui são cinco e quarenta e sete. E faz três horas que são cinco e quarenta e sete!', 'O sol também não sai do lugar. Voe pelos feixes brancos e leia todos os relógios que encontrar, de uma ponta da cidade à outra.'],
+            after: ['Torre do porto, 17h47. Farol, 17h47. Padaria, 17h47, e o padeiro está há três horas esperando o mesmo pão.', { who: MAROLA, text: 'Eu bem que achei esta tarde comprida, minha filha. Já cochilei quatro vezes, e a novela não começa.' }, 'Não são os relógios que pararam, Dona Marola. É o dia!'],
+          },
+          {
+            kind: 'chase', goal: 'Alcance quem levou os ponteiros',
+            before: ['Krrr… fiiiu! Quem está assobiando na minha frequência?', { who: SACI, text: 'Hihihi! Aqui é o Saci, em todas as estações ao mesmo tempo! Sumiram os ponteiros? Desta vez não fui eu!' }, 'Sei. E esse mensageiro correndo com um saco que faz clinque-clinque? Alcance-o no feixe verde, herói!'],
+            after: ['Ponteiros! O saco está cheio de ponteiros, grandes e pequenos, todos com etiqueta. "Guardar com carinho."', { who: SACI, text: 'Viu? Eu nunca ponho etiqueta. Quem levou é alguém muito organizado. Procure no mar! Ou no céu. Um dos dois é mentira, hihihi.' }],
+          },
+          {
+            kind: 'delivery', goal: 'Leve café aos telhados',
+            before: ['Está ouvindo? Fiiiiiu… Um assobio fino, lá em cima, pulando de telhado em telhado. Não é o Saci desta vez, eu conferi.', { who: MAROLA, text: 'Se é quem eu estou pensando, é bom ter café. Pegue as garrafas no feixe amarelo e deixe uma em cada telhado marcado. Com bolo, que eu não sou mal-educada.' }],
+            after: ['Entregue! Mas para quem é esse café, Dona Marola?', { who: MAROLA, text: 'Para quem assobia, ora. A gente ouve, abre a janela e promete: "amanhã a senhora passa aqui para um cafezinho".' }, 'E alguém prometeu isso… ontem?', { who: MAROLA, text: 'Eu prometi hoje, minha filha. Para amanhã.' }, 'Mas o amanhã não chega! Ai, meu Deus.'],
+          },
+          {
+            kind: 'matinta', goal: 'Encare a Matinta Perera',
+            before: [{ who: MATINTA, text: 'Fiiiiiu! Prometeu, tem que cumprir! Eu estou com o avental passado desde as cinco e quarenta e sete!' }, 'É uma velhinha. Não, é uma coruja. Uma coruja enorme, de óculos! Procure o X cor de caramelo no mapa, herói.', { who: MAROLA, text: 'Brigar com ela não adianta, meu filho. Ela passou a vida inteira sendo mal recebida. Lembre-se dos bons modos que a sua mãe ensinou.' }],
+            after: [{ who: MATINTA, text: 'Ah, que café bom. Coado no pano. Desculpe as penas, meu filho, é que ninguém gosta de esperar três horas por amanhã.' }, 'A senhora voa por toda a ilha. Viu quem levou os ponteiros?', { who: MATINTA, text: 'Os ponteiros não sumiram. Foram guardados. Por alguém com muito sono.' }, 'Com sono? Então por que não dorme?', { who: MATINTA, text: 'É o que eu também queria saber. Tem mais bolo?' }],
+          },
+        ],
+      },
+      {
+        name: 'Embaixo da Cama', villain: 'papao',
+        about: 'Sem noite, ninguém vai para a cama. As crianças do Porto já brincaram de tudo, estão cansadas e começaram a chorar sem saber por quê. E sombras compridas aparecem onde não deveria haver sombra.',
+        steps: [
+          {
+            kind: 'race', goal: 'Siga a sombra pelos telhados',
+            before: ['Herói, as crianças brincaram o dia inteiro. Só que o dia inteiro não acaba! Já tem gente dormindo em pé no escorregador.', 'E tem uma sombra correndo pelos telhados. Uma sombra enorme, sem ninguém na frente dela! Siga os anéis do feixe azul-claro antes que ela se esconda.'],
+            after: ['Ela entrou debaixo de um banco da praça. Uma sombra do tamanho de um prédio… debaixo de um banco?', { who: SACI, text: 'Hihihi! Eu vi o dono dela! Tem três olhos e mora no poço! Ou tem dois olhos e mora embaixo da cama. Uma das duas, eu inventei.' }],
+          },
+          {
+            kind: 'swarm', goal: 'Faça os Ferrões pararem de zumbir',
+            before: ['Os Ferrões também não dormem, e estão de péssimo humor. Zumbem em cima do berçário, e quando um bebê chora, choram todos!', 'Tire-os de lá no feixe rosa. E sem fazer… tá, vai fazer barulho. Mas rápido!'],
+            after: ['Ufa. Os bebês pararam. As mães também.', { who: MAROLA, text: 'No meu tempo, criança que não queria dormir ouvia: "olhe que o Bicho-Papão te pega". Ia todo mundo para a cama correndo.' }, 'E ele pegava alguém?', { who: MAROLA, text: 'Nunca. Mas fazia um barulhinho muito bem-feito.' }],
+          },
+          {
+            kind: 'guard', goal: 'Proteja a antena até o "felizes para sempre"',
+            before: ['Tive uma ideia. Vou contar uma história pelo rádio para a cidade inteira. A antena é a do feixe azul, e eu preciso chegar até o fim!', 'Era uma vez um dia tão bonito, mas tão bonito, que não quis ir embora…'],
+            after: ['"…e viveram felizes para sempre." Pronto! Está quietinho lá fora. Acho que funcionou.', { who: PAPAO, text: 'Snif. E o dragão? Ele também foi feliz para sempre?' }, 'Quem… quem está na minha frequência?', { who: PAPAO, text: 'Ninguém! Quer dizer… BUU!' }],
+          },
+          {
+            kind: 'papao', goal: 'Encare o Bicho-Papão',
+            before: [{ who: PAPAO, text: 'Tremam! Eu sou o Bicho-Papão, e hoje eu atendo na rua!' }, 'Ele é do tamanho de um prédio! Procure o X roxo no mapa, herói. Daqui da torre, eu estou com medo. E olhe que eu estou longe!', { who: MAROLA, text: 'Medo é assim mesmo, meu filho. Muita gente foge dele a vida toda e nunca viu a cara que ele tem.' }],
+            after: [{ who: PAPAO, text: 'Tá bom, eu conto. Eu tenho medo do claro. Aqui fora não tem cama nenhuma para eu ficar embaixo.' }, 'Ai, que dó! Mas quem não deixa a noite chegar, seu Papão?', { who: PAPAO, text: 'Não posso falar. Só sei que ouvi uma canção de ninar, sem criança nenhuma por perto. Era a minha chefe. Cantando para ela mesma.' }, 'O Bicho-Papão tem CHEFE?', { who: SACI, text: 'Hihi… hi. Olhe só a hora. Quer dizer, não tem hora. Tchau!' }],
+          },
+        ],
+      },
+      {
+        name: 'A Barriga que Fazia Tique-Taque', villain: 'mapinguari',
+        about: 'A Nina encontrou o som de todos os relógios do Porto num lugar só. O problema é que o lugar anda, é peludo e não toma banho faz tempo.',
+        steps: [
+          {
+            kind: 'tour', goal: 'Siga o tique-taque pela ilha',
+            before: ['Herói, os relógios não pararam: eles SUMIRAM! O da igreja, o da estação, até o meu despertador de galinha. Ficaram só os ponteiros pintados na parede.', 'Mas eu estou ouvindo todos eles pelo rádio, juntinhos. E o som está andando! Dê a volta na ilha pelos feixes brancos e ache esse tique-taque.'],
+            after: ['Achei! Quer dizer, perdi. Ele passou por mim, tique-taque, tique-taque, e o cheiro ficou.', { who: MAROLA, text: 'Cheiro de quê, menina?' }, 'De cachorro molhado, com meia, com… floresta?', { who: MAROLA, text: 'Ih. Então eu sei quem é. E não adianta oferecer sabonete.' }],
+          },
+          {
+            kind: 'heavy', goal: 'Desligue o Couraçado amassado',
+            before: ['Tem um Couraçado todo amassado, parecendo uma latinha. Alguém passou por ali e nem percebeu que pisou nele!', 'Só que ele ficou furioso e está atirando em tudo. Desligue-o, no feixe laranja.'],
+            after: ['Tem uma pegada em cima dele. É redonda. O pé é virado? Não sei nem para que lado ele foi!', { who: SACI, text: 'Desta vez não fui eu! Eu só tenho um pé, e é muito mais elegante.' }],
+          },
+          {
+            kind: 'delivery', goal: 'Espalhe os despertadores do Saci',
+            before: [{ who: SACI, text: 'Eu tenho um plano! Despertador nos telhados. Relógio chama relógio, todo mundo sabe. Ele vem atrás do barulho e, pronto, está achado.' }, 'Saci, essa é… uma ideia boa? Você está se sentindo bem?', { who: SACI, text: 'Não espalhe. Eu tenho uma reputação.' }, 'Pegue os despertadores no feixe amarelo, herói. Rápido, que eles já estão tocando!'],
+            after: ['Funcionou! Ele vem vindo! Funcionou MESMO!', { who: MAPINGUARI, text: 'Com licença. Alguém perdeu estes também? Eu guardo. Eu sou muito bom em guardar.' }],
+          },
+          {
+            kind: 'mapinguari', goal: 'Encare o Mapinguari',
+            before: [{ who: MAPINGUARI, text: 'Uma senhora muito educada pediu para eu guardar os relógios. Ela disse "por favor". Ninguém nunca me diz "por favor".' }, 'Seu Mapinguari, a cidade precisa deles de volta! Por favor?', { who: MAPINGUARI, text: 'Ela pediu primeiro. Promessa é promessa.' }, 'Procure o X laranja no mapa, herói. Eu fico escutando a barriga dele daqui. Está um barulhão lá dentro!'],
+            after: ['Os relógios voltaram! Estão um pouco babados. Mas… nenhum anda. Falta uma pecinha em todos eles!', { who: MAPINGUARI, text: 'O último minuto. Esse ela não me deu. Ficou segurando na mão, assim, bem apertado. E bocejava, coitada.' }, { who: MAROLA, text: 'Uma senhora educada, que canta de ninar e não consegue dormir… Ai, minha Nossa Senhora.' }, { who: SACI, text: 'Ih. Agora eu sei quem é. Nina, fale baixo. Fale bem baixinho.' }],
+          },
+        ],
+      },
+      {
+        name: 'Nana, Cuca', villain: 'cuca',
+        about: 'Uma cama enorme flutua sobre o Porto, com sete travesseiros. Nela, uma senhora de touca, com olheiras até o focinho, segura o último minuto do dia na mão.',
+        steps: [
+          {
+            kind: 'swarm', goal: 'Tire os Ferrões do céu dela',
+            before: [{ who: SACI, text: 'Shhh! É a Cuca. A chefe. Ela só dorme uma noite a cada sete anos, e era para ser ESTA.' }, 'Mas a cidade não para quieta, aí ela segurou a noite do lado de fora. Que nem eu com a mochila na porta!', 'O silêncio tem que começar por alguém. Tire os últimos Ferrões do céu, herói. No feixe rosa. E… baixinho.'],
+            after: ['Pronto. Já dá para ouvir o mar.', { who: CUCA, text: 'Quem está aí? São só cinco para as seis, por favor. Só mais um minutinho.' }, 'Ela foi tão educada. Eu quase pedi desculpa.'],
+          },
+          {
+            kind: 'race', goal: 'Siga o vento atrás dos travesseiros',
+            before: ['O vento levou os travesseiros dela, os sete! Estão dando voltas por cima dos prédios.', { who: MAROLA, text: 'Sete travesseiros! E eu com um só, e de alga.' }, 'Vá até o feixe azul-claro, herói, e passe pelos anéis: é o caminho que o vento fez. Pegue todos antes que caiam no mar!'],
+            after: [{ who: CUCA, text: 'Ah. O de penas. Obrigada, menino. Este é o do lado frio.' }, { who: SACI, text: 'Eu, hã… também devolvo este. Estava emprestado. Desta vez fui eu.' }, 'Saci! Você confessou!'],
+          },
+          {
+            kind: 'guard', goal: 'Proteja a antena durante o ensaio',
+            before: ['Tive uma ideia! Todo mundo dorme com a cantiga dela. Mas quem é que canta para a Cuca? Ninguém!', 'Então a cidade inteira vai cantar pelo rádio. Só falta ensaiar. Proteja a antena do feixe anil!', { who: MAROLA, text: 'Eu faço a voz principal! NAAAANAAAA…' }, 'Proteja… de todo mundo, herói.'],
+            after: [{ who: TENAZ, text: 'O ensaio foi pinça a pinça. Digo, nota a nota. Eu chorei.' }, { who: BOTO, text: 'Afinadíssimos. Menos uma. Mas um cavalheiro não comenta.' }, 'Está tudo pronto. Mas com esse barulho em volta da cama dela, ninguém vai ouvir cantiga nenhuma.'],
+          },
+          {
+            kind: 'cuca', goal: 'Encontre a Cuca',
+            before: [{ who: CUCA, text: 'Silêncio… por favor. É só uma noite. Uma. Eu ponho todos vocês para dormir há séculos.' }, 'Ela está lá em cima, na cama, no X lilás do mapa. Eu não sei como se luta com alguém que só quer dormir, herói.', { who: MAROLA, text: 'Do mesmo jeito que se cuida de neném, ora.' }],
+            after: ['Bom dia, herói! São seis e pouco da manhã. De AMANHÃ! O pão assou, o sinal tocou, e a Matinta já está na porta da padaria. Eu dormi nove horas.', { who: SACI, text: 'Eu dei nó no cadarço de todo mundo enquanto vocês dormiam. Desta vez fui eu, e com muito orgulho.' }, { who: RATATOSK, text: 'Krrr… alô, Porto? Bom dia! Quer dizer, mais ou menos. O sol chegou aqui em Asgard atrasado. E com uma MORDIDA!' }, 'Uma mordida? No SOL?'],
+          },
+        ],
+      },
+    ],
+  },
+  // Planned in historia-porto-4.md.
+  {
+    name: 'A Mata Veio Buscar', until: '2027-06-06',
+    chapters: [
+      {
+        name: 'O Lobo de Gravata', villain: 'lobisomem',
+        about: 'A lua cheia não vai embora, e toda noite a mata engole mais uma rua. Um lobo enorme uiva em cima da prefeitura. De gravata.',
+        steps: [
+          {
+            kind: 'tour', goal: 'Confira o mapa da cidade',
+            before: ['Herói, a lua cheia está aí há uma semana, de dia e de noite, e tem um lobo uivando no porto! E o meu mapa ficou errado de novo!', 'Ontem a Rua das Gaivotas era uma rua. Hoje é uma goiabeira. Voe pelos feixes brancos e me diga o que ainda está no lugar.'],
+            after: ['Três ruas viraram mato em uma noite! E ninguém plantou nada.', { who: MAROLA, text: 'Aqui em casa nasceu um pé de jabuticaba no meio da sala, minha filha. Não reclamei. Já estou no segundo balde.' }],
+          },
+          {
+            kind: 'delivery', goal: 'Leve o café da manhã pelos telhados',
+            before: ['Os cipós fecharam as portas do bairro inteiro! Ninguém consegue sair para comprar pão.', 'O padeiro deixou tudo no feixe amarelo. Vá pelos telhados, que lá o mato ainda não chegou!'],
+            after: ['Todo mundo alimentado! Agora, me explique uma coisa: as árvores nasceram em fila. Como se estivessem procurando alguém, casa por casa.', { who: SACI, text: 'Hihihi! Procurando? Quem falou em procurar? Eu não falei nada. Olha, um passarinho!' }],
+          },
+          {
+            kind: 'chase', goal: 'Alcance a pasta fujona',
+            before: ['Roubaram uma pasta da prefeitura! Está no feixe verde, com um mensageiro. E… ouviu isso? AUUUU. Alguém vem correndo logo atrás.'],
+            after: ['Recuperamos! São só declarações de imposto. Quem corre atrás disso?', { who: LOBISOMEM, text: 'Auuu… boa noite. Essa pasta é do meu escritório. Agradeço se não amassar. Eu mordo quando fico nervoso, e estou nervosíssimo.' }],
+          },
+          {
+            kind: 'lobisomem', goal: 'Encare o Lobisomem',
+            before: ['Ele está no X cor de areia do mapa, herói. Fecha a boca a cada uivo e pede desculpa. É o lobisomem mais educado que eu já vi.', { who: SACI, text: 'Esse aí? É o contador da mata! Cuidado, que ele morde. Mas aperta a sua mão depois.' }],
+            after: [{ who: LOBISOMEM, text: 'Peço mil desculpas. A lua costuma durar uma noite. Com uma semana inteira de lua, a gente perde a compostura.' }, 'E quem está segurando a lua lá em cima?', { who: LOBISOMEM, text: 'A mata. Ela precisa de luz para procurar. Não me disseram o quê, e eu, por discrição, não perguntei.' }, { who: LOBISOMEM, text: 'E, se não for incômodo: ouvi cascos ontem, soltando faísca. A dona dos cascos não tinha cabeça. Literalmente.' }],
+          },
+        ],
+      },
+      {
+        name: 'Fogo no Pescoço', villain: 'mula',
+        about: 'Uma fogueira galopa pelo Porto toda noite e deixa o asfalto marcado de ferradura. Quem viu de perto jura que faltava alguma coisa. A cabeça.',
+        steps: [
+          {
+            kind: 'race', goal: 'Siga o rastro de faíscas',
+            before: ['Herói, tem marca de ferradura pegando fogo na avenida inteira! E o rastro vai direto para o mercado, que é todo de madeira.', 'Siga pelos anéis azuis antes que as faíscas cheguem lá!'],
+            after: ['Chegou a tempo! O mercado está inteiro, só o milho virou pipoca.', { who: MAROLA, text: 'Cuidado com essa aí, minha filha. É a Mula sem Cabeça. No meu tempo a gente deitava no chão e escondia as unhas. Nunca soube por quê.' }],
+          },
+          {
+            kind: 'swarm', goal: 'Apague a festa dos drones',
+            before: ['Os drones Ferrão viram o fogo e acharam que era festa! Estão todos voando em volta, no feixe rosa, e soprando brasa para o lado das casas.'],
+            after: ['Festa encerrada! Eu nunca tinha visto um drone de chapeuzinho.', { who: SACI, text: 'O chapeuzinho fui eu que… quer dizer, que coisa estranha! Quem será que fez isso?' }],
+          },
+          {
+            kind: 'guard', goal: 'Proteja a antena da Nina',
+            before: ['Tive uma ideia. Vou tocar uma música bem calma na antena, para ver se ela sossega. Fique no feixe anil e não deixe ninguém derrubar!'],
+            after: ['Ela parou para ouvir! Ficou dez segundos quietinha do lado da antena. Aí alguém gritou, todo mundo correu, e ela se assustou e correu também.', { who: LOBISOMEM, text: 'Conheço a sensação. Eu uivo “boa noite”, e o quarteirão esvazia.' }],
+          },
+          {
+            kind: 'mula', goal: 'Encare a Mula sem Cabeça',
+            before: ['Ela está no X laranja do mapa. O freio de ferro está preso nela, e dá para ouvir daqui como incomoda. Ninguém nunca chegou perto para tirar.', { who: SACI, text: 'Eu falo a língua dela! Ela disse: “cadê todo mundo?”. Disse isso umas quarenta vezes, coitada.' }],
+            after: ['Ela… ela está balançando o rabo? Herói, ela está balançando o rabo!', { who: SACI, text: 'Ela disse que hoje foi o melhor passeio da vida dela. E que o seu cabelo tem cheiro de poste. É elogio.' }, 'Ela está mostrando o caminho por onde veio. É a beira do rio. Espera, tem alguém cantando lá?', { who: MAROLA, text: 'Cantando no rio? Ai, meu São Pedro. Tampe os ouvidos, criatura.' }],
+          },
+        ],
+      },
+      {
+        name: 'Não Olhe para o Rio', villain: 'iara',
+        about: 'Uma voz sobe do rio todo fim de tarde. Os barcos pararam, os pescadores pararam, e está todo mundo virado para o mesmo lado, de boca aberta.',
+        steps: [
+          {
+            kind: 'delivery', goal: 'Leve tampões aos pescadores',
+            before: ['Herói, ninguém pesca há dois dias! Está todo mundo no cais, parado, olhando para a água com cara de bobo.', { who: MAROLA, text: 'É a Iara, minha filha. Fiz tampão de cera de abelha para todos. Está no feixe amarelo. Leve depressa, que o Zeca já está babando.' }],
+            after: ['Funcionou! Acordaram todos com o pescoço duro.', { who: MAROLA, text: 'O meu avô remava de costas nesse trecho do rio. Dizia que era por educação. Hoje eu acho que não era, não.' }],
+          },
+          {
+            kind: 'heavy', goal: 'Tire o Couraçado da ponte',
+            before: ['Até um Couraçado parou para ouvir! Está pendurado em cima da ponte, no feixe laranja, e o trânsito parou embaixo. Se ele dormir ali, a ponte não aguenta.'],
+            after: ['Ponte liberada! Juro que o Couraçado estava balançando no ritmo.'],
+          },
+          {
+            kind: 'chase', goal: 'Recupere o espelho dela',
+            before: ['Sumiu o espelho da Iara! Tem um mensageiro com ele no feixe verde. E antes que perguntem…', { who: SACI, text: 'Desta vez fui eu, sim. Queria ver se o meu gorro estava torto. Só que o drone pegou de mim, e aí já não é culpa minha!' }],
+            after: [{ who: SACI, text: 'Estava torto mesmo.' }, { who: IARA, text: 'O meu espelho! Obrigada. É com ele que eu olho a trilha da mata, para ver se alguém voltou.' }],
+          },
+          {
+            kind: 'iara', goal: 'Encare a Iara',
+            before: ['Ela está no X verde-água do mapa. Eu fui dar uma espiada pela câmera e acordei quarenta minutos depois. Eu nem gosto dessa música!', { who: MAROLA, text: 'Os barcos só saem de lá quando ela deixar. E lembre do meu avô, criatura.' }],
+            after: [{ who: IARA, text: 'Você foi a primeira pessoa em cem anos que me fez uma pergunta. Todos os outros só suspiram.' }, 'E por que tanta cantoria?', { who: IARA, text: 'Porque a mata esvaziou. Todos saíram para procurar o menino. Eu fiquei, para o caso de ele voltar. E cantei alto, para ele achar o caminho.' }, 'Que menino?', { who: IARA, text: 'O de cabelo de fogo. Aquele que nunca se perde. É por isso que ninguém sabe o que fazer.' }],
           },
         ],
       },
