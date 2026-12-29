@@ -1,6 +1,6 @@
 # Campanha de Asgard: temporada 5, "O Mel das Palavras"
 
-Proposta para agosto de 2027, à espera de aprovação: quatro capítulos, um por semana, às terças (3, 10, 17 e 24). Continua o final de Porto Áureo: a Dona Marola esqueceu a fala, inventou outra, e o Porto inteiro aplaudiu. Asgard ouviu pelo rádio e quis responder com um poema. Não saiu nenhum.
+Aprovada para agosto de 2027: quatro capítulos, um por semana, às terças (3, 10, 17 e 24). Continua o final de Porto Áureo: a Dona Marola esqueceu a fala, inventou outra, e o Porto inteiro aplaudiu. Asgard ouviu pelo rádio e quis responder com um poema. Não saiu nenhum.
 
 **A história em uma frase:** o mel que dá as palavras bonitas sumiu de Asgard, ninguém mais consegue contar uma história até o fim, e o herói segue os potes, de mão em mão, até descobrir quem os escondeu.
 
