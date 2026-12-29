@@ -5,7 +5,7 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
-  { pull: 82, day: '2026-12-29', area: 'visual', title: 'Falas e avisos de cara nova', news: [
+  { pull: 84, day: '2026-12-29', area: 'visual', title: 'Falas e avisos de cara nova', news: [
     'Durante o jogo, as falas da campanha, os avisos e o painel da missão aparecem em cartões de cantos redondos, mais fáceis de ler sobre a cidade.',
     'Um ponto azul ao lado do nome mostra quem está falando.',
   ] },
