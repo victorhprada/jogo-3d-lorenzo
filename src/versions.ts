@@ -5,6 +5,11 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 66, day: '2027-05-04', area: 'aventura', title: 'A Mata Veio Buscar: capítulo 1, O Lobo de Gravata', news: [
+    'Começa a temporada 4 de Porto Áureo. A lua cheia não vai embora, e toda noite a mata engole mais uma rua.',
+    'Um vilão novo, o Lobisomem: contador, educadíssimo e de gravata, até a lua encher.',
+    'Uma insígnia nova na loja, “A Pegada Certa”, de graça para quem completar os quatro capítulos até 6 de junho.',
+  ] },
   { pull: 65, day: '2027-04-27', area: 'aventura', title: 'Uma Mordida no Sol: capítulo 4, O Bosque de Ferro', news: [
     'A leste de tudo há um bosque onde as folhas fazem barulho de talher e nunca bateu sol. É para lá que foi a lanterna.',
     'Uma vilã nova, a Velha do Bosque de Ferro, com um xale de malha de ferro e agulhas de tricô do tamanho de postes.',
