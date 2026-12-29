@@ -5,6 +5,11 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 76, day: '2027-07-20', area: 'aventura', title: 'O Boi que Não Queria Cair: capítulo 3, A Dona do Ouro', news: [
+    'Tudo o que brilha na cidade está sumindo, e uma bola de fogo passeia pelos telhados.',
+    'Uma vilã nova, a Mãe do Ouro, de cabelo aceso, vestido de ouro e joia demais. Ela gosta de dar presentes.',
+    'O Boi apareceu, e está ensaiando sozinho. Falta só um capítulo para a festa.',
+  ] },
   { pull: 75, day: '2027-07-13', area: 'aventura', title: 'O Boi que Não Queria Cair: capítulo 2, O Laço do Vaqueiro', news: [
     'Tem vaquejada por cima dos telhados, e o recorde é de um homem que ninguém conhece.',
     'Um vilão novo, o Vaqueiro Misterioso, de gibão de couro, num cavalo malhado que parece velho. O laço dele pega de verdade.',
