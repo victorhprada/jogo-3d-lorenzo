@@ -218,14 +218,29 @@
     /* The cards keep to the top, beside the minimap and under the counters: the middle of the screen is the hero's. */
     body.touch #mission, body.touch #story { left: calc(var(--left) + 114px); right: var(--right); top: 100px; width: auto; transform: none; }
     body.touch #notice { top: 284px; bottom: auto; max-width: min(78vw, 330px); }
-    /* A small phone has no room left: the chapter's name goes, the names stay in one line, and the notice, which is brief, passes over the keys. */
+    /* A small phone has no room for everything: the counters (they are in the profile), the event's name, the chapter's name and the way out of a mission (it has its own key) go,
+       and the cards take the place of the counters. */
     @media (max-width: 380px) {
-      body.touch #story-title { display: none; }
+      body.touch #arms, body.touch #event, body.touch #story-title, body.touch #quit-hint { display: none; }
+      body.touch #mission, body.touch #story { top: 40px; }
       body.touch #mission-name, body.touch #story-goal { font-size: 15px; }
       body.touch #story-speaker { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
       body.touch #story-speaker::before { display: inline-block; margin-right: 6px; vertical-align: 1px; }
-      body.touch #notice { z-index: 3; top: 296px; max-width: 88vw; }
+      body.touch #notice { top: 194px; max-width: 92vw; }
     }
+  }
+  /* A small phone lying down: the same things go, a line being said takes the place of the goal for a moment, and the cards fit between the coins and the weapon keys. */
+  @media (orientation: landscape) and (max-height: 370px) {
+    body.touch #arms, body.touch #event, body.touch #story-title, body.touch #quit-hint, body.touch #story:has(#story-talk:not([hidden])) #story-goal { display: none; }
+    body.touch #mission, body.touch #story { left: calc(var(--left) + 190px); right: calc(var(--right) + 172px); top: 8px; width: auto; transform: none; }
+    body.touch #mission-name, body.touch #story-goal { font-size: 15px; }
+    body.touch #story-talk { margin: 0 -4px; padding: 0; background: none; }
+    body.touch #story-speaker { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    body.touch #story-speaker::before { display: inline-block; margin-right: 6px; vertical-align: 1px; }
+    body.touch #boss-row:not([hidden]), body.touch #shield-row { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+    body.touch #mission .row { flex: none; width: 46px; margin: 0; }
+    body.touch #mission .bar { flex: 1; }
+    body.touch #notice { left: calc(var(--left) + 150px); right: calc(var(--right) + 226px); width: auto; max-width: none; padding: 6px 10px; transform: none; }
   }
 </style>
 </head>

@@ -136,6 +136,7 @@ As falas da campanha (`#story`), o painel da missão (`#mission`) e os avisos (`
 - Sempre os do tema escuro, como vidro fumê: o herói e a cidade continuam aparecendo atrás, e o desfoque leve mantém a letra legível sobre o céu claro e sobre a noite da festa.
 - O ponto azul ao lado do nome diz quem está falando agora. As barras do vilão e do escudo mantêm as cores do jogo.
 - No celular ficam menores, para não cobrir a mira nem os botões. Com ele em pé, sobem para o lado do minimapa: o meio da tela é do herói.
+- Em tela pequena (até 380 px de largura em pé, ou 370 px de altura deitado) saem os contadores, o nome do evento, o nome do capítulo e a dica de sair da missão. Deitado, a fala ocupa o lugar do objetivo enquanto é dita.
 
 ## Antes de enviar
 
