@@ -5,6 +5,11 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 70, day: '2027-06-01', area: 'aventura', title: 'Os Jogos de Utgard: capítulo 1, A Montanha que Roncava', news: [
+    'Uma temporada nova em Asgard: chegou um convite para uns jogos impossíveis de ganhar, e alguém apostou o trovão.',
+    'Um vilão novo, o Skrymir, de pijama e gorro. Ele luta dormindo.',
+    'Uma insígnia nova, “A Luva do Gigante”, de graça para quem completar os quatro capítulos até 4 de julho.',
+  ] },
   { pull: 69, day: '2027-05-25', area: 'aventura', title: 'A Mata Veio Buscar: capítulo 4, As Pegadas ao Contrário', news: [
     'A mata chegou ao centro da cidade, e há pegadas por toda parte. Quem as segue volta sempre ao mesmo lugar.',
     'Um vilão novo, o Curupira, de cabelo de fogo e pés virados para trás. Ele não está perdido. Está passeando.',
