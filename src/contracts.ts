@@ -3,7 +3,9 @@ import type { Finish, TRAILS } from './shop/catalog.ts';
 
 // Units: metres, seconds. Y is up. The hero model faces -Z at yaw 0.
 
-export interface Target { hurt(damage: number): void }
+/** What a blow came from: each hero has four or five of these. */
+export type Weapon = 'bolt' | 'missile' | 'chest' | 'hands' | 'axe' | 'throw' | 'thunder';
+export interface Target { hurt(damage: number, by?: Weapon): void }
 
 /** Something missiles can chase. */
 export interface Prey extends Target {
@@ -19,6 +21,8 @@ export interface Foe extends Prey {
   visible: boolean;
   /** Shoots back, so missiles go for it first. */
   hostile?: boolean;
+  /** Missiles and the aim never lock on it: that would give it away. */
+  secret?: boolean;
 }
 
 export interface Hit { distance: number; point: Vector3; normal: Vector3; /** Set when something destructible was hit. */ target?: Target }
@@ -122,6 +126,8 @@ export interface Hero {
     readonly reload: Readonly<Record<BeamKind, number>> };
   /** Thunderstorm, for heroes that have it: charge 1 = full. */
   thunder?: { readonly charge: number; /** Why it cannot start now, while its button is held. */ readonly blocked: string };
+  /** True while the weapon of a hero who throws it is away from his hand. */
+  readonly hurled?: boolean;
   /** Missile launch points on the right and left shoulder. */
   pods: Object3D[];
   /** What the shop changes on him; nothing given means as he was made. */
