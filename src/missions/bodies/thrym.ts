@@ -102,11 +102,11 @@ export function buildThrym() {
   const beard: Piece[] = [];
   for (let i = 0; i < 13; i++) { // from ear to ear, longest in the middle
     const a = (i / 12 - 0.5) * 2, x = a * 0.17, z = 0.56 - a * a * 0.17, long = 0.24 - Math.abs(a) * 0.08 + roll(-0.02, 0.03);
-    beard.push(['barba', strand([[x, 1.7, z], [x * 1.2, 1.7 - long * 0.5, z + 0.05], [x * 1.05 + roll(-0.02, 0.02), 1.7 - long, z + 0.035]], [0.034, 0.04, 0], 5, 3, false)]);
+    beard.push(['barba', strand([[x, 1.7, z], [x * 1.2, 1.7 - long * 0.5, z + 0.05], [x * 1.05 + roll(-0.02, 0.02), 1.7 - long, z + 0.035]], [0.043, 0.045, 0], 5, 3, false)]);
   }
   for (const s of [1, -1]) {
     beard.push(['barba', strand([[s * 0.01, 1.735, 0.63], [s * 0.09, 1.72, 0.61], [s * 0.17, 1.63, 0.57], [s * 0.21, 1.52, 0.56]], [0.02, 0.03, 0.024, 0], 5, 5, false)]); // moustache
-    beard.push(['barba', strand([[s * 0.15, 1.66, 0.5], [s * 0.21, 1.54, 0.55], [s * 0.22, 1.42, 0.55], [s * 0.24, 1.3, 0.54]], [0.04, 0.045, 0.04, 0], 5, 6, false)]); // braids
+    beard.push(['barba', strand([[s * 0.15, 1.66, 0.5], [s * 0.21, 1.54, 0.55], [s * 0.22, 1.42, 0.55], [s * 0.24, 1.3, 0.54]], [0.048, 0.052, 0.038, 0], 5, 6, false)]); // braids
     beard.push(['presa', strand([[s * 0.075, 1.69, 0.575], [s * 0.1, 1.735, 0.625], [s * 0.095, 1.8, 0.635]], [0.022, 0.02, 0], 5, 4, false)]); // tusks
     beard.push(ring([s * 0.22, 1.46, 0.55], 0.046, 0.016), ring([s * 0.225, 1.38, 0.55], 0.038, 0.014));
   }
