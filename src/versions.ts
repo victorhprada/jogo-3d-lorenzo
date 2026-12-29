@@ -5,6 +5,10 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 67, day: '2027-05-11', area: 'aventura', title: 'A Mata Veio Buscar: capítulo 2, Fogo no Pescoço', news: [
+    'Uma fogueira galopa pelas avenidas do Porto, e o rastro de faíscas vai direto para o mercado.',
+    'Uma vilã nova, a Mula sem Cabeça, que só fala relincho. O Saci jura que sabe traduzir.',
+  ] },
   { pull: 66, day: '2027-05-04', area: 'aventura', title: 'A Mata Veio Buscar: capítulo 1, O Lobo de Gravata', news: [
     'Começa a temporada 4 de Porto Áureo. A lua cheia não vai embora, e toda noite a mata engole mais uma rua.',
     'Um vilão novo, o Lobisomem: contador, educadíssimo e de gravata, até a lua encher.',
