@@ -5,6 +5,190 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 87, day: '2027-10-05', area: 'aventura', title: 'A Vez do Vigia: capítulo 1, Cai na Rede', news: [
+    'Uma temporada nova em Asgard: falta uma cor na ponte do arco-íris, e o Heimdall, que vê tudo, não viu nada. Conte as cores da ponte, siga as nove ondas e solte o que a rede pescou.',
+    'Rán, a Dona da Rede: elegante, organizada e avó. Guarda com etiqueta tudo o que cai no mar.',
+    'Repare na ponte: a faixa vermelha está mesmo apagada, e só volta quando a história terminar.',
+    'Quem completar os quatro capítulos até 7 de novembro pega a insígnia “A Faixa Vermelha” na loja, de graça.',
+  ] },
+  { pull: 86, day: '2027-09-28', area: 'aventura', title: 'O Saci sem Gorro: capítulo 4, A Aposta', news: [
+    'O fim da temporada: devolva o que saiu do lugar, atravesse os redemoinhos tortos e proteja o Saci, que resolveu falar no rádio sem gorro e sem piada pronta.',
+    'Romãozinho: um menino que não cresce nunca, conhece todas as travessuras do mundo e quer que alguém saiba o nome dele.',
+    'O Saci aparece em pessoa pela primeira vez, e vai com você. Devagar.',
+    'Quem completar os quatro capítulos até 10 de outubro pega a insígnia “O Gorro Vermelho” na loja, de graça.',
+  ] },
+  { pull: 85, day: '2027-09-21', area: 'aventura', title: 'O Saci sem Gorro: capítulo 3, Em Cima do Telhado', news: [
+    'Ninguém dorme no Porto. Acorde a cidade com jeito, livre o melhor telhado do bairro e siga um redemoinho pequeno que tropeça em todas as antenas.',
+    'Pisadeira: de pijama listrado, bobes no cabelo e os tamancos mais barulhentos da cidade. Ela não aceita ninguém pisando mais forte do que ela.',
+    'E o Saci, enfim, conta o que aconteceu com o gorro.',
+  ] },
+  { pull: 83, day: '2027-09-14', area: 'aventura', title: 'O Saci sem Gorro: capítulo 2, O Nó que Ninguém Desfaz', news: [
+    'Todos os fios do Porto viraram uma trança só. Siga a ponta, proteja uma conversa de vizinhos e tire da mata quem entrou sem licença.',
+    'Comadre Fulozinha: a dona da mata, com o cabelo até o chão, que se mexe sozinho e segura qualquer golpe.',
+    'O Curupira volta, e jura que não está perdido.',
+  ] },
+  { pull: 82, day: '2027-09-07', area: 'aventura', title: 'O Saci sem Gorro: capítulo 1, Uma Perna Só', news: [
+    'Começa uma temporada nova em Porto Áureo. O Saci perdeu o gorro e não ri de mais nada. Procure pela cidade, entregue os gorros tortos da Dona Marola e alcance um ladrão de sapato.',
+    'Perna Cabeluda: uma perna enorme, de sapato de baile, que anda aos pulos e passa rasteira em quem estiver distraído.',
+    'Quem completar os quatro capítulos até 10 de outubro pega a insígnia “O Gorro Vermelho” na loja, de graça.',
+  ] },
+  { pull: 81, day: '2027-08-24', area: 'aventura', title: 'O Mel das Palavras: capítulo 4, A Folha em Branco', news: [
+    'O fim da temporada. Proteja a conversa da Iduna no rádio, alcance uma folha que fugiu com o vento e recolha cem anos de rascunhos.',
+    'Bragi, o Poeta sem Ideia, com um manto de folhas em branco e uma harpa de uma corda só. Ele já ouviu de tudo.',
+    'Quem completar os quatro capítulos até 5 de setembro pega a insígnia “O Pote de Mel” na loja, de graça.',
+  ] },
+  { pull: 80, day: '2027-08-17', area: 'aventura', title: 'O Mel das Palavras: capítulo 3, A Guardiã dos Três Potes', news: [
+    'Dentro da montanha oca mora uma giganta que nunca quebrou uma promessa. Leve notícias para ela, espante os ferrões e devolva o eco à montanha.',
+    'Gunnlöð, a Guardiã, com tranças até os joelhos e três potes que flutuam e cantam em volta dela.',
+  ] },
+  { pull: 79, day: '2027-08-10', area: 'aventura', title: 'O Mel das Palavras: capítulo 2, O Gigante da Broca', news: [
+    'Os potes grandes foram parar dentro de uma montanha. Siga o túnel pelos respiros, desligue a máquina que fura sozinha e dê silêncio ao Heimdall.',
+    'Baugi, o Furador: um gigante de macacão, com uma broca no lugar do chapéu. Mede tudo duas vezes e erra as duas.',
+  ] },
+  { pull: 78, day: '2027-08-03', area: 'aventura', title: 'O Mel das Palavras: capítulo 1, Frase pela Metade', news: [
+    'Começa a quinta temporada de Asgard. A cidade quer mandar um poema ao Porto, mas todas as palavras bonitas somem no meio da frase.',
+    'Fjalar e Galar, os irmãos que vendem palavras em vidrinhos. São dois ao mesmo tempo, e um sempre termina o que o outro começa.',
+    'Quem completar os quatro capítulos até 5 de setembro pega a insígnia “O Pote de Mel” na loja, de graça.',
+  ] },
+  { pull: 77, day: '2027-07-27', area: 'aventura', title: 'O Boi que Não Queria Cair: capítulo 4, O Fim da Festa', news: [
+    'É a noite da festa: fogueiras acesas, transmissão ao vivo e a cidade inteira esperando a estrela.',
+    'O Boi, de veludo preto, estrelas bordadas, saia de toda cor e chifre de lata. Ele luta dançando.',
+    'O fim da temporada, com todo mundo no terreiro. Quem completar os quatro capítulos até 8 de agosto pega a insígnia “O Boi de Fitas” na loja, de graça.',
+  ] },
+  { pull: 76, day: '2027-07-20', area: 'aventura', title: 'O Boi que Não Queria Cair: capítulo 3, A Dona do Ouro', news: [
+    'Tudo o que brilha na cidade está sumindo, e uma bola de fogo passeia pelos telhados.',
+    'Uma vilã nova, a Mãe do Ouro, de cabelo aceso, vestido de ouro e joia demais. Ela gosta de dar presentes.',
+    'O Boi apareceu, e está ensaiando sozinho. Falta só um capítulo para a festa.',
+  ] },
+  { pull: 75, day: '2027-07-13', area: 'aventura', title: 'O Boi que Não Queria Cair: capítulo 2, O Laço do Vaqueiro', news: [
+    'Tem vaquejada por cima dos telhados, e o recorde é de um homem que ninguém conhece.',
+    'Um vilão novo, o Vaqueiro Misterioso, de gibão de couro, num cavalo malhado que parece velho. O laço dele pega de verdade.',
+    'Uma pista do Boi: o chocalho não foi arrancado. Foi desamarrado, com um lacinho.',
+  ] },
+  { pull: 74, day: '2027-07-06', area: 'aventura', title: 'O Boi que Não Queria Cair: capítulo 1, Quem Bate?', news: [
+    'Começa a temporada 5 de Porto Áureo. A maior festa do ano está pronta, mas o Boi de fitas sumiu.',
+    'Uma vilã nova, a Cabra Cabriola, de avental xadrez e barba penteada. Ela fala no rádio com a voz dos outros.',
+    'Uma insígnia nova, “O Boi de Fitas”, de graça na loja para quem completar os quatro capítulos até 8 de agosto.',
+  ] },
+  { pull: 73, day: '2027-06-22', area: 'aventura', title: 'Os Jogos de Utgard: capítulo 4, O Rei que Trapaceava', news: [
+    'A final é no castelo do rei, que muda de lugar cada vez que se pisca. As regras também.',
+    'Um vilão novo, o Utgarda-Loki, de coroa torta e cortina de teatro. Seus golpes o atravessam.',
+    'O fim dos jogos, e a volta do trovão. Quem completar a temporada até 4 de julho pega a insígnia “A Luva do Gigante” na loja, de graça.',
+  ] },
+  { pull: 72, day: '2027-06-15', area: 'aventura', title: 'Os Jogos de Utgard: capítulo 3, A Avó Invencível', news: [
+    'A segunda prova é a luta. A campeã tem óculos, bengala e um cinturão maior do que ela.',
+    'Uma vilã nova, a Elli, que nunca perdeu e nunca teve raiva de ninguém.',
+  ] },
+  { pull: 71, day: '2027-06-08', area: 'aventura', title: 'Os Jogos de Utgard: capítulo 2, Mais Rápido que a Ideia', news: [
+    'A primeira prova é a corrida, e um rapazinho já está bocejando na linha de chegada.',
+    'Um vilão novo, o Hugi, feito de luz azul, com asas no tênis. Ele sai do lugar antes de o golpe sair da sua mão.',
+  ] },
+  { pull: 70, day: '2027-06-01', area: 'aventura', title: 'Os Jogos de Utgard: capítulo 1, A Montanha que Roncava', news: [
+    'Uma temporada nova em Asgard: chegou um convite para uns jogos impossíveis de ganhar, e alguém apostou o trovão.',
+    'Um vilão novo, o Skrymir, de pijama e gorro. Ele luta dormindo.',
+    'Uma insígnia nova, “A Luva do Gigante”, de graça para quem completar os quatro capítulos até 4 de julho.',
+  ] },
+  { pull: 69, day: '2027-05-25', area: 'aventura', title: 'A Mata Veio Buscar: capítulo 4, As Pegadas ao Contrário', news: [
+    'A mata chegou ao centro da cidade, e há pegadas por toda parte. Quem as segue volta sempre ao mesmo lugar.',
+    'Um vilão novo, o Curupira, de cabelo de fogo e pés virados para trás. Ele não está perdido. Está passeando.',
+    'O fim da história da mata. Quem completar a temporada até 6 de junho pega a insígnia “A Pegada Certa” na loja, de graça.',
+  ] },
+  { pull: 68, day: '2027-05-18', area: 'aventura', title: 'A Mata Veio Buscar: capítulo 3, Não Olhe para o Rio', news: [
+    'Uma voz sobe do rio todo fim de tarde, e o porto inteiro para. A Dona Marola tem um palpite, e tampões de ouvido.',
+    'Uma vilã nova, a Iara, de cabelo verde até a cauda, que anda pela cidade em cima de uma onda.',
+  ] },
+  { pull: 67, day: '2027-05-11', area: 'aventura', title: 'A Mata Veio Buscar: capítulo 2, Fogo no Pescoço', news: [
+    'Uma fogueira galopa pelas avenidas do Porto, e o rastro de faíscas vai direto para o mercado.',
+    'Uma vilã nova, a Mula sem Cabeça, que só fala relincho. O Saci jura que sabe traduzir.',
+  ] },
+  { pull: 66, day: '2027-05-04', area: 'aventura', title: 'A Mata Veio Buscar: capítulo 1, O Lobo de Gravata', news: [
+    'Começa a temporada 4 de Porto Áureo. A lua cheia não vai embora, e toda noite a mata engole mais uma rua.',
+    'Um vilão novo, o Lobisomem: contador, educadíssimo e de gravata, até a lua encher.',
+    'Uma insígnia nova na loja, “A Pegada Certa”, de graça para quem completar os quatro capítulos até 6 de junho.',
+  ] },
+  { pull: 65, day: '2027-04-27', area: 'aventura', title: 'Uma Mordida no Sol: capítulo 4, O Bosque de Ferro', news: [
+    'A leste de tudo há um bosque onde as folhas fazem barulho de talher e nunca bateu sol. É para lá que foi a lanterna.',
+    'Uma vilã nova, a Velha do Bosque de Ferro, com um xale de malha de ferro e agulhas de tricô do tamanho de postes.',
+    'O fim da história do sol mordido. Quem completar a temporada até 9 de maio pega a insígnia “A Flor de Ferro” na loja, de graça.',
+  ] },
+  { pull: 64, day: '2027-04-20', area: 'aventura', title: 'Uma Mordida no Sol: capítulo 3, O Anão que Sabia Tudo', news: [
+    'O pedaço de sol foi parar numa lanterna de chumbo, e o dia em Asgard ficou da cor de uma tarde de chuva.',
+    'Um vilão novo, o Alvíss, o Sabe-Tudo: um anão com uma biblioteca inteira nas costas e um guarda-chuva de pedra.',
+    'Os livros da biblioteca estão atrasados há duzentos anos. Alguém precisa devolver.',
+  ] },
+  { pull: 63, day: '2027-04-13', area: 'aventura', title: 'Uma Mordida no Sol: capítulo 2, O Fogo que Come Tudo', news: [
+    'A pilha de lenha de Asgard levantou, pôs um guardanapo e saiu provando as chaminés, uma por uma.',
+    'Um vilão novo, o Logi, o Fogo Comilão: uma fogueira redonda e alegre, de garfo e colher na mão.',
+    'O Loki quer a revanche de um concurso de comida muito antigo. Ele até montou uma máquina para isso.',
+  ] },
+  { pull: 62, day: '2027-04-06', area: 'aventura', title: 'Uma Mordida no Sol: capítulo 1, O Lobo que Alcançou', news: [
+    'Começa a terceira temporada de Asgard, com um capítulo novo por semana. O sol nasceu atrasado, e com um pedaço faltando. Olhe para o céu e veja.',
+    'Uma voz nova no rádio: a Sól, a motorista do sol, que nunca para e fala mais depressa que o Ratatosk.',
+    'Um vilão novo, o Sköll, um lobo que passou a vida correndo atrás do sol e agora está com soluço e a barriga acesa.',
+    'Uma insígnia nova, A Flor de Ferro, para quem terminar os quatro capítulos até 9 de maio.',
+  ] },
+  { pull: 61, day: '2027-03-23', area: 'aventura', title: 'O Dia que Não Acabava: capítulo 4, Nana, Cuca', news: [
+    'O final da temporada: a cidade inteira ensaia uma cantiga de ninar pelo rádio, inclusive a Dona Marola.',
+    'Uma vilã nova, a Cuca, a que Não Consegue Dormir: uma senhora de touca, numa cama que flutua numa nuvem.',
+    'Uma cena especial no fim. Depois de um mês inteiro de tarde, chega a hora que o Porto estava esperando.',
+    'Com os quatro capítulos completos, a insígnia O Último Minuto já pode ser sua, até 4 de abril.',
+  ] },
+  { pull: 60, day: '2027-03-16', area: 'aventura', title: 'O Dia que Não Acabava: capítulo 3, A Barriga que Fazia Tique-Taque', news: [
+    'Todos os relógios do Porto sumiram, e o tique-taque deles está andando pela ilha.',
+    'Um vilão novo, o Mapinguari, o Guardador de Horas: um olho só, a boca na barriga e uma bromélia no ombro.',
+    'O Saci tem um plano com despertadores. E, para surpresa de todo mundo, é um plano bom.',
+  ] },
+  { pull: 59, day: '2027-03-09', area: 'aventura', title: 'O Dia que Não Acabava: capítulo 2, Embaixo da Cama', news: [
+    'Sem noite, ninguém vai para a cama. E sombras compridas correm pelos telhados do Porto, sem ninguém na frente delas.',
+    'Um vilão novo, o Bicho-Papão, de chinelos trocados e ursinho na mão, que saiu para trabalhar na rua.',
+    'A Nina conta uma história pelo rádio para a cidade inteira, e alguém que ela não esperava está ouvindo.',
+  ] },
+  { pull: 58, day: '2027-03-02', area: 'aventura', title: 'O Dia que Não Acabava: capítulo 1, Cinco e Quarenta e Sete', news: [
+    'Começa a terceira temporada de Porto Áureo, com um capítulo novo por semana. Todos os relógios pararam na mesma hora, e o sol não se põe.',
+    'Uma voz nova no rádio: o Saci, que entra em todas as estações e jura que desta vez não foi ele.',
+    'Uma vilã nova, a Matinta Perera, uma velhinha de xale de penas que vira uma coruja enorme quando se irrita.',
+    'Uma insígnia nova, O Último Minuto, para quem terminar os quatro capítulos até 4 de abril.',
+  ] },
+  { pull: 49, day: '2027-02-23', area: 'aventura', title: 'O Convite da Hel: capítulo 4, Uma Cadeira Vazia', news: [
+    'O final da temporada: o herói chega ao portão do mundo de baixo e encontra uma mesa posta para cem pessoas, sem ninguém sentado.',
+    'Uma vilã nova, a Hel, a Senhora do Mundo de Baixo: metade gente, metade gelo.',
+    'Com os quatro capítulos completos, a insígnia A Cadeira da Hel já pode ser sua, até 7 de março.',
+  ] },
+  { pull: 46, day: '2027-02-16', area: 'aventura', title: 'O Convite da Hel: capítulo 3, O Navio de Unhas', news: [
+    'Um navio enorme, feito de unhas cortadas, subiu o rio congelado até Asgard.',
+    'Uma batalha contra um navio inteiro: o Naglfar, com o Hrym, o capitão de barba de gelo, no leme.',
+    'A lista do capitão tem muitos nomes. O do herói também está nela.',
+  ] },
+  { pull: 41, day: '2027-02-09', area: 'aventura', title: 'O Convite da Hel: capítulo 2, O Coração de Pedra', news: [
+    'O caminho para o mundo de baixo passa pelo campo dos gigantes, e o dono do campo exige um duelo.',
+    'Um vilão novo, o Hrungnir, o Gigante de Pedra, que usa a porta de casa como escudo e jura que não sente nada.',
+    'O primeiro bilhete de quem está com a luz do Balder.',
+  ] },
+  { pull: 40, day: '2027-02-02', area: 'aventura', title: 'O Convite da Hel: capítulo 1, O Dragão na Raiz', news: [
+    'Começa a segunda temporada de Asgard, com um capítulo novo por semana. As folhas da Yggdrasil caem, e o Balder não acorda.',
+    'Uma voz nova no rádio: o Hermod, o mensageiro dos deuses, educadíssimo e sempre atrasado.',
+    'Um vilão novo, o Nidhogg, o dragão que rói a raiz da árvore do mundo e some por baixo do chão.',
+    'Uma insígnia nova, A Cadeira da Hel, para quem terminar os quatro capítulos até 7 de março.',
+  ] },
+  { pull: 37, day: '2027-01-26', area: 'aventura', title: 'O Mar Acordou: capítulo 4, A Volta do Mundo', news: [
+    'O final da temporada: a água se abre dos dois lados da ilha, e os vencidos dos outros capítulos vêm ajudar.',
+    'A maior vilã do jogo: a Jörmungandr, a Serpente do Mundo, com corais, navios presos nas escamas e um corpo que dobra a esquina atrás dela.',
+    'Quem terminar os quatro capítulos até 7 de fevereiro pega de graça a insígnia da temporada, na loja.',
+  ] },
+  { pull: 35, day: '2027-01-19', area: 'aventura', title: "O Mar Acordou: capítulo 3, O Fogo Debaixo d'Água", news: [
+    'Uma linha de fogo apareceu no mar em volta da ilha, e a Nina escuta o que se mexe lá embaixo.',
+    'Um vilão novo, saído das lendas do Brasil: o Boitatá, a cobra de fogo, com o corpo inteiro serpenteando pelo céu.',
+  ] },
+  { pull: 33, day: '2027-01-12', area: 'aventura', title: 'O Mar Acordou: capítulo 2, O Baile do Boto', news: [
+    'A luz do farol sumiu, e uma música tomou conta de todos os rádios do Porto.',
+    'Um vilão novo, saído das lendas do rio: o Boto, que luta no ritmo da dança.',
+  ] },
+  { pull: 29, day: '2027-01-05', area: 'aventura', title: 'O Mar Acordou: capítulo 1, Maré Alta', news: [
+    'Começa a segunda temporada de Porto Áureo, com um capítulo novo por semana. A maré subiu, e os contêineres somem do cais.',
+    'Uma voz nova no rádio: a Dona Marola, a pescadora mais velha do porto.',
+    'Um vilão novo, o Mestre Tenaz, o Eremita.',
+    'Uma insígnia nova, a Olho do Mar, para quem terminar os quatro capítulos até 7 de fevereiro.',
+  ] },
   { pull: 84, day: '2026-12-29', area: 'visual', title: 'Falas e avisos de cara nova', news: [
     'Durante o jogo, as falas da campanha, os avisos e o painel da missão aparecem em cartões de cantos redondos, mais fáceis de ler sobre a cidade.',
     'Um ponto azul ao lado do nome mostra quem está falando.',
