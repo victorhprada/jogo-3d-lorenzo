@@ -5,6 +5,11 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 78, day: '2027-08-03', area: 'aventura', title: 'O Mel das Palavras: capítulo 1, Frase pela Metade', news: [
+    'Começa a quinta temporada de Asgard. A cidade quer mandar um poema ao Porto, mas todas as palavras bonitas somem no meio da frase.',
+    'Fjalar e Galar, os irmãos que vendem palavras em vidrinhos. São dois ao mesmo tempo, e um sempre termina o que o outro começa.',
+    'Quem completar os quatro capítulos até 5 de setembro pega a insígnia “O Pote de Mel” na loja, de graça.',
+  ] },
   { pull: 77, day: '2027-07-27', area: 'aventura', title: 'O Boi que Não Queria Cair: capítulo 4, O Fim da Festa', news: [
     'É a noite da festa: fogueiras acesas, transmissão ao vivo e a cidade inteira esperando a estrela.',
     'O Boi, de veludo preto, estrelas bordadas, saia de toda cor e chifre de lata. Ele luta dançando.',
