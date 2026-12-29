@@ -27,6 +27,8 @@ Para junho de 2027: quatro capítulos, um por semana. Continua o final de Porto 
 - **Charada:** "Caiu uma folha? Duas? Ora, é só mexer a cama que eu acordo."
 - **Gancho:** "Cuidado com o rapazinho da corrida. Ele chega antes de sair."
 
+**No jogo:** capítulo 1, para sair na terça, 1 de junho. Ele é sonâmbulo: anda, pula e luta dormindo. O mergulho no chão a até onze metros o acorda por oito segundos e meio, e cair na cabeça dele também vale. Depois ele fica nove segundos em sono pesado, quando nem o mergulho adianta: muitos "zzz" no ar são o sinal.
+
 ## Capítulo 2: "Mais Rápido que a Ideia"
 
 **Vilão: Hugi, o Veloz.** Um menino de tênis alados, feito de luz azul, que nunca perdeu uma corrida. Acaba as frases dos outros.

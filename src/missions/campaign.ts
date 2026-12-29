@@ -15,7 +15,7 @@ export const SEASON_LENGTH = 4;
 /** Not Nina: the question mark is the clue. */
 const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', LOBISOMEM = 'Lobisomem', IARA = 'Iara', CURUPIRA = 'Curupira', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', CUCA = 'A Cuca', RATATOSK = 'Ratatosk, de Asgard', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
 
-const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', ALVISS = 'Alvíss, o Sabe-Tudo', VELHA = 'Velha do Bosque de Ferro', FILHA = 'A filha da Sól', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
+const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', ALVISS = 'Alvíss, o Sabe-Tudo', VELHA = 'Velha do Bosque de Ferro', SKRYMIR = 'Skrymir, o Dorminhoco', FILHA = 'A filha da Sól', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
 
 // The whole season is planned in historia-asgard.md.
 const ASGARD: Season[] = [
@@ -349,6 +349,38 @@ const ASGARD: Season[] = [
               'O pedaço voltou para o lugar! E os lobos chegaram, os dois. Viram o Fenrir filhote e chamaram ele de “pai”. Ele abanou o rabo e caiu sentado.',
               { who: NINA, text: 'Alô, Asgard? Aqui é a Nina, de Porto Áureo. Vocês perderam algum lobo? É que tem um uivando aqui no porto. E ele usa gravata.' },
             ],
+          },
+        ],
+      },
+    ],
+  },
+  // Planned in historia-asgard-4.md.
+  {
+    name: 'Os Jogos de Utgard', until: '2027-07-04',
+    chapters: [
+      {
+        name: 'A Montanha que Roncava', villain: 'skrymir',
+        about: 'Chegou uma carta do tamanho de uma porta: Asgard está convidada para os Jogos de Utgard. O prêmio é o trovão. E tem um gigante dormindo no meio da pista.',
+        steps: [
+          {
+            kind: 'tour', goal: 'Abra a cerimônia dos jogos',
+            before: ['BEEEM-VINDOS aos Jogos de Utgard! Quem fala é o Ratatosk, a voz do esporte! Placar: Asgard cinco, Utgard… não, espera, ainda não começou.', { who: LOKI, text: 'Eu sou o técnico. Tenho apito. E talvez eu tenha apostado o trovão, que nem é meu. Detalhes!' }, 'Olhe o céu, herói: relampeja, e não faz barulho nenhum! Passe pelos feixes brancos e abra a cerimônia.'],
+            after: ['Que voo! Nota dez! Ninguém aplaudiu porque está todo mundo esperando o trovão. E ele não vem.', { who: HEIMDALL, text: 'Eu sou o juiz. Ouço a grama crescer. Hoje, ouvi alguém roncar em cima da nossa pista.' }],
+          },
+          {
+            kind: 'race', goal: 'Corra a prova de aquecimento',
+            before: ['Prova de aquecimento! Os anéis azuis vão balançar um pouco. É o ronco. Quando ele puxa o ar, até as bandeiras vão junto!', { who: LOKI, text: 'PRIIII! Joelhos altos! Eu não sei o que isso quer dizer, mas todo técnico fala.' }],
+            after: ['Asgard MARCA! Um a zero! Ou um a um. O placar é uma pedra, e eu perdi o giz.', { who: LOGI, text: 'Eu já joguei em Utgard. Eu avisei que não era só um concurso. Tem alguma coisa errada com esse povo. E a comida é de mentira!' }],
+          },
+          {
+            kind: 'delivery', goal: 'Leve o lanche dos atletas',
+            before: ['Pausa para o lanche! A cesta do gigante está amarrada com um nó impossível, então o Logi cozinhou para todo mundo.', 'Está tudo no feixe amarelo. Vá logo, antes que ele mesmo coma!'],
+            after: ['Entregue! Ah, e um aviso: mudei de casa. Achei uma cabana vermelha, quentinha, com cinco quartos. Um deles é meio apertado, tem formato de dedão.', { who: HEIMDALL, text: 'Ratatosk. Isso é a luva dele.' }],
+          },
+          {
+            kind: 'skrymir', goal: 'Acorde o porteiro dos jogos',
+            before: ['Sem o porteiro acordado, ninguém carimba os ingressos, e os jogos não começam! Ele está no X azul-claro do mapa.', { who: LOKI, text: 'Já gritei, já apitei, já bati três vezes na testa dele. Ele disse “caiu uma folha” e me cobriu com um cobertor.' }, { who: SKRYMIR, text: 'Zzz… quem foi que… zzz… deixou a cama bamba… zzz…' }],
+            after: [{ who: SKRYMIR, text: 'Bom dia! Dormi como uma pedra. As três folhas que caíram ontem fizeram um ventinho bom.' }, 'ACORDOU! Os ingressos estão carimbados! Que comecem os jogos! Placar: Asgard sete, Utgard terça-feira!', { who: SKRYMIR, text: 'Vou dar um conselho, porque você foi gentil. Cuidado com o rapazinho da corrida. Ele chega antes de sair.' }],
           },
         ],
       },

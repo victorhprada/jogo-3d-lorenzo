@@ -17,7 +17,7 @@ import { createMissions, KINDS } from './missions.ts';
 import { bodyParts, createBody, HAND_MADE, parentOf, rosterOf, TIDE, VILLAINS, walks } from './villain-body.ts';
 import type { Act, Part, Villain } from './villain-body.ts';
 import { SUN } from '../city/materials.ts';
-import { BITES, EMBER, BURNT, CORE_HEALTH, CRACKED, CRATE, CALM, CURIOUS, DIZZY, FILING, GUST, LURKING, LOCK, SHY, TANGLED, TWIGS, LOSE, ADRIFT, HEALS, NAPS, OAR, PERCHED, REFLECTIONS, REAL, RETURNED, SEEK, SHELL, SIP, SPLASH, SPUN, TRACK, TURNS, WEAK_BACK, WHISK, WOUND } from './villains.ts';
+import { BITES, EMBER, BURNT, CORE_HEALTH, CRACKED, CRATE, AWAKE, CALM, CURIOUS, DEEP, DIZZY, FILING, GUST, LURKING, LOCK, SHY, TANGLED, TREMOR, TWIGS, LOSE, ADRIFT, HEALS, NAPS, OAR, PERCHED, REFLECTIONS, REAL, RETURNED, SEEK, SHELL, SIP, SPLASH, SPUN, TRACK, TURNS, WEAK_BACK, WHISK, WOUND } from './villains.ts';
 import { setLevel } from '../difficulty.ts';
 import { BEAM_TIME, TICK } from '../hero/beam.ts';
 import { STYLE } from '../hero/storm.ts';
@@ -138,6 +138,13 @@ function ignore({ hero, missions, villains, run, boss, view }: ReturnType<typeof
 /** Finds the Curupira in his bush. */
 function seek({ missions, villains, run }: ReturnType<typeof duel>) {
   assert.ok(run(60, () => { missions.shield = 1; if (villains.lair >= 0) villains.bushes[villains.lair].hurt(TWIGS * 2); return villains.act === 'stun'; }), 'he was never found');
+}
+
+/** Dives into the ground beside Skrymir. */
+function shakeBed({ hero, missions, villains, run, boss }: ReturnType<typeof duel>) {
+  const diver = hero as { landed: number };
+  assert.ok(run(30, () => { missions.shield = 1; hero.position.set(boss.feet.x + 6, boss.feet.y, boss.feet.z); diver.landed = 60; return villains.act === 'stun'; }), 'he never woke up');
+  diver.landed = 0;
 }
 
 /** Stands without armour before the Old Lady of the Iron Wood when she pulls. */
@@ -360,7 +367,7 @@ test('the ice of Thrym only cracks after he hits the ground, and only from the f
 
 test('the villains of Asgard never leave it, and those of the tide never go there', () => {
   for (const name of TIDE) assert.ok(rosterOf(false, false).includes(name) && !rosterOf(true, true).includes(name));
-  for (const name of ['thrym', 'thjazi', 'loki', 'fenrir', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'skoll', 'logi', 'alviss', 'velha'] as const) {
+  for (const name of ['thrym', 'thjazi', 'loki', 'fenrir', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'skoll', 'logi', 'alviss', 'velha', 'skrymir'] as const) {
     assert.ok(rosterOf(true, true).includes(name));
     assert.ok(!rosterOf(true, false).includes(name));
   }
@@ -577,6 +584,37 @@ test('the Curupira is where his footprints seem to come from', () => {
   hides();
   assert.ok(run(LURKING + 1, () => { safe(); return villains.lair < 0; }));
   assert.ok(boss.wait <= 0 && villains.act !== 'stun');
+});
+
+test('Skrymir sleeps through every blow and wakes when his bed shakes', () => {
+  const { hero, missions, villains, run, boss } = duel('skrymir'), { full } = boss, land = (at: number, speed: number, up = 0) => {
+    run(0.1, () => { missions.shield = 1; hero.position.set(boss.feet.x + at, boss.feet.y + up, boss.feet.z); });
+    (hero as { landed: number }).landed = speed;
+    run(DT / 2);
+    (hero as { landed: number }).landed = 0;
+  };
+  run(4, () => { missions.shield = 1; boss.hurt(1); });
+  assert.equal(boss.health, full);
+  const settled = () => { run(DEEP, () => { missions.shield = 1; }); assert.ok(run(10, () => { missions.shield = 1; return villains.act === 'walk'; })); };
+  settled();
+  land(6, 5); // a step
+  assert.notEqual(villains.act, 'stun');
+  land(TREMOR + 6, 60); // too far away
+  assert.notEqual(villains.act, 'stun');
+  assert.ok(run(10, () => { missions.shield = 1; return villains.act === 'walk'; }));
+  land(6, 60);
+  assert.equal(villains.act, 'stun');
+  boss.hurt(10);
+  assert.equal(boss.health, full - 10);
+  assert.ok(run(AWAKE + 1, () => { missions.shield = 1; return villains.act !== 'stun'; }));
+  boss.hurt(10);
+  assert.equal(boss.health, full - 10);
+  run(1, () => { missions.shield = 1; });
+  land(6, 60); // fast asleep
+  assert.notEqual(villains.act, 'stun');
+  settled();
+  land(0, 60, 5.8); // on his head
+  assert.equal(villains.act, 'stun');
 });
 
 test('the shawl of the Old Lady keeps every blow until she pulls and there is no iron to pull', () => {
@@ -1034,6 +1072,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
     if (kind === 'hel') { sit(fight); missions.update(0, false); }
     if (kind === 'papao') meet(fight);
     if (kind === 'mapinguari') alarm(fight);
+    if (kind === 'skrymir' && villains.act !== 'stun') shakeBed(fight);
     if (kind === 'curupira' && villains.act !== 'stun') seek(fight);
     if (kind === 'iara' && villains.act !== 'stun') ignore(fight);
     if (kind === 'mula' && villains.act !== 'stun') mount(fight);
@@ -1053,6 +1092,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
       if (kind === 'papao') meet(fight);
       if (kind === 'mapinguari') alarm(fight);
+      if (kind === 'skrymir' && villains.act !== 'stun') shakeBed(fight);
       if (kind === 'curupira' && villains.act !== 'stun') seek(fight);
       if (kind === 'iara' && villains.act !== 'stun') ignore(fight);
       if (kind === 'mula' && villains.act !== 'stun') mount(fight);
@@ -1092,6 +1132,7 @@ test('no villain falls to two of the strongest attacks, even on a weak spot and 
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
       if (kind === 'papao') meet(fight);
       if (kind === 'mapinguari') alarm(fight);
+      if (kind === 'skrymir' && villains.act !== 'stun') shakeBed(fight);
       if (kind === 'curupira' && villains.act !== 'stun') seek(fight);
       if (kind === 'iara' && villains.act !== 'stun') ignore(fight);
       if (kind === 'mula' && villains.act !== 'stun') mount(fight);

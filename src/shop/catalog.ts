@@ -55,6 +55,11 @@ export const CATALOG = {
     ['M46 34H54L72 94H60L56 80H44L40 94H28ZM14 92H86V99H14Z', 0xf6ead4],
     ['M50 18C56 18 60 22 60 28 60 34 56 38 50 38 44 38 40 34 40 28 40 22 44 18 50 18Z', 0xff4a2f],
   ] },
+  'insignia-asgard-4': { shelf: 'badge', name: 'A Luva do Gigante', price: 0, about: 'Para quem jogou os Jogos de Utgard até o fim e descobriu que dá para perder bem.', world: 'asgard', season: 4, enamel: 0x24406a, art: [
+    ['M50 1 58 15 73 8 74 24 91 24 86 39 100 48 87 57 93 72 77 75 74 91 60 85 50 98 40 85 26 91 23 75 7 72 13 57 0 48 14 39 9 24 26 24 27 8 42 15Z', 0x8fc4ff],
+    ['M36 74V46C36 28 42 18 52 18 62 18 68 28 68 42V74ZM34 60C24 58 18 50 20 44 22 38 29 39 32 45L36 52Z', 0xc8403a],
+    ['M33 72H71V84H33ZM46 72V56C46 50 50 47 53 47 57 47 60 50 60 56V72ZM45 28H60V40H45Z', 0xffe2a8],
+  ] },
   'insignia-porto-4': { shelf: 'badge', name: 'A Pegada Certa', price: 0, about: 'Para quem seguiu as pegadas até o fim, mesmo quando elas apontavam para o outro lado.', world: 'porto', season: 4, enamel: 0x1f5a34, art: [
     ['M50 1 61 14 77 9 80 25 96 30 89 45 99 58 85 67 86 84 69 84 59 98 50 88 41 98 31 84 14 84 15 67 1 58 11 45 4 30 20 25 23 9 39 14Z', 0x4fae5a],
     ['M50 88C38 88 34 78 36 68 38 58 33 52 32 43 31 31 39 26 50 26 61 26 69 31 68 43 67 52 62 58 64 68 66 78 62 88 50 88Z', 0xffd98a],

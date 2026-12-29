@@ -43,6 +43,7 @@ export const KINDS = {
   mula: { name: 'Mula sem Cabeça', brief: 'Todo mundo foge da minha frente. Ninguém nunca me fez companhia', color: 0xff7a1a, fight: true },
   iara: { name: 'Iara', brief: 'Todos param para me olhar. Quem será que não olharia?', color: 0x2fd6a8, fight: true },
   curupira: { name: 'Curupira', brief: 'Siga os meus passos e nunca vai me achar', color: 0x9be04a, fight: true },
+  skrymir: { name: 'Skrymir, o Dorminhoco', brief: 'Caiu uma folha? Duas? Ora, é só mexer a cama que eu acordo', color: 0x8fb4ff, fight: true },
   velha: { name: 'Velha do Bosque de Ferro', brief: 'O que é de ferro vem para o meu colo. O que não é, eu nem enxergo', color: 0x9fb4c8, fight: true },
   alviss: { name: 'Alvíss, o Sabe-Tudo', brief: 'Sei o nome de tudo, em todas as línguas. Só não me pergunte que horas são', color: 0xb08aff, fight: true },
   logi: { name: 'Logi, o Fogo Comilão', brief: 'Como a carne, o osso e o prato. Só não aceito o que me servem no copo', color: 0xff6a14, fight: true },
@@ -83,6 +84,7 @@ const LINES: Record<Villain, [string, string]> = {
   mula: ['Hiiiiinhóóó! (O Saci traduz: “ela disse boa noite”.)', 'O freio de ferro caiu no chão. A Mula sem Cabeça balançou o rabo, e a fogueira ficou do tamanho de uma vela de aniversário.'],
   iara: ['Chegue mais perto. Eu só quero companhia.', 'A Iara riu, ajeitou a flor no cabelo e soltou os barcos. O porto inteiro acordou com torcicolo.'],
   curupira: ['Perdido, eu? Quem está perdido é você!', 'O Curupira parou, olhou para um lado, olhou para o outro e disse, bem baixinho: “Tá bom. Eu me perdi.”'],
+  skrymir: ['Zzzz… hum… mais cinco minutinhos… zzzz…', 'Skrymir acordou, pediu desculpas pelo ronco, carimbou os ingressos e voltou a dormir. Agora, fora da pista.'],
   velha: ['Leve tudo. Menos a lanterna. Por favor, menos a lanterna.', 'A Velha do Bosque de Ferro baixou as agulhas. No vaso vazio dela, alguma coisa verde se mexeu.'],
   alviss: ['Na verdade, tecnicamente, você está errado.', 'O Alvíss fechou o livro, coçou a barba e disse três palavras que nunca tinha dito: “eu não sei”.'],
   logi: ['Você vai terminar esse telhado?', 'Buuurp! O Logi pediu desculpas e devolveu os bancos da praça. Meio chamuscados.'],
@@ -621,6 +623,7 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
         : missions.active === 'mula' ? (villains.act === 'stun' ? 'Ela parou, e o freio está à mostra!' : villains.ridden ? 'Ela sentiu alguém ali. Segure firme!' : 'Os golpes só atiçam o fogo dela.')
         : missions.active === 'iara' ? (villains.act === 'stun' ? 'Ela saiu da onda para ver quem é você!' : villains.act === 'dash' ? 'Que música bonita… o escudo está indo embora…' : 'A onda dela apara tudo.')
         : missions.active === 'curupira' ? (villains.act === 'stun' ? 'Ele caiu da moita, todo enroscado!' : villains.lair >= 0 ? 'Ele se escondeu! Ficaram só as pegadas.' : 'No aberto, ninguém acerta esse menino.')
+        : missions.active === 'skrymir' ? (villains.act === 'stun' ? 'Ele acordou, sentado e zonzo!' : 'Ele luta dormindo, e nem sente os golpes.')
         : missions.active === 'velha' ? (villains.act === 'stun' ? 'Ela está tonta e sem o xale!' : villains.act === 'dash' ? 'Tudo o que é de ferro está indo para o colo dela…' : 'O xale dela apara tudo.')
         : missions.active === 'alviss' ? (villains.act === 'stun' ? 'Os pés dele viraram pedra!' : villains.sunned > 0.3 ? 'Ele está suando atrás do guarda-chuva…' : 'Ele tem resposta para tudo.')
         : missions.active === 'logi' ? (villains.act === 'stun' ? 'Virou uma brasinha com soluço!' : villains.swell > 1.3 ? 'Ele está cada vez maior!' : 'Ele ainda está com fome.')
