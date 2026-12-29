@@ -5,6 +5,11 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 64, day: '2027-04-20', area: 'aventura', title: 'Uma Mordida no Sol: capítulo 3, O Anão que Sabia Tudo', news: [
+    'O pedaço de sol foi parar numa lanterna de chumbo, e o dia em Asgard ficou da cor de uma tarde de chuva.',
+    'Um vilão novo, o Alvíss, o Sabe-Tudo: um anão com uma biblioteca inteira nas costas e um guarda-chuva de pedra.',
+    'Os livros da biblioteca estão atrasados há duzentos anos. Alguém precisa devolver.',
+  ] },
   { pull: 63, day: '2027-04-13', area: 'aventura', title: 'Uma Mordida no Sol: capítulo 2, O Fogo que Come Tudo', news: [
     'A pilha de lenha de Asgard levantou, pôs um guardanapo e saiu provando as chaminés, uma por uma.',
     'Um vilão novo, o Logi, o Fogo Comilão: uma fogueira redonda e alegre, de garfo e colher na mão.',
