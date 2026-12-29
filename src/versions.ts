@@ -5,6 +5,11 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 65, day: '2027-04-27', area: 'aventura', title: 'Uma Mordida no Sol: capítulo 4, O Bosque de Ferro', news: [
+    'A leste de tudo há um bosque onde as folhas fazem barulho de talher e nunca bateu sol. É para lá que foi a lanterna.',
+    'Uma vilã nova, a Velha do Bosque de Ferro, com um xale de malha de ferro e agulhas de tricô do tamanho de postes.',
+    'O fim da história do sol mordido. Quem completar a temporada até 9 de maio pega a insígnia “A Flor de Ferro” na loja, de graça.',
+  ] },
   { pull: 64, day: '2027-04-20', area: 'aventura', title: 'Uma Mordida no Sol: capítulo 3, O Anão que Sabia Tudo', news: [
     'O pedaço de sol foi parar numa lanterna de chumbo, e o dia em Asgard ficou da cor de uma tarde de chuva.',
     'Um vilão novo, o Alvíss, o Sabe-Tudo: um anão com uma biblioteca inteira nas costas e um guarda-chuva de pedra.',
