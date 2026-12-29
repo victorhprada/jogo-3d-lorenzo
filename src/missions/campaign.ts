@@ -13,7 +13,7 @@ export interface Season { name: string; until: string; chapters: Chapter[] }
 export const SEASON_LENGTH = 4;
 
 /** Not Nina: the question mark is the clue. */
-const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', LOBISOMEM = 'Lobisomem', IARA = 'Iara', CURUPIRA = 'Curupira', CABRA = 'Cabra Cabriola', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', CUCA = 'A Cuca', RATATOSK = 'Ratatosk, de Asgard', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
+const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', LOBISOMEM = 'Lobisomem', IARA = 'Iara', CURUPIRA = 'Curupira', CABRA = 'Cabra Cabriola', VAQUEIRO = 'Vaqueiro Misterioso', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', CUCA = 'A Cuca', RATATOSK = 'Ratatosk, de Asgard', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
 
 const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', ALVISS = 'Alvíss, o Sabe-Tudo', VELHA = 'Velha do Bosque de Ferro', SKRYMIR = 'Skrymir, o Dorminhoco', HUGI = 'Hugi, o Veloz', ELLI = 'Elli, a Vovó Campeã', UTGARDA = 'Utgarda-Loki', FILHA = 'A filha da Sól', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
 
@@ -948,6 +948,32 @@ const PORTO: Season[] = [
             kind: 'cabra', goal: 'Descubra quem bate',
             before: ['Ela entrou na nossa frequência, herói! Daqui em diante, se a voz no rádio disser qualquer coisa… pense duas vezes. Ela está no X amarelo-escuro do mapa.', { who: CABRA, text: 'Mentira! Eu sou a Nina, e a Nina é a cabra. Bééé. Confie em mim!' }],
             after: [{ who: CABRA, text: 'Ninguém nunca desobedece tão bem. Que falta de educação. Adorei. Quer dizer: detestei.' }, 'Devolva a minha voz! E as bandeirinhas! E o Boi!', { who: CABRA, text: 'O Boi? Passou por aqui. Correndo. Com um vaqueiro atrás. Desta vez a voz é minha mesmo.' }, { who: MAROLA, text: 'Um vaqueiro? De chapéu na cara? Ai, meu filho. Então é sério.' }],
+          },
+        ],
+      },
+      {
+        name: 'O Laço do Vaqueiro', villain: 'vaqueiro',
+        about: 'Um homem de chapéu na cara chegou ao Porto num cavalo de dar pena. Já ganhou todas as provas da cidade. Ele também procura o Boi.',
+        steps: [
+          {
+            kind: 'race', goal: 'Corra na pista da vaquejada',
+            before: ['Tem vaquejada no Porto! A pista passa por cima dos telhados, não me pergunte por quê. O vaqueiro bateu todos os recordes, num cavalo que parece meu avô. Siga os anéis azuis!'],
+            after: ['Você bateu o recorde dele! E ele nem ficou para ver. Já tinha ido embora.', { who: MAROLA, text: 'É ele mesmo. Ganha tudo, some antes do prêmio e nunca diz o nome. Minha mãe já contava essa história.' }],
+          },
+          {
+            kind: 'chase', goal: 'Recupere o chocalho do Boi',
+            before: ['Um mensageiro acaba de passar levando um chocalho. O chocalho do BOI! Está no feixe verde. Não deixe escapar!'],
+            after: ['É o chocalho dele, sim. A corda não arrebentou: foi desamarrada, com cuidado. Com… um lacinho?', { who: SACI, text: 'Quem desamarra assim não está fugindo de ladrão. Está fugindo de festa. Hihi. Eu entendo de fugir.' }],
+          },
+          {
+            kind: 'guard', goal: 'Proteja o aboio da Nina',
+            before: [{ who: MAROLA, text: 'Boi não se chama gritando. Boi se chama cantando. É o aboio. A Nina vai cantar no rádio, da antena do feixe anil.' }, 'Eu?! Ao vivo?! Ai. Está bem. Proteja a antena, herói. E, por favor, não ria.'],
+            after: ['Êêêê, boi… Alguém respondeu! Lá longe! Um mugido!', { who: VAQUEIRO, text: 'Bonito canto, moça. Obrigado. Agora sei para que lado ele foi.' }, 'Ah, não. Eu ajudei a pessoa errada?'],
+          },
+          {
+            kind: 'vaqueiro', goal: 'Encare o Vaqueiro Misterioso',
+            before: [{ who: VAQUEIRO, text: 'Saia do caminho, moço. Eu nunca perdi um laço, e hoje não é dia de começar.' }, 'Ele está no X cor de couro, no mapa. Cuidado com a corda dele, herói!'],
+            after: [{ who: VAQUEIRO, text: 'Caí do cavalo. Fazia… nunca. Está bem. Eu só queria proteger o bicho.' }, 'Proteger? De quê?', { who: VAQUEIRO, text: 'Tem ouro no chifre dele. E ouro, moça, chama a dona.' }, { who: CABRA, text: 'Não é verdade! Não tem ouro nenhum! Bééé! …Quer dizer: tem, e ela já está vindo.' }],
           },
         ],
       },

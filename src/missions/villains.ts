@@ -53,6 +53,7 @@ const LOOKS: Record<Villain, { size: number; middle: number; radius: number; hea
   elli: { size: 2.1, middle: 2.6, radius: 2, health: 400 },
   utgarda: { size: 2.7, middle: 2.9, radius: 2.3, health: 440 },
   cabra: { size: 2.3, middle: 2.7, radius: 2, health: 395 },
+  vaqueiro: { size: 2.2, middle: 2.6, radius: 2.3, health: 395 },
   velha: { size: 2.7, middle: 2.8, radius: 2.2, health: 400 },
   alviss: { size: 2.6, middle: 2.6, radius: 2.1, health: 400 },
   logi: { size: 2.5, middle: 2.6, radius: 2.1, health: 390 },
@@ -141,6 +142,9 @@ const SHRUNK = 0.62, CAT = 1.9;
 /** The Cabra Cabriola speaks with other people's voices, and every order is a lie. "Attack now!" (ORDER seconds): her forehead is a wall, the blow comes back (REBUTT) and she goes on. Whoever holds fire the whole time makes her change the story to "Do not attack!": then she has her guard down for PLEA seconds. WARNING is the time to let go of the trigger. */
 export const ORDER = 4, PLEA = 11, WARNING = 1.1;
 const REBUTT = 0.09;
+/** The Vaqueiro Misterioso is never hit in the saddle. After SWINGS seconds of swinging it he throws a rope at LASSO m/s, for THROWN seconds at most; whoever is caught is hauled in, and at the end of HAUL seconds the rope snaps back at them. But a rope has two ends: who reaches the end of it (SPARE metres more than when it caught) at JERK m/s pulls him off the horse, and he sits there for FALLEN seconds. */
+export const JERK = 36, FALLEN = 12;
+const SWINGS = 1.3, LASSO = 46, THROWN = 1.5, HAUL = 6, SPARE = 11, ROPE = 18;
 /** The Old Lady of the Iron Wood: her shawl of mail stops everything. When she lifts her needles she pulls all the iron there is, the armour of the hero too. Without his armour there is nothing to pull: what she had gathered flies back at her all at once, and she is dizzy, without the shawl. Estrondo cannot undress, but his axe, thrown while she pulls, arrives so fast that it does the same. Seconds of pulling and of being dizzy, how far (m) and how hard (m/s²) she pulls, how near (m) is in her lap and what that costs, seconds from the needles going up until the pull works. */
 export const SPUN = 13;
 const PULLING = 5.5, MAGNET = 55, TOW = 15, LAP = 5.5, HUG = 0.24, HUM = 0.5;
@@ -154,8 +158,8 @@ const COFFEES = 4, BESIDE = 4.5, MANNERS = 0.7, DESCENT = 1.3, SWOOP = 44, SWOOP
 const BITE_REACH = 27, GNAW = 43, GNAW_DAMAGE = 0.2, MAW_UP = [0.62, 1.55], MAW_DOWN = [1.21, 0.28], DIG = 2, RUNGS = 34;
 const DASH = 58, DASH_DAMAGE = 0.2, HELPERS = 3, OPEN_TIME = 11;
 
-/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, a lady who has company at last, somebody's grandmother, whoever sleeps under the bed, who keeps a promise, who never knew what comes after, who only had an appetite, who has understood everything at last, whose pot has a flower, who is good at imitations, who learned to lose, who enjoyed the match more than anybody, who was, for once, second, who finally had a good night, who found his way home, who came to see who was not looking, who had company, who found every receipt, or who has just fallen asleep. */
-const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll', 'logi', 'alviss', 'velha', 'lobisomem', 'mula', 'iara', 'curupira', 'skrymir', 'hugi', 'elli', 'utgarda', 'cabra'];
+/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, a lady who has company at last, somebody's grandmother, whoever sleeps under the bed, who keeps a promise, who never knew what comes after, who only had an appetite, who has understood everything at last, whose pot has a flower, a man of few words, who is good at imitations, who learned to lose, who enjoyed the match more than anybody, who was, for once, second, who finally had a good night, who found his way home, who came to see who was not looking, who had company, who found every receipt, or who has just fallen asleep. */
+const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll', 'logi', 'alviss', 'velha', 'lobisomem', 'mula', 'iara', 'curupira', 'skrymir', 'hugi', 'elli', 'utgarda', 'cabra', 'vaqueiro'];
 
 const rand = (n: number) => (Math.random() - 0.5) * 2 * n;
 const between = (a: number, b: number) => a + Math.random() * (b - a);
@@ -295,6 +299,11 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
   const burrow = add(new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(new THREE.TorusGeometry(0.55, 0.2, 6, 16).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x3b281b, roughness: 1 })));
   burrow.scale.setScalar(LOOKS.nidhogg.size);
   rungs.castShadow = burrow.castShadow = burrow.receiveShadow = true;
+  /** The rope of the Vaqueiro, in short pieces, and the noose at the end of it. */
+  const hemp = new THREE.MeshStandardMaterial({ color: 0xdcc48c, roughness: 0.9 });
+  const rope = add(new THREE.InstancedMesh(new THREE.CylinderGeometry(0.055, 0.055, 1, 5).rotateX(Math.PI / 2), hemp, ROPE)), loop = add(new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.06, 5, 22).rotateX(Math.PI / 2), hemp));
+  rope.frustumCulled = false;
+  rope.castShadow = loop.castShadow = true;
   /** The shield of Hrungnir, when it lies on the ground. */
   const slab = add(new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(new THREE.BoxGeometry(1.08, 1.62, SLAB), new THREE.MeshStandardMaterial({ color: 0x8f9aa0 })));
   slab.scale.setScalar(LOOKS.hrungnir.size);
@@ -345,6 +354,8 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
   let frights = 0, lapse = 0, noticed = 0;
   const track = new THREE.Vector3(), course = new THREE.Vector3();
   let swell = 1, meals = 0, sunned = 0, note = 0, shade = 0, stayed = 0, hugged = 0;
+  let noosed = 0, leash = 0; // the rope: 0 coiled, 1 in the air, 2 around the hero; and how long it is
+  const knot = new THREE.Vector3(), fist = new THREE.Vector3();
   let lies = 0;
   let rested = 0;
   let hugging = false, calm = 0;
@@ -467,6 +478,13 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
         go('strike', 0.5);
         cool = pause(1, 1.6);
       } else if (act !== 'dash' && hint <= 0) { say(['O golpe bateu nos chifres e saiu voando.', '“Bééé! Quem bate? Ninguém? Então bate de novo!”', 'Ela mastigou o golpe, com uma bandeirinha junto.'][tries++ % 3]); hint = 9; }
+      return;
+    }
+    if (who === 'vaqueiro' && act !== 'stun') {
+      f.flash = 0;
+      if (sidle <= -0.12 && act === 'walk') { sidle = SIDLE; veer = Math.random() < 0.5 ? 1 : -1; }
+      puff(f.position, 0xc9a878, 2);
+      if (hint <= 0) { say(['O cavalo deu um passinho de lado. O golpe nem encostou no chapéu.', '“Em cima deste cavalo, moço, ninguém me acerta.”', 'Esse cavalo velho sabe para onde o golpe vai antes do golpe.'][tries++ % 3]); hint = 9; }
       return;
     }
     if (who === 'velha' && act !== 'stun') {
@@ -2039,6 +2057,82 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     });
   }
 
+  // --- The Vaqueiro: a rope has two ends. ---
+  const grasp = (f: Figure) => onBody(f, [-0.3, 1.95, 0.25], fist);
+  function drover(f: Figure, dt: number) {
+    if (act === 'leap' && noosed) { // the rope is in the air
+      settle(f, dt);
+      face(f, dt, 6);
+      if (clock < SWINGS) { grasp(f); knot.set(f.feet.x + Math.sin(clock * 11) * 1.6, fist.y + 2, f.feet.z + Math.cos(clock * 11) * 1.6); return; }
+      to.subVectors(chest, knot);
+      const far = to.length();
+      knot.addScaledVector(to, Math.min(1, (LASSO * level.speed * dt) / Math.max(far, 0.01)));
+      if (far < 1.6) {
+        noosed = 2;
+        leash = Math.max(10, chest.distanceTo(f.position)) + SPARE;
+        say(['Laçado! “Pronto. Agora é só puxar. Sempre foi só puxar.”', 'O laço fechou! “Boa noite, moço. Venha cá.”', 'Pegou de novo! Ele está enrolando a corda na sela.'][bites++ % 3]);
+        hint = 6;
+        go('dash', HAUL);
+      } else if (clock >= length) {
+        noosed = 0;
+        if (hint <= 0) { say('O laço passou raspando. “Hum. Fazia tempo que eu não errava.”'); hint = 7; }
+        go('strike', 0.5);
+        cool = pause(0.8, 1.4);
+      }
+      return;
+    }
+    if (act === 'dash') { // both ends of it
+      settle(f, dt);
+      face(f, dt, 6);
+      knot.copy(chest);
+      to.subVectors(chest, f.position);
+      const far = to.length(), away = hero.velocity.dot(to.divideScalar(Math.max(far, 0.01)));
+      if (far > leash) {
+        if (away >= JERK) {
+          noosed = 0;
+          combat.burst(f.position, 0.7);
+          quake(f.feet);
+          hero.velocity.multiplyScalar(0.45);
+          say(['A corda esticou, e quem voou da sela foi ELE! O cavalo achou graça.', '“ÔÔÔÔA!” Caiu sentado! E o chapéu nem saiu do lugar.', 'TÓIM! A corda tem duas pontas. Ele tinha esquecido da dele.'][frights++ % 3]);
+          hint = 6;
+          go('stun', FALLEN);
+          return;
+        }
+        if (away > 0) hero.velocity.addScaledVector(to, -away); // the end of the rope
+        hero.velocity.addScaledVector(to, -30 * dt);
+      }
+      if (away < JERK * 0.4) leash = Math.max(8, leash - 3.4 * level.speed * dt); // hand over hand
+      if (clock < length) return;
+      noosed = 0;
+      strike(0.11);
+      hero.velocity.addScaledVector(to, -16).y += 7;
+      say(['Ele deu um tranco na corda! “Laço meu não solta. Eu é que solto.”', '“Muito bem. Pode ir.” E o tranco levou metade do fôlego.'][lies++ % 2]);
+      go('strike', 0.5);
+      cool = pause(1, 1.6);
+      return;
+    }
+    if (act === 'stun') {
+      settle(f, dt);
+      if (clock < length) return;
+      say('O cavalo se ajoelhou, ele montou e bateu a poeira. “Ninguém viu nada.”');
+      quake(f.feet);
+      go('strike', 0.5);
+      cool = pause(1, 1.6);
+      return;
+    }
+    brawl(f, dt, (flat, up) => { if (flat < 12 && up < 5) quake(f.feet); else fan(f, 4, 0.12, 0.05, 1.4); }, {
+      walk: WALK * 1.5, near: 13, turn: TURN * 1.3, rest: [0.9, 1.5],
+      trick: (flat) => {
+        if (flat > 34 || ++round < 2) return false;
+        round = 0;
+        noosed = 1;
+        go('leap', SWINGS + THROWN);
+        return true;
+      },
+    });
+    if (act === 'walk') sidestep(f, dt);
+  }
+
   // --- The Old Lady: everything made of iron comes to her lap. ---
   function backfire(f: Figure, text: string) {
     velocity.set(0, 0, 0);
@@ -2727,7 +2821,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     placeCores(dt);
   }
 
-  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady, matinta: whistler, papao: bogey, mapinguari: keeper, cuca: sleepless, skoll: runner, logi: glutton, alviss: scholar, velha: weaver, cabra: mimic, utgarda: trickery, elli: champion, hugi: thought, skrymir: sleeper, curupira: guardian, iara: siren, mula: mare, lobisomem: clerk };
+  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady, matinta: whistler, papao: bogey, mapinguari: keeper, cuca: sleepless, skoll: runner, logi: glutton, alviss: scholar, velha: weaver, vaqueiro: drover, cabra: mimic, utgarda: trickery, elli: champion, hugi: thought, skrymir: sleeper, curupira: guardian, iara: siren, mula: mare, lobisomem: clerk };
 
   function place(body: Body, feet: THREE.Vector3, yaw: number) {
     body.object.visible = true;
@@ -2756,6 +2850,8 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     get sunned() { return sunned / SUNSTROKE; },
     /** Logi: his barrels of water, and how big he is, times his size. */
     get ridden() { return ridden > 0; },
+    /** The Vaqueiro: does his rope hold the hero? */
+    get roped() { return noosed === 2; },
     /** Utgarda-Loki: the cat. */
     cat,
     /** Elli: is she coming for a hug? */
@@ -2853,6 +2949,8 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       if (name === 'elli') { frights = bites = 0; round = 0; hugging = false; }
       if (name === 'utgarda') { swell = 1; round = frights = 0; rested = 1.2; }
       if (name === 'cabra') { frights = bites = lies = 0; round = 1; }
+      noosed = 0;
+      if (name === 'vaqueiro') { frights = bites = lies = 0; round = 1; }
       if (name === 'velha') hugged = frights = round = 0;
       if (name === 'alviss') sunned = note = shade = stayed = frights = 0;
       if (name === 'logi') { swell = 1; meals = frights = 0; barrels.forEach(pour); }
@@ -2923,6 +3021,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
           else if (falling.name === 'elli') puff(spot.copy(falling.feet).setY(falling.feet.y + 2), 0xf2c4d8, 60);
           else if (falling.name === 'utgarda') puff(spot.copy(falling.feet).setY(falling.feet.y + 2), 0xa3172c, 80);
           else if (falling.name === 'cabra') puff(spot.copy(falling.feet).setY(falling.feet.y + 2), 0xffcc33, 70);
+          else if (falling.name === 'vaqueiro') puff(spot.copy(falling.feet).setY(falling.feet.y + 2), 0xc9a878, 60);
           else if (falling.name === 'velha') puff(spot.copy(falling.feet).setY(falling.feet.y + 3), 0xffd23e, 60);
           else if (falling.name === 'alviss') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xf4e6c4, 50);
           else if (falling.name === 'logi') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xffb060, 50);
@@ -2951,6 +3050,24 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
         c.mesh.rotation.y = c.yaw;
         c.mesh.scale.setScalar(2.3 * (1 + c.flash * 0.08));
         if (Math.random() < dt * 3) combat.particles.emit(c.feet.x + rand(0.5), c.feet.y + 2, c.feet.z + rand(0.5), rand(0.8), 2.4, rand(0.8), 0.8, 0.3, 0x9fe4ff, 1); // it slops over
+      }
+      rope.visible = loop.visible = who === 'vaqueiro' && noosed > 0;
+      if (rope.visible) {
+        grasp(boss);
+        loop.position.copy(knot);
+        loop.rotation.set(noosed === 2 ? 0 : Math.sin(clock * 11) * 0.2, clock * 9, 0);
+        loop.scale.setScalar(noosed === 2 ? 0.55 : 1);
+        const sag = noosed === 2 ? Math.max(0, leash - fist.distanceTo(knot)) * 0.16 : 0.5, at = (k: number, out: THREE.Vector3) => out.lerpVectors(fist, knot, k / ROPE).setY(THREE.MathUtils.lerp(fist.y, knot.y, k / ROPE) - Math.sin((k / ROPE) * Math.PI) * sag);
+        for (let k = 0; k < ROPE; k++) {
+          at(k, bead.position);
+          at(k + 1, spot);
+          bead.scale.set(1, 1, bead.position.distanceTo(spot) + 0.03);
+          bead.lookAt(spot);
+          bead.updateMatrix();
+          rope.setMatrixAt(k, bead.matrix);
+        }
+        bead.scale.setScalar(1);
+        rope.instanceMatrix.needsUpdate = true;
       }
       if (cat.mesh) {
         cat.mesh.visible = cat.wait <= 0;

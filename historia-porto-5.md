@@ -44,6 +44,8 @@ Para julho de 2027: quatro capítulos, um por semana. Continua o final de Asgard
 - **Charada:** "Laço meu não solta. Às vezes me arrependo."
 - **Gancho:** "Eu só queria proteger o bicho. Tem ouro no chifre dele, e ouro chama a dona."
 
+**No jogo:** capítulo 2, para sair na terça, 13 de julho. A corda tem onze metros de folga. Quem chega ao fim dela devagar só é puxado de volta; quem chega voando derruba o Vaqueiro, que passa doze segundos no chão. O Boi desamarrou o próprio chocalho: é a primeira pista de que ninguém o roubou.
+
 ## Capítulo 3: "A Dona do Ouro"
 
 **Vilã: a Mãe do Ouro.** Uma moça de luz que, à noite, vira uma bola de fogo dourado e aponta onde há tesouro. Acha que tudo o que brilha é dela.
