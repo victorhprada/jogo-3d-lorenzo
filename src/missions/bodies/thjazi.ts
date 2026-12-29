@@ -45,7 +45,7 @@ export function buildThjazi() {
   const ruff: Piece[] = [];
   for (let row = 0; row < 3; row++) for (let i = 0; i < 15; i++) { // a pale collar, wide over the shoulders
     const a = ((i + row / 2) / 15) * Math.PI * 2, u = Math.sin(a), v = Math.cos(a), r = 0.2 - row * 0.035;
-    ruff.push(['clara', feather([u * r, 1.6 + row * 0.055, 0.08 + v * r * 0.9], [u * 0.75, -1, v * 0.75], 0.3 - row * 0.03, 0.062, [u, 0.7, v], 0.5, 2)]);
+    ruff.push(['clara', feather([u * r, 1.6 + row * 0.055, 0.08 + v * r * 0.9], [u * 0.75, -1, v * 0.75], 0.31 - row * 0.03, 0.075, [u, 0.7, v], 0.5, 2)]);
   }
   part('tronco', [
     ['pele', chest], ...plumage(chest, 4, 0.27, (p) => p.y < 1.5 && Math.abs(p.x) < 0.45), ...ruff,
@@ -63,7 +63,7 @@ export function buildThjazi() {
     // A heavy brow of stone, and the dark mask of a bird of prey.
     ...[1, -1].flatMap((s): Piece[] => [['pedra', strand([[s * 0.04, 1.838, 0.375], [s * 0.115, 1.872, 0.315], [s * 0.165, 1.93, 0.17]], [0.026, 0.038, 0], 5, 4)], ['pena', feather([s * 0.1, 1.79, 0.32], [s * 0.35, -0.42, -1], 0.24, 0.05, [s, 0.2, 0.3])]]),
     // A crest swept back, longest on top.
-    ...Array.from({ length: 9 }, (_, i): Piece => { const a = i / 4 - 1; return ['pena', feather([a * 0.11, 1.93 - Math.abs(a) * 0.07, 0.17 - Math.abs(a) * 0.03], [a * 0.5, 0.62 - Math.abs(a) * 0.35, -1], 0.36 - Math.abs(a) * 0.1, 0.055, [a * 0.6, 1, 0.5])]; }),
+    ...Array.from({ length: 9 }, (_, i): Piece => { const a = i / 4 - 1; return ['pena', feather([a * 0.11, 1.93 - Math.abs(a) * 0.07, 0.17 - Math.abs(a) * 0.03], [a * 0.5, 0.62 - Math.abs(a) * 0.35, -1], 0.37 - Math.abs(a) * 0.1, 0.065, [a * 0.6, 1, 0.5])]; }),
   ]);
 
   const upper = (): Piece[] => { const g = skinOver(limb([0.4, 1.5, 0.05], [0.56, 1.12, 0.07], 0.115, 0.075), [0.2, 0.95, -0.12], [0.7, 1.7, 0.22], 0.068); return [['pele', g], ...plumage(g, 4, 0.24, (p) => p.y > 1.2)]; };
@@ -92,12 +92,12 @@ export function buildThjazi() {
   }
   const inner = (): Piece[] => [
     ['pele', strand([shoulder, [0.6, 1.76, -0.27], wrist], [0.1, 0.075, 0.07], 6, 6)],
-    ...row(3, 'pena', shoulder, wrist, 8, [[-0.05, -1, 0], [0.3, -1, 0]], [0.72, 0.86], 0.085, -0.02), ...row(2, 'pena', shoulder, wrist, 8, [[0.05, -1, 0], [0.35, -1, 0]], [0.42, 0.48], 0.08, 0.025), ...row(2, 'clara', shoulder, wrist, 8, [[0.1, -1, 0], [0.4, -1, 0]], [0.22, 0.25], 0.075, 0.06),
+    ...row(3, 'pena', shoulder, wrist, 8, [[-0.05, -1, 0], [0.3, -1, 0]], [0.72, 0.86], 0.085, -0.02), ...row(2, 'pena', shoulder, wrist, 8, [[0.05, -1, 0], [0.35, -1, 0]], [0.42, 0.48], 0.08, 0.025), ...row(2, 'clara', shoulder, wrist, 8, [[0.1, -1, 0], [0.4, -1, 0]], [0.25, 0.28], 0.083, 0.06),
     rock(0.97, 1.87, -0.27, 0.1, 0.09, 0.08, 0.7), rock(1.0, 1.95, -0.29, 0.05, 0.11, 0.05, 0.3, 'gelo'),
   ];
   const outer = (): Piece[] => [
     ['pele', strand([wrist, [1.2, 1.8, -0.32], tip], [0.065, 0.05, 0.02], 6, 5)],
-    ...row(3, 'pena', wrist, tip, 8, [[0.3, -1, 0], [0.95, -0.75, 0]], [0.92, 0.62], 0.075, -0.02), ...row(2, 'pena', wrist, tip, 6, [[0.35, -1, 0], [0.95, -0.7, 0]], [0.5, 0.34], 0.072, 0.02), ...row(2, 'clara', wrist, tip, 5, [[0.4, -1, 0], [0.95, -0.6, 0]], [0.26, 0.2], 0.07, 0.05),
+    ...row(3, 'pena', wrist, tip, 8, [[0.3, -1, 0], [0.95, -0.75, 0]], [0.92, 0.62], 0.075, -0.02), ...row(2, 'pena', wrist, tip, 6, [[0.35, -1, 0], [0.95, -0.7, 0]], [0.5, 0.34], 0.072, 0.02), ...row(2, 'clara', wrist, tip, 5, [[0.4, -1, 0], [0.95, -0.6, 0]], [0.28, 0.22], 0.078, 0.05),
     ['garra', strand([[1.0, 1.86, -0.28], [1.07, 1.97, -0.24], [1.05, 2.06, -0.17]], [0.035, 0.028, 0], 5, 3)],
   ];
   part('asa-e', inner());
