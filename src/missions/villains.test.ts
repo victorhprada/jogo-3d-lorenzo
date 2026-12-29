@@ -65,11 +65,13 @@ function lure({ hero, missions, villains }: ReturnType<typeof duel>) {
 }
 
 /** Stands before Nidhogg and steps aside when he bites, until his teeth are stuck in the ground. */
-function jam({ hero, missions, villains, run, boss }: ReturnType<typeof duel>) {
-  let side = 1;
+function jam({ hero, missions, villains, run, boss, beacon }: ReturnType<typeof duel>) {
+  let side = 1, tries = 0, last = '';
   assert.ok(run(60, () => {
     missions.shield = 1;
     const x = Math.cos(boss.yaw), z = -Math.sin(boss.yaw), chest = hero.position.clone().setY(hero.position.y + 1.2);
+    if (villains.act === 'aim' && last !== 'aim' && ++tries % 5 === 0) hero.position.copy(beacon.position).z += 4; // cornered: back to the open place
+    last = villains.act;
     if (villains.act === 'aim') side = city.raycast(chest, new Vector3(x, 0, z), 8) ? -1 : 1; // the side without a wall
     if (villains.act === 'dash') { // runs, and the walls stop him as in the game
       hero.position.x += x * side * 16 * DT;
@@ -77,7 +79,7 @@ function jam({ hero, missions, villains, run, boss }: ReturnType<typeof duel>) {
       city.collide(hero.position, 0.5, 1.8);
     }
     return villains.act === 'stun';
-  }), 'his teeth never got stuck');
+  }), `his teeth never got stuck: hero at ${hero.position.toArray().map(Math.round)}, burrow at ${villains.den.toArray().map(Math.round)}, ${villains.act}`);
 }
 
 /** Flies around Hrungnir, fast and close to the ground, until he climbs on his shield. */
@@ -896,6 +898,7 @@ test('Nidhogg chews every blow until he bites the ground, and only a hero who ge
   // Whoever stands there is bitten, and there is no ground left for his teeth. Nor is there any in the air.
   assert.ok(!run(20, () => { up(); return villains.act === 'stun'; }), 'he bit the ground through the hero');
   assert.ok(run(10, () => { up(); return villains.act === 'fly'; }), 'he ends that bite');
+  hero.position.y = ground + 60; // before he takes aim again
   assert.ok(!run(20, () => { up(); hero.position.y = ground + 60; return villains.act === 'stun'; }), 'he bit the ground from up there');
   hero.position.y = ground;
   for (let n = 0; n < 3; n++) {
@@ -905,8 +908,8 @@ test('Nidhogg chews every blow until he bites the ground, and only a hero who ge
     assert.equal(boss.health, before - 10);
     missions.update(DT, false);
     assert.match(missions.objective, /presos/);
-    const { x, y, z } = villains.maw;
-    assert.ok(Math.abs(y - city.groundHeight(x, z, y + 1)) < 0.1, `teeth ${y - city.groundHeight(x, z, y + 1)} m over the ground`);
+    const { x, y, z } = villains.maw, floor = Math.max(city.groundHeight(x, z, y + 1), city.water?.(x, z) ?? -Infinity); // the river counts as ground
+    assert.ok(Math.abs(y - floor) < 0.1, `teeth ${y - floor} m over the ground`);
     assert.ok(boss.position.y - y > 1 && boss.position.y - y < 3, 'within reach of the hero');
     assert.ok(run(9, () => { up(); return villains.act !== 'stun'; }), 'he gets loose');
     boss.hurt(10);
