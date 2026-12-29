@@ -5,6 +5,10 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 80, day: '2027-08-17', area: 'aventura', title: 'O Mel das Palavras: capítulo 3, A Guardiã dos Três Potes', news: [
+    'Dentro da montanha oca mora uma giganta que nunca quebrou uma promessa. Leve notícias para ela, espante os ferrões e devolva o eco à montanha.',
+    'Gunnlöð, a Guardiã, com tranças até os joelhos e três potes que flutuam e cantam em volta dela.',
+  ] },
   { pull: 79, day: '2027-08-10', area: 'aventura', title: 'O Mel das Palavras: capítulo 2, O Gigante da Broca', news: [
     'Os potes grandes foram parar dentro de uma montanha. Siga o túnel pelos respiros, desligue a máquina que fura sozinha e dê silêncio ao Heimdall.',
     'Baugi, o Furador: um gigante de macacão, com uma broca no lugar do chapéu. Mede tudo duas vezes e erra as duas.',
