@@ -43,7 +43,7 @@ export function buildFenrir() {
   const skull = skinOver(melt(0.05, ball([0, 1.56, 0.84], [0.17, 0.16, 0.2]), limb([0, 1.57, 0.95], [0, 1.525, 1.27], 0.098, 0.062), limb([0.03, 1.64, 1.0], [0.12, 1.685, 0.88], 0.036, 0.03), limb([-0.03, 1.64, 1.0], [-0.12, 1.685, 0.88], 0.036, 0.03),
     ball([0.1, 1.51, 0.9], [0.08, 0.08, 0.1]), ball([-0.1, 1.51, 0.9], [0.08, 0.08, 0.1])), [-0.3, 1.32, 0.56], [0.3, 1.82, 1.42], 0.052);
   const ear = (s: number): Piece[] => [
-    ['pelo', facets(new THREE.ConeGeometry(0.085, 0.3, 5).scale(1, 1, 0.55).rotateX(-0.15).rotateZ(-s * 0.28).translate(s * 0.135, 1.83, 0.74))], ['boca', facets(new THREE.ConeGeometry(0.05, 0.2, 4).scale(1, 1, 0.4).rotateX(-0.15).rotateZ(-s * 0.28).translate(s * 0.135, 1.81, 0.775))],
+    ['pelo', facets(new THREE.ConeGeometry(0.096, 0.27, 5).scale(1, 1, 0.55).rotateX(-0.15).rotateZ(-s * 0.28).translate(s * 0.135, 1.83, 0.74))], ['boca', facets(new THREE.ConeGeometry(0.056, 0.18, 4).scale(1, 1, 0.4).rotateX(-0.15).rotateZ(-s * 0.28).translate(s * 0.135, 1.81, 0.775))],
   ];
   const fangs = (y: number, down: number, list: [z: number, x: number, long: number][]): Piece[] => list.flatMap(([z, x, long]) => [1, -1].map((s): Piece => ['dente', strand([[s * x, y, z], [s * x * 1.05, y + down * long, z + 0.005]], [long * 0.2, 0], 4, 1, false)]));
   part('cabeca', [
