@@ -60,6 +60,11 @@ export const CATALOG = {
     ['M50 42 61 60 64 78 55 91 45 91 36 78 39 60ZM22 14 32 28 21 36ZM78 14 68 28 79 36Z', 0xe8ecef],
     ['M41 74H59L50 85ZM20 46 41 53 31 59ZM80 46 59 53 69 59Z', 0xffc23a],
   ] },
+  'insignia-porto-2': { shelf: 'badge', name: 'Olho do Mar', price: 0, about: 'Para quem ouviu os causos da Dona Marola e não teve medo de olhar para baixo.', world: 'porto', season: 2, enamel: 0x0e4a5c, art: [
+    ['M6 40C12 24 26 16 36 22 42 26 38 34 32 32 38 42 46 40 50 34 56 22 68 16 78 22 84 26 80 34 74 32 80 42 90 42 94 38V48H6Z', 0xbfe9f2],
+    ['M14 70C32 50 68 50 86 70 68 90 32 90 14 70Z', 0xffc23a],
+    ['M50 55C57 62 57 78 50 85 43 78 43 62 50 55Z', 0x10242c],
+  ] },
   'insignia-virada-2027': { shelf: 'badge', name: 'Virada 2027', price: 0, about: 'Para quem acendeu o céu na noite em que 2027 chegou.', enamel: 0x1b1450,
     party: { name: 'Festa da Virada', from: '2026-12-31', until: '2027-01-01', how: 'Vença a missão Fogos da Virada em 31 de dezembro ou 1 de janeiro.', code: 'VIRADA-2027' }, art: [
       ['M48 2H52V20H48ZM48 38H52V54H48ZM24 26H42V30H24ZM58 26H76V30H58ZM31 8 44 21 41 24 28 11ZM69 8 72 11 59 24 56 21ZM28 45 41 32 44 35 31 48ZM59 32 72 45 69 48 56 35Z', 0xffc23a],
