@@ -19,6 +19,10 @@ JUNTAS = {
     'painel': ((0.17, -0.2, 1.52), True),
 }
 BISEL = 0.01  # largura máxima; cada peça usa uma fração
+# Desgaste da pintura. Cada personagem troca só o que quiser, em construir(desgaste=...).
+# riscos: quantos; manchas: peso dos ruídos médio, grão, fino e nuvem na tinta gasta; quina: quanto a quina clareia;
+# grao: vezes no relevo fino; pelo: sombra na raiz, ganho e curva até a ponta, contraste dos fios.
+DESGASTE = dict(riscos=9000, manchas=(0.30, 0.30, 0.15, 0.60), quina=0.35, grao=1.0, pelo=(0.25, 1.6, 1.4, 0.6))
 rad = math.radians
 V = lambda *p: np.array(p, float)
 
@@ -474,8 +478,8 @@ def assar(objs, tipo, T, amostras):
     return a.reshape(T, T, 4)[..., :3]
 
 
-def pintar(objs, lado, acabamentos, prefixo, brilho):
-    T = TEXTURA; px = T / lado; t0 = time.time(); pos, qual, quina = rasterizar(objs, T); vale = qual >= 0; print(f'  mapa de posições {time.time() - t0:.0f} s, {px:.0f} pontos por metro')
+def pintar(objs, lado, acabamentos, prefixo, brilho, desgaste={}):
+    D = DESGASTE | desgaste; T = TEXTURA; px = T / lado; t0 = time.time(); pos, qual, quina = rasterizar(objs, T); vale = qual >= 0; print(f'  mapa de posições {time.time() - t0:.0f} s, {px:.0f} pontos por metro')
     alt = np.zeros((T, T), np.float32); suj = np.zeros((T, T), np.float32)
     cor = np.zeros((T, T, 3), np.float32); rug = np.full((T, T), 0.8, np.float32); met = np.zeros((T, T), np.float32); gasta = np.zeros((T, T), np.float32); mole = np.zeros((T, T), bool); borr = np.zeros((T, T), bool); esc = np.ones((T, T), np.float32)
     for n, s in enumerate(PARTES):
@@ -516,12 +520,12 @@ def pintar(objs, lado, acabamentos, prefixo, brilho):
     n = lambda f, o=0: (lambda a: (a.__setitem__(v, ruido(P[v] * f + o)), a)[1])(np.zeros((T, T), np.float32))
     fino, grao, medio, nuvem = n(900), n(260), n(75, 3), n(17, 5); print(f'  relevo {time.time() - t0:.0f} s')
     # Riscos finos no metal.
-    rng = np.random.default_rng(3); N = 9000; risco = np.zeros((T, T), np.float32); L = (0.004 + rng.random(N) ** 3 * 0.05) * px; a = rng.random(N) * 2.4 - 1.2; x, y = rng.random((2, N)) * T; f = 0.2 + rng.random(N) ** 6 * 0.8
+    rng = np.random.default_rng(3); N = D['riscos']; risco = np.zeros((T, T), np.float32); L = (0.004 + rng.random(N) ** 3 * 0.05) * px; a = rng.random(N) * 2.4 - 1.2; x, y = rng.random((2, N)) * T; f = 0.2 + rng.random(N) ** 6 * 0.8
     for k in range(int(L.max())):
         ok = k < L; q = (np.mod(y + np.sin(a) * k, T).astype(int)[ok], np.mod(x + np.cos(a) * k, T).astype(int)[ok]); np.maximum.at(risco, q, (f * np.sin(math.pi * (k + 0.5) / L))[ok])
     risco *= ~mole & v
     # Tinta gasta nas quinas: metal nu com um contorno de fundo escuro.
-    q = borrar(quina * v, 2); q = np.maximum(quina * 0.85, q); g = gasta * (0.30 * medio + 0.30 * grao + 0.15 * fino + 0.60 * nuvem)
+    q = borrar(quina * v, 2); q = np.maximum(quina * 0.85, q); g = gasta * (D['manchas'] @ np.stack([medio, grao, fino, nuvem]).reshape(4, -1)).reshape(T, T)
     nu = suave(0.75, 0.83, g + q * 0.08) * suave(0.35, 0.8, q); fundo = suave(0.58, 0.80, g + q * 0.12) * suave(0.03, 0.30, q) * (1 - nu); nu = np.maximum(nu, suave(0.55, 0.95, risco) * 0.45 * (gasta > 0))
     luz_ = assar(objs, 'LUZ', T // 2, AMOSTRAS); ao = assar(objs, 'AO', T // 2, AMOSTRAS)[..., 0]; print(f'  sombras e luz {time.time() - t0:.0f} s')
     dobra = lambda a: np.repeat(np.repeat(a, 2, 0), 2, 1); metade = v[::2, ::2] & v[1::2, 1::2]
@@ -530,11 +534,11 @@ def pintar(objs, lado, acabamentos, prefixo, brilho):
     for n_, s in enumerate(PARTES):
         if s.grad and not s.molde:   # pelo: raiz escura, ponta clara e fios ao comprido
             m = qual == n_; a, b = s.grad; k = np.clip((pos[m] - a) @ (b - a) / ((b - a) @ (b - a)), 0, 1); yy, xx = np.nonzero(m)
-            fio = ruido(np.stack([xx * 0.45, yy * 0.45, np.zeros(len(xx))], 1)); ao[m] = 0.2 + 0.8 * k; cor[m] *= (0.25 + 1.6 * k ** 1.4 + 0.6 * (fio - 0.5) * k)[:, None]
+            fio = ruido(np.stack([xx * 0.45, yy * 0.45, np.zeros(len(xx))], 1)); ao[m] = 0.2 + 0.8 * k; f0, f1, f2, f3 = D['pelo']; cor[m] *= (f0 + f1 * k ** f2 + f3 * (fio - 0.5) * k)[:, None]
     base = cor * (0.82 + 0.36 * nuvem * 0.5 + 0.18 * medio)[..., None] * (1 - 0.45 * fundo)[..., None]
-    base *= (1 + 0.35 * q * (gasta > 0))[..., None]; base = base * (1 - nu)[..., None] + np.array([0.21, 0.21, 0.22]) * nu[..., None]; base *= (1 - 0.82 * suj)[..., None] * (0.55 + 0.45 * ao)[..., None]
+    base *= (1 + D['quina'] * q * (gasta > 0))[..., None]; base = base * (1 - nu)[..., None] + np.array([0.21, 0.21, 0.22]) * nu[..., None]; base *= (1 - 0.82 * suj)[..., None] * (0.55 + 0.45 * ao)[..., None]
     rug = np.clip(rug + (medio - 0.5) * 0.16 + (nuvem - 0.5) * 0.18 + (grao - 0.5) * 0.10 + suj * 0.3 + (1 - ao) * 0.18, 0.1, 1); rug = rug * (1 - nu) + (0.30 + 0.2 * grao) * nu; met = (met * (1 - nu) + 0.95 * nu) * (1 - 0.7 * suj)
-    alt += (fino - 0.5) * np.where(borr, 0.00022, 0.00006) + medio * 0.00018 - risco * 0.00007 - nu * 0.00016
+    alt += (fino - 0.5) * np.where(borr, 0.00022, 0.00006) * D['grao'] + medio * 0.00018 - risco * 0.00007 - nu * 0.00016
     alt = espalhar(alt, v, 8); gx = (np.roll(alt, -1, 1) - np.roll(alt, 1, 1)) * px / 2; gy = (np.roll(alt, -1, 0) - np.roll(alt, 1, 0)) * px / 2
     normal = np.stack([-gx * esc, -gy * esc, np.ones_like(gx)], -1); normal /= np.linalg.norm(normal, axis=-1, keepdims=True); normal[~v] = (0, 0, 1)
     base, rug, met = espalhar(base, v), espalhar(rug, v), espalhar(met, v); base[~v & (base.sum(-1) == 0)] = 0.004; ao[~v & (ao == 0)] = 1
@@ -556,7 +560,7 @@ def ligar(m, imgs):
     n = t.nodes.new('ShaderNodeGroup'); n.node_tree = g; t.links.new(s.outputs[0], n.inputs[0])
 
 
-def construir(nome, acabamentos, saida, prefixo='', brilho=(0.02, 0.32, 1.0), juntas=JUNTAS):
+def construir(nome, acabamentos, saida, prefixo='', brilho=(0.02, 0.32, 1.0), juntas=JUNTAS, desgaste={}):
     """Monta a coleção `nome`, pinta as texturas e grava o GLB. Em `juntas`, 'esq' é um membro que só existe do lado esquerdo."""
     from mathutils import Matrix
     t0 = time.time(); col = limpar(nome); lado = arrumar(); print(f'{len(PARTES)} peças, folha de {lado:.2f} m')
@@ -581,7 +585,7 @@ def construir(nome, acabamentos, saida, prefixo='', brilho=(0.02, 0.32, 1.0), ju
             o.matrix_world = Matrix.Scale(-1, 4, (1, 0, 0)) @ M if membro == 'esq' else M
             if membro is True: c = o.copy(); col.objects.link(c); c.matrix_world = Matrix.Scale(-1, 4, (1, 0, 0)) @ M; espelhos.append(c)
     bpy.context.view_layer.update()
-    ligar(arm, pintar(arms, lado, acabamentos, nome.lower(), brilho))
+    ligar(arm, pintar(arms, lado, acabamentos, nome.lower(), brilho, desgaste))
     for o in arms:   # a cor de quina só servia para o desgaste
         o.data.polygons.foreach_set('material_index', [0] * len(o.data.polygons)); o.data.materials.pop(index=1); o.data.attributes.remove(o.data.attributes['parte'])
     for j in [k for k in ('painel',) if k in todos]:
