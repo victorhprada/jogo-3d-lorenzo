@@ -15,7 +15,7 @@ export const SEASON_LENGTH = 4;
 /** Not Nina: the question mark is the clue. */
 const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', LOBISOMEM = 'Lobisomem', IARA = 'Iara', CURUPIRA = 'Curupira', CABRA = 'Cabra Cabriola', VAQUEIRO = 'Vaqueiro Misterioso', MAE = 'Mãe do Ouro', BOI = 'O Boi', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', CUCA = 'A Cuca', RATATOSK = 'Ratatosk, de Asgard', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
 
-const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', ALVISS = 'Alvíss, o Sabe-Tudo', VELHA = 'Velha do Bosque de Ferro', SKRYMIR = 'Skrymir, o Dorminhoco', HUGI = 'Hugi, o Veloz', ELLI = 'Elli, a Vovó Campeã', UTGARDA = 'Utgarda-Loki', FILHA = 'A filha da Sól', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
+const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', ALVISS = 'Alvíss, o Sabe-Tudo', VELHA = 'Velha do Bosque de Ferro', SKRYMIR = 'Skrymir, o Dorminhoco', HUGI = 'Hugi, o Veloz', ELLI = 'Elli, a Vovó Campeã', UTGARDA = 'Utgarda-Loki', BRAGI = 'Bragi, o poeta', ANOES = 'Fjalar e Galar', FILHA = 'A filha da Sól', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
 
 // The whole season is planned in historia-asgard.md.
 const ASGARD: Season[] = [
@@ -459,6 +459,38 @@ const ASGARD: Season[] = [
             kind: 'utgarda', goal: 'Vença a última prova',
             before: [{ who: UTGARDA, text: 'Bem-vindos à final! Regra um: eu ganho. Regra dois: leia a regra um.' }, 'Ele está no X vermelho do mapa! É ENORME! Tem uma coroa! Tem uma cortina! Tem um gato! Não, o gato é da plateia.', { who: ELLI, text: 'Lembra o que a vovó disse, meu bem?' }],
             after: [{ who: UTGARDA, text: 'Está bem. Era tudo de mentira. Sabem as três folhas do Skrymir? Vocês abriram três vales na minha terra. Eu tive medo. E quem tem medo inventa regra.' }, { who: LOKI, text: 'Eu aceito as desculpas em nome de todos, e gostaria de dizer, neste momento solene, que o trovão—' }, 'BRRRRRUUUMMM!!! O TROVÃO VOLTOU! Todo de uma vez! No meio do discurso! O castelo sumiu, e sobrou só um campo enorme!', { who: ELLI, text: 'Um campo? Então vamos jogar bola. Eu fico no gol.' }, 'Placar final: ninguém contou! Ninguém quis contar! E o rei está rindo, herói. Está perdendo de seis e está rindo.', { who: 'Dona Marola, de Porto Áureo', text: 'Um cartão-postal para vocês! Aqui, tudo pronto para a festa: bandeirinha, milho, fogueira. Só falta o Boi. Falta mesmo: ele sumiu.' }],
+          },
+        ],
+      },
+    ],
+  },
+  // Planned in historia-asgard-5.md.
+  {
+    name: 'O Mel das Palavras', until: '2027-09-05',
+    chapters: [
+      {
+        name: 'Frase pela Metade', villain: 'anoes',
+        about: 'Asgard quis responder ao Porto com um poema, e não saiu nenhum. As palavras bonitas sumiram no meio da frase. Dois irmãos vendem algumas, em vidrinhos.',
+        steps: [
+          {
+            kind: 'tour', goal: 'Descubra onde ficou a última frase',
+            before: [{ who: NINA, text: 'Asgard? Vocês ouviram? A Dona Marola esqueceu a fala, inventou outra, e o Porto inteiro aplaudiu! Agora é a vez de vocês. Mandem um poema!' }, 'Um poema! É comigo! “Ó, Porto, tão bonito, tão…” Tão… Ué. A palavra estava aqui agora mesmo. Alguém mexeu?', { who: BRAGI, text: 'Bom dia! Dormi como uma pedra. Eu sou o Bragi, o poeta de Asgard. Vou ajudar no que puder.' }, 'Que frase boa! Passe pelos feixes brancos, herói, e veja onde a cidade parou de falar.'],
+            after: [{ who: HEIMDALL, text: 'Ouço a cidade inteira parar no meio da frase. Todos no mesmo instante. Alguém levou o mel das palavras.' }, 'O MEL! Só sobrou uma gota, no chão. Eu lambi. Não me olhe assim! Era só uma gota. Era a dos… maus poetas. E desde então, que aflição, eu falo assim: com… macarrão?'],
+          },
+          {
+            kind: 'delivery', goal: 'Entregue vidrinhos de bom-dia',
+            before: ['Tem telhado calado, tem vizinho emburrado! Leve um vidrinho de “bom dia” a cada… cada… quiabo!', { who: IDUNA, text: 'Estão no feixe amarelo. Comprei de dois irmãos muito esquisitos. “Obrigado” custa duas moedas. “Desculpe” está em falta.' }],
+            after: ['Já dizem “bom dia”, já dizem “até mais”! Só não dizem “desculpe”: faltou no… no… cais!', { who: LOKI, text: 'Como crítico de poesia, dou nota dois. Um pelo esforço, outro pelo cais.' }],
+          },
+          {
+            kind: 'chase', goal: 'Recupere a receita do mel',
+            before: ['Um mensageiro fugiu com a receita! Siga o feixe verde, depressa, seja… seja… atleta!', { who: BRAGI, text: 'Cuidado com o rapazinho. Ele chega antes de sair.' }, 'Que lindo! Parece que eu já ouvi! Deve ser porque é bom, ou porque… porque… caqui.'],
+            after: ['Aqui está! “Mel, um pote de lua, três de paciência.” E duas assinaturas, com muita… muita… fluência!', { who: HEIMDALL, text: 'Fjalar e Galar. São os donos da loja. E só vendem o que sobrou nas colheres.' }],
+          },
+          {
+            kind: 'anoes', goal: 'Tenha uma conversa com os irmãos',
+            before: ['Os irmãos estão no X amarelo-limão! Um começa a briga, o outro… vende o pão!', { who: ANOES, text: 'A gente nunca briga. —A gente sempre briga! —Só que nunca com… —…o outro!' }, { who: LOKI, text: 'Eu tentei conversar com eles. Fiquei bem no meio. Não recomendo. Ou recomendo muito, depende da pressa.' }],
+            after: [{ who: ANOES, text: 'Os potes grandes? Um gigante… —…levou! —Pagou adiantado, com um… com um… —Bilhete! —Isso! Rimado!' }, { who: IDUNA, text: 'Rimado? Em Asgard só uma pessoa rima de verdade. E o Bragi não escreve nada desde o inverno.' }, { who: BRAGI, text: 'Eu… sei o nome de tudo, em todas as línguas. Só não me pergunte que horas são.' }, 'Que resposta profunda! Que resposta de artista! O gigante tem uma broca. Já temos uma… lagartixa!'],
           },
         ],
       },

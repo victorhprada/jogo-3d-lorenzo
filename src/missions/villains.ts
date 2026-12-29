@@ -56,6 +56,7 @@ const LOOKS: Record<Villain, { size: number; middle: number; radius: number; hea
   vaqueiro: { size: 2.2, middle: 2.6, radius: 2.3, health: 395 },
   mae: { size: 2.2, middle: 2.6, radius: 1.9, health: 395 },
   boi: { size: 2.3, middle: 2.6, radius: 2.4, health: 395 },
+  anoes: { size: 2.2, middle: 2.55, radius: 2.3, health: 430 },
   velha: { size: 2.7, middle: 2.8, radius: 2.2, health: 400 },
   alviss: { size: 2.6, middle: 2.6, radius: 2.1, health: 400 },
   logi: { size: 2.5, middle: 2.6, radius: 2.1, health: 390 },
@@ -153,6 +154,9 @@ const TEMPT = 2.5, LADEN = 6, BLESSING = 0.02;
 /** The Boi fights for real and can be brought down; then the crowd asks for the last blow. Whoever gives it (after MERCY seconds, time to let go of the trigger) sees him stand up as good as new, and the play starts again. The way out is to land within NEARBY metres of him, on foot and without a blow, and keep him company for COMPANY seconds. Nobody comes in FELLED seconds: he gets up with part of his health. */
 export const FELLED = 16, MERCY = 2.5, NEARBY = 11, COMPANY = 3.5;
 const RALLY = 0.35, HORNS = 0.16, STAMPEDE = 25;
+/** Fjalar and Galar guard each other, and no blow gets past the spoons. But a hero who stays right between them for AMID seconds is too good to miss: they raise the spoons (HEAVE seconds) and charge from both sides. Whoever leaves at the last moment lets each of them hit the other: SEEING_STARS seconds. Leaving too early, they stop. How far from the line between them still counts as in the middle (m). */
+export const AMID = 0.9, HEAVE = 0.95, SEEING_STARS = 10;
+const LANE = 3.4, SANDWICH = 0.2, COLLIDE = 17;
 /** The Old Lady of the Iron Wood: her shawl of mail stops everything. When she lifts her needles she pulls all the iron there is, the armour of the hero too. Without his armour there is nothing to pull: what she had gathered flies back at her all at once, and she is dizzy, without the shawl. Estrondo cannot undress, but his axe, thrown while she pulls, arrives so fast that it does the same. Seconds of pulling and of being dizzy, how far (m) and how hard (m/s²) she pulls, how near (m) is in her lap and what that costs, seconds from the needles going up until the pull works. */
 export const SPUN = 13;
 const PULLING = 5.5, MAGNET = 55, TOW = 15, LAP = 5.5, HUG = 0.24, HUM = 0.5;
@@ -166,8 +170,8 @@ const COFFEES = 4, BESIDE = 4.5, MANNERS = 0.7, DESCENT = 1.3, SWOOP = 44, SWOOP
 const BITE_REACH = 27, GNAW = 43, GNAW_DAMAGE = 0.2, MAW_UP = [0.62, 1.55], MAW_DOWN = [1.21, 0.28], DIG = 2, RUNGS = 34;
 const DASH = 58, DASH_DAMAGE = 0.2, HELPERS = 3, OPEN_TIME = 11;
 
-/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, a lady who has company at last, somebody's grandmother, whoever sleeps under the bed, who keeps a promise, who never knew what comes after, who only had an appetite, who has understood everything at last, whose pot has a flower, who dances, who is fond of gold, a man of few words, who is good at imitations, who learned to lose, who enjoyed the match more than anybody, who was, for once, second, who finally had a good night, who found his way home, who came to see who was not looking, who had company, who found every receipt, or who has just fallen asleep. */
-const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll', 'logi', 'alviss', 'velha', 'lobisomem', 'mula', 'iara', 'curupira', 'skrymir', 'hugi', 'elli', 'utgarda', 'cabra', 'vaqueiro', 'mae', 'boi'];
+/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, a lady who has company at last, somebody's grandmother, whoever sleeps under the bed, who keeps a promise, who never knew what comes after, who only had an appetite, who has understood everything at last, whose pot has a flower, who finished each other, who dances, who is fond of gold, a man of few words, who is good at imitations, who learned to lose, who enjoyed the match more than anybody, who was, for once, second, who finally had a good night, who found his way home, who came to see who was not looking, who had company, who found every receipt, or who has just fallen asleep. */
+const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll', 'logi', 'alviss', 'velha', 'lobisomem', 'mula', 'iara', 'curupira', 'skrymir', 'hugi', 'elli', 'utgarda', 'cabra', 'vaqueiro', 'mae', 'boi', 'anoes'];
 
 const rand = (n: number) => (Math.random() - 0.5) * 2 * n;
 const between = (a: number, b: number) => a + Math.random() * (b - a);
@@ -365,6 +369,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
   let frights = 0, lapse = 0, noticed = 0;
   const track = new THREE.Vector3(), course = new THREE.Vector3();
   let swell = 1, meals = 0, sunned = 0, note = 0, shade = 0, stayed = 0, hugged = 0;
+  let amid = 0; // for how long the hero has been between Fjalar and Galar
   let vigil = 0; // for how long somebody has kept the Boi company
   let laden = 0, taste = 0; // how long the gold weighs, and how much of it was picked up this time
   const nuggets = Array.from({ length: NUGGETS }, () => ({ at: new THREE.Vector3(), on: false }));
@@ -530,6 +535,12 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       say(['O Boi caiu! A plateia inteira gritou: “O ÚLTIMO GOLPE! O ÚLTIMO GOLPE!”', 'Ele caiu de novo, bem na marca do chão. “É agora que você termina. Todo ano é assim.”', '“Pode dar o golpe. Eu já sei esta parte de cor.” Ele fechou os olhos.'][bites++ % 3]);
       hint = 9;
       go('stun', FELLED);
+      return;
+    }
+    if (who === 'anoes' && act !== 'stun') {
+      f.flash = 0;
+      puff(f.position, 0xffc04a, 4);
+      if (hint <= 0) { say(['TOC! Uma colher parou o golpe. “Não se mexe com o meu…” “…irmão!”', '“Ele defende…” “…e eu também!” As colheres se cruzaram, e o golpe sumiu no mel.', '“Isso custa duas moedas. Três, com…” “…troco!”'][tries++ % 3]); hint = 9; }
       return;
     }
     if (who === 'velha' && act !== 'stun') {
@@ -715,6 +726,9 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     for (let i = 0; i < 70; i++) combat.particles.emit(b.position.x, b.position.y, b.position.z, rand(9), 3 + Math.random() * 8, rand(9), 1.4 + Math.random(), 0.5, 0xfffaf0, 1);
     go('stun', FILING);
   });
+  /** Galar: whatever hits him hits them both. `goal.x` is how fast he goes. */
+  const brother = figure((b, damage) => { b.flash = act === 'stun' ? 1 : 0; boss.hurt(damage); });
+  if (roster.includes('anoes')) { brother.body = createBody('anoes', LOOKS.anoes.size, createSkin('anoes')); brother.body.second(); scene.add(brother.body.object); }
   /** The one who watches: Utgarda-Loki himself. The giant is scenery. */
   const cat = Object.assign(figure((c) => {
     puff(c.position, 0xc9ccd4, 40);
@@ -760,7 +774,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     appear(bushes[lair]);
     if (landing()) { from.copy(boss.feet); go('leap', LEAP_TIME); } else { go('walk'); cool = 0.6; }
   }
-  combat.foes.push(cat, bag, ...bushes, boss, ...reflections, ...cores, ...gifts, ...crates, ...oars, ...barrels);
+  combat.foes.push(brother, cat, bag, ...bushes, boss, ...reflections, ...cores, ...gifts, ...crates, ...oars, ...barrels);
 
   /** The act changes, and its clock starts again. */
   function go(next: Act, seconds = 1) { act = next; clock = 0; length = next === 'aim' || next === 'stun' ? seconds * level.opening : seconds; }
@@ -2280,6 +2294,124 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     }, { walk: WALK * 1.4, near: 11, turn: TURN * 1.2, rest: [1.1, 1.8] });
   }
 
+  // --- Fjalar and Galar: one begins the blow, and the other one ends it. ---
+  /** Is the hero right between the two, near the ground? */
+  function between2(f: Figure, room = LANE) {
+    to.subVectors(brother.feet, f.feet).setY(0);
+    const far = to.length(), x = chest.x - f.feet.x, z = chest.z - f.feet.z;
+    if (far < 9 || far > 46 || hero.position.y - f.feet.y > 6.5) return false;
+    to.divideScalar(far);
+    const along = x * to.x + z * to.z;
+    return along > far * 0.2 && along < far * 0.8 && Math.abs(x * to.z - z * to.x) < room;
+  }
+  /** Galar goes round to the other side of the hero, and through a pot when there is no way there. */
+  function other(f: Figure, dt: number) {
+    const b = brother;
+    to.subVectors(chest, f.feet).setY(0).normalize();
+    spot.copy(chest).addScaledVector(to, 12).setY(b.feet.y);
+    const d = Math.hypot(spot.x - b.feet.x, spot.z - b.feet.z);
+    b.goal.copy(b.feet);
+    if (d > 1.5) {
+      to.set(spot.x - b.feet.x, 0, spot.z - b.feet.z).divideScalar(d);
+      b.feet.addScaledVector(to, Math.min(d, WALK * 1.7 * level.speed * dt));
+    }
+    city.collide(b.feet, 1.7, 4.6);
+    const step = Math.hypot(b.feet.x - b.goal.x, b.feet.z - b.goal.z) / dt;
+    // With a wall behind the hero, anywhere across from his brother will do.
+    const apart = Math.hypot(b.feet.x - f.feet.x, b.feet.z - f.feet.z), fine = d < 4 || apart > 11 && apart < 34 && Math.hypot(b.feet.x - chest.x, b.feet.z - chest.z) < 20;
+    b.reload = !fine ? b.reload + (step < 3 || d > 34 || Math.abs(b.feet.y - f.feet.y) > 8 ? dt : dt / 2) : 0;
+    b.goal.x = step;
+    if (b.reload > 1.6) {
+      b.reload = 0;
+      const a = Math.atan2(chest.x - f.feet.x, chest.z - f.feet.z);
+      for (let i = 0; i < 60; i++) {
+        const w = a + rand(0.25 + i * 0.05), r = between(8, 14), x = chest.x + Math.sin(w) * r, z = chest.z + Math.cos(w) * r;
+        const y = Math.max(city.groundHeight(x, z, f.feet.y + 1.5), city.water?.(x, z) ?? -Infinity);
+        if (!contains(INNER, x, z) || Math.abs(y - f.feet.y) > 3 || Math.hypot(x - f.feet.x, z - f.feet.z) < 11 || combat.blocked(spot.set(x, y + 2.4, z), 2)) continue;
+        puff(b.position, 0xffc04a, 24);
+        b.feet.set(x, y, z);
+        middle(b);
+        puff(b.position, 0xffc04a, 24);
+        break;
+      }
+    }
+  }
+  function siblings(f: Figure, dt: number) {
+    const b = brother;
+    settle(b, dt);
+    if (act === 'stun') {
+      settle(f, dt);
+      middle(b);
+      if (clock < length) return;
+      say('“Foi você que…” “…NÃO, foi VOCÊ!” Eles fizeram as pazes e ergueram as colheres.');
+      go('strike', 0.6);
+      amid = 0;
+      cool = pause(1, 1.6);
+      return;
+    }
+    if (act === 'dash') {
+      settle(f, dt);
+      const early = clock < HEAVE;
+      face(f, dt, 9, early ? chest : b.position);
+      face(b, dt, 9, early ? chest : f.position);
+      if (early) {
+        if (clock < HEAVE * 0.45 && !between2(f, LANE + 1.5)) {
+          if (hint <= 0) { say(['“Ué. Cadê ele?” “Saiu cedo. Que falta de…” “…educação!”', '“Volta aqui!” “A gente nem…” “…começou!”'][frights++ % 2]); hint = 6; }
+          go('strike', 0.35);
+          cool = pause(0.7, 1.2);
+          amid = 0;
+        }
+        middle(b);
+        return;
+      }
+      to.subVectors(b.feet, f.feet).setY(0).normalize();
+      const step = COLLIDE * level.speed * dt;
+      f.feet.addScaledVector(to, step);
+      b.feet.addScaledVector(to, -step);
+      b.goal.x = COLLIDE * level.speed;
+      city.collide(f.feet, 1.5, 4.4);
+      city.collide(b.feet, 1.5, 4.4);
+      middle(f);
+      middle(b);
+      if (Math.min(chest.distanceTo(f.position), chest.distanceTo(b.position)) < 2.9) {
+        strike(SANDWICH);
+        puff(chest, 0xffc04a, 20);
+        say(['PLAF! Um de cada lado! “Sanduíche de…” “…herói!”', 'POF! “Eu disse que ele…” “…ficava!”'][lies++ % 2]);
+        hint = 5;
+        go('strike', 0.6);
+        amid = 0;
+        cool = pause(1.2, 2);
+      } else if (Math.hypot(f.feet.x - b.feet.x, f.feet.z - b.feet.z) < 3.6) {
+        combat.burst(spot.addVectors(f.position, b.position).multiplyScalar(0.5), 0.8);
+        hero.shake = Math.max(hero.shake, 0.3);
+        // Each of them sits down where he bounced to.
+        f.feet.addScaledVector(to, -1.1);
+        b.feet.addScaledVector(to, 1.1);
+        city.collide(f.feet, 1.5, 4.4);
+        city.collide(b.feet, 1.5, 4.4);
+        say(['BLÉIM! Uma colher em cada testa! “Era para acertar…” “…NELE!”', 'BLÉIM! “Você viu…” “…estrelas? Vi!”', 'BLÉIM! Pela primeira vez, os dois ficaram sem palavras.'][bites++ % 3]);
+        hint = 5;
+        go('stun', SEEING_STARS);
+      } else if (clock >= length) { go('strike', 0.4); amid = 0; cool = pause(1, 1.6); }
+      return;
+    }
+    other(f, dt);
+    face(b, dt, TURN);
+    middle(b);
+    amid = between2(f) ? amid + dt : Math.max(0, amid - dt * 1.5);
+    if (act === 'walk' && amid > AMID) {
+      if (hint <= 0) { say(['“No meio da nossa…” “…CONVERSA?!”', '“Ele está bem…” “…NO MEIO!”'][round % 2]); hint = 5; }
+      velocity.set(0, 0, 0);
+      go('dash', 4);
+      return;
+    }
+    brawl(f, dt, (flat, up) => {
+      if (round++ % 2) fan(b, 4, 0.11, 0.045, 1.6); // he winds up, and it is the other one who throws
+      else if (flat < 9 && up < 5) quake(f.feet);
+      else fan(f, 4, 0.11, 0.045, 1.6);
+    }, { walk: WALK * 1.1, near: 12, rest: [1.1, 1.9] });
+  }
+
   // --- The Old Lady: everything made of iron comes to her lap. ---
   function backfire(f: Figure, text: string) {
     velocity.set(0, 0, 0);
@@ -2968,7 +3100,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     placeCores(dt);
   }
 
-  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady, matinta: whistler, papao: bogey, mapinguari: keeper, cuca: sleepless, skoll: runner, logi: glutton, alviss: scholar, velha: weaver, boi: star, mae: gilded, vaqueiro: drover, cabra: mimic, utgarda: trickery, elli: champion, hugi: thought, skrymir: sleeper, curupira: guardian, iara: siren, mula: mare, lobisomem: clerk };
+  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady, matinta: whistler, papao: bogey, mapinguari: keeper, cuca: sleepless, skoll: runner, logi: glutton, alviss: scholar, velha: weaver, anoes: siblings, boi: star, mae: gilded, vaqueiro: drover, cabra: mimic, utgarda: trickery, elli: champion, hugi: thought, skrymir: sleeper, curupira: guardian, iara: siren, mula: mare, lobisomem: clerk };
 
   function place(body: Body, feet: THREE.Vector3, yaw: number) {
     body.object.visible = true;
@@ -3003,6 +3135,8 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     nuggets,
     /** The Vaqueiro: does his rope hold the hero? */
     get roped() { return noosed === 2; },
+    /** Fjalar's brother. */
+    brother,
     /** Utgarda-Loki: the cat. */
     cat,
     /** Elli: is she coming for a hug? */
@@ -3106,6 +3240,14 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       laden = 0;
       if (name === 'mae') { frights = bites = lies = taste = 0; round = 1; }
       if (name === 'boi') vigil = frights = bites = tries = round = 0;
+      if (name === 'anoes') {
+        frights = bites = lies = round = amid = 0;
+        brother.feet.copy(boss.feet).add(to.set(Math.cos(boss.yaw) * 5, 0, -Math.sin(boss.yaw) * 5));
+        city.collide(brother.feet, 1.7, 4.6);
+        Object.assign(brother, { wait: 0, yaw: boss.yaw, radius: LOOKS.anoes.radius, health: 1, full: 1, reload: 0 });
+        brother.goal.set(0, 0, 0);
+        middle(brother);
+      }
       if (name === 'velha') hugged = frights = round = 0;
       if (name === 'alviss') sunned = note = shade = stayed = frights = 0;
       if (name === 'logi') { swell = 1; meals = frights = 0; barrels.forEach(pour); }
@@ -3146,7 +3288,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
         if (!GENTLE.includes(who)) combat.burst(boss.position, 1);
         for (const g of reflections) if (g.wait <= 0) puff(g.position, 0x6ff5ee);
       }
-      for (const f of [boss, ...reflections, ...cores, ...gifts, ...crates, ...oars, ...barrels, bag, cat, ...bushes]) remove(f);
+      for (const f of [boss, ...reflections, ...cores, ...gifts, ...crates, ...oars, ...barrels, brother, bag, cat, ...bushes]) remove(f);
       wave.live = false;
       lair = -1;
       who = null;
@@ -3179,6 +3321,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
           else if (falling.name === 'vaqueiro') puff(spot.copy(falling.feet).setY(falling.feet.y + 2), 0xc9a878, 60);
           else if (falling.name === 'mae') puff(spot.copy(falling.feet).setY(falling.feet.y + 2), 0xffd45e, 80);
           else if (falling.name === 'boi') { puff(spot.copy(falling.feet).setY(falling.feet.y + 3), 0xff5aa0, 50); puff(spot, 0xffcf4a, 50); puff(spot, 0x4fa0ff, 50); }
+          else if (falling.name === 'anoes') for (const at of [falling.feet, brother.feet]) puff(spot.copy(at).setY(at.y + 2), 0xffc04a, 50);
           else if (falling.name === 'velha') puff(spot.copy(falling.feet).setY(falling.feet.y + 3), 0xffd23e, 60);
           else if (falling.name === 'alviss') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xf4e6c4, 50);
           else if (falling.name === 'logi') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xffb060, 50);
@@ -3333,6 +3476,20 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
         place(f.body, f.feet, f.yaw + (1 - (1 - twirl) ** 2) * Math.PI * 2);
         f.body.object.scale.setScalar(LOOKS[form].size * (1 + f.flash * 0.05 + (who === 'fenrir' ? bound * 0.1 : 0)) * bulk());
         f.body.pose(f === boss ? act : f.reload < 0.6 ? 'aim' : f.reload > 1.7 ? 'strike' : 'fly', dt, clock / length, act === 'walk' ? pace : velocity.length());
+      }
+      if (brother.body) {
+        const b = brother, body = brother.body, post = waiting.find((o) => o.kind === 'anoes'), after = falling.left > 0 && falling.name === 'anoes';
+        if (who === 'anoes') {
+          b.flash = Math.max(0, b.flash - 5 * dt);
+          place(body, b.feet, b.yaw);
+          body.object.scale.setScalar(LOOKS.anoes.size * (1 + b.flash * 0.05));
+          body.pose(act === 'walk' || act === 'leap' || act === 'aim' && !(round % 2) || act === 'strike' && !(round % 2) ? b.goal.x > 1 ? 'walk' : 'idle' : act === 'dash' && clock < HEAVE ? 'aim' : act, dt, act === 'dash' ? 1 : clock / length, b.goal.x);
+        } else if (after) { body.object.visible = true; body.pose('down', dt); }
+        else if (body.object.visible = bodies.anoes.object.visible && !!post) { // side by side, at their beacon
+          const { position: at, rotation: { y } } = bodies.anoes.object;
+          place(body, spot.set(at.x + Math.cos(y) * 3.4, at.y, at.z - Math.sin(y) * 3.4), y);
+          body.pose('idle', dt);
+        }
       }
       // Hel sits down in her chair, and a puppy runs to her and jumps into her lap.
       bodies.hel?.half(who === 'hel' || falling.left > 0 && falling.name === 'hel' ? half : 1);

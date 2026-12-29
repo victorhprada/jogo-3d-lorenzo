@@ -51,6 +51,7 @@ export const KINDS = {
   vaqueiro: { name: 'Vaqueiro Misterioso', brief: 'Laço meu não solta. Às vezes me arrependo', color: 0xc9762f, fight: true },
   mae: { name: 'Mãe do Ouro', brief: 'Sirva-se. Todos se servem. Um dia alguém ainda me surpreende', color: 0xffe08a, fight: true },
   boi: { name: 'O Boi', brief: 'Todo ano eu caio. Todo ano é igual. Só falta alguém mudar o fim', color: 0xf25aa0, fight: true },
+  anoes: { name: 'Fjalar e Galar, os Irmãos do Pote', brief: 'Eu começo a frase, ele termina. Só não fique no meio da conversa', color: 0xd9e04a, fight: true },
   velha: { name: 'Velha do Bosque de Ferro', brief: 'O que é de ferro vem para o meu colo. O que não é, eu nem enxergo', color: 0x9fb4c8, fight: true },
   alviss: { name: 'Alvíss, o Sabe-Tudo', brief: 'Sei o nome de tudo, em todas as línguas. Só não me pergunte que horas são', color: 0xb08aff, fight: true },
   logi: { name: 'Logi, o Fogo Comilão', brief: 'Como a carne, o osso e o prato. Só não aceito o que me servem no copo', color: 0xff6a14, fight: true },
@@ -99,6 +100,7 @@ const LINES: Record<Villain, [string, string]> = {
   vaqueiro: ['Boa noite. Não leve a mal, moço: é serviço.', 'Ele tirou o chapéu, só um pouquinho. “Pela primeira vez, fico até o fim. Quer ouvir uma história?”'],
   mae: ['Que armadura bonita. Brilha. Então deve ser minha.', 'Ela guardou a bola de fogo no bolso. “Fique com o Boi. E com isto: nenhum recibo.” Do chapéu do Lobisomem saiu um gemido.'],
   boi: ['Já sei como termina. Sempre termina igual. Vamos acabar logo com isso.', 'O Boi se levantou devagar, e ninguém tinha mandado. “Então… dá para acabar assim?” E a festa começou!'],
+  anoes: ['Bem-vindo à nossa… —loja! Palavra fresca, no… —vidrinho! Quer levar… —PANCADA?', 'Os irmãos se abraçaram, com um galo em cada testa. “A gente promete que…” “…devolve o troco!”'],
   velha: ['Leve tudo. Menos a lanterna. Por favor, menos a lanterna.', 'A Velha do Bosque de Ferro baixou as agulhas. No vaso vazio dela, alguma coisa verde se mexeu.'],
   alviss: ['Na verdade, tecnicamente, você está errado.', 'O Alvíss fechou o livro, coçou a barba e disse três palavras que nunca tinha dito: “eu não sei”.'],
   logi: ['Você vai terminar esse telhado?', 'Buuurp! O Logi pediu desculpas e devolveu os bancos da praça. Meio chamuscados.'],
@@ -645,6 +647,7 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
         : missions.active === 'vaqueiro' ? (villains.act === 'stun' ? 'Ele caiu do cavalo!' : villains.roped ? 'Você está no laço dele!' : villains.act === 'leap' ? 'O laço está girando…' : 'O cavalo se desvia de tudo.')
         : missions.active === 'mae' ? (villains.act === 'stun' ? 'Ela desceu para olhar você de perto!' : villains.act === 'dash' ? 'Quanto ouro! “Sirva-se!”' : 'O brilho dela engole os golpes.')
         : missions.active === 'boi' ? (villains.act === 'stun' ? (villains.vigil > 0 ? 'O Boi está olhando para você…' : 'A plateia pede: “O último golpe!”') : 'Ele luta dançando. Ou dança lutando.')
+        : missions.active === 'anoes' ? (villains.act === 'stun' ? 'Um acertou o outro! Estão vendo estrelas!' : villains.act === 'dash' ? 'Eles ergueram as colheres!' : 'Cada um defende o irmão.')
         : missions.active === 'velha' ? (villains.act === 'stun' ? 'Ela está tonta e sem o xale!' : villains.act === 'dash' ? 'Tudo o que é de ferro está indo para o colo dela…' : 'O xale dela apara tudo.')
         : missions.active === 'alviss' ? (villains.act === 'stun' ? 'Os pés dele viraram pedra!' : villains.sunned > 0.3 ? 'Ele está suando atrás do guarda-chuva…' : 'Ele tem resposta para tudo.')
         : missions.active === 'logi' ? (villains.act === 'stun' ? 'Virou uma brasinha com soluço!' : villains.swell > 1.3 ? 'Ele está cada vez maior!' : 'Ele ainda está com fome.')

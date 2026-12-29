@@ -31,6 +31,8 @@ Aprovada para agosto de 2027: quatro capítulos, um por semana, às terças (3, 
 - **Charada:** "Eu começo a frase, ele termina. Só não fique no meio da conversa."
 - **Gancho:** "Os potes grandes? Um gigante levou. Pagou adiantado, com um… com um…" "Bilhete!" "Isso. Rimado."
 
+**No jogo:** capítulo 1, para sair na terça, 3 de agosto de 2027. A chave dos dois é `anoes`: um corpo só, montado duas vezes, com gorro e avental vermelho (Fjalar) ou panela e avental azul (Galar).
+
 ## Capítulo 2: "O Gigante da Broca"
 
 **Vilão: Baugi, o Furador.** Gigante de macacão, com uma broca no lugar do chapéu. Fura montanha para os outros e nunca pergunta o que há do lado de dentro. Mede tudo duas vezes e erra as duas.

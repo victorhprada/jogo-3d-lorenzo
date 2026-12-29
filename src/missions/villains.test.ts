@@ -17,7 +17,7 @@ import { createMissions, KINDS } from './missions.ts';
 import { bodyParts, createBody, HAND_MADE, parentOf, rosterOf, TIDE, VILLAINS, walks } from './villain-body.ts';
 import type { Act, Part, Villain } from './villain-body.ts';
 import { SUN } from '../city/materials.ts';
-import { BITES, EMBER, BURNT, CORE_HEALTH, CRACKED, CRATE, ABREAST, AWAKE, CALM, CURIOUS, DEEP, EMBRACE, EXPOSED, DIZZY, FILING, GUST, LURKING, LOCK, PLEA, RESTING, SCREECH, SHY, SPRAWLED, TANGLED, TREMOR, WARNING, TWIGS, LOSE, ADRIFT, HEALS, NAPS, OAR, PERCHED, REFLECTIONS, REAL, RETURNED, SEEK, SHELL, SIP, SPLASH, SPUN, TRACK, TURNS, WEAK_BACK, WHISK, WOUND, FALLEN, JERK, ASTONISHED, BURNING, NUGGETS, PALM, COMPANY, FELLED, MERCY, NEARBY } from './villains.ts';
+import { BITES, EMBER, BURNT, CORE_HEALTH, CRACKED, CRATE, ABREAST, AWAKE, CALM, CURIOUS, DEEP, EMBRACE, EXPOSED, DIZZY, FILING, GUST, LURKING, LOCK, PLEA, RESTING, SCREECH, SHY, SPRAWLED, TANGLED, TREMOR, WARNING, TWIGS, LOSE, ADRIFT, HEALS, NAPS, OAR, PERCHED, REFLECTIONS, REAL, RETURNED, SEEK, SHELL, SIP, SPLASH, SPUN, TRACK, TURNS, WEAK_BACK, WHISK, WOUND, FALLEN, JERK, ASTONISHED, BURNING, NUGGETS, PALM, COMPANY, FELLED, MERCY, NEARBY, HEAVE, SEEING_STARS } from './villains.ts';
 import { setLevel } from '../difficulty.ts';
 import { BEAM_TIME, TICK } from '../hero/beam.ts';
 import { STYLE } from '../hero/storm.ts';
@@ -199,6 +199,19 @@ function decline({ hero, missions, villains, run, boss }: ReturnType<typeof duel
 function applaud({ hero, missions, villains, run, boss }: ReturnType<typeof duel>) {
   if (villains.act !== 'stun') boss.hurt(9999);
   assert.ok(run(COMPANY + 1, () => { missions.shield = 1; hero.state = 'ground'; hero.velocity.set(0, 0, 0); hero.position.copy(boss.feet).add(new Vector3(0, 0, NEARBY - 3)); return !missions.active; }), 'he is still down');
+}
+
+/** Stands between the brothers, and leaves when they are already coming. */
+function sandwich({ hero, missions, villains, run, boss }: ReturnType<typeof duel>) {
+  const { brother } = villains;
+  let since = 0;
+  assert.ok(run(90, () => {
+    missions.shield = 1;
+    hero.velocity.set(0, 0, 0);
+    since = villains.act === 'dash' ? since + DT : 0;
+    hero.position.addVectors(boss.feet, brother.feet).multiplyScalar(0.5).y += since > HEAVE ? 12 : 0;
+    return villains.act === 'stun';
+  }), 'they never hit each other');
 }
 
 /** Stands without armour before the Old Lady of the Iron Wood when she pulls. */
@@ -422,7 +435,7 @@ test('the ice of Thrym only cracks after he hits the ground, and only from the f
 
 test('the villains of Asgard never leave it, and those of the tide never go there', () => {
   for (const name of TIDE) assert.ok(rosterOf(false, false).includes(name) && !rosterOf(true, true).includes(name));
-  for (const name of ['thrym', 'thjazi', 'loki', 'fenrir', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'skoll', 'logi', 'alviss', 'velha', 'utgarda', 'elli', 'hugi', 'skrymir'] as const) {
+  for (const name of ['thrym', 'thjazi', 'loki', 'fenrir', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'skoll', 'logi', 'alviss', 'velha', 'anoes', 'utgarda', 'elli', 'hugi', 'skrymir'] as const) {
     assert.ok(rosterOf(true, true).includes(name));
     assert.ok(!rosterOf(true, false).includes(name));
   }
@@ -853,6 +866,31 @@ test('the Boi falls every year, and only somebody who does not strike can change
   assert.ok(missions.beaten.has('boi'));
 });
 
+test('Fjalar and Galar guard each other until somebody leaves the middle in time', () => {
+  const fight = duel('anoes'), { hero, missions, villains, run, boss } = fight, { full } = boss, { brother } = villains, safe = () => { missions.shield = 1; };
+  const middle = () => { hero.velocity.set(0, 0, 0); hero.position.addVectors(boss.feet, brother.feet).multiplyScalar(0.5); };
+  run(8, () => { safe(); if (villains.act !== 'stun') { boss.hurt(1); brother.hurt(1); } });
+  assert.equal(boss.health, full);
+  // Whoever stays there is hit from both sides.
+  assert.ok(run(30, () => { missions.shield = 1; middle(); return villains.act === 'dash'; }), `they never charged: ${villains.act}, ${boss.feet.toArray().map(Math.round)}, ${brother.feet.toArray().map(Math.round)}, ${brother.wait}`);
+  let least = 1;
+  run(4, () => { least = Math.min(least, missions.shield); safe(); if (villains.act === 'dash') middle(); return villains.act !== 'dash'; });
+  assert.ok(least < 0.95);
+  assert.notEqual(villains.act, 'stun');
+  // Leaving at once is too early.
+  assert.ok(run(30, () => { safe(); middle(); return villains.act === 'dash'; }));
+  assert.ok(run(HEAVE * 0.4, () => { safe(); hero.position.copy(boss.feet).y += 20; return villains.act !== 'dash'; }));
+  assert.notEqual(villains.act, 'stun');
+  sandwich(fight);
+  brother.hurt(10);
+  assert.equal(boss.health, full - 10);
+  boss.hurt(10);
+  assert.equal(boss.health, full - 20);
+  assert.ok(run(SEEING_STARS + 1, () => { safe(); return villains.act !== 'stun'; }));
+  boss.hurt(10);
+  assert.equal(boss.health, full - 20);
+});
+
 test('the shawl of the Old Lady keeps every blow until she pulls and there is no iron to pull', () => {
   const fight = duel('velha'), { hero, missions, villains, run, boss } = fight, { full } = boss;
   // In armour: she pulls the hero, and the blows are lost on her.
@@ -1248,7 +1286,7 @@ test('no riddle or line at the start of a duel gives the weak spot away', () => 
 
 test('Ferrugem follows the hero onto roofs', () => {
   const { hero, run, boss, missions } = duel('ferrugem');
-  const roof = missions.beacons.map((b) => b.position).concat(Array.from({ length: 4000 }, () => { const x = (Math.random() - 0.5) * 900, z = (Math.random() - 0.5) * 1900; return new Vector3(x, city.groundHeight(x, z, 500), z); }))
+  const roof = missions.beacons.map((b) => b.position).concat(Array.from({ length: 16000 }, () => { const x = (Math.random() - 0.5) * 900, z = (Math.random() - 0.5) * 1900; return new Vector3(x, city.groundHeight(x, z, 500), z); }))
     .find((p) => p.y > 15 && p.y < 60 && [[14, 0], [-14, 0], [0, 14], [0, -14]].every(([x, z]) => Math.abs(city.groundHeight(p.x + x, p.z + z, 500) - p.y) < 0.3))!;
   hero.position.copy(roof);
   assert.ok(run(25, () => { missions.shield = 1; return boss.position.distanceTo(roof) < 25 && Math.abs(boss.position.y - 2.7 - roof.y) < 1; }), 'he never arrived');
@@ -1309,6 +1347,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
     if (kind === 'hel') { sit(fight); missions.update(0, false); }
     if (kind === 'papao') meet(fight);
     if (kind === 'mapinguari') alarm(fight);
+    if (kind === 'anoes' && villains.act !== 'stun') sandwich(fight);
     if (kind === 'boi') applaud(fight);
     if (kind === 'mae' && villains.act !== 'stun') decline(fight);
     if (kind === 'vaqueiro' && villains.act !== 'stun') unseat(fight);
@@ -1336,6 +1375,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
       if (kind === 'papao') meet(fight);
       if (kind === 'mapinguari') alarm(fight);
+      if (kind === 'anoes' && villains.act !== 'stun') sandwich(fight);
       if (kind === 'boi') applaud(fight);
       if (kind === 'mae' && villains.act !== 'stun') decline(fight);
       if (kind === 'vaqueiro' && villains.act !== 'stun') unseat(fight);
@@ -1383,6 +1423,7 @@ test('no villain falls to two of the strongest attacks, even on a weak spot and 
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
       if (kind === 'papao') meet(fight);
       if (kind === 'mapinguari') alarm(fight);
+      if (kind === 'anoes' && villains.act !== 'stun') sandwich(fight);
       if (kind === 'mae' && villains.act !== 'stun') decline(fight);
       if (kind === 'vaqueiro' && villains.act !== 'stun') unseat(fight);
       if (kind === 'cabra' && villains.act !== 'stun') disobey(fight);
