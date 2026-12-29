@@ -5,6 +5,11 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 77, day: '2027-07-27', area: 'aventura', title: 'O Boi que Não Queria Cair: capítulo 4, O Fim da Festa', news: [
+    'É a noite da festa: fogueiras acesas, transmissão ao vivo e a cidade inteira esperando a estrela.',
+    'O Boi, de veludo preto, estrelas bordadas, saia de toda cor e chifre de lata. Ele luta dançando.',
+    'O fim da temporada, com todo mundo no terreiro. Quem completar os quatro capítulos até 8 de agosto pega a insígnia “O Boi de Fitas” na loja, de graça.',
+  ] },
   { pull: 76, day: '2027-07-20', area: 'aventura', title: 'O Boi que Não Queria Cair: capítulo 3, A Dona do Ouro', news: [
     'Tudo o que brilha na cidade está sumindo, e uma bola de fogo passeia pelos telhados.',
     'Uma vilã nova, a Mãe do Ouro, de cabelo aceso, vestido de ouro e joia demais. Ela gosta de dar presentes.',
