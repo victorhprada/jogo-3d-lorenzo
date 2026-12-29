@@ -15,7 +15,7 @@ export const SEASON_LENGTH = 4;
 /** Not Nina: the question mark is the clue. */
 const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', CUCA = 'A Cuca', RATATOSK = 'Ratatosk, de Asgard', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
 
-const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', ALVISS = 'Alvíss, o Sabe-Tudo', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
+const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', ALVISS = 'Alvíss, o Sabe-Tudo', VELHA = 'Velha do Bosque de Ferro', FILHA = 'A filha da Sól', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
 
 // The whole season is planned in historia-asgard.md.
 const ASGARD: Season[] = [
@@ -316,6 +316,39 @@ const ASGARD: Season[] = [
             kind: 'alviss', goal: 'Encare o Alvíss',
             before: [{ who: ALVISS, text: 'Um duelo? Na verdade, chama-se “divergência acadêmica”. Trouxe quarenta e oito argumentos. Sete são de capa dura.' }, 'Está no X lilás do mapa, embaixo daquele guarda-chuva. É de pedra, herói! Quem carrega um guarda-chuva de PEDRA num dia de sol?'],
             after: [{ who: ALVISS, text: 'Eu… não sei. Olhe só. Eu disse, e não caiu nada. Que alívio! Sentem, sentem, alguém quer perguntar alguma coisa?' }, 'Eu quero! Cadê a lanterna? Estava aí nas suas costas agora mesmo!', { who: ALVISS, text: 'Era uma encomenda. Uma senhora do Bosque de Ferro já tinha pago, e levou enquanto nós discutíamos. Ela disse que é a mãe do lobo.' }, { who: ALVISS, text: 'Tecnicamente, dos lobos.' }],
+          },
+        ],
+      },
+      {
+        name: 'O Bosque de Ferro', villain: 'velha',
+        about: 'A leste de tudo há um bosque onde as folhas fazem barulho de talher. Ali nunca bateu sol. No meio, uma senhora rega um vaso vazio.',
+        steps: [
+          {
+            kind: 'race', goal: 'Alcance os cavalos do sol',
+            before: [{ who: SOL, text: 'Minha filha pegou o carro! O carro do SOL! E está sem freio, porque o freio ficou no meu bolso!' }, 'Os cavalos dispararam para leste, herói! Siga os anéis azuis e alcance a menina antes que ela vire amanhã!'],
+            after: [{ who: FILHA, text: 'Oi! Eu estava indo muito bem, tirando a parte de parar. Sabe o que eu vi lá embaixo? Um bosque todo cinza, e uma velhinha regando nada.' }, { who: SOL, text: 'O Bosque de Ferro? Ninguém passa por lá. Nem eu. Não está no caminho.' }],
+          },
+          {
+            kind: 'guard', goal: 'Esconda a lua do Hati',
+            before: ['O Hati, irmão do Sköll, ouviu dizer que o céu está servindo almoço. Ele quer a LUA!', { who: HEIMDALL, text: 'Eu a escondi atrás da minha luz. Ela é uma boa vizinha, e não faz barulho. Guardem o feixe anil até ele desistir.' }],
+            after: ['Ele desistiu! Deitou a cabeça nas patas e ficou olhando para leste.', { who: HEIMDALL, text: 'Eu ouvi o que ele estava uivando. Era “mãe”.' }],
+          },
+          {
+            kind: 'swarm', goal: 'Tire os Ferrões do bosque',
+            before: ['Achei o Bosque de Ferro! As árvores puxaram a minha fivela, o meu cadarço e DUZENTOS Ferrões! Estão todos no feixe rosa, e furiosos!'],
+            after: [{ who: VELHA, text: 'Quem está derrubando os meus passarinhos? Eu tinha dado nome para cada um.' }, 'Herói… ela está com a lanterna. E está falando com um vaso.'],
+          },
+          {
+            kind: 'velha', goal: 'Encare a Velha do Bosque de Ferro',
+            before: [{ who: VELHA, text: 'Eu paguei por ela. Uma vida inteira de colheres. Só peço uma tarde. Uma tarde de sol, e depois podem levar.' }, { who: SOL, text: 'É o MEU sol! Eu tenho horário! …Uma tarde? Para quê?' }, 'Ela está no X cinza-azulado do mapa. Cuidado com as agulhas, herói. A minha fivela ainda não voltou.'],
+            after: [
+              { who: VELHA, text: 'Eu só queria ver nascer uma flor. Uma. Aqui nunca bateu sol.' },
+              { who: SOL, text: 'Nunca? …Nunca. Eu passo correndo há mil anos e nunca olhei para este lado. Meninos, PAREM O CARRO.' },
+              'Ela parou! O sol PAROU, herói! Um minutinho só, em cima do bosque! E no vaso… olhe o vaso!',
+              { who: FILHA, text: 'Mãe, o caminho podia ter uma curva a mais. Eu faço essa parte. Um dia por semana?' },
+              'O pedaço voltou para o lugar! E os lobos chegaram, os dois. Viram o Fenrir filhote e chamaram ele de “pai”. Ele abanou o rabo e caiu sentado.',
+              { who: NINA, text: 'Alô, Asgard? Aqui é a Nina, de Porto Áureo. Vocês perderam algum lobo? É que tem um uivando aqui no porto. E ele usa gravata.' },
+            ],
           },
         ],
       },

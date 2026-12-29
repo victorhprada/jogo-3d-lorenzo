@@ -40,6 +40,7 @@ const LOOKS: Record<Villain, { size: number; middle: number; radius: number; hea
   hel: { size: 2.4, middle: 2.8, radius: 2, health: 480 },
   hrym: { size: 3.6, middle: 2.6, radius: 2.4, health: 480 },
   cuca: { size: 2.7, middle: 2.6, radius: 2.3, health: 300 },
+  velha: { size: 2.7, middle: 2.8, radius: 2.2, health: 400 },
   alviss: { size: 2.6, middle: 2.6, radius: 2.1, health: 400 },
   logi: { size: 2.5, middle: 2.6, radius: 2.1, health: 390 },
   skoll: { size: 2.4, middle: 2.7, radius: 2.4, health: 400 },
@@ -100,6 +101,9 @@ const ROUND_BED = 7.5, HUSH = 3.2, DIN = 2.2, CATCHING = 13, RUDE = 10, GRACE = 
 /** Sköll: he runs round and round, always the way of the sun, and his tail sweeps away whatever comes. He has never looked ahead: somebody who comes the other way, or waits on his track, gives him such a fright that he brakes, and the light in his belly is there to be hit. Metres from the middle of the track, metres and share of the way ahead that he notices, how far up or down, his speed (m/s) and what each fright adds, seconds stopped, seconds until he can be frightened again, and the damage of being run over. */
 export const TRACK = 27;
 const AHEAD = 17, IN_THE_WAY = 0.72, LEVEL = 7, GALLOP = 19, FASTER = 1.2, BRAKES = 5.6, BLIND = 2.4, TRAMPLE = 0.2;
+/** The Old Lady of the Iron Wood: her shawl of mail stops everything. When she lifts her needles she pulls all the iron there is, the armour of the hero too. Without his armour there is nothing to pull: what she had gathered flies back at her all at once, and she is dizzy, without the shawl. Estrondo cannot undress, but his axe, thrown while she pulls, arrives so fast that it does the same. Seconds of pulling and of being dizzy, how far (m) and how hard (m/s²) she pulls, how near (m) is in her lap and what that costs, seconds from the needles going up until the pull works. */
+export const SPUN = 13;
+const PULLING = 5.5, MAGNET = 55, TOW = 15, LAP = 5.5, HUG = 0.24, HUM = 0.5;
 /** Alvíss: his umbrella of stone stops everything, and he always turns it to the hero, but it is also his shade. When the hero is on the side away from the sun, his own back is in the light; a while of that and his feet are stone. He cannot turn any more, and from behind blows reach him. How well opposite the sun the hero must be (cosine), seconds until the feet set, seconds they stay so, seconds until the sun can catch him again, how far (m) something tall must be not to give him shade, seconds he stays in it before he moves on, and those he stays anywhere. */
 export const SUNSTROKE = 1.7;
 const AGAINST = 0.6, SET = 8.5, SHADED = 4, SHADE = 5, COOL = 3.5, CHAPTER = 13;
@@ -110,8 +114,8 @@ const COFFEES = 4, BESIDE = 4.5, MANNERS = 0.7, DESCENT = 1.3, SWOOP = 44, SWOOP
 const BITE_REACH = 27, GNAW = 43, GNAW_DAMAGE = 0.2, MAW_UP = [0.62, 1.55], MAW_DOWN = [1.21, 0.28], DIG = 2, RUNGS = 34;
 const DASH = 58, DASH_DAMAGE = 0.2, HELPERS = 3, OPEN_TIME = 11;
 
-/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, a lady who has company at last, somebody's grandmother, whoever sleeps under the bed, who keeps a promise, who never knew what comes after, who only had an appetite, who has understood everything at last, or who has just fallen asleep. */
-const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll', 'logi', 'alviss'];
+/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, a lady who has company at last, somebody's grandmother, whoever sleeps under the bed, who keeps a promise, who never knew what comes after, who only had an appetite, who has understood everything at last, whose pot has a flower, or who has just fallen asleep. */
+const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll', 'logi', 'alviss', 'velha'];
 
 const rand = (n: number) => (Math.random() - 0.5) * 2 * n;
 const between = (a: number, b: number) => a + Math.random() * (b - a);
@@ -292,7 +296,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
 
   let frights = 0, lapse = 0, noticed = 0;
   const track = new THREE.Vector3(), course = new THREE.Vector3();
-  let swell = 1, meals = 0, sunned = 0, note = 0, shade = 0, stayed = 0;
+  let swell = 1, meals = 0, sunned = 0, note = 0, shade = 0, stayed = 0, hugged = 0;
   let naps = 0, quiet = 0, din = 0, rude = 0, drowsy = 0, grace = 0;
   let hour = 0, bitten = 0;
   let grown = 1, shadowy = false;
@@ -345,6 +349,16 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     if (who === 'hrym' && act !== 'stun') {
       puff(f.position, 0xe8cfa8, 3);
       if (hint <= 0) { say(++round % 2 ? 'O casco cresceu de novo, igualzinho a uma unha!' : 'Não adianta lixar esse casco! Mas alguém está fazendo força para o navio andar…'); hint = 10; }
+      return;
+    }
+    if (who === 'velha' && act !== 'stun') {
+      if (act === 'dash' && hero.hurled) { backfire(f, 'TUMMM! O machado chegou com tanta força que ela rodou feito um pião!'); return; }
+      puff(f.position, 0xaab4c4, 4);
+      if (hint <= 0) {
+        say(act === 'dash' ? '“Mais ferro! Venha para o colo, venha.” O golpe foi parar no xale!'
+          : ['Blim! O golpe virou mais um enfeite do xale.', '“Que presente bonito. Tem mais?” Ela pendurou o golpe ao lado de uma frigideira.', 'Blim! Tudo o que é de ferro ela quer. E o que não é?'][tries++ % 3]);
+        hint = 9;
+      }
       return;
     }
     if (who === 'alviss' && !(act === 'stun' && facing < 0.15)) {
@@ -1374,6 +1388,75 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     }
   }
 
+  // --- The Old Lady: everything made of iron comes to her lap. ---
+  function backfire(f: Figure, text: string) {
+    velocity.set(0, 0, 0);
+    say(text);
+    hint = 5;
+    for (let i = 0; i < 60; i++) { // spoons, pans and horseshoes, all of them in a hurry
+      const a = Math.random() * Math.PI * 2, s = 8 + Math.random() * 12;
+      combat.particles.emit(f.position.x + Math.cos(a), f.position.y + rand(1), f.position.z + Math.sin(a), Math.cos(a) * s, 3 + Math.random() * 7, Math.sin(a) * s, 0.8 + Math.random() * 0.6, 0.45, i % 3 ? 0xaab4c4 : 0xc26a34, 1);
+    }
+    hero.shake = Math.max(hero.shake, 0.6);
+    go('stun', SPUN);
+  }
+  function weaver(f: Figure, dt: number) {
+    const flat = Math.hypot(chest.x - f.feet.x, chest.z - f.feet.z), up = hero.position.y - f.feet.y;
+    hugged -= dt;
+    if (act === 'leap') {
+      arc(f);
+      face(f, dt, 5);
+      if (clock >= length) { quake(f.feet); go('strike', 0.5); cool = pause(0.9, 1.4); }
+    } else if (act === 'stun') {
+      settle(f, dt);
+      if (clock < length) return;
+      say(['“Ai, minha cabeça. Cadê o meu xale? Ah, já vem vindo.”', '“Pronto, pronto. Tudo de volta no colo.”'][frights++ % 2]);
+      puff(f.position, 0xaab4c4, 30);
+      go('strike', 0.5);
+      volley = 0;
+      cool = pause(1.2, 1.8);
+    } else if (act === 'dash') { // the needles are up
+      settle(f, dt);
+      face(f, dt, 2.5);
+      const near = sees(f), lap = to.subVectors(f.position, chest), far = lap.length();
+      lap.divideScalar(far || 1);
+      for (let i = 0; i < 2; i++) if (Math.random() < dt * 40) {
+        const a = Math.random() * Math.PI * 2, d = 6 + Math.random() * 12;
+        combat.particles.emit(f.position.x + Math.cos(a) * d, f.position.y + rand(4), f.position.z + Math.sin(a) * d, -Math.cos(a) * d * 1.7, 0.5, -Math.sin(a) * d * 1.7, 0.55, 0.3, i ? 0xaab4c4 : 0x7fb8ff, 0);
+      }
+      if (clock > HUM && far < MAGNET) {
+        if (hero.suited === false) { backfire(f, 'CLANG! Não havia nada para puxar, e tudo o que ela juntou voltou de uma vez!'); return; }
+        if (near) hero.velocity.addScaledVector(lap, TOW * level.speed * (1 - (far / MAGNET) * 0.5) * dt);
+        hero.shake = Math.max(hero.shake, 0.08);
+        if (far < LAP && hugged <= 0) {
+          hugged = 1.6;
+          strike(HUG);
+          puff(chest, 0xaab4c4, 12);
+          hero.velocity.addScaledVector(lap, -26).y += 7;
+          say('Clang! “Mas você não é uma panela.” Ela experimentou e devolveu.');
+          hint = 4;
+        }
+      }
+      if (clock >= length) { go('strike', 0.5); cool = pause(1.2, 1.8); }
+    } else if (act === 'aim') {
+      face(f, dt, TURN);
+      if (clock < length) return;
+      if (flat < STOMP + 3 && up < 9) quake(spot.copy(f.feet).addScaledVector(side.set(Math.sin(f.yaw), 0, Math.cos(f.yaw)), 2.6));
+      else fan(f, 3, 0.12, 0.08, 2.4); // leaves of iron
+      go('strike', 0.5);
+    } else if (act === 'strike') {
+      settle(f, dt);
+      if (clock >= length) { go('walk'); cool = pause(1.2, 2); }
+    } else {
+      stride(f, dt, WALK * 0.9 * level.speed, sees(f) ? 14 : 5);
+      if ((cool -= dt) > 0) return;
+      if ((flat > 44 || up > 18 || up < -4 || stuck > 0.8) && landing()) { from.copy(f.feet); stuck = 0; go('leap', LEAP_TIME); }
+      else if (!sees(f)) cool = 0.5;
+      else if (++volley % 3 === 2) { say(['As agulhas subiram, e a armadura começou a tremer!', '“O que é de ferro vem para o meu colo.”', 'As agulhas de novo! Cada parafuso da armadura quer ir para lá!'][round++ % 3]); hint = 4; go('dash', PULLING); }
+      else go('aim', 0.95);
+    }
+  }
+
   // --- Alvíss: all the answers, and one umbrella. ---
   const sunward = Math.hypot(SUN.x, SUN.z);
   function scholar(f: Figure, dt: number) {
@@ -1993,7 +2076,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     placeCores(dt);
   }
 
-  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady, matinta: whistler, papao: bogey, mapinguari: keeper, cuca: sleepless, skoll: runner, logi: glutton, alviss: scholar };
+  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady, matinta: whistler, papao: bogey, mapinguari: keeper, cuca: sleepless, skoll: runner, logi: glutton, alviss: scholar, velha: weaver };
 
   function place(body: Body, feet: THREE.Vector3, yaw: number) {
     body.object.visible = true;
@@ -2102,6 +2185,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       if (name === 'matinta') { seat = null; serve(chest); }
       if (name === 'miragem') shuffle();
       if (name === 'cuca') wind(CORES);
+      if (name === 'velha') hugged = frights = round = 0;
       if (name === 'alviss') sunned = note = shade = stayed = frights = 0;
       if (name === 'logi') { swell = 1; meals = frights = 0; barrels.forEach(pour); }
       if (name === 'skoll') {
@@ -2161,6 +2245,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
           else if (falling.name === 'nidhogg') for (let i = 0; i < 40; i++) combat.particles.emit(falling.feet.x + rand(1.5), falling.feet.y + 1 + rand(1), falling.feet.z + rand(1.5), rand(5), 5 + rand(3), rand(5), 1.6, 0.5, i % 3 ? 0x7fae3a : 0xc9781f, 1);
           else if (falling.name === 'hel') puff(spot.copy(falling.feet).setY(falling.feet.y + 1.5), 0xcfeffa, 60);
           else if (falling.name === 'hrym') for (let i = 0; i < 6; i++) puff(spot.copy(falling.feet).add(to.set(rand(5), 1 + rand(1), rand(5))), 0xcfe6f0, 14);
+          else if (falling.name === 'velha') puff(spot.copy(falling.feet).setY(falling.feet.y + 3), 0xffd23e, 60);
           else if (falling.name === 'alviss') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xf4e6c4, 50);
           else if (falling.name === 'logi') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xffb060, 50);
           else if (falling.name === 'skoll') for (let i = 0; i < 60; i++) combat.particles.emit(falling.feet.x + rand(1), falling.feet.y + 1.5, falling.feet.z + rand(1), rand(4), 9 + rand(5), rand(4), 2, 0.6, i % 3 ? 0xffb52e : 0xfff0b0, 0);

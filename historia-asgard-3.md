@@ -95,6 +95,8 @@ A leste de tudo há um bosque onde as árvores são de ferro e as folhas fazem b
 - **Final:** o herói conta à Sól o que ela queria, e a Sól, pela primeira vez, para o carro. Um minuto só, em cima do bosque. No vaso vazio nasce uma flor. O pedaço volta para o lugar, e o caminho do sol passa a ter uma curva a mais. O Fenrir filhote encontra os lobos gigantes, e eles o chamam de "pai". Ele abana o rabo. A filha da Sól ganha as rédeas um dia por semana.
 - **Última cena:** a Nina, cochichando no rádio: "Herói? Vocês perderam algum lobo? É que tem um uivando aqui no Porto. E ele usa gravata." É o Lobisomem, gancho para a próxima temporada de Porto Áureo.
 
+**No jogo:** capítulo 4, para sair na terça, 27 de abril. As agulhas sobem a cada três ataques e puxam por uns cinco segundos; quem encosta nela leva um tranco e é devolvido. Sem o xale, ela fica tonta por treze segundos, tempo de vestir a armadura de novo.
+
 ## O que vem dos mitos e o que mudamos
 
 | No mito | Na nossa história |
