@@ -13,7 +13,7 @@ export interface Season { name: string; until: string; chapters: Chapter[] }
 export const SEASON_LENGTH = 4;
 
 /** Not Nina: the question mark is the clue. */
-const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', LOBISOMEM = 'Lobisomem', IARA = 'Iara', CURUPIRA = 'Curupira', CABRA = 'Cabra Cabriola', VAQUEIRO = 'Vaqueiro Misterioso', MAE = 'Mãe do Ouro', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', CUCA = 'A Cuca', RATATOSK = 'Ratatosk, de Asgard', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
+const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', LOBISOMEM = 'Lobisomem', IARA = 'Iara', CURUPIRA = 'Curupira', CABRA = 'Cabra Cabriola', VAQUEIRO = 'Vaqueiro Misterioso', MAE = 'Mãe do Ouro', BOI = 'O Boi', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', CUCA = 'A Cuca', RATATOSK = 'Ratatosk, de Asgard', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
 
 const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', ALVISS = 'Alvíss, o Sabe-Tudo', VELHA = 'Velha do Bosque de Ferro', SKRYMIR = 'Skrymir, o Dorminhoco', HUGI = 'Hugi, o Veloz', ELLI = 'Elli, a Vovó Campeã', UTGARDA = 'Utgarda-Loki', FILHA = 'A filha da Sól', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
 
@@ -1000,6 +1000,32 @@ const PORTO: Season[] = [
             kind: 'mae', goal: 'Fale com a dona do ouro',
             before: [{ who: MAE, text: 'Boa noite. Só vim buscar o que é meu. Tudo o que brilha é meu. É uma regra antiga, eu que fiz.' }, 'Ela está no X dourado-claro do mapa. Dona Marola mandou um recado: “lembre do que eu ensinei sobre doce de estranho”. Não sei o que ela quis dizer.'],
             after: [{ who: MAE, text: 'Setecentos anos, e você é a primeira pessoa que me disse “não, obrigado”. Fiquei sem saber onde pôr as mãos.' }, 'E o chifre do Boi?', { who: MAE, text: 'O chifre dele é de lata, pintado. Ele me contou, chorando. Está no terreiro, sozinho, ensaiando o fim.' }, 'Ensaiando… o fim?', { who: MAROLA, text: 'O fim do auto, filha. A parte em que o Boi cai. Eu faço essa cena há quarenta anos. Nunca perguntei para ele.' }],
+          },
+        ],
+      },
+      {
+        name: 'O Fim da Festa', villain: 'boi',
+        about: 'É a noite do Boi. A fogueira está acesa, a cidade inteira veio, e a estrela da festa está sozinha no terreiro, ensaiando o próprio fim.',
+        steps: [
+          {
+            kind: 'tour', goal: 'Acenda as fogueiras',
+            before: ['É hoje, herói! Acenda as fogueiras pela cidade, nos feixes brancos. Dona Marola disse que o Boi vem se houver luz.', { who: MAROLA, text: 'Ele vem. Sempre veio. Quarenta anos, e eu achando que era porque ele gostava do fim.' }],
+            after: ['A cidade está toda acesa! E escute: um chocalho. Ele está chegando!'],
+          },
+          {
+            kind: 'swarm', goal: 'Proteja o terreiro',
+            before: ['Drones! Justo hoje! Eles viram as fogueiras e vêm todos para o feixe rosa. Nenhum Ferrão entra nesta festa!', { who: VAQUEIRO, text: 'Eu seguro o portão. Meu cavalo segura o outro.' }],
+            after: [{ who: CABRA, text: 'Foi horrível! Detestei ajudar! Não me convidem nunca mais! Bééé!' }, 'Ela quer dizer que adorou.'],
+          },
+          {
+            kind: 'guard', goal: 'Proteja a transmissão do auto',
+            before: ['Vou transmitir o auto ao vivo, para a cidade inteira! Proteja a antena, no feixe anil.', { who: MAROLA, text: 'Eu faço a Catirina. Conheço cada fala. O Boi dança, o Boi cai, todo mundo chora, o Boi levanta. Igualzinho, sempre.' }],
+            after: ['Está no ar! Herói… o Boi não está dançando. Está parado no meio do terreiro. Está olhando para você.'],
+          },
+          {
+            kind: 'boi', goal: 'Dance com o Boi',
+            before: [{ who: BOI, text: 'Todo ano eu caio. Todo ano aplaudem. Alguém já perguntou se dói?' }, 'Ele está no X cor-de-rosa do mapa, herói. Não sei o que dizer. Isso não está no roteiro.'],
+            after: [{ who: BOI, text: 'Você não bateu. A plateia inteira pediu, e você sentou do meu lado.' }, { who: MAROLA, text: 'Eu… esqueci a fala. Quarenta anos, e esqueci. Então vou inventar: “E o Boi não morreu, não. O Boi cansou, descansou e foi dançar!”' }, { who: MAE, text: 'Eu empresto o brilho. Emprestar é novo para mim.' }, { who: LOBISOMEM, text: 'Com recibo.' }, 'Estão todos dançando: o Boi, a Cabra, o Vaqueiro, o cavalo do Vaqueiro… Vá também, herói. A cidade está bem. A gente fica até de manhã!'],
           },
         ],
       },

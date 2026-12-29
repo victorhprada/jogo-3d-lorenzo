@@ -77,7 +77,9 @@ Para julho de 2027: quatro capítulos, um por semana. Continua o final de Asgard
 - **Como vencer:** ele luta de verdade e pode ser derrubado. Só que, quando cai, a plateia pede o último golpe, e quem dá esse golpe vê o Boi se levantar inteiro e começar tudo de novo. Pouse ao lado dele, sem atacar. É só esperar.
 - **Charada:** "Todo ano eu caio. Todo ano é igual. Só falta alguém mudar o fim."
 - **Final:** ninguém ressuscita ninguém, porque ninguém morreu. A Dona Marola esquece a fala pela primeira vez em quarenta anos e inventa outra. O Boi dança até de manhã, com o herói, a Cabra, o Vaqueiro e a Mãe do Ouro, que emprestou o brilho, com recibo do Lobisomem.
-- **Última cena:** a combinar, conforme a temporada de agosto.
+- **Última cena:** a festa, até de manhã. Fica aberta, porque a temporada de agosto ainda não foi escrita.
+
+**No jogo:** capítulo 4, para sair na terça, 27 de julho. Quando o Boi cai, os tiros que já estavam no ar não contam. Um golpe depois disso o levanta com a vida inteira. Quem pousa ao lado dele e espera três segundos e meio muda o fim. Se ninguém chega perto em dezesseis segundos, ele se levanta com um terço da vida.
 
 **Insígnia da temporada:** "O Boi de Fitas", para quem terminar até 8 de agosto.
 

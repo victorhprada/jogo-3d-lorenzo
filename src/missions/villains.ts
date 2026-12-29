@@ -55,6 +55,7 @@ const LOOKS: Record<Villain, { size: number; middle: number; radius: number; hea
   cabra: { size: 2.3, middle: 2.7, radius: 2, health: 395 },
   vaqueiro: { size: 2.2, middle: 2.6, radius: 2.3, health: 395 },
   mae: { size: 2.2, middle: 2.6, radius: 1.9, health: 395 },
+  boi: { size: 2.3, middle: 2.6, radius: 2.4, health: 395 },
   velha: { size: 2.7, middle: 2.8, radius: 2.2, health: 400 },
   alviss: { size: 2.6, middle: 2.6, radius: 2.1, health: 400 },
   logi: { size: 2.5, middle: 2.6, radius: 2.1, health: 390 },
@@ -149,6 +150,9 @@ const SWINGS = 1.3, LASSO = 46, THROWN = 1.5, HAUL = 6, SPARE = 11, ROPE = 18;
 /** The Mãe do Ouro offers: NUGGETS lumps of gold around the hero, which drift after them at TEMPT m/s for BURNING seconds. Each one picked up within PALM metres heals her and weighs on the armour (LADEN seconds of it). Whoever takes none until they burn out leaves her without a word: she comes down to ask why, for ASTONISHED seconds. */
 export const NUGGETS = 9, BURNING = 5, ASTONISHED = 14, PALM = 1.4;
 const TEMPT = 2.5, LADEN = 6, BLESSING = 0.02;
+/** The Boi fights for real and can be brought down; then the crowd asks for the last blow. Whoever gives it (after MERCY seconds, time to let go of the trigger) sees him stand up as good as new, and the play starts again. The way out is to land within NEARBY metres of him, on foot and without a blow, and keep him company for COMPANY seconds. Nobody comes in FELLED seconds: he gets up with part of his health. */
+export const FELLED = 16, MERCY = 2.5, NEARBY = 11, COMPANY = 3.5;
+const RALLY = 0.35, HORNS = 0.16, STAMPEDE = 25;
 /** The Old Lady of the Iron Wood: her shawl of mail stops everything. When she lifts her needles she pulls all the iron there is, the armour of the hero too. Without his armour there is nothing to pull: what she had gathered flies back at her all at once, and she is dizzy, without the shawl. Estrondo cannot undress, but his axe, thrown while she pulls, arrives so fast that it does the same. Seconds of pulling and of being dizzy, how far (m) and how hard (m/s²) she pulls, how near (m) is in her lap and what that costs, seconds from the needles going up until the pull works. */
 export const SPUN = 13;
 const PULLING = 5.5, MAGNET = 55, TOW = 15, LAP = 5.5, HUG = 0.24, HUM = 0.5;
@@ -162,8 +166,8 @@ const COFFEES = 4, BESIDE = 4.5, MANNERS = 0.7, DESCENT = 1.3, SWOOP = 44, SWOOP
 const BITE_REACH = 27, GNAW = 43, GNAW_DAMAGE = 0.2, MAW_UP = [0.62, 1.55], MAW_DOWN = [1.21, 0.28], DIG = 2, RUNGS = 34;
 const DASH = 58, DASH_DAMAGE = 0.2, HELPERS = 3, OPEN_TIME = 11;
 
-/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, a lady who has company at last, somebody's grandmother, whoever sleeps under the bed, who keeps a promise, who never knew what comes after, who only had an appetite, who has understood everything at last, whose pot has a flower, who is fond of gold, a man of few words, who is good at imitations, who learned to lose, who enjoyed the match more than anybody, who was, for once, second, who finally had a good night, who found his way home, who came to see who was not looking, who had company, who found every receipt, or who has just fallen asleep. */
-const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll', 'logi', 'alviss', 'velha', 'lobisomem', 'mula', 'iara', 'curupira', 'skrymir', 'hugi', 'elli', 'utgarda', 'cabra', 'vaqueiro', 'mae'];
+/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, a lady who has company at last, somebody's grandmother, whoever sleeps under the bed, who keeps a promise, who never knew what comes after, who only had an appetite, who has understood everything at last, whose pot has a flower, who dances, who is fond of gold, a man of few words, who is good at imitations, who learned to lose, who enjoyed the match more than anybody, who was, for once, second, who finally had a good night, who found his way home, who came to see who was not looking, who had company, who found every receipt, or who has just fallen asleep. */
+const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll', 'logi', 'alviss', 'velha', 'lobisomem', 'mula', 'iara', 'curupira', 'skrymir', 'hugi', 'elli', 'utgarda', 'cabra', 'vaqueiro', 'mae', 'boi'];
 
 const rand = (n: number) => (Math.random() - 0.5) * 2 * n;
 const between = (a: number, b: number) => a + Math.random() * (b - a);
@@ -361,6 +365,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
   let frights = 0, lapse = 0, noticed = 0;
   const track = new THREE.Vector3(), course = new THREE.Vector3();
   let swell = 1, meals = 0, sunned = 0, note = 0, shade = 0, stayed = 0, hugged = 0;
+  let vigil = 0; // for how long somebody has kept the Boi company
   let laden = 0, taste = 0; // how long the gold weighs, and how much of it was picked up this time
   const nuggets = Array.from({ length: NUGGETS }, () => ({ at: new THREE.Vector3(), on: false }));
   let noosed = 0, leash = 0; // the rope: 0 coiled, 1 in the air, 2 around the hero; and how long it is
@@ -500,6 +505,31 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       f.flash = 0;
       puff(f.position, 0xffd45e, 4);
       if (hint <= 0) { say(['O golpe virou poeira dourada antes de chegar nela.', '“Um presente? Que gentil. Eu também tenho um para você.”', 'Ela brilha tanto que o golpe se perdeu no caminho.'][tries++ % 3]); hint = 9; }
+      return;
+    }
+    if (who === 'boi') {
+      if (act === 'stun') {
+        if (clock < MERCY || f.health <= 0) return;
+        f.health = f.full;
+        vigil = 0;
+        combat.burst(f.position, 0.9);
+        puff(f.position, 0xff5aa0, 40);
+        say(['A plateia aplaudiu, e o Boi se levantou, novinho em folha. “Viu? Igual a todo ano.”', '“E ele ressuscitou!” Palmas. O Boi suspirou e começou tudo de novo.', '“É aqui que eu levanto, todo mundo bate palma, e ano que vem eu caio outra vez.”'][tries++ % 3]);
+        hint = 7;
+        go('strike', 0.6);
+        cool = pause(1, 1.6);
+        return;
+      }
+      f.health = Math.max(1, f.health - damage);
+      f.flash = 1;
+      if (f.health > 1) return;
+      vigil = 0;
+      velocity.set(0, 0, 0);
+      quake(f.feet);
+      puff(f.position, 0xffd24a, 50);
+      say(['O Boi caiu! A plateia inteira gritou: “O ÚLTIMO GOLPE! O ÚLTIMO GOLPE!”', 'Ele caiu de novo, bem na marca do chão. “É agora que você termina. Todo ano é assim.”', '“Pode dar o golpe. Eu já sei esta parte de cor.” Ele fechou os olhos.'][bites++ % 3]);
+      hint = 9;
+      go('stun', FELLED);
       return;
     }
     if (who === 'velha' && act !== 'stun') {
@@ -2214,6 +2244,42 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     });
   }
 
+  // --- The Boi: he knows how it ends, and would like another ending. ---
+  function star(f: Figure, dt: number) {
+    if (act === 'stun') {
+      settle(f, dt);
+      const near = hero.state === 'ground' && Math.hypot(chest.x - f.feet.x, chest.z - f.feet.z) < NEARBY && Math.abs(hero.position.y - f.feet.y) < 4;
+      if (near && !vigil) { say('A plateia fez silêncio. O Boi abriu um olho. “…Você não vai bater?”'); hint = 6; }
+      vigil = near ? vigil + dt : Math.max(0, vigil - dt * 0.5);
+      if (near && Math.random() < dt * 14) combat.particles.emit(f.feet.x + rand(4), f.feet.y + 0.4, f.feet.z + rand(4), rand(0.6), 2, rand(0.6), 1.4, 0.4, [0xff5aa0, 0xffcf4a, 0x4fa0ff][Math.floor(Math.random() * 3)], 0);
+      if (vigil >= COMPANY) { f.health = 0; return; } // another ending
+      if (clock < length || near) return;
+      f.health = f.full * RALLY;
+      say('Ninguém veio. O Boi se levantou sozinho e sacudiu as fitas. “Então vamos ensaiar de novo.”');
+      hint = 6;
+      go('strike', 0.6);
+      cool = pause(1, 1.6);
+      return;
+    }
+    if (act === 'dash') { // horns first, ribbons after
+      settle(f, dt);
+      f.feet.addScaledVector(velocity, dt);
+      city.collide(f.feet, 1.8, 4.6);
+      middle(f);
+      if (!cool && Math.hypot(chest.x - f.feet.x, chest.z - f.feet.z) < 3.2 && Math.abs(chest.y - f.position.y) < 2.8) { cool = 1; strike(HORNS); }
+      if (clock >= length) { velocity.set(0, 0, 0); go('strike', 0.4); cool = pause(1.2, 1.9); }
+      return;
+    }
+    brawl(f, dt, (flat, up) => {
+      if (flat < 32 && up < 7 && round++ % 2 === 0) {
+        velocity.set(Math.sin(f.yaw), 0, Math.cos(f.yaw)).multiplyScalar(STAMPEDE * level.speed);
+        cool = 0; // here: whether the horns have hit already
+        go('dash', Math.min(1.5, (flat + 8) / (STAMPEDE * level.speed)));
+      } else if (flat < 11 && up < 5) quake(f.feet);
+      else fan(f, 7, 0.13, 0.045, 1.8);
+    }, { walk: WALK * 1.4, near: 11, turn: TURN * 1.2, rest: [1.1, 1.8] });
+  }
+
   // --- The Old Lady: everything made of iron comes to her lap. ---
   function backfire(f: Figure, text: string) {
     velocity.set(0, 0, 0);
@@ -2902,7 +2968,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     placeCores(dt);
   }
 
-  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady, matinta: whistler, papao: bogey, mapinguari: keeper, cuca: sleepless, skoll: runner, logi: glutton, alviss: scholar, velha: weaver, mae: gilded, vaqueiro: drover, cabra: mimic, utgarda: trickery, elli: champion, hugi: thought, skrymir: sleeper, curupira: guardian, iara: siren, mula: mare, lobisomem: clerk };
+  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady, matinta: whistler, papao: bogey, mapinguari: keeper, cuca: sleepless, skoll: runner, logi: glutton, alviss: scholar, velha: weaver, boi: star, mae: gilded, vaqueiro: drover, cabra: mimic, utgarda: trickery, elli: champion, hugi: thought, skrymir: sleeper, curupira: guardian, iara: siren, mula: mare, lobisomem: clerk };
 
   function place(body: Body, feet: THREE.Vector3, yaw: number) {
     body.object.visible = true;
@@ -2931,6 +2997,8 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     get sunned() { return sunned / SUNSTROKE; },
     /** Logi: his barrels of water, and how big he is, times his size. */
     get ridden() { return ridden > 0; },
+    /** The Boi: for how long the hero has been standing by him. */
+    get vigil() { return vigil; },
     /** The Mãe do Ouro: her gold. */
     nuggets,
     /** The Vaqueiro: does his rope hold the hero? */
@@ -3037,6 +3105,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       for (const n of nuggets) n.on = false;
       laden = 0;
       if (name === 'mae') { frights = bites = lies = taste = 0; round = 1; }
+      if (name === 'boi') vigil = frights = bites = tries = round = 0;
       if (name === 'velha') hugged = frights = round = 0;
       if (name === 'alviss') sunned = note = shade = stayed = frights = 0;
       if (name === 'logi') { swell = 1; meals = frights = 0; barrels.forEach(pour); }
@@ -3109,6 +3178,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
           else if (falling.name === 'cabra') puff(spot.copy(falling.feet).setY(falling.feet.y + 2), 0xffcc33, 70);
           else if (falling.name === 'vaqueiro') puff(spot.copy(falling.feet).setY(falling.feet.y + 2), 0xc9a878, 60);
           else if (falling.name === 'mae') puff(spot.copy(falling.feet).setY(falling.feet.y + 2), 0xffd45e, 80);
+          else if (falling.name === 'boi') { puff(spot.copy(falling.feet).setY(falling.feet.y + 3), 0xff5aa0, 50); puff(spot, 0xffcf4a, 50); puff(spot, 0x4fa0ff, 50); }
           else if (falling.name === 'velha') puff(spot.copy(falling.feet).setY(falling.feet.y + 3), 0xffd23e, 60);
           else if (falling.name === 'alviss') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xf4e6c4, 50);
           else if (falling.name === 'logi') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xffb060, 50);
