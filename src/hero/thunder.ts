@@ -88,7 +88,7 @@ export function createThunder(scene: THREE.Scene, particles: ReturnType<typeof c
     const hit = world.raycast(top, DOWN, sky + 60);
     if (target && !(hit && !hit.target && hit.point.y > target.position.y + 1)) {
       end.copy(target.position);
-      target.hurt(DAMAGE);
+      target.hurt(DAMAGE, 'thunder');
     } else if (hit) {
       end.copy(hit.point); // the ground, or the roof that shelters the target
       world.cars?.blast(end, SPLASH, DAMAGE);
