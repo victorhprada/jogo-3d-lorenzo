@@ -54,6 +54,8 @@ O fogo da lenha criou pernas, guardanapo e muito apetite. Já comeu a serraria, 
 - **Fala dele:** "Você vai terminar esse telhado?"
 - **Gancho:** ele devolve quase tudo. O pedaço de sol, não: trocou por sobremesa com um senhor baixinho, de guarda-chuva, que falava muito.
 
+**No jogo:** capítulo 2, para sair na terça, 13 de abril. Cada golpe faz o Logi crescer, e quanto maior, mais fagulhas ele solta. São quatro barris de água em volta dele, e um barril estourado volta depois de um tempo. Molhado, ele vira uma brasinha por uns oito segundos e então acende de novo.
+
 ## Capítulo 3: "O Anão que Sabia Tudo"
 
 Debaixo da cidade, alguém fechou o pedaço de sol numa lanterna de chumbo. O dia ficou da cor de uma tarde de chuva.

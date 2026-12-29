@@ -15,7 +15,7 @@ export const SEASON_LENGTH = 4;
 /** Not Nina: the question mark is the clue. */
 const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', CUCA = 'A Cuca', RATATOSK = 'Ratatosk, de Asgard', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
 
-const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
+const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
 
 // The whole season is planned in historia-asgard.md.
 const ASGARD: Season[] = [
@@ -264,6 +264,32 @@ const ASGARD: Season[] = [
             kind: 'skoll', goal: 'Pare o Sköll',
             before: ['É o Sköll! O lobo que corre atrás do sol desde que o mundo é mundo! Ele alcançou! Ninguém tinha combinado nada para se ele alcançasse!', { who: SKOLL, text: 'Eu também não sei o que… hic… o que se faz agora! Continuo correndo, por garantia!' }, 'Ele está no X dourado do mapa. Se é que ele está em algum lugar por mais de um segundo.'],
             after: [{ who: SKOLL, text: 'Hic… HIC! Saiu! Ai, que alívio. Desculpe, dona Sól. Eu abri a boca de susto. A senhora parou, e a senhora nunca para!' }, { who: SOL, text: 'Eu parei por causa de Porto Áureo, foi UM dia, desculpas aceitas, cadê o meu pedaço?' }, 'Caiu ali, na pilha de lenha. Bem no meio da… da lenha. Herói? A lenha está rindo.'],
+          },
+        ],
+      },
+      {
+        name: 'O Fogo que Come Tudo', villain: 'logi',
+        about: 'A lenha criou pernas, guardanapo e muito apetite. Já comeu a serraria, dois bancos e uma placa de “não alimente o fogo”.',
+        steps: [
+          {
+            kind: 'race', goal: 'Siga as migalhas quentes',
+            before: ['A lenha levantou, pôs um guardanapo e saiu andando! Está provando as chaminés, uma por uma!', { who: LOGI, text: 'Hummm! Esta aqui tem gosto de sopa! E esta… mais sopa! Que bairro bom!' }, 'Ele deixa migalhas pegando fogo no caminho. Siga os anéis azuis antes que esfriem!'],
+            after: ['Ele comeu a placa. A placa dizia “não alimente o fogo”.', { who: LOKI, text: 'Conheço esse guardanapo. É o Logi. Nós já… jantamos juntos.' }],
+          },
+          {
+            kind: 'guard', goal: 'Proteja a despensa',
+            before: [{ who: HEIMDALL, text: 'Ele virou para o lado de Valhalla. A despensa. Tem queijo de trezentos anos lá dentro.' }, 'E as minhas nozes! Todas as minhas nozes, herói! Defenda a porta, no feixe anil. É pessoal!'],
+            after: ['Nenhuma noz a menos. Contei duas vezes. Está bem, três.', { who: LOKI, text: 'Ele me ganhou num concurso, sabiam? Eu comi toda a carne. Ele comeu a carne, os ossos e a travessa. Travessa não conta!' }],
+          },
+          {
+            kind: 'heavy', goal: 'Desligue a máquina do lanche',
+            before: [{ who: LOKI, text: 'Quero a revanche! Montei uma máquina que come por mim. É genial. Ela só… está comendo o telhado do vizinho.' }, 'A máquina do Loki saiu do controle. Que surpresa. Ela está no feixe laranja!'],
+            after: [{ who: LOKI, text: 'Perdi de novo. Para uma torradeira.' }, 'O Fenrir está rindo de você. Eu não sabia que lobo ria.', { who: HEIMDALL, text: 'O Logi parou na praça. Está sentado, batendo os talheres. Ele quer o prato principal.' }],
+          },
+          {
+            kind: 'logi', goal: 'Encare o Logi',
+            before: [{ who: LOGI, text: 'Boa noite! Mesa para um. O que tem hoje? Raio? Míssil? Aceito os dois, com molho!' }, 'Os vizinhos já estão levando água para a praça. É o que se faz com fogo, não é? Ele está no X laranja do mapa!'],
+            after: [{ who: LOGI, text: 'Desculpem, hic! Faz mil anos que ninguém me convida para comer. Eu exagerei. Devolvo os bancos.' }, { who: SOL, text: 'E o meu pedaço? Cadê o meu pedaço? Estou atrasada, estou atrasadíssima!' }, { who: LOGI, text: 'Ah, a brasa brilhante? Troquei por sobremesa. Com um senhor baixinho, de guarda-chuva. Ele fala muito.' }, 'De guarda-chuva? Mas não está chovendo.'],
           },
         ],
       },

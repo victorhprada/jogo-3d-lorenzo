@@ -10,6 +10,7 @@ import { GIRTH, LINK } from './bodies/boitata.ts';
 import { GIRTH as THICK, LINK as STEP, TAIL } from './bodies/jormungandr.ts';
 import { SLAB } from './bodies/hrungnir.ts';
 import { BLADE, HELM, OARS } from './bodies/hrym.ts';
+import { buildBarrel } from './bodies/logi.ts';
 import { buildAlarm } from './bodies/cuca.ts';
 import { buildCoffee } from './bodies/matinta.ts';
 import { LINK as RUNG } from './bodies/nidhogg.ts';
@@ -38,6 +39,7 @@ const LOOKS: Record<Villain, { size: number; middle: number; radius: number; hea
   hel: { size: 2.4, middle: 2.8, radius: 2, health: 480 },
   hrym: { size: 3.6, middle: 2.6, radius: 2.4, health: 480 },
   cuca: { size: 2.7, middle: 2.6, radius: 2.3, health: 300 },
+  logi: { size: 2.5, middle: 2.6, radius: 2.1, health: 390 },
   skoll: { size: 2.4, middle: 2.7, radius: 2.4, health: 400 },
   mapinguari: { size: 2.8, middle: 2.75, radius: 2.4, health: 400 },
   papao: { size: 2.4, middle: 2.4, radius: 2.1, health: 420 },
@@ -96,12 +98,15 @@ const ROUND_BED = 7.5, HUSH = 3.2, DIN = 2.2, CATCHING = 13, RUDE = 10, GRACE = 
 /** Sköll: he runs round and round, always the way of the sun, and his tail sweeps away whatever comes. He has never looked ahead: somebody who comes the other way, or waits on his track, gives him such a fright that he brakes, and the light in his belly is there to be hit. Metres from the middle of the track, metres and share of the way ahead that he notices, how far up or down, his speed (m/s) and what each fright adds, seconds stopped, seconds until he can be frightened again, and the damage of being run over. */
 export const TRACK = 27;
 const AHEAD = 17, IN_THE_WAY = 0.72, LEVEL = 7, GALLOP = 19, FASTER = 1.2, BRAKES = 5.6, BLIND = 2.4, TRAMPLE = 0.2;
+/** Logi: he eats whatever is thrown at him, and grows. Water is the only thing he cannot swallow: a barrel that bursts beside him puts him out, and the ember that is left feels every blow until it catches fire again. What a barrel takes, how far it splashes from his middle (m), seconds he stays wet, and those until another barrel comes; how small and how big he gets, times his size, and the damage that fills him up. */
+export const SPLASH = 7.5, EMBER = 0.58, FULL = 1.5;
+const BARRELS = 4, STAVES = 9, WET = 8.5, REFILL = 9, MEAL = 55;
 const COFFEES = 4, BESIDE = 4.5, MANNERS = 0.7, DESCENT = 1.3, SWOOP = 44, SWOOP_DAMAGE = 0.18;
 const BITE_REACH = 27, GNAW = 43, GNAW_DAMAGE = 0.2, MAW_UP = [0.62, 1.55], MAW_DOWN = [1.21, 0.28], DIG = 2, RUNGS = 34;
 const DASH = 58, DASH_DAMAGE = 0.2, HELPERS = 3, OPEN_TIME = 11;
 
-/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, a lady who has company at last, somebody's grandmother, whoever sleeps under the bed, who keeps a promise, who never knew what comes after, or who has just fallen asleep. */
-const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll'];
+/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, a lady who has company at last, somebody's grandmother, whoever sleeps under the bed, who keeps a promise, who never knew what comes after, who only had an appetite, or who has just fallen asleep. */
+const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll', 'logi'];
 
 const rand = (n: number) => (Math.random() - 0.5) * 2 * n;
 const between = (a: number, b: number) => a + Math.random() * (b - a);
@@ -152,6 +157,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
 
   /** The Boto as something to bump into: lower without his hat. */
   const crouched = combat.solids.find(({ object }) => object.name === 'papao');
+  const stout = combat.solids.find(({ object }) => object.name === 'logi');
   const lying = combat.solids.find(({ object }) => object.name === 'boto') ?? { height: 0 };
 
   const glow = (hex: number, power: number, opacity = 1) => new THREE.MeshBasicMaterial({ color: new THREE.Color(hex).multiplyScalar(power), transparent: opacity < 1, opacity, depthWrite: opacity === 1, side: opacity < 1 ? THREE.DoubleSide : THREE.FrontSide });
@@ -172,6 +178,15 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
   const alarmShape = roster.includes('cuca') ? bodyParts(buildAlarm())[0].geometry : null, enamel = new THREE.MeshStandardMaterial({ color: 0xd8392e });
   const alarms = alarmShape ? Array.from({ length: CORES }, () => { const mesh = add(new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(alarmShape, enamel)); mesh.castShadow = true; return mesh; }) : [];
   if (alarms.length && typeof document !== 'undefined') { const skin = createSkin('cuca'); for (const mesh of alarms) mesh.material = skin; }
+  // The barrels of water around Logi. They stand on the origin of the mesh.
+  const barrelShape = roster.includes('logi') ? bodyParts(buildBarrel())[0].geometry : null, planks = new THREE.MeshStandardMaterial({ color: 0x2f7fc0 });
+  const barrelMeshes = barrelShape ? Array.from({ length: BARRELS }, () => {
+    const mesh = add(new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(barrelShape, planks));
+    mesh.castShadow = mesh.receiveShadow = true;
+    combat.solids.push({ object: mesh, radius: 0.8, height: 2.2 });
+    return mesh;
+  }) : [];
+  if (barrelMeshes.length && typeof document !== 'undefined') { const skin = createSkin('logi'); for (const mesh of barrelMeshes) mesh.material = skin; }
   // The rings of the ribbon around Fenrir.
   const loopShape = new THREE.TorusGeometry(2.6, 0.13, 6, 32), loops = Array.from({ length: LOOPS }, () => ({ at: new THREE.Vector3(), on: false, done: false, mesh: add(new THREE.Mesh(loopShape, glow(0xff9df0, 3))) }));
   // Containers around the duel with Tenaz: the same ones he wears. They stand on the origin of the mesh.
@@ -201,7 +216,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
   }), bead = new THREE.Object3D(), scales = [beads[0].material, beads[0].material];
   if (roster.includes('boitata') && typeof document !== 'undefined') loadParts('boitata').then((parts) => {
     scales[0] = beads[1].material = createSkin('boitata');
-    scales[1] = createCold();
+    scales[1] = createCold('boitata');
     ['gomo', 'labareda'].forEach((name, i) => { beads[i].geometry = parts.find((p) => p.name === name)!.geometry; });
   }).catch(() => {});
   // The body of Jörmungandr, longer than a street: pieces, corals on some of them, a few wrecks, and the end of the tail.
@@ -272,6 +287,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
 
   let frights = 0, lapse = 0, noticed = 0;
   const track = new THREE.Vector3(), course = new THREE.Vector3();
+  let swell = 1, meals = 0;
   let naps = 0, quiet = 0, din = 0, rude = 0, drowsy = 0, grace = 0;
   let hour = 0, bitten = 0;
   let grown = 1, shadowy = false;
@@ -324,6 +340,15 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     if (who === 'hrym' && act !== 'stun') {
       puff(f.position, 0xe8cfa8, 3);
       if (hint <= 0) { say(++round % 2 ? 'O casco cresceu de novo, igualzinho a uma unha!' : 'Não adianta lixar esse casco! Mas alguém está fazendo força para o navio andar…'); hint = 10; }
+      return;
+    }
+    if (who === 'logi' && act !== 'stun') { // yum
+      const lean = meals;
+      meals = Math.min(1, meals + damage / MEAL);
+      f.flash = Math.max(f.flash, 0.6);
+      puff(f.position, 0xffa030, 3);
+      if (lean < 1 && meals === 1) { say('“Mais! MAIS!” Ele está ENORME! Quem é que está pondo comida no prato dele?'); hint = 9; }
+      else if (hint <= 0) { say(['Nhac! Ele engoliu o golpe inteiro. E cresceu!', '“Hum, esse estava bem passado!” Ele lambeu o garfo.', 'Ele come de tudo. Só não chega perto do copo…'][tries++ % 3]); hint = 9; }
       return;
     }
     if (who === 'skoll' && act !== 'stun') {
@@ -439,6 +464,17 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     }), { mesh, paint: 1, back: 0, hostile: false });
     return crate;
   });
+  /** `goal.y` counts the seconds until another one comes. */
+  const barrels = barrelMeshes.map((mesh) => Object.assign(figure((c, damage) => {
+    c.flash = 1;
+    if ((c.health -= damage) > 0) return;
+    remove(c);
+    c.goal.y = REFILL;
+    for (let i = 0; i < 46; i++) { const a = Math.random() * 6.3, v = 4 + Math.random() * 9; combat.particles.emit(c.position.x, c.position.y + 0.4, c.position.z, Math.cos(a) * v, 4 + Math.random() * 7, Math.sin(a) * v, 0.9, 0.7, i % 3 ? 0x59b8ff : 0xe6fbff, 1.4); }
+    if (who !== 'logi' || act === 'stun') return;
+    if (act !== 'leap' && Math.hypot(c.position.x - boss.feet.x, c.position.z - boss.feet.z) < SPLASH && Math.abs(c.feet.y - boss.feet.y) < 6) douse();
+    else if (hint <= 2) { say('SPLASH! Molhou a rua inteira. Menos ele.'); hint = 8; }
+  }), { mesh, hostile: false }));
   const boxed = new THREE.BoxGeometry(0.34, 0.36, 0.3);
   const gifts: Gift[] = natal ? Array.from({ length: GIFTS }, () => {
     const mesh = add(new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(boxed, new THREE.MeshStandardMaterial({ color: 0xd93a4c })));
@@ -458,13 +494,15 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     const model = parts.find((p) => p.name === 'presente-d')!.geometry.clone().center();
     for (const { mesh } of gifts) Object.assign(mesh, { geometry: model, material: createSkin('noel') });
   }).catch(() => {}); // the body has reported it, and the plain boxes stay
-  combat.foes.push(boss, ...reflections, ...cores, ...gifts, ...crates, ...oars);
+  combat.foes.push(boss, ...reflections, ...cores, ...gifts, ...crates, ...oars, ...barrels);
 
   /** The act changes, and its clock starts again. */
   function go(next: Act, seconds = 1) { act = next; clock = 0; length = next === 'aim' || next === 'stun' ? seconds * level.opening : seconds; }
   /** Seconds until the next attack. */
   const pause = (a: number, b: number) => between(a, b) * level.pause;
-  const middle = (f: Figure) => { f.position.copy(f.feet).y += LOOKS[form].middle * (form === 'papao' ? grown : 1); };
+  /** How big the villain is right now, times his size. */
+  const bulk = () => (form === 'papao' ? grown : form === 'logi' ? swell : 1);
+  const middle = (f: Figure) => { f.position.copy(f.feet).y += LOOKS[form].middle * bulk(); };
   const face = (f: Figure, dt: number, turn = 6, at = chest) => {
     const want = wrap(Math.atan2(at.x - f.position.x, at.z - f.position.z) - f.yaw);
     f.yaw += THREE.MathUtils.clamp(want, -turn * dt, turn * dt);
@@ -1322,6 +1360,68 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     }
   }
 
+  // --- Logi: a bonfire at the table. ---
+  /** Rolls a barrel in, on level ground, not far from him. */
+  function pour(c: (typeof barrels)[number], i: number) {
+    for (let tries = 0; tries < 40; tries++) {
+      const a = (i + Math.random()) * (Math.PI * 2 / BARRELS), d = between(8, 15 + tries * 0.4), x = boss.feet.x + Math.cos(a) * d, z = boss.feet.z + Math.sin(a) * d;
+      if (!contains(INNER, x, z) || Math.hypot(x - chest.x, z - chest.z) < 4) continue;
+      const y = city.groundHeight(x, z, boss.feet.y + 1.2);
+      if (y < (city.water?.(x, z) ?? -Infinity) || Math.abs(y - boss.feet.y) > 3 || combat.blocked(spot.set(x, y + 2, z), 1.4)) continue;
+      if (barrels.some((o) => o !== c && o.wait <= 0 && Math.hypot(o.feet.x - x, o.feet.z - z) < 5)) continue;
+      Object.assign(c, { wait: 0, radius: 1.25, health: STAVES * level.health, yaw: Math.random() * 6.3 });
+      c.feet.set(x, y, z);
+      c.position.set(x, y + 1.05, z);
+      puff(c.position, 0x9fd8ff, 10);
+      return;
+    }
+    c.goal.y = 1; // no room now: tries again later
+  }
+  function douse() {
+    meals = 0;
+    say('TSSSSS! “Ai, que frio! Que… hic! Que gelado!”');
+    hint = 6;
+    for (let i = 0; i < 18; i++) combat.particles.emit(boss.feet.x + rand(1.6), boss.feet.y + 3 + rand(1), boss.feet.z + rand(1.6), rand(2), 5 + rand(2), rand(2), 1, 0.9, 0xe8eef2, -0.4);
+    go('stun', WET);
+  }
+  function glutton(f: Figure, dt: number) {
+    const flat = Math.hypot(chest.x - f.feet.x, chest.z - f.feet.z), up = hero.position.y - f.feet.y, wet = act === 'stun';
+    meals = Math.max(0, meals - dt * 0.045); // digestion
+    swell += ((wet ? EMBER : 1 + meals * (FULL - 1)) - swell) * (1 - Math.exp(-5 * dt));
+    f.radius = Math.max(1.8, LOOKS.logi.radius * swell); // easier to hit than it looks: a small prize for the water
+    if (stout) Object.assign(stout, { radius: f.radius - 0.5, height: 2 * LOOKS.logi.size * swell });
+    barrels.forEach((c, i) => { if (c.wait > 0 && (c.goal.y -= dt) <= 0) pour(c, i); });
+    if (Math.random() < dt * (wet ? 8 : 26)) combat.particles.emit(f.feet.x + rand(1.4 * swell), f.feet.y + 2 * swell + rand(1), f.feet.z + rand(1.4 * swell), rand(0.8), wet ? 1.6 : 3.4, rand(0.8), wet ? 1.4 : 0.8, wet ? 1 : 0.35, wet ? 0xd8dee2 : 0xff8a2a, 0);
+    if (act === 'leap') {
+      arc(f);
+      face(f, dt, 5);
+      if (clock >= length) { quake(f.feet); go('strike', 0.5); cool = pause(0.9, 1.5); }
+    } else if (wet) {
+      settle(f, dt);
+      face(f, dt, 2);
+      if (clock < length) return;
+      say(['FUUUSH! “Acendi! Onde é que eu parei? Ah, na sobremesa!”', 'FUUUSH! “Isso não se faz com quem está de guardanapo!”'][frights++ % 2]);
+      puff(f.position, 0xff8a2a, 30);
+      go('strike', 0.6);
+      cool = pause(1.6, 2.2);
+    } else if (act === 'aim') {
+      face(f, dt, TURN);
+      if (clock < length) return;
+      if (flat < STOMP + 3 && up < 9) quake(spot.copy(f.feet).addScaledVector(side.set(Math.sin(f.yaw), 0, Math.cos(f.yaw)), 2));
+      else fan(f, 3 + Math.round(meals * 2), 0.14, 0.06, 2.2 + meals); // sparks, more of them the better he has eaten
+      go('strike', 0.5);
+    } else if (act === 'strike') {
+      settle(f, dt);
+      if (clock >= length) { go('walk'); cool = pause(1.7, 2.6); }
+    } else {
+      stride(f, dt, WALK * 1.1 * level.speed, sees(f) ? 5 : 3); // he comes to where the food is
+      if ((cool -= dt) > 0) return;
+      if ((flat > 42 || up > 16 || up < -4 || stuck > 0.8) && landing()) { from.copy(f.feet); stuck = 0; go('leap', LEAP_TIME); }
+      else if (sees(f)) go('aim', 0.95);
+      else cool = 0.5;
+    }
+  }
+
   // --- Sköll: a level ring in the sky, right above the roofs, that follows the hero from afar. ---
   /** The highest roof, or water, under the ring around (x, z). */
   function roofs(x: number, z: number) {
@@ -1820,7 +1920,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     placeCores(dt);
   }
 
-  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady, matinta: whistler, papao: bogey, mapinguari: keeper, cuca: sleepless, skoll: runner };
+  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady, matinta: whistler, papao: bogey, mapinguari: keeper, cuca: sleepless, skoll: runner, logi: glutton };
 
   function place(body: Body, feet: THREE.Vector3, yaw: number) {
     body.object.visible = true;
@@ -1845,6 +1945,8 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     /** The body in the duel: Loki wears that of others. */
     get form() { return form; },
     get burning() { return burning > 0; },
+    /** Logi: his barrels of water, and how big he is, times his size. */
+    barrels, get swell() { return swell; },
     /** Sköll: the middle of the ring he runs. */
     get track() { return track; },
     /** The Cuca: how many times she has yawned. */
@@ -1925,6 +2027,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       if (name === 'matinta') { seat = null; serve(chest); }
       if (name === 'miragem') shuffle();
       if (name === 'cuca') wind(CORES);
+      if (name === 'logi') { swell = 1; meals = frights = 0; barrels.forEach(pour); }
       if (name === 'skoll') {
         frights = 0;
         noticed = BLIND;
@@ -1962,7 +2065,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
         if (!GENTLE.includes(who)) combat.burst(boss.position, 1);
         for (const g of reflections) if (g.wait <= 0) puff(g.position, 0x6ff5ee);
       }
-      for (const f of [boss, ...reflections, ...cores, ...gifts, ...crates, ...oars]) remove(f);
+      for (const f of [boss, ...reflections, ...cores, ...gifts, ...crates, ...oars, ...barrels]) remove(f);
       wave.live = false;
       who = null;
     },
@@ -1982,6 +2085,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
           else if (falling.name === 'nidhogg') for (let i = 0; i < 40; i++) combat.particles.emit(falling.feet.x + rand(1.5), falling.feet.y + 1 + rand(1), falling.feet.z + rand(1.5), rand(5), 5 + rand(3), rand(5), 1.6, 0.5, i % 3 ? 0x7fae3a : 0xc9781f, 1);
           else if (falling.name === 'hel') puff(spot.copy(falling.feet).setY(falling.feet.y + 1.5), 0xcfeffa, 60);
           else if (falling.name === 'hrym') for (let i = 0; i < 6; i++) puff(spot.copy(falling.feet).add(to.set(rand(5), 1 + rand(1), rand(5))), 0xcfe6f0, 14);
+          else if (falling.name === 'logi') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xffb060, 50);
           else if (falling.name === 'skoll') for (let i = 0; i < 60; i++) combat.particles.emit(falling.feet.x + rand(1), falling.feet.y + 1.5, falling.feet.z + rand(1), rand(4), 9 + rand(5), rand(4), 2, 0.6, i % 3 ? 0xffb52e : 0xfff0b0, 0);
           else if (falling.name === 'cuca') for (let i = 0; i < 60; i++) combat.particles.emit(falling.feet.x + rand(2), falling.feet.y + 1.5 + rand(1.5), falling.feet.z + rand(2), rand(1), 1 + rand(0.6), rand(1), 2.6, 0.5, i % 3 ? 0xcfc4ee : 0xffe08a, 0);
           else if (falling.name === 'mapinguari') for (let i = 0; i < 50; i++) combat.particles.emit(falling.feet.x + rand(1.5), falling.feet.y + 1 + rand(1), falling.feet.z + rand(1.5), rand(6), 5 + rand(4), rand(6), 1.5, 0.5, i % 3 ? 0xe0a83c : 0xfff6dc, 0.5);
@@ -1996,6 +2100,17 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       bodies.boto?.dance(who === 'boto' ? beats : performance.now() / 1000 / BEAT);
       const bowed = falling.left > 0 && falling.name === 'boitata';
       bodies.boitata?.burn(who === 'boitata' ? !dark : !bowed, who !== 'boitata');
+      const lit = who === 'logi' ? act !== 'stun' : !(falling.left > 0 && falling.name === 'logi');
+      bodies.logi?.burn(lit, false);
+      if (lit && who !== 'logi') bodies.logi?.object.scale.setScalar(LOOKS.logi.size);
+      for (const c of barrels) {
+        c.flash = Math.max(0, c.flash - 5 * dt);
+        if (!(c.mesh.visible = c.wait <= 0)) continue;
+        c.mesh.position.copy(c.feet);
+        c.mesh.rotation.y = c.yaw;
+        c.mesh.scale.setScalar(2.3 * (1 + c.flash * 0.08));
+        if (Math.random() < dt * 3) combat.particles.emit(c.feet.x + rand(0.5), c.feet.y + 2, c.feet.z + rand(0.5), rand(0.8), 2.4, rand(0.8), 0.8, 0.3, 0x9fe4ff, 1); // it slops over
+      }
       beads[0].visible = who === 'boitata';
       if (beads[1].visible = who === 'boitata' && !dark) beads[0].material = scales[0]; else beads[0].material = scales[1];
       if (who === 'boitata') {
@@ -2075,7 +2190,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
         if (f.wait > 0 || !f.body) continue;
         f.flash = Math.max(0, f.flash - 5 * dt);
         place(f.body, f.feet, f.yaw + (1 - (1 - twirl) ** 2) * Math.PI * 2);
-        f.body.object.scale.setScalar(LOOKS[form].size * (1 + f.flash * 0.05 + (who === 'fenrir' ? bound * 0.1 : 0)) * (form === 'papao' ? grown : 1));
+        f.body.object.scale.setScalar(LOOKS[form].size * (1 + f.flash * 0.05 + (who === 'fenrir' ? bound * 0.1 : 0)) * bulk());
         f.body.pose(f === boss ? act : f.reload < 0.6 ? 'aim' : f.reload > 1.7 ? 'strike' : 'fly', dt, clock / length, act === 'walk' ? pace : velocity.length());
       }
       // Hel sits down in her chair, and a puppy runs to her and jumps into her lap.

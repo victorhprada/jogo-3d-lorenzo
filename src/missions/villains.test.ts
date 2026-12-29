@@ -16,7 +16,7 @@ import { createMotion, stepMotion } from '../hero/movement.ts';
 import { createMissions, KINDS } from './missions.ts';
 import { bodyParts, createBody, HAND_MADE, parentOf, rosterOf, TIDE, VILLAINS, walks } from './villain-body.ts';
 import type { Act, Part, Villain } from './villain-body.ts';
-import { BITES, BURNT, CORE_HEALTH, CRACKED, CRATE, DIZZY, GUST, LOSE, ADRIFT, HEALS, NAPS, OAR, PERCHED, REFLECTIONS, REAL, RETURNED, SEEK, SHELL, SIP, TRACK, TURNS, WEAK_BACK, WHISK, WOUND } from './villains.ts';
+import { BITES, EMBER, BURNT, CORE_HEALTH, CRACKED, CRATE, DIZZY, GUST, LOSE, ADRIFT, HEALS, NAPS, OAR, PERCHED, REFLECTIONS, REAL, RETURNED, SEEK, SHELL, SIP, SPLASH, TRACK, TURNS, WEAK_BACK, WHISK, WOUND } from './villains.ts';
 import { setLevel } from '../difficulty.ts';
 import { BEAM_TIME, TICK } from '../hero/beam.ts';
 import { STYLE } from '../hero/storm.ts';
@@ -114,6 +114,16 @@ function treat({ hero, missions, villains, run }: ReturnType<typeof duel>, state
   const sat = run(5, () => { missions.shield = 1; return villains.act === 'stun'; });
   hero.state = before;
   return sat;
+}
+
+/** Bursts a barrel beside Logi, wherever it stood. */
+function soak({ missions, villains, run, boss }: ReturnType<typeof duel>) {
+  assert.ok(run(20, () => { missions.shield = 1; return villains.act !== 'leap' && villains.barrels.some((c) => c.wait <= 0); }), 'no water');
+  const barrel = villains.barrels.find((c) => c.wait <= 0)!;
+  barrel.feet.copy(boss.feet).x += 4;
+  barrel.position.copy(barrel.feet).y += 1;
+  barrel.hurt(99);
+  assert.equal(villains.act, 'stun', 'he stays dry');
 }
 
 /** Waits ahead of Sköll, on his way, until he notices. */
@@ -312,7 +322,7 @@ test('the ice of Thrym only cracks after he hits the ground, and only from the f
 
 test('the villains of Asgard never leave it, and those of the tide never go there', () => {
   for (const name of TIDE) assert.ok(rosterOf(false, false).includes(name) && !rosterOf(true, true).includes(name));
-  for (const name of ['thrym', 'thjazi', 'loki', 'fenrir', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'skoll'] as const) {
+  for (const name of ['thrym', 'thjazi', 'loki', 'fenrir', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'skoll', 'logi'] as const) {
     assert.ok(rosterOf(true, true).includes(name));
     assert.ok(!rosterOf(true, false).includes(name));
   }
@@ -443,6 +453,28 @@ test('the belly of the Mapinguari only opens on the hour, pulls the hero in and 
   assert.ok(run(9, () => { missions.shield = 1; return villains.act !== 'stun'; }));
   assert.ok(villains.hour < 0.1);
   assert.equal(hit(), 0);
+});
+
+test('Logi eats every blow and grows, and only a barrel of water beside him makes him small enough to feel one', () => {
+  const fight = duel('logi'), { missions, villains, run, boss } = fight, full = boss.full, still = (s: number) => run(s, () => { missions.shield = 1; });
+  boss.hurt(60);
+  still(0.5);
+  assert.equal(boss.health, full);
+  assert.ok(villains.swell > 1.3, `${villains.swell}`);
+  // Too far, the water only wets the street.
+  const barrel = villains.barrels.find((c) => c.wait <= 0)!;
+  barrel.position.copy(boss.feet).x += SPLASH + 1;
+  barrel.hurt(99);
+  assert.ok(villains.act !== 'stun' && barrel.wait > 0);
+  soak(fight);
+  still(1.5);
+  assert.ok(villains.swell < EMBER + 0.05, `${villains.swell}`);
+  boss.hurt(10);
+  assert.equal(boss.health, full - 10);
+  // Then he catches fire again, and another barrel comes.
+  still(14);
+  assert.ok(villains.swell > 0.9);
+  assert.ok(barrel.wait <= 0, 'no more water');
 });
 
 test('Sköll runs in a ring and feels nothing until somebody turns up ahead of him', () => {
@@ -832,6 +864,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
     if (kind === 'hel') { sit(fight); missions.update(0, false); }
     if (kind === 'papao') meet(fight);
     if (kind === 'mapinguari') alarm(fight);
+    if (kind === 'logi' && villains.act !== 'stun') soak(fight);
     if (kind === 'skoll' && villains.act !== 'stun') startle(fight);
     if (kind === 'matinta' && villains.act !== 'stun') assert.ok(treat(fight), 'she never came down');
     if (kind === 'jormungandr') for (let i = 0; i < BITES; i++) lure(fight);
@@ -844,6 +877,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
       if (kind === 'papao') meet(fight);
       if (kind === 'mapinguari') alarm(fight);
+      if (kind === 'logi' && villains.act !== 'stun') soak(fight);
       if (kind === 'skoll' && villains.act !== 'stun') startle(fight);
       if (kind === 'matinta' && villains.act !== 'stun') assert.ok(treat(fight), 'she never came down');
       boss.hurt(boss.full / 10);
@@ -876,6 +910,7 @@ test('no villain falls to two of the strongest attacks, even on a weak spot and 
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
       if (kind === 'papao') meet(fight);
       if (kind === 'mapinguari') alarm(fight);
+      if (kind === 'logi' && villains.act !== 'stun') soak(fight);
       if (kind === 'skoll' && villains.act !== 'stun') startle(fight);
       if (kind === 'matinta' && villains.act !== 'stun') assert.ok(treat(fight), 'she never came down');
       if (kind === 'tenaz') boss.hurt(SHELL * 2);

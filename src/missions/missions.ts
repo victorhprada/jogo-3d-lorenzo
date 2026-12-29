@@ -39,6 +39,7 @@ export const KINDS = {
   hel: { name: 'Hel, a Senhora do Mundo de Baixo', brief: 'Metade de mim sente tudo. A outra agradece a visita', color: 0x2fd0b0, fight: true },
   hrym: { name: 'Hrym, o Capitão do Naglfar', brief: 'Cortam, e eu cresço. Só perco a paciência quando ando em círculos', color: 0xb87a45, fight: true },
   cuca: { name: 'Cuca, a que Não Consegue Dormir', brief: 'Já fiz dormir o mundo inteiro. Comigo ninguém conseguiu, com esse barulho todo', color: 0xb59cf0, fight: true },
+  logi: { name: 'Logi, o Fogo Comilão', brief: 'Como a carne, o osso e o prato. Só não aceito o que me servem no copo', color: 0xff6a14, fight: true },
   skoll: { name: 'Sköll, o Lobo que Alcançou o Sol', brief: 'Passei a vida correndo atrás. Nunca olhei se vinha alguém na frente', color: 0xffb52e, fight: true },
   mapinguari: { name: 'Mapinguari, o Guardador de Horas', brief: 'Engoli todas as horas. De vez em quando, uma delas quer sair', color: 0xd9702e, fight: true },
   papao: { name: 'Bicho-Papão, o do Embaixo da Cama', brief: 'De longe, sou do tamanho do seu medo. De perto, prefiro que ninguém repare', color: 0x7a55d8, fight: true },
@@ -72,6 +73,7 @@ const LINES: Record<Villain, [string, string]> = {
   hrungnir: ['Pedra não chora!', 'O Hrungnir sentou no escudo e… está chorando?'],
   hel: ['Fique. Todo mundo sempre vai embora.', 'A Hel se sentou… e alguém pulou no colo dela!'],
   cuca: ['Silêncio… por favor. É só uma noite.', 'Shhh… A Cuca dormiu.'],
+  logi: ['Você vai terminar esse telhado?', 'Buuurp! O Logi pediu desculpas e devolveu os bancos da praça. Meio chamuscados.'],
   skoll: ['E agora? Alguém me explica o que se faz DEPOIS de alcançar?', 'Hic! Ele cuspiu o pedaço do sol!'],
   mapinguari: ['Não abro a boca! Prometi!', 'Buuurp! O Mapinguari soltou um arroto, e os relógios voltaram para a cidade.'],
   papao: ['Buu! Não? Nem um pouquinho?', 'O Bicho-Papão sentou no chão e abraçou o ursinho. Medo de quem, mesmo?'],
@@ -603,6 +605,7 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
         : missions.active === 'hel' && villains.act === 'leap' ? 'Ela está mudando de lado!'
         : missions.active === 'cuca' && villains.act === 'leap' ? 'Uaaaaah…'
         : missions.active === 'cuca' && !left ? 'Ela está cochilando… Shhh.'
+        : missions.active === 'logi' ? (villains.act === 'stun' ? 'Virou uma brasinha com soluço!' : villains.swell > 1.3 ? 'Ele está cada vez maior!' : 'Ele ainda está com fome.')
         : missions.active === 'skoll' ? (villains.act === 'stun' ? 'Ele freou! A barriga está acesa!' : 'Ele não para de correr…')
         : missions.active === 'mapinguari' && villains.act === 'stun' ? 'TRIIIIIM! A barriga abriu!'
         : missions.active === 'mapinguari' && villains.hour > 0.7 ? 'O tique-taque está acelerando…'
