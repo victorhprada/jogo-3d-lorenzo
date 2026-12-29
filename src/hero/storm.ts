@@ -184,6 +184,7 @@ export const createStorm = (scene: Scene, textureSize?: number, build: BuildArmo
     hammer.visible = active === 'hands';
   }
 
+  Object.defineProperty(motion, 'hurled', { get: () => flight !== 'held' });
   return Object.assign(motion, {
     object: rig.object,
     beams,
