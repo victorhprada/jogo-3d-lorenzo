@@ -2,12 +2,18 @@
 // The files stay small and the detail stays sharp up close. Each villain has a file in skins/.
 import * as THREE from 'three';
 import { createShipMaterial } from '../combat/ships.ts';
+import { boitata } from './skins/boitata.ts';
+import { boto } from './skins/boto.ts';
 import { eclipse } from './skins/eclipse.ts';
 import { fenrir } from './skins/fenrir.ts';
 import { ferrugem } from './skins/ferrugem.ts';
+import { jormungandr } from './skins/jormungandr.ts';
 import { loki } from './skins/loki.ts';
 import { miragem } from './skins/miragem.ts';
+import { hrungnir } from './skins/hrungnir.ts';
+import { nidhogg } from './skins/nidhogg.ts';
 import { noel } from './skins/noel.ts';
+import { tenaz } from './skins/tenaz.ts';
 import { thjazi } from './skins/thjazi.ts';
 import { thrym } from './skins/thrym.ts';
 import { vespeira } from './skins/vespeira.ts';
@@ -23,7 +29,7 @@ import { vespeira } from './skins/vespeira.ts';
  */
 export interface Skin { parts: string[]; code: string }
 
-export const SKINS: Record<string, Skin | undefined> = { eclipse, fenrir, ferrugem, loki, miragem, noel, thjazi, thrym, vespeira };
+export const SKINS: Record<string, Skin | undefined> = { boitata: { ...boitata, code: `const float ember = 1.;${boitata.code}` }, boto, eclipse, fenrir, ferrugem, hrungnir, jormungandr, loki, miragem, nidhogg, noel, tenaz, thjazi, thrym, vespeira };
 
 /** For each corner of a mesh: which part of the skin it is, -1 for none, and the usual lightness of that part. */
 export function skinOf(mesh: THREE.Mesh, skins = SKINS): Float32Array {
@@ -84,5 +90,11 @@ float skinHeight = 0.;
 }`);
   };
   material.customProgramCacheKey = () => `skin ${name}`;
+  return material;
+}
+/** The Boitatá with its fire out. */
+export function createCold() {
+  const material = createSkin('boitata', { boitata: { ...boitata, code: `const float ember = 0.;${boitata.code}` } });
+  material.customProgramCacheKey = () => 'skin boitata cold';
   return material;
 }
