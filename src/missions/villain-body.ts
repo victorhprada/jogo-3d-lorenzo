@@ -3,20 +3,25 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { join } from '../combat/ships.ts';
 import { ASGARD } from '../city/layout.ts';
+import { buildBoitata } from './bodies/boitata.ts';
+import { buildBoto } from './bodies/boto.ts';
 import { buildFenrir } from './bodies/fenrir.ts';
 import { buildLoki } from './bodies/loki.ts';
+import { buildTenaz } from './bodies/tenaz.ts';
 import { buildThjazi } from './bodies/thjazi.ts';
 import { buildThrym } from './bodies/thrym.ts';
-import { skinOf } from './skin.ts';
+import { createCold, skinOf } from './skin.ts';
 
-export const VILLAINS = ['ferrugem', 'vespeira', 'miragem', 'eclipse', 'noel', 'thrym', 'thjazi', 'loki', 'fenrir'] as const;
+export const VILLAINS = ['ferrugem', 'vespeira', 'miragem', 'eclipse', 'noel', 'thrym', 'thjazi', 'loki', 'fenrir', 'tenaz', 'boto', 'boitata'] as const;
 export type Villain = (typeof VILLAINS)[number];
 /** Villains who never leave Asgard. */
 const NORSE: readonly Villain[] = ['thrym', 'thjazi', 'loki', 'fenrir'];
+/** Those who came in with the tide of Porto Áureo, and stay there. */
+export const TIDE: readonly Villain[] = ['tenaz', 'boto', 'boitata'];
 /** Who is on the island: Noel only comes for the Christmas special. */
-export const rosterOf = (natal: boolean, asgard = ASGARD): Villain[] => VILLAINS.filter((v) => (natal || v !== 'noel') && (asgard || !NORSE.includes(v)));
+export const rosterOf = (natal: boolean, asgard = ASGARD): Villain[] => VILLAINS.filter((v) => (natal || v !== 'noel') && !(asgard ? TIDE : NORSE).includes(v));
 /** Those that go on foot; the others hover. */
-export const walks = (name: Villain | null) => name === 'ferrugem' || name === 'noel' || name === 'thrym' || name === 'fenrir';
+export const walks = (name: Villain | null) => name === 'ferrugem' || name === 'noel' || name === 'thrym' || name === 'fenrir' || name === 'tenaz';
 /** What the body is doing. */
 export type Act = 'idle' | 'walk' | 'fly' | 'aim' | 'strike' | 'dash' | 'leap' | 'stun' | 'down';
 
@@ -24,6 +29,9 @@ export type Act = 'idle' | 'walk' | 'fly' | 'aim' | 'strike' | 'dash' | 'leap' |
 const PARENT: Record<string, string> = {
   tronco: 'quadril', cauda: 'quadril', coxa: 'quadril', cabeca: 'tronco', halo: 'tronco', capa: 'tronco', racha: 'tronco',
   asa: 'tronco', asinha: 'tronco', braco: 'tronco', antebraco: 'braco', canela: 'coxa', presente: 'antebraco', ponta: 'asa', mandibula: 'cabeca', laco1: 'tronco', laco2: 'tronco', laco3: 'tronco',
+  barriga: 'quadril', casca1: 'quadril', casca2: 'quadril', casca3: 'quadril', trinca1: 'quadril', trinca2: 'quadril', patab: 'quadril', patac: 'quadril', pinca: 'antebraco',
+  chapeu: 'cabeca', boto: 'quadril', rabo: 'boto',
+  rolo: 'quadril', fogueira: 'rolo', gomo: 'quadril', labareda: 'quadril', chama: 'tronco', juba: 'cabeca',
 };
 export function parentOf(part: string) {
   const [name, side] = part.split('-'), parent = PARENT[name];
@@ -50,7 +58,7 @@ export function bodyParts(model: THREE.Object3D, skins?: Parameters<typeof skinO
 }
 
 /** Villains made in code, without a file to download. */
-export const HAND_MADE: Partial<Record<Villain, () => THREE.Object3D>> = { thrym: buildThrym, thjazi: buildThjazi, loki: buildLoki, fenrir: buildFenrir };
+export const HAND_MADE: Partial<Record<Villain, () => THREE.Object3D>> = { thrym: buildThrym, thjazi: buildThjazi, loki: buildLoki, fenrir: buildFenrir, tenaz: buildTenaz, boto: buildBoto, boitata: buildBoitata };
 let making = Promise.resolve();
 /** One at a time, with room for a frame between them. */
 const make = (build: () => THREE.Object3D) => { const made = making.then(() => new Promise<Part[]>((done, fail) => setTimeout(() => { try { done(bodyParts(build())); } catch (error) { fail(error); } }))); making = made.then(() => {}, () => {}); return made; };
@@ -73,7 +81,7 @@ export const loadParts = (name: Villain) => {
 };
 
 /** What the weight rests on. Arms, wings and cape must not push the body up: their poses keep them off the ground. */
-const BEARS = new Set(['quadril', 'tronco', 'coxa', 'canela']), ON_FOURS = new Set([...BEARS, 'braco', 'antebraco']);
+const BEARS = new Set(['quadril', 'tronco', 'coxa', 'canela', 'patab', 'patac', 'boto', 'rabo', 'rolo']), ON_FOURS = new Set([...BEARS, 'braco', 'antebraco']);
 // Directions spread evenly over a sphere, to find the points of a part that can be its lowest.
 const AROUND = Array.from({ length: 240 }, (_, i) => new THREE.Vector3().setFromSphericalCoords(1, Math.acos(1 - (2 * i + 1) / 240), i * Math.PI * (3 - Math.sqrt(5))));
 const outlines = new WeakMap<THREE.BufferGeometry, THREE.Vector3[]>();
@@ -129,7 +137,7 @@ export function createBody(name: Villain, size: number, material: THREE.Material
       rest.set(part, place);
       (from ? joints.get(parent!)! : object).add(joints.get(part)!);
     }
-    for (const later of ['racha', 'laco1', 'laco2', 'laco3']) { const joint = joints.get(later); if (joint) joint.visible = false; } // shown by the duel
+    for (const later of ['racha', 'laco1', 'laco2', 'laco3', 'casca2', 'casca3', 'trinca1', 'trinca2', 'boto', 'gomo', 'labareda']) { const joint = joints.get(later); if (joint) joint.visible = false; } // shown by the duel
     object.remove(simple);
     simple.geometry.dispose();
   }
@@ -138,7 +146,7 @@ export function createBody(name: Villain, size: number, material: THREE.Material
   const goals = new Map<string, Turn>();
   const set = (part: string, x: number, y = 0, out = 0) => { goals.set(part, [x, y, out]); };
   const both = (part: string, x: number, y = 0, out = 0) => { set(`${part}-e`, x, y, out); set(`${part}-d`, x, y, out); };
-  let time = Math.random() * 9, stride = 0, sink = 0, crumple = 0;
+  let time = Math.random() * 9, stride = 0, sink = 0, crumple = 0, beat = 0, fish = false, lit = true, cold: THREE.Material | null = null;
 
   const places = new Map<string, THREE.Matrix4>(), point = new THREE.Vector3();
   /** Height of the lowest point the weight can rest on, over the ground the body stands on. */
@@ -152,9 +160,9 @@ export function createBody(name: Villain, size: number, material: THREE.Material
       if (bears.has(name.split('-')[0])) for (const p of outline((part as THREE.Mesh).geometry)) low = Math.min(low, point.copy(p).applyMatrix4(place).y);
     };
     // Hips first, then what hangs from them.
-    for (const name of ['quadril', 'tronco', 'coxa-e', 'coxa-d', 'canela-e', 'canela-d', 'braco-e', 'braco-d', 'antebraco-e', 'antebraco-d']) {
+    for (const name of ['quadril', 'rolo', 'tronco', 'coxa-e', 'coxa-d', 'canela-e', 'canela-d', 'braco-e', 'braco-d', 'antebraco-e', 'antebraco-d', 'patab-e', 'patab-d', 'patac-e', 'patac-d', 'boto', 'rabo']) {
       const joint = joints.get(name), parent = parentOf(name);
-      if (joint) visit(joint, name, parent ? places.get(parent) : undefined);
+      if (joint && joint.visible && (!parent || joints.get(parent)!.visible)) visit(joint, name, parent ? places.get(parent) : undefined);
     }
     return low;
   }
@@ -175,6 +183,28 @@ export function createBody(name: Villain, size: number, material: THREE.Material
     bind(turns: number) {
       for (let i = 1; i <= 3; i++) { const turn = joints.get(`laco${i}`); if (turn) turn.visible = i <= turns; }
     },
+    /** The container Tenaz lives in, 1 to 3, or 0 for none, and how cracked it is, 0 to 2. */
+    shell(which: number, cracks = 0) {
+      for (let i = 1; i <= 3; i++) { const box = joints.get(`casca${i}`); if (box) box.visible = i === which; }
+      for (let i = 1; i <= 2; i++) { const crack = joints.get(`trinca${i}`); if (crack) crack.visible = !!which && i <= cracks; }
+    },
+    /** Without his hat, the Boto is a dolphin out of the water. */
+    hatless(on: boolean) {
+      fish = on;
+      for (const part of ['tronco', 'coxa-e', 'coxa-d', 'boto']) { const joint = joints.get(part); if (joint && name === 'boto') joint.visible = on === (part === 'boto'); }
+    },
+    /** The Boitatá: whether it burns, and whether it lies in its coil or the game trails the body behind it. */
+    burn(on: boolean, coiled: boolean) {
+      if (name !== 'boitata' || !joints.size) return;
+      joints.get('rolo')!.visible = coiled;
+      for (const part of ['chama', 'juba', 'fogueira']) joints.get(part)!.visible = on;
+      if (on === lit) return;
+      lit = on;
+      cold ??= createCold();
+      for (const joint of joints.values()) (joint as THREE.Mesh).material = on ? material : cold;
+    },
+    /** Where the music is, in beats: the Boto dances to it. */
+    dance(beats: number) { beat = beats; },
     /** 0 the wolf, 1 the puppy he becomes: a big head on a small body. He has grown a little by then. */
     puppy(k: number) {
       joints.get('cabeca')?.scale.setScalar(1 + k * 0.7);
@@ -356,6 +386,103 @@ export function createBody(name: Villain, size: number, material: THREE.Material
           drop = 0.9;
           rate = 5;
         }
+      }
+
+      if (name === 'tenaz') { // six legs that swing around, two claws and eyes on stalks
+        goals.clear();
+        const home = !!(joints.get('casca1')?.visible || joints.get('casca2')?.visible || joints.get('casca3')?.visible), s = Math.sin(stride * 1.5), c = Math.cos(stride * 1.5);
+        /** swing: forward on both sides. lift: off the ground. */
+        const leg = (part: string, side: 1 | -1, swing: number, lift = 0) => set(`${part}-${side > 0 ? 'e' : 'd'}`, 0, -side * swing, lift);
+        const legs = (swing: number, lift = 0) => { for (const part of ['coxa', 'patab', 'patac']) for (const side of [1, -1] as const) leg(part, side, swing, lift); };
+        const claw = (side: 'e' | 'd', x: number, out: number, fore: number, open: number) => { set(`braco-${side}`, x, 0, out); set(`antebraco-${side}`, fore); set(`pinca-${side}`, open); };
+        const claws = (x: number, out: number, fore: number, open: number) => { claw('e', x, out, fore, open); claw('d', x, out, fore, open); };
+        const click = Math.max(0, Math.sin(time * 5)) * Math.max(0, Math.sin(time * 0.9));
+        drop = 0.02 + breath * 0.012;
+        rate = 10;
+        legs(0);
+        set('quadril', 0);
+        set('tronco', breath * 0.015);
+        set('cabeca', breath * 0.05, sway * 0.35);
+        set('barriga', breath * 0.05, sway * 0.12);
+        claws(breath * 0.04, 0, -0.05, 0.12 + click * 0.45);
+        if (act === 'idle' && Math.sin(time * 0.7) > 0.45) claw('e', -0.35, 0.1, -0.5 + Math.sin(time * 6) * 0.12, 0.3 + Math.sin(time * 12) * 0.25); // shakes a claw at whoever looks
+        else if (act === 'walk') {
+          // Three legs on the ground at any time.
+          for (const [i, part] of ['coxa', 'patab', 'patac'].entries()) for (const side of [1, -1] as const) { const k = (i % 2 ? -1 : 1) * side; leg(part, side, s * k * 0.3, Math.max(0, c * k) * 0.22); }
+          set('quadril', 0, 0, s * 0.05);
+          if (home) claws(-0.15, 0.05, -0.15, 0.15);
+          else { claw('e', -0.9 + s * 0.2, 0.35, -0.7, 0.5); claw('d', -0.9 - s * 0.2, 0.35, -0.7, 0.5); set('cabeca', -0.1, Math.sin(time * 7) * 0.6); set('barriga', 0.12, s * 0.35); } // runs in a panic, looking to every side
+          rate = 18;
+        } else if (act === 'aim') { set('quadril', -0.16); claws(-1.0, 0.25, -0.45, 0.65); drop = -0.02; rate = 12; }
+        else if (act === 'strike') { set('quadril', 0.08); claws(0.2, 0, 0.1, 0); drop = 0.1; rate = 28; }
+        else if (act === 'leap' || act === 'dash') { legs(0, 0.75); claws(-0.5, -0.1, -0.9, 0); set('cabeca', 0.5); set('quadril', act === 'leap' ? Math.sin(t * Math.PI) * -0.3 : 0); if (act === 'dash') drop = 0.36; rate = 14; } // tucked into the shell
+        else if (act === 'stun') {
+          legs(0, 0.1);
+          set('cabeca', 0.15 + Math.sin(time * 9) * 0.08, Math.sin(time * 6) * 0.4);
+          claws(home ? 0.12 : -0.95, home ? 0.2 : -0.1, home ? 0 : -0.85, 0.2);
+          drop = 0.12;
+        } else if (act === 'down') { // flat on the sand, claws over his eyes
+          legs(0, 0.42);
+          set('cabeca', 0.35 + breath * 0.05, 0);
+          set('barriga', 0.15, sway * 0.15);
+          claws(-0.55, -0.35, -0.75, 0);
+          drop = 0.6;
+          rate = 5;
+        }
+      }
+
+      if (name === 'boto' && fish) { // belly down, beating the ground with his tail
+        goals.clear();
+        const beats = act === 'down' ? 0.15 : 1, s = Math.sin(time * 11) * beats;
+        set('quadril', -0.1 * beats + s * 0.13, Math.sin(time * 4.3) * 0.2 * beats, Math.sin(time * 6.1) * 0.22 * beats);
+        set('rabo', -s * 0.55 + 0.12, Math.sin(time * 5) * 0.2 * beats);
+        drop = 0.75;
+        rate = 20;
+      } else if (name === 'boto') { // a dance hall of his own: hips on the beat, one hand never far from the hat
+        const half = beat * Math.PI, hip = Math.sin(half), step = Math.abs(Math.cos(half)), side = Math.floor(beat / 4) % 2;
+        if (act === 'idle' || act === 'fly' || act === 'walk') {
+          set('quadril', 0, hip * 0.22, hip * 0.09);
+          set('tronco', -0.04, -hip * 0.34, -hip * 0.1);
+          set('cabeca', 0.05, hip * 0.2, hip * 0.08);
+          set('coxa-e', -0.12 - Math.max(0, hip) * 0.55, 0, 0.1); set('canela-e', 0.12 + Math.max(0, hip) * 0.8);
+          set('coxa-d', -0.12 - Math.max(0, -hip) * 0.55, 0, 0.1); set('canela-d', 0.12 + Math.max(0, -hip) * 0.8);
+          const up = side ? 'e' : 'd', low = side ? 'd' : 'e';
+          set(`braco-${up}`, -2.35, 0, 0.5 + hip * 0.12); set(`antebraco-${up}`, -1.0); // to the brim
+          set(`braco-${low}`, -0.5 + hip * 0.3, 0, 0.85); set(`antebraco-${low}`, -0.7 - step * 0.4);
+          drop = step * 0.035;
+          rate = 13;
+        } else if (act === 'aim' || act === 'dash') { // up on one foot, arms overhead or folded in: the pirouette
+          const tight = act === 'dash';
+          set('quadril', tight ? 0.22 : 0);
+          set('tronco', -0.1); set('cabeca', -0.1);
+          both('braco', tight ? -1.1 : -2.6, 0, tight ? -0.2 : 0.35); both('antebraco', tight ? -1.8 : -0.5);
+          set('coxa-e', 0.05, 0, 0); set('canela-e', 0.05);
+          set('coxa-d', -0.95, 0, 0.35); set('canela-d', 1.9);
+          rate = 16;
+        } else if (act === 'strike') { // throws the water with a wide sweep of the arm
+          const now = side ? 'e' : 'd', then = side ? 'd' : 'e';
+          set(`braco-${now}`, -1.5, 0, 0.35); set(`antebraco-${now}`, -0.05);
+          set(`braco-${then}`, -2.4, 0, 0.5); set(`antebraco-${then}`, -1.0);
+          set('tronco', 0.05, side ? -0.45 : 0.45, 0);
+          set('coxa-e', -0.5, 0, 0.12); set('canela-e', 0.6); set('coxa-d', 0.35, 0, 0.12); set('canela-d', 0.25);
+          rate = 24;
+        }
+      }
+
+      if (name === 'boitata') { // a neck that never stops swaying over the coil
+        goals.clear();
+        const jaw = (x: number) => set('mandibula', x), slow = Math.sin(time * 1.3), quick = Math.sin(time * 7);
+        drop = 0;
+        rate = 9;
+        set('tronco', 0.05 + breath * 0.04, slow * 0.25, sway * 0.1);
+        set('cabeca', 0.02 - breath * 0.05, slow * 0.3, -sway * 0.08);
+        jaw(0.12 + Math.max(0, Math.sin(time * 0.9)) * 0.25);
+        if (act === 'fly' || act === 'walk') { const lean = Math.min(speed / 26, 0.55); set('tronco', lean, slow * 0.2, sway * 0.12); set('cabeca', -lean * 0.85, slow * 0.2); }
+        else if (act === 'aim') { set('tronco', -0.42, 0, quick * 0.04); set('cabeca', 0.45); jaw(0.75); rate = 11; }
+        else if (act === 'strike') { set('tronco', 0.3); set('cabeca', -0.25); jaw(0.8); rate = 26; }
+        else if (act === 'dash' || act === 'leap') { set('tronco', 0.95, 0, quick * 0.05); set('cabeca', -0.85); jaw(t < 0.8 ? 0.8 : 0.1); rate = 18; }
+        else if (act === 'stun') { set('tronco', 0.5 + breath * 0.05, slow * 0.55, sway * 0.12); set('cabeca', -0.2, Math.sin(time * 2.6) * 0.5, slow * 0.2); jaw(0.06 + Math.max(0, quick) * 0.05); } // feels its way in the dark
+        else if (act === 'down') { set('tronco', 0.75, 0, 0.12); set('cabeca', 0.35, sway * 0.12); jaw(0.03); rate = 4; } // bows its head
       }
 
       const k = 1 - Math.exp(-rate * dt);

@@ -13,7 +13,7 @@ export interface Season { name: string; until: string; chapters: Chapter[] }
 export const SEASON_LENGTH = 4;
 
 /** Not Nina: the question mark is the clue. */
-const FAKE = 'Nina, da torre de rádio?', BARON = 'Barão Eclipse';
+const FAKE = 'Nina, da torre de rádio?', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá';
 
 const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio';
 
@@ -250,6 +250,90 @@ const PORTO: Season[] = [
             kind: 'eclipse', goal: 'Vença o Barão Eclipse',
             before: ['É ele, o dono da voz. Procure o X vermelho no mapa.', 'O escudo dele aguenta tudo. Mas lembre-se do que você achou voando pela ilha: a força dele vem de algum lugar.', 'A cidade inteira está torcendo por você, herói.'],
             after: [{ who: BARON, text: 'Não… A luz… Tanta luz…' }, 'O sol voltou! Está todo mundo na rua, olhando para o céu e gritando o seu nome!', 'Obrigada, herói. A voz no rádio se calou, e Porto Áureo pode dormir em paz.', 'Espere. O rádio ligou sozinho. Isso é… um trovão? Parece vir de outro mundo. Parece vir de Asgard.'],
+          },
+        ],
+      },
+    ],
+  },
+  // Planned in historia-porto-2.md, a chapter a week.
+  {
+    name: 'O Mar Acordou', until: '2027-02-07', // the last chapter comes out on January 26: a week more to finish it
+    chapters: [
+      {
+        name: 'Maré Alta', villain: 'tenaz',
+        about: 'A maré subiu e não desceu mais. Toda noite some um contêiner do cais, e tem pegada do tamanho de um carro na areia.',
+        steps: [
+          {
+            kind: 'tour', goal: 'Veja até onde a água subiu',
+            before: ['Bom dia, herói! Sou eu mesma, a Nina, pode confiar. Aconteceu uma coisa esquisita: a maré subiu e esqueceu de descer.', 'Siga os feixes brancos e dê uma volta pela ilha. Quero saber até onde a água chegou.'],
+            after: ['A água está em toda parte! Deve ser a lua. Ou o vento. Tem que ter uma explicação.', { who: MAROLA, text: 'Lua coisa nenhuma, minha filha. Eu pesco aqui há setenta anos. O mar está é com medo.' }, 'Dona Marola! A senhora entrou na minha frequência de novo? E medo de quê, gente?'],
+          },
+          {
+            kind: 'delivery', goal: 'Leve boias e lanternas aos telhados',
+            before: ['Com medo ou sem medo, a água não para de subir. Precisamos nos preparar.', 'Pegue as boias e as lanternas no feixe amarelo e pouse em cada telhado marcado.'],
+            after: ['Agora, se a água subir mais, todo mundo tem luz e boia. Boa, herói!', { who: MAROLA, text: 'E alguém viu os meus vizinhos, os contêineres azuis do cais? Ontem eram doze. Hoje são sete.' }, 'Contêiner não anda sozinho, Dona Marola.', { who: MAROLA, text: 'Pois este andou. E de lado.' }],
+          },
+          {
+            kind: 'heavy', goal: 'Destrua o Couraçado esquecido',
+            before: ['Olha isso: o Barão esqueceu um Couraçado aqui, e a maré o empurrou até a cidade. Ele acordou de mau humor!', 'Vá até o feixe laranja e destrua a máquina antes que ela machuque alguém.'],
+            after: ['Que estranho. A blindagem já estava cheia de mordidas antes de você chegar. Mordidas, não… beliscões.', { who: MAROLA, text: 'Beliscão desse tamanho só pode ser do Tenaz. Meu avô falava dele: nasceu pelado e morre de vergonha disso.' }],
+          },
+          {
+            kind: 'tenaz', goal: 'Vença o Mestre Tenaz',
+            before: [{ who: TENAZ, text: 'Que barulheira é essa na minha rua? Sim, minha! Já aluguei tudo!' }, 'É um caranguejo-eremita gigante, vestido de contêiner! Procure o X azul no mapa.', { who: MAROLA, text: 'Bicho assim só fica valente dentro de casa, meu filho. E casa velha estala antes de cair.' }],
+            after: [{ who: TENAZ, text: 'Está bem, está bem! Eu devolvo os contêineres. Mas… posso ficar? Lá embaixo não dá mais para morar.' }, 'Lá embaixo? No fundo do mar? O que aconteceu lá?', { who: TENAZ, text: 'Alguma coisa se mexeu. Uma coisa comprida. Eu não fiquei para ver o fim dela.' }, { who: MAROLA, text: 'Eu não falei? Com medo.' }],
+          },
+        ],
+      },
+      {
+        name: 'O Baile do Boto', villain: 'boto',
+        about: 'Um moço elegante, de terno branco e chapéu, dança melhor do que todo mundo. Desde que ele chegou, a luz do farol sumiu, e ninguém consegue parar de dançar para procurar.',
+        steps: [
+          {
+            kind: 'guard', goal: 'Proteja a antena até a música parar',
+            before: ['Herói… um, dois, três… desculpa! Tem uma música em todos os rádios, e o meu pé não para sozinho!', 'Vou bloquear esse som com a antena do feixe azul. Fique de guarda até eu terminar. Um, dois, três…'],
+            after: ['Silêncio! Ai, que alívio. Eu já tinha dançado até com a vassoura.', { who: MAROLA, text: 'Pois eu dancei com um moço muito do bonito. Terno branco, chapéu na cabeça. Chovia dentro do salão, e ele não tirou o chapéu.' }, 'Dentro do salão não chove, Dona Marola.', { who: MAROLA, text: 'Então por que o chão estava todo molhado?' }],
+          },
+          {
+            kind: 'race', goal: 'Siga o rastro de espuma no céu',
+            before: ['Olhe para cima: tem uma linha de espuma no céu, dando voltas entre os prédios. Quem deixa espuma no ar?', 'Siga os anéis do feixe azul-claro antes que o rastro se desfaça.'],
+            after: ['O rastro termina no farol, e o farol está apagado! Levaram a lâmpada!', { who: MAROLA, text: 'Sem farol, barco nenhum acha o caminho de casa. Isso não é brincadeira de festa.' }],
+          },
+          {
+            kind: 'chase', goal: 'Alcance quem levou a lâmpada',
+            before: ['Achei! Um mensageiro está fugindo com uma coisa enorme e brilhante. É a lâmpada do farol!', 'Alcance-o no feixe verde, herói. E cuidado com a lâmpada: aquilo é vidro!'],
+            after: ['Ele deixou cair um convite: "Baile hoje, até o sol raiar. Traje: elegante." E a lâmpada já foi entregue ao dono da festa.', { who: MAROLA, text: 'Meu avô contava de um moço assim. Só aparece em noite de festa, cheira a rio e não deixa ninguém chegar perto do chapéu.' }, 'Isso é lenda, Dona Marola.', { who: MAROLA, text: 'O caranguejo de contêiner também era.' }],
+          },
+          {
+            kind: 'boto', goal: 'Vença o Boto',
+            before: [{ who: BOTO, text: 'Boa noite, Porto Áureo! A pista é minha, e a próxima dança é com o herói.' }, 'É ele! Procure o X cor-de-rosa no mapa. E não vale dançar junto!', { who: MAROLA, text: 'Ele não erra um passo, meu filho. Mas repare no que ele faz quando o vento aperta.' }],
+            after: [{ who: BOTO, text: 'Que vergonha… me ver assim, sem chapéu, na frente de todo mundo. Tome a lâmpada. Eu só queria apagar o farol.' }, 'Mas por quê? Os barcos precisam da luz!', { who: BOTO, text: 'Ela também, meu bem. A luz mostra para ela onde a gente está.' }, '"Ela"? Ela quem?', { who: MAROLA, text: 'A coisa comprida, minha filha. O caranguejo viu. O Boto viu. Só falta você acreditar.' }],
+          },
+        ],
+      },
+      {
+        name: "O Fogo Debaixo d'Água", villain: 'boitata',
+        about: 'À noite, uma linha de fogo comprida risca o mar em volta da ilha. A Nina acha que encontrou a coisa que se mexia lá embaixo. A Dona Marola diz que não: aquilo tem nome, e é bom.',
+        steps: [
+          {
+            kind: 'swarm', goal: 'Limpe o céu em volta do fogo',
+            before: ['Herói, olhe para o mar! Tem uma linha de fogo lá embaixo, e a água não apaga!', 'A luz está atraindo os últimos Ferrões da ilha, como mariposa em volta de lâmpada. Espante todos no feixe rosa.'],
+            after: ['Céu limpo. Agora eu consigo medir aquilo: é comprido, é quente e se mexe. Achei a sua coisa comprida, Dona Marola!', { who: MAROLA, text: 'Achou nada. Fogo na água é o Boitatá, e o Boitatá é dos nossos.' }],
+          },
+          {
+            kind: 'guard', goal: 'Proteja a antena enquanto a Nina escuta o fundo do mar',
+            before: ['Lenda não aparece em gráfico. Vou apontar a antena do feixe azul para o fundo do mar e escutar.', 'Fique de guarda, e fale baixinho!'],
+            after: ['Escutei duas coisas. Uma estala, feito fogueira. A outra… a outra só respira.', 'São duas cobras, herói. Não é uma. E a segunda não cabe na tela.', { who: MAROLA, text: 'Agora a menina ficou com cara de quem acredita.' }],
+          },
+          {
+            kind: 'tour', goal: 'Siga as marcas de queimado em volta da cidade',
+            before: ['Tem marca de queimado em todos os cantos da ilha. Voe pelos feixes brancos e veja até onde elas vão.'],
+            after: ['Elas dão a volta inteira e se encontram! É um círculo fechado, como uma cerca. Ele está nos prendendo aqui dentro!', { who: MAROLA, text: 'Cerca serve para prender, minha filha. Mas também serve para outra coisa.' }],
+          },
+          {
+            kind: 'boitata', goal: 'Encare o Boitatá',
+            before: [{ who: BOITATA, text: 'Fogo contra fogo. Ninguém passa.' }, 'Ele não deixa barco nenhum sair! Procure o X verde-limão no mapa, herói.', { who: MAROLA, text: 'Minha avó encontrou o Boitatá uma vez e voltou para contar. Ela dizia que quem corre dele não volta.' }],
+            after: [{ who: BOITATA, text: 'Você tem calma. Quem tem calma não põe fogo no campo. Então por que apagou o meu?' }, 'Espere… a cerca. Ele não estava prendendo a gente. Estava impedindo outra coisa de entrar!', { who: MAROLA, text: 'Eu falei que servia para outra coisa.' }, 'E nós acabamos de apagar o fogo.', { who: BOITATA, text: 'Ela já está dando a volta. Dos dois lados.' }],
           },
         ],
       },
