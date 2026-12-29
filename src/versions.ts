@@ -5,6 +5,10 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 71, day: '2027-06-08', area: 'aventura', title: 'Os Jogos de Utgard: capítulo 2, Mais Rápido que a Ideia', news: [
+    'A primeira prova é a corrida, e um rapazinho já está bocejando na linha de chegada.',
+    'Um vilão novo, o Hugi, feito de luz azul, com asas no tênis. Ele sai do lugar antes de o golpe sair da sua mão.',
+  ] },
   { pull: 70, day: '2027-06-01', area: 'aventura', title: 'Os Jogos de Utgard: capítulo 1, A Montanha que Roncava', news: [
     'Uma temporada nova em Asgard: chegou um convite para uns jogos impossíveis de ganhar, e alguém apostou o trovão.',
     'Um vilão novo, o Skrymir, de pijama e gorro. Ele luta dormindo.',
