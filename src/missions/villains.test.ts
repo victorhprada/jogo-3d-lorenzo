@@ -17,7 +17,7 @@ import { createMissions, KINDS } from './missions.ts';
 import { bodyParts, createBody, HAND_MADE, parentOf, rosterOf, TIDE, VILLAINS, walks } from './villain-body.ts';
 import type { Act, Part, Villain } from './villain-body.ts';
 import { SUN } from '../city/materials.ts';
-import { BITES, EMBER, BURNT, CORE_HEALTH, CRACKED, CRATE, ABREAST, AWAKE, CALM, CURIOUS, DEEP, EMBRACE, EXPOSED, DIZZY, FILING, GUST, LURKING, LOCK, PLEA, RESTING, SCREECH, SHY, SPRAWLED, TANGLED, TREMOR, WARNING, TWIGS, LOSE, ADRIFT, HEALS, NAPS, OAR, PERCHED, REFLECTIONS, REAL, RETURNED, SEEK, SHELL, SIP, SPLASH, SPUN, TRACK, TURNS, WEAK_BACK, WHISK, WOUND, FALLEN, JERK, ASTONISHED, BURNING, NUGGETS, PALM, COMPANY, FELLED, MERCY, NEARBY, HEAVE, SEEING_STARS, BAREHEADED, SPINNING, LISTENING, REPLY, SPEECHLESS, HOP, HOP_TIME, UPENDED, COMBED, OFFER, OVER, TEETER, GROUNDED, CAPLESS, CATCHES, KNOTTED, BELLY, DAYBREAK } from './villains.ts';
+import { BITES, EMBER, BURNT, CORE_HEALTH, CRACKED, CRATE, ABREAST, AWAKE, CALM, CURIOUS, DEEP, EMBRACE, EXPOSED, DIZZY, FILING, GUST, LURKING, LOCK, PLEA, RESTING, SCREECH, SHY, SPRAWLED, TANGLED, TREMOR, WARNING, TWIGS, LOSE, ADRIFT, HEALS, NAPS, OAR, PERCHED, REFLECTIONS, REAL, RETURNED, SEEK, SHELL, SIP, SPLASH, SPUN, TRACK, TURNS, WEAK_BACK, WHISK, WOUND, FALLEN, JERK, ASTONISHED, BURNING, NUGGETS, PALM, COMPANY, FELLED, MERCY, NEARBY, HEAVE, SEEING_STARS, BAREHEADED, SPINNING, LISTENING, REPLY, SPEECHLESS, HOP, HOP_TIME, UPENDED, COMBED, OFFER, OVER, TEETER, GROUNDED, CAPLESS, CATCHES, KNOTTED, BELLY, DAYBREAK, WATCH, SEATED_DOWN } from './villains.ts';
 import { setLevel } from '../difficulty.ts';
 import { BEAM_TIME, TICK } from '../hero/beam.ts';
 import { STYLE } from '../hero/storm.ts';
@@ -305,6 +305,11 @@ function light({ hero, missions, villains, run }: ReturnType<typeof duel>) {
   }), 'the mantle never opened');
 }
 
+/** Stands at the post of Surt until he sits down. */
+function relieve({ hero, missions, villains, run }: ReturnType<typeof duel>) {
+  assert.ok(run(60, () => { missions.shield = 1; hero.velocity.set(0, 0, 0); hero.position.copy(villains.post.at); return villains.act === 'stun'; }), 'he never sat down');
+}
+
 /** Stands without armour before the Old Lady of the Iron Wood when she pulls. */
 function undress({ hero, missions, villains, run }: ReturnType<typeof duel>) {
   assert.ok(run(60, () => { missions.shield = 1; hero.velocity.set(0, 0, 0); hero.suited = villains.act !== 'dash'; return villains.act === 'stun'; }), 'she never pulled');
@@ -526,7 +531,7 @@ test('the ice of Thrym only cracks after he hits the ground, and only from the f
 
 test('the villains of Asgard never leave it, and those of the tide never go there', () => {
   for (const name of TIDE) assert.ok(rosterOf(false, false).includes(name) && !rosterOf(true, true).includes(name));
-  for (const name of ['thrym', 'thjazi', 'loki', 'fenrir', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'skoll', 'logi', 'alviss', 'velha', 'nott', 'garm', 'ran', 'bragi', 'gunnlod', 'baugi', 'anoes', 'utgarda', 'elli', 'hugi', 'skrymir'] as const) {
+  for (const name of ['thrym', 'thjazi', 'loki', 'fenrir', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'skoll', 'logi', 'alviss', 'velha', 'surt', 'nott', 'garm', 'ran', 'bragi', 'gunnlod', 'baugi', 'anoes', 'utgarda', 'elli', 'hugi', 'skrymir'] as const) {
     assert.ok(rosterOf(true, true).includes(name));
     assert.ok(!rosterOf(true, false).includes(name));
   }
@@ -1211,6 +1216,25 @@ test('the mantle of Nótt opens only when the three lanterns burn together', () 
   assert.equal(boss.health, full - 10);
 });
 
+test('Surt sits down only when somebody stands in for him', () => {
+  const fight = duel('surt'), { hero, missions, villains, run, boss } = fight, { full } = boss, safe = () => { missions.shield = 1; };
+  run(1, safe);
+  boss.hurt(10);
+  assert.equal(boss.health, full);
+  // A blow from the post breaks the trust.
+  const stand = () => { safe(); hero.velocity.set(0, 0, 0); hero.position.copy(villains.post.at); return villains.act === 'stun'; };
+  assert.ok(run(20, () => { stand(); return villains.post.duty > WATCH / 2; }));
+  boss.hurt(10);
+  assert.equal(boss.health, full);
+  assert.equal(villains.post.duty, 0);
+  relieve(fight);
+  boss.hurt(10);
+  assert.equal(boss.health, full - 10);
+  assert.ok(run(SEATED_DOWN + 1, () => { safe(); return villains.act !== 'stun'; }));
+  boss.hurt(10);
+  assert.equal(boss.health, full - 10);
+});
+
 test('the shawl of the Old Lady keeps every blow until she pulls and there is no iron to pull', () => {
   const fight = duel('velha'), { hero, missions, villains, run, boss } = fight, { full } = boss;
   // In armour: she pulls the hero, and the blows are lost on her.
@@ -1667,6 +1691,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
     if (kind === 'hel') { sit(fight); missions.update(0, false); }
     if (kind === 'papao') meet(fight);
     if (kind === 'mapinguari') alarm(fight);
+    if (kind === 'surt' && villains.act !== 'stun') relieve(fight);
     if (kind === 'nott' && villains.act !== 'stun') light(fight);
     if (kind === 'garm' && villains.act !== 'stun') play(fight);
     if (kind === 'ran' && villains.act !== 'stun') slip(fight);
@@ -1705,6 +1730,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
       if (kind === 'papao') meet(fight);
       if (kind === 'mapinguari') alarm(fight);
+      if (kind === 'surt' && villains.act !== 'stun') relieve(fight);
       if (kind === 'nott' && villains.act !== 'stun') light(fight);
       if (kind === 'garm' && villains.act !== 'stun') play(fight);
       if (kind === 'ran' && villains.act !== 'stun') slip(fight);
@@ -1763,6 +1789,7 @@ test('no villain falls to two of the strongest attacks, even on a weak spot and 
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
       if (kind === 'papao') meet(fight);
       if (kind === 'mapinguari') alarm(fight);
+      if (kind === 'surt' && villains.act !== 'stun') relieve(fight);
       if (kind === 'nott' && villains.act !== 'stun') light(fight);
       if (kind === 'garm' && villains.act !== 'stun') play(fight);
       if (kind === 'ran' && villains.act !== 'stun') slip(fight);

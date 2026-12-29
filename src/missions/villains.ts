@@ -22,6 +22,7 @@ import { buildCoffee } from './bodies/matinta.ts';
 import { buildHoney } from './bodies/fulo.ts';
 import { buildTiles } from './bodies/pisa.ts';
 import { buildNet } from './bodies/ran.ts';
+import { buildPost } from './bodies/surt.ts';
 import { buildLantern, buildSteed } from './bodies/nott.ts';
 import { buildToy } from './bodies/garm.ts';
 import { buildWhirl } from './bodies/romao.ts';
@@ -77,6 +78,7 @@ const LOOKS: Record<Villain, { size: number; middle: number; radius: number; hea
   ran: { size: 2.4, middle: 2.9, radius: 2.3, health: 400 },
   garm: { size: 2.3, middle: 2.6, radius: 2.4, health: 395 },
   nott: { size: 2.2, middle: 2.8, radius: 2.3, health: 400 },
+  surt: { size: 2.5, middle: 2.8, radius: 2.6, health: 420 },
   velha: { size: 2.7, middle: 2.8, radius: 2.2, health: 400 },
   alviss: { size: 2.6, middle: 2.6, radius: 2.1, health: 400 },
   logi: { size: 2.5, middle: 2.6, radius: 2.1, health: 390 },
@@ -208,6 +210,9 @@ const TOY = 1.25, IN_AIR = 1.1, FETCHING = 18, GIVE_UP = 9; // the radius of the
 /** Nótt: her mantle swallows every blow. Three lanterns stand around her, and whoever passes close to one lights it. She puts them out one at a time, without any hurry, every SNUFF seconds. With all three burning together there is no shadow left for the mantle, which opens for DAYBREAK seconds. */
 export const DAYBREAK = 10, SNUFF = 6;
 const LAMP_TALL = 3.6, LAMP_REACH = 3.6; // how tall a lantern is, and how close one has to pass to light it (m)
+/** Surt: whoever attacks the post meets his sword, and no blow gets through. Beside him there is a circle worn into the ground. Whoever lands in it and stays, for WATCH seconds in all, without attacking him, takes over the watch: he looks at the hero, looks at the post, and sits down for the first time ever, for SEATED_DOWN seconds. Out of the circle the count runs back; a blow starts it again. */
+export const WATCH = 6, SEATED_DOWN = 12;
+const POST = 3.3, SPARK_FALL = 1.15, SPARK_WIDE = 1.5; // radius of the circle (m), seconds a spark takes to come down, and how wide it lands (m)
 /** The Old Lady of the Iron Wood: her shawl of mail stops everything. When she lifts her needles she pulls all the iron there is, the armour of the hero too. Without his armour there is nothing to pull: what she had gathered flies back at her all at once, and she is dizzy, without the shawl. Estrondo cannot undress, but his axe, thrown while she pulls, arrives so fast that it does the same. Seconds of pulling and of being dizzy, how far (m) and how hard (m/s²) she pulls, how near (m) is in her lap and what that costs, seconds from the needles going up until the pull works. */
 export const SPUN = 13;
 const PULLING = 5.5, MAGNET = 55, TOW = 15, LAP = 5.5, HUG = 0.24, HUM = 0.5;
@@ -221,8 +226,8 @@ const COFFEES = 4, BESIDE = 4.5, MANNERS = 0.7, DESCENT = 1.3, SWOOP = 44, SWOOP
 const BITE_REACH = 27, GNAW = 43, GNAW_DAMAGE = 0.2, MAW_UP = [0.62, 1.55], MAW_DOWN = [1.21, 0.28], DIG = 2, RUNGS = 34;
 const DASH = 58, DASH_DAMAGE = 0.2, HELPERS = 3, OPEN_TIME = 11;
 
-/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, a lady who has company at last, somebody's grandmother, whoever sleeps under the bed, who keeps a promise, who never knew what comes after, who only had an appetite, who has understood everything at last, whose pot has a flower, who only covers the colours and gives them back every morning, who only wanted somebody to throw the ball, whose grandson finally sleeps, who is only naughty, who hates to look up, who only wants somebody to knock first, who never leaves the ground while somebody pokes her, who has not had an idea in a hundred years, who sings to three pots, who measures twice and gets it wrong both times, who finished each other, who dances, who is fond of gold, a man of few words, who is good at imitations, who learned to lose, who enjoyed the match more than anybody, who was, for once, second, who finally had a good night, who found his way home, who came to see who was not looking, who had company, who found every receipt, or who has just fallen asleep. */
-const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll', 'logi', 'alviss', 'velha', 'lobisomem', 'mula', 'iara', 'curupira', 'skrymir', 'hugi', 'elli', 'utgarda', 'cabra', 'vaqueiro', 'mae', 'boi', 'anoes', 'baugi', 'gunnlod', 'bragi', 'perna', 'fulo', 'pisa', 'romao', 'ran', 'garm', 'nott'];
+/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, a lady who has company at last, somebody's grandmother, whoever sleeps under the bed, who keeps a promise, who never knew what comes after, who only had an appetite, who has understood everything at last, whose pot has a flower, who only needed somebody to stand in for him, who only covers the colours and gives them back every morning, who only wanted somebody to throw the ball, whose grandson finally sleeps, who is only naughty, who hates to look up, who only wants somebody to knock first, who never leaves the ground while somebody pokes her, who has not had an idea in a hundred years, who sings to three pots, who measures twice and gets it wrong both times, who finished each other, who dances, who is fond of gold, a man of few words, who is good at imitations, who learned to lose, who enjoyed the match more than anybody, who was, for once, second, who finally had a good night, who found his way home, who came to see who was not looking, who had company, who found every receipt, or who has just fallen asleep. */
+const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll', 'logi', 'alviss', 'velha', 'lobisomem', 'mula', 'iara', 'curupira', 'skrymir', 'hugi', 'elli', 'utgarda', 'cabra', 'vaqueiro', 'mae', 'boi', 'anoes', 'baugi', 'gunnlod', 'bragi', 'perna', 'fulo', 'pisa', 'romao', 'ran', 'garm', 'nott', 'surt'];
 
 const rand = (n: number) => (Math.random() - 0.5) * 2 * n;
 const between = (a: number, b: number) => a + Math.random() * (b - a);
@@ -295,6 +300,19 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
   const potOf = (size: number) => { const mesh = add(new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(jar!, clay)); mesh.scale.setScalar(size); mesh.castShadow = true; mesh.visible = false; return mesh; };
   const honeys = jar ? Array.from({ length: 5 }, () => ({ at: new THREE.Vector3(), full: false, mesh: potOf(1.35) })) : [], carried = jar ? potOf(0.5) : null;
   if (typeof document !== 'undefined' && carried) { const skin = createSkin('fulo'); for (const { mesh } of honeys) mesh.material = skin; carried.material = skin; }
+  // The post of Surt, and the embers that fall on it.
+  const watchpost = roster.includes('surt') ? (() => {
+    const { stones, floor: ground, steps, disc, rim } = buildPost(POST), group = add(new THREE.Group()), flat = (color: number, opacity: number) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false });
+    const fill = new THREE.Mesh(disc, flat(0xff8a2e, 0.5)), edge = new THREE.Mesh(rim, new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffa04a).multiplyScalar(1.6) }));
+    group.add(new THREE.Mesh(stones, new THREE.MeshStandardMaterial({ color: 0x6b6058, roughness: 0.95 })), new THREE.Mesh(ground, flat(0x1c1512, 0.55)), new THREE.Mesh(steps, flat(0x0d0907, 0.75)), fill, edge);
+    group.visible = false;
+    const falls = [0, 1, 2].map(() => {
+      const mark = add(new THREE.Mesh(new THREE.RingGeometry(0.8, 1, 28).rotateX(-Math.PI / 2), flat(0xfff0c0, 0.95))), coal = add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.34, 0), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xff6a1a).multiplyScalar(2.4) })));
+      mark.visible = coal.visible = false;
+      return { mark, coal };
+    });
+    return { group, fill, falls };
+  })() : null;
   // The lanterns of Nótt, and her horse.
   const lanterns = roster.includes('nott') ? (() => {
     const { post, flame } = buildLantern(LAMP_TALL), iron = new THREE.MeshStandardMaterial({ color: 0x3a3f58, roughness: 0.5, metalness: 0.5 });
@@ -466,6 +484,9 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
   let frights = 0, lapse = 0, noticed = 0;
   const track = new THREE.Vector3(), course = new THREE.Vector3();
   let swell = 1, meals = 0, sunned = 0, note = 0, shade = 0, stayed = 0, hugged = 0;
+  /** The post of Surt: where it is, how long the hero has stood there, how long he has been out of it, seconds until the next ember, and the embers on their way down. */
+  const post = new THREE.Vector3(), cinders = Array.from({ length: 3 }, () => ({ at: new THREE.Vector3(), t: 0 }));
+  let duty = 0, astray = 0, ember = 0;
   /** The lanterns of Nótt: where they stand, and in which order they were lit (0 is out). `glow` follows it. */
   const lamps = Array.from({ length: 3 }, () => ({ at: new THREE.Vector3(), lit: 0, glow: 0 })), horse = new THREE.Vector3();
   let grazing = 0.95, snuffed = lamps[0], wick = 0, sparks = 0; // the one she is putting out, seconds until then, and how many were lit so far
@@ -760,6 +781,15 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       f.flash = 0;
       puff(f.position, 0x3a2f86, 6);
       if (hint <= 0) { say(['O golpe entrou no manto e virou estrela. “Bonita, esta. Obrigada.”', 'O manto engoliu tudo. Lá no fundo, uma estrelinha a mais.', '“Pode continuar, meu bem. Cabe o mundo inteiro aqui dentro.”'][tries++ % 3]); hint = 9; }
+      return;
+    }
+    if (who === 'surt' && act !== 'stun') {
+      f.flash = 0;
+      puff(f.position, 0xffb45a, 6);
+      if (duty > 0.5 && hint <= 5) { say(['Ele levantou a espada de novo. “Quem vigia não ataca o vigia.”', '“Ah. Então era um truque.” Ele voltou para o lugar dele.'][frights++ % 2]); hint = 8; }
+      else if (hint <= 0) { say(['A espada parou o golpe. Ele nem olhou. “O posto está guardado.”', '“Alto.” Clang. “Ninguém passa.” Clang. “Desculpe.”', 'Ele aparou o golpe bocejando.'][tries++ % 3]); hint = 9; }
+      duty = 0;
+      if (act === 'dash') { go('walk'); cool = 0.8; }
       return;
     }
     if (who === 'velha' && act !== 'stun') {
@@ -3249,6 +3279,69 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     brawl(f, dt, (flat, up) => { if (flat < 9 && up < 5) quake(f.feet); else fan(f, 4, 0.14, 0.045, 1.7); puff(f.position, 0xfff6d8, 8); }, { near: 13, rest: [1.4, 2.2], wind: 0.95 });
   }
 
+  // --- Surt: he may leave when somebody takes over. ---
+  /** The worn circle, beside him. */
+  function setPost(f: Figure) {
+    const first = Math.random() * 6.3;
+    for (const r of [6.5, 8, 5.5, 10, 12]) for (let i = 0; i < 12; i++) {
+      const a = first + (i * Math.PI) / 6, x = f.feet.x + Math.sin(a) * r, z = f.feet.z + Math.cos(a) * r;
+      if (!contains(INNER, x, z)) continue;
+      const y = floor(x, z, f.feet.y + 1);
+      if (y < 0 || Math.abs(y - f.feet.y) > 0.8 || combat.blocked(spot.set(x, y + POST, z), POST - 0.4)) continue;
+      const d = to.subVectors(spot, f.position).length();
+      if (city.raycast(f.position, to.divideScalar(d), d)) continue;
+      return void post.set(x, y, z);
+    }
+    post.copy(landing() ? aimed : f.feet);
+  }
+  /** Embers that come down on the circle: each shows where it is going to fall. */
+  function sprinkle(dt: number, on: boolean) {
+    if (on && (ember -= dt) <= 0) {
+      const c = cinders.find((x) => x.t <= 0);
+      ember = 1.3 / level.speed;
+      if (c) { c.t = SPARK_FALL; c.at.set(chest.x, post.y, chest.z); }
+    }
+    for (const c of cinders) if (c.t > 0 && (c.t -= dt) <= 0) {
+      puff(spot.copy(c.at).setY(c.at.y + 0.4), 0xff7a1a, 14);
+      if (Math.hypot(chest.x - c.at.x, chest.z - c.at.z) < SPARK_WIDE && chest.y < c.at.y + 4) strike(0.06);
+    }
+  }
+  const standing = () => Math.hypot(hero.position.x - post.x, hero.position.z - post.z) < POST && hero.position.y < post.y + 1.8 && hero.position.y > post.y - 1;
+  function watchman(f: Figure, dt: number) {
+    if (act === 'stun') {
+      sprinkle(dt, false);
+      settle(f, dt);
+      if (Math.random() < dt * 8) combat.particles.emit(f.feet.x + rand(1.6), f.feet.y + 1 + rand(0.5), f.feet.z + rand(1.6), rand(0.4), 1.8, rand(0.4), 1.4, 0.3, 0xff9a4a, 1);
+      if (clock < length) return;
+      say(['Ele se levantou devagar. “Obrigado. Agora sou eu. É sempre eu.”', '“Quanto tempo foi? Um século?” Quase. Ele voltou para o posto.'][bites++ % 2]);
+      duty = 0;
+      go('strike', 0.6);
+      cool = pause(1.4, 2);
+      return;
+    }
+    const here = standing() && act !== 'leap';
+    sprinkle(dt, here && act === 'dash');
+    if (act === 'dash') { // somebody is standing there: he watches, and forgets to fight
+      settle(f, dt);
+      face(f, dt, 2);
+      if (!here) { duty = Math.max(0, duty - dt * 0.8); if ((astray += dt) > 1.6) { go('walk'); cool = pause(0.8, 1.4); if (hint <= 0) { say('O lugar ficou vazio, e ele suspirou. “Eu sabia. Fico eu.”'); hint = 8; } } return; }
+      astray = 0;
+      const was = duty;
+      duty += dt;
+      if (was < WATCH / 2 && duty >= WATCH / 2) { say(['Ele olhou para você. Olhou para o posto. Olhou para você.', '“Você… vai ficar aí?” A ponta da espada baixou um pouco.'][lies++ % 2]); hint = 4; }
+      if (duty < WATCH) return;
+      say(['Tem alguém no posto. Então… ele pode se sentar. Pela primeira vez. O chão tremeu de alívio.', '“Se você fica… eu vou só… um minutinho.” E se sentou. Cada golpe solta uma casca de carvão velho.', 'Ele se sentou com a espada no colo e fechou os olhos.'][round++ % 3]);
+      hint = 6;
+      go('stun', SEATED_DOWN);
+      return;
+    }
+    duty = Math.max(0, duty - dt * 0.4);
+    if (here && (act === 'walk' || act === 'idle')) { astray = 0; ember = 1.1; velocity.set(0, 0, 0); go('dash', 99); if (hint <= 4) { say('Você parou no lugar gasto do chão. Ele ficou olhando.'); hint = 4; } return; }
+    const leaping = act === 'leap';
+    brawl(f, dt, (flat, up) => { if (flat < 12 && up < 6) quake(f.feet); else fan(f, 4, 0.15, 0.045, 1.9); puff(f.position, 0xff7a1a, 10); }, { walk: 0, near: 0, rest: [1.5, 2.4], wind: 1.05 });
+    if (leaping && act !== 'leap') { setPost(f); if (hint <= 0) { say('Onde ele para, o chão já está gasto. Como se ele sempre tivesse estado ali.'); hint = 9; } }
+  }
+
   // --- The Old Lady: everything made of iron comes to her lap. ---
   function backfire(f: Figure, text: string) {
     velocity.set(0, 0, 0);
@@ -3939,7 +4032,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     placeCores(dt);
   }
 
-  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady, matinta: whistler, papao: bogey, mapinguari: keeper, cuca: sleepless, skoll: runner, logi: glutton, alviss: scholar, velha: weaver, nott: night, garm: mutt, ran: angler, romao: rascal, pisa: stamper, fulo: hostess, perna: hopper, bragi: poet, gunnlod: songstress, baugi: driller, anoes: siblings, boi: star, mae: gilded, vaqueiro: drover, cabra: mimic, utgarda: trickery, elli: champion, hugi: thought, skrymir: sleeper, curupira: guardian, iara: siren, mula: mare, lobisomem: clerk };
+  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady, matinta: whistler, papao: bogey, mapinguari: keeper, cuca: sleepless, skoll: runner, logi: glutton, alviss: scholar, velha: weaver, surt: watchman, nott: night, garm: mutt, ran: angler, romao: rascal, pisa: stamper, fulo: hostess, perna: hopper, bragi: poet, gunnlod: songstress, baugi: driller, anoes: siblings, boi: star, mae: gilded, vaqueiro: drover, cabra: mimic, utgarda: trickery, elli: champion, hugi: thought, skrymir: sleeper, curupira: guardian, iara: siren, mula: mare, lobisomem: clerk };
 
   function place(body: Body, feet: THREE.Vector3, yaw: number) {
     body.object.visible = true;
@@ -3974,6 +4067,8 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     nuggets,
     /** The Vaqueiro: does his rope hold the hero? */
     get roped() { return noosed === 2; },
+    /** The post of Surt: where it is, how long the hero has stood there, and the embers coming down. */
+    post: { at: post, get duty() { return duty; }, cinders },
     /** The lanterns of Nótt. */
     lamps,
     /** The ball of Garm. */
@@ -4130,6 +4225,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       if (name === 'ran') { frights = tries = bites = lies = round = meals = 0; dry = 2; }
       if (name === 'garm' && toy) { frights = tries = bites = lies = round = 0; dropBall(); Object.assign(toy, { wait: 0, health: 1, radius: TOY + 0.35, reload: 0, flash: 0, hostile: false }); }
       if (name === 'nott') { frights = tries = bites = lies = round = sparks = 0; plant(boss); }
+      if (name === 'surt') { frights = tries = bites = lies = round = duty = astray = 0; for (const c of cinders) c.t = 0; setPost(boss); }
       if (name === 'velha') hugged = frights = round = 0;
       if (name === 'alviss') sunned = note = shade = stayed = frights = 0;
       if (name === 'logi') { swell = 1; meals = frights = 0; barrels.forEach(pour); }
@@ -4214,6 +4310,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
           else if (falling.name === 'ran') for (let i = 0; i < 3; i++) puff(spot.copy(falling.feet).setY(falling.feet.y + 1 + i * 1.5), [0xf2fbfa, 0x2f8fb0, 0xff6426][i], 30);
           else if (falling.name === 'garm') for (let i = 0; i < 3; i++) puff(spot.copy(falling.feet).setY(falling.feet.y + 1 + i), [0xc8803a, 0xc4122a, 0xd6f24a][i], 26);
           else if (falling.name === 'nott') for (let i = 0; i < 3; i++) puff(spot.copy(falling.feet).setY(falling.feet.y + 1 + i * 1.6), [0xffc35e, 0xf08aa6, 0x9a7be0][i], 34);
+          else if (falling.name === 'surt') for (let i = 0; i < 3; i++) puff(spot.copy(falling.feet).setY(falling.feet.y + 1 + i * 1.6), [0xff3b30, 0xffb45a, 0xff7a1a][i], 36);
           else if (falling.name === 'velha') puff(spot.copy(falling.feet).setY(falling.feet.y + 3), 0xffd23e, 60);
           else if (falling.name === 'alviss') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xf4e6c4, 50);
           else if (falling.name === 'logi') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xffb060, 50);
@@ -4463,6 +4560,22 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
         const far = spot.length();
         if (far > 0.001 && far < 3 && ballIs !== 'mouth') toy.mesh.rotateOnWorldAxis(to.set(spot.z, 0, -spot.x).divideScalar(far), far / TOY); // it rolls
         toy.mesh.position.copy(toy.position);
+      }
+      if (watchpost) {
+        const { group, fill, falls } = watchpost, on = who === 'surt';
+        if (group.visible = on) {
+          group.position.copy(post);
+          fill.scale.setScalar(Math.max(0.01, POST * (act === 'stun' ? 1 : Math.min(1, duty / WATCH))));
+          fill.visible = act === 'stun' || duty > 0.05;
+        }
+        falls.forEach(({ mark, coal }, i) => {
+          const { at, t } = cinders[i], k = t / SPARK_FALL;
+          if (!(mark.visible = coal.visible = on && t > 0)) return;
+          mark.position.copy(at).y += 0.16;
+          mark.scale.setScalar(SPARK_WIDE * (0.45 + 0.55 * (1 - k)));
+          coal.position.copy(at).y += 0.3 + k * 13;
+          coal.rotation.set(clock * 7, clock * 5, 0);
+        });
       }
       if (steed) {
         const on = who === 'nott', dawn = act === 'stun';

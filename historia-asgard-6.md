@@ -89,6 +89,8 @@ O capítulo sai no Dia das Crianças, 12 de outubro. É o mais brincalhão dos q
 - **Final:** o Surt conta que deixou o fogo apagar e que teve vergonha. O Heimdall, de cabelo amassado, responde: "Eu vi. Faz meses. Achei que era eu." Os dois vigias se olham de uma ponta à outra do mundo e combinam um horário: enquanto um dorme, o outro vigia por ele. A espada acende, o fogo corre pela ponte, e o vermelho volta. As nove mães, no rádio, cantam uma música de ninar. O Ratatosk dorme no segundo verso.
 - **Última cena, para puxar novembro em Porto Áureo:** o Heimdall, descansado: "Nina? Dormi oito horas. Agora escuto muito melhor. Por que tem um navio todo aceso chegando ao Porto, sem ninguém dentro?"
 
+**No jogo:** para sair na terça, 26 de outubro. A chave é `surt`. O círculo se enche de luz enquanto o herói fica nele, e cada fagulha mostra antes onde vai cair. Sair do círculo faz a contagem voltar aos poucos; atacar o Surt faz recomeçar do zero. Vale sem armadura e com os dois heróis. Vencido o capítulo, a faixa vermelha da ponte acende de novo.
+
 **Insígnia da temporada:** "A Faixa Vermelha", a ponte do arco-íris com o vermelho aceso e uma lua em cima, para quem terminar até 7 de novembro.
 
 ## O que vem dos mitos e o que mudamos

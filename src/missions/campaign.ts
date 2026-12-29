@@ -15,7 +15,7 @@ export const SEASON_LENGTH = 4;
 /** Not Nina: the question mark is the clue. */
 const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', LOBISOMEM = 'Lobisomem', IARA = 'Iara', CURUPIRA = 'Curupira', CABRA = 'Cabra Cabriola', VAQUEIRO = 'Vaqueiro Misterioso', MAE = 'Mãe do Ouro', BOI = 'O Boi', FULO = 'Comadre Fulozinha', PISA = 'Pisadeira', ROMAO = 'Romãozinho', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', CUCA = 'A Cuca', RATATOSK = 'Ratatosk, de Asgard', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
 
-const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', ALVISS = 'Alvíss, o Sabe-Tudo', VELHA = 'Velha do Bosque de Ferro', SKRYMIR = 'Skrymir, o Dorminhoco', HUGI = 'Hugi, o Veloz', ELLI = 'Elli, a Vovó Campeã', UTGARDA = 'Utgarda-Loki', BRAGI = 'Bragi, o poeta', ANOES = 'Fjalar e Galar', BAUGI = 'Baugi, o Furador', GUNNLOD = 'Gunnlöð, a guardiã', MAES = 'As nove mães do Heimdall', RAN = 'Rán, a dona da rede', GARM = 'Garm, o cão da porta', NOTT = 'Nótt, a senhora de preto', FILHA = 'A filha da Sól', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
+const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', ALVISS = 'Alvíss, o Sabe-Tudo', VELHA = 'Velha do Bosque de Ferro', SKRYMIR = 'Skrymir, o Dorminhoco', HUGI = 'Hugi, o Veloz', ELLI = 'Elli, a Vovó Campeã', UTGARDA = 'Utgarda-Loki', BRAGI = 'Bragi, o poeta', ANOES = 'Fjalar e Galar', BAUGI = 'Baugi, o Furador', GUNNLOD = 'Gunnlöð, a guardiã', MAES = 'As nove mães do Heimdall', RAN = 'Rán, a dona da rede', GARM = 'Garm, o cão da porta', NOTT = 'Nótt, a senhora de preto', SURT = 'Surt, o vigia do fogo', FILHA = 'A filha da Sól', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
 
 // The whole season is planned in historia-asgard.md.
 const ASGARD: Season[] = [
@@ -653,6 +653,40 @@ const ASGARD: Season[] = [
             kind: 'nott', goal: 'Pergunte à senhora de preto',
             before: [{ who: NOTT, text: 'Boa noite. Já vi essa cara antes: a de quem perdeu uma coisa e resolveu culpar o escuro.' }, 'Ela está no X lilás! É linda! Quer dizer: SUSPEITA! Lindamente suspeita!'],
             after: [{ who: NOTT, text: 'O vermelho não é meu. O vermelho é fogo, meu bem. Quem cuida do fogo mora na outra ponta. Também nunca dorme. E também me diz sempre: amanhã.' }, { who: NOTT, text: 'Heimdall. Eu trouxe um sono para você. Está dobrado há mil anos, mas é bom. Hoje?' }, 'Heimdall? Responda! Heimdall?! Alguém o PEGOU! Ele… ah. Ele está roncando.', { who: MAES, text: '“Shhh.” “SHHH.” “Ninguém fala.” “O menino dormiu.”' }],
+          },
+        ],
+      },
+      {
+        name: 'A Outra Ponta', villain: 'surt',
+        about: 'O Heimdall dormiu, e a cidade inteira anda na ponta dos pés. Na outra ponta da ponte mora quem cuida do vermelho. Também está de pé há muito, muito tempo.',
+        steps: [
+          {
+            kind: 'delivery', goal: 'Leve os cobertores sem barulho',
+            before: ['(Fale BAIXO. Eu estou falando baixo. Ouviu como eu falo baixo?) Leve um cobertor a cada telhado do feixe amarelo. Se a cidade ficar quentinha, ninguém grita. (EU NÃO GRITEI.)', { who: MAES, text: '“Um para os pés dele.” “E outro por cima.” “E tire as botas do menino!”' }],
+            after: [{ who: IDUNA, text: 'Passei por lá. Ele está sorrindo. Eu nunca tinha visto os dentes do Heimdall.' }, '(São de OURO. Todo mundo sabe. Eu contei a todo mundo.)'],
+          },
+          {
+            kind: 'guard', goal: 'Fique de vigia no lugar dele',
+            before: [{ who: HERMOD, text: 'Alguém tem de ficar no posto enquanto ele dorme. Eu faço o primeiro turno, a Iduna faz o segundo… e você começa, no feixe anil. Agora.' }, { who: LOKI, text: 'Eu fico com o turno da madrugada. O que foi? Eu já estou acordado mesmo.' }],
+            after: ['A cidade inteira se revezando, e não aconteceu NADA! Quer dizer que dava? O tempo todo dava?', { who: BRAGI, text: 'Dava. Só faltava alguém pedir. Vou escrever isso.' }],
+          },
+          {
+            kind: 'chase', goal: 'Alcance a última brasa',
+            before: ['Olhe, no feixe verde! Uma brasa VERMELHA, voando! É a última! Não deixe apagar!', { who: NOTT, text: 'Vá atrás dela, meu bem. Ela sabe o caminho de casa.' }],
+            after: ['Está quentinha! Aponta para a outra ponta da ponte. Tem alguém lá, em pé, sozinho, no escuro. Que nem o… ah. AH.'],
+          },
+          {
+            kind: 'surt', goal: 'Vá até a outra ponta',
+            before: [{ who: SURT, text: 'Alto. Quem vem lá? Desculpe a demora. Faz tempo que ninguém vem.' }, 'É o SURT! Do mundo do fogo! No X vermelho! Os livros dizem que ele… ele está bocejando?', { who: NOTT, text: 'Ele também me diz: amanhã.' }],
+            after: [
+              { who: SURT, text: 'O vermelho da ponte sou eu que acendo, daqui. Uma noite eu pisquei, e o fogo apagou. Tive vergonha de contar.' },
+              { who: HEIMDALL, text: 'Eu vi. Faz meses. Achei que era eu.' },
+              { who: SURT, text: 'Você também não dorme? …E se um de nós dormisse enquanto o outro fica?' },
+              { who: HEIMDALL, text: 'Você de dia, eu de noite. Trocamos aos domingos. Olhe a ponte, herói. Laranja, amarelo, verde… e VERMELHO. São sete.' },
+              { who: MAES, text: '“Dorme, menino…” “…que a onda já vem…” “…o vigia da ponte…” “…tem mãe também.”' },
+              'Que música linda. Eu não estou com sono. Eu só vou fechar um olh… zzz.',
+              { who: HEIMDALL, text: 'Nina? Aqui é o Heimdall, de Asgard. Dormi oito horas. Agora escuto muito melhor. Por que tem um navio todo aceso chegando ao Porto, sem ninguém dentro?' },
+            ],
           },
         ],
       },
