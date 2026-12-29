@@ -1,6 +1,6 @@
 # Campanha de Asgard: temporada 6, "A Vez do Vigia"
 
-**Para aprovação.** Outubro de 2027: quatro capítulos, um por semana, às terças (5, 12, 19 e 26). Continua o final de Porto Áureo: o Heimdall contou as cores da ponte três vezes, e está faltando uma.
+Aprovada para outubro de 2027: quatro capítulos, um por semana, às terças (5, 12, 19 e 26). Continua o final de Porto Áureo: o Heimdall contou as cores da ponte três vezes, e está faltando uma.
 
 **A história em uma frase:** a faixa vermelha da ponte do arco-íris se apagou, o Heimdall desconfia de todo mundo, e o herói atravessa o mar, a porta e a noite até achar quem cuidava dela.
 
