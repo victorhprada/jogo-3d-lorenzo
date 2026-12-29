@@ -15,7 +15,7 @@ export const SEASON_LENGTH = 4;
 /** Not Nina: the question mark is the clue. */
 const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', LOBISOMEM = 'Lobisomem', IARA = 'Iara', CURUPIRA = 'Curupira', CABRA = 'Cabra Cabriola', VAQUEIRO = 'Vaqueiro Misterioso', MAE = 'Mãe do Ouro', BOI = 'O Boi', FULO = 'Comadre Fulozinha', PISA = 'Pisadeira', ROMAO = 'Romãozinho', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', CUCA = 'A Cuca', RATATOSK = 'Ratatosk, de Asgard', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
 
-const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', ALVISS = 'Alvíss, o Sabe-Tudo', VELHA = 'Velha do Bosque de Ferro', SKRYMIR = 'Skrymir, o Dorminhoco', HUGI = 'Hugi, o Veloz', ELLI = 'Elli, a Vovó Campeã', UTGARDA = 'Utgarda-Loki', BRAGI = 'Bragi, o poeta', ANOES = 'Fjalar e Galar', BAUGI = 'Baugi, o Furador', GUNNLOD = 'Gunnlöð, a guardiã', MAES = 'As nove mães do Heimdall', RAN = 'Rán, a dona da rede', FILHA = 'A filha da Sól', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
+const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', ALVISS = 'Alvíss, o Sabe-Tudo', VELHA = 'Velha do Bosque de Ferro', SKRYMIR = 'Skrymir, o Dorminhoco', HUGI = 'Hugi, o Veloz', ELLI = 'Elli, a Vovó Campeã', UTGARDA = 'Utgarda-Loki', BRAGI = 'Bragi, o poeta', ANOES = 'Fjalar e Galar', BAUGI = 'Baugi, o Furador', GUNNLOD = 'Gunnlöð, a guardiã', MAES = 'As nove mães do Heimdall', RAN = 'Rán, a dona da rede', GARM = 'Garm, o cão da porta', FILHA = 'A filha da Sól', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
 
 // The whole season is planned in historia-asgard.md.
 const ASGARD: Season[] = [
@@ -601,6 +601,32 @@ const ASGARD: Season[] = [
             kind: 'ran', goal: 'Fale com a dona da rede',
             before: [{ who: RAN, text: 'Vermelho? Meu bem, eu guardo o que cai. Entre na fila, atrás do guarda-chuva.' }, { who: HEIMDALL, text: 'Ela está no X cor de água do mapa. Seja educado. E não diga que fui eu que mandei.' }, 'Ela disse que NUNCA um peixe escapou! Se bem que, se tivesse escapado, ela não ia contar.'],
             after: [{ who: RAN, text: 'Vermelho eu não pesquei. Mas vi um peito todo vermelho, lá embaixo, na porta da Hel. Grande. Peludo. Com cara de culpado.' }, { who: RAN, text: 'E o meu neto? Está aí? Já dormiu?' }, { who: HEIMDALL, text: 'Oi, vó. Eu… durmo depois.' }, 'Peludo e culpado! Vou anotar! …Heimdall? Por que você está anotando na mesa? O papel está do outro lado.'],
+          },
+        ],
+      },
+      {
+        name: 'O Peito Vermelho', villain: 'garm',
+        about: 'Na porta da Hel mora o maior cachorro do mundo. Está com o peito todo vermelho e com cara de culpado. Ele diz que não foi ele. Quer dizer: ele diz “au”.',
+        steps: [
+          {
+            kind: 'delivery', goal: 'Leve os petiscos às visitas',
+            before: [{ who: HEL_LADY, text: 'O Garm não deixa mais ninguém entrar. Nem quem mora aqui. Leve estes petiscos às visitas que ele espantou, no feixe amarelo. Diga que é a casa que oferece.' }, 'Eu fui uma das visitas! Ele latiu, eu subi na árvore, e a árvore era o Yggdrasil. Subi MUITO.'],
+            after: [{ who: HEL_LADY, text: 'Obrigada. Ele está agitado desde que sumiu um pote da despensa. Não vou acusar ninguém. Mas ele não me olha nos olhos.' }, 'Peito vermelho, pote sumido, olhar de culpa! Caso encerrado!'],
+          },
+          {
+            kind: 'chase', goal: 'Alcance o pote de tinta',
+            before: ['Alguém está fugindo com um pote de tinta VERMELHA! No feixe verde! É a faixa da ponte, dentro de um pote! Eu sabia!', { who: LOKI, text: 'Por que todo mundo olhou para mim?' }],
+            after: [{ who: LOKI, text: 'Está bem, a tinta é minha. Eu ia pintar a faixa de volta antes que alguém notasse. Não fui eu que apaguei. Pela primeira vez na vida, não fui eu.' }, { who: HEIMDALL, text: 'Obrigado, Loki. …Ou é o Ratatosk? Desculpem. Está tudo um pouco embaçado.' }],
+          },
+          {
+            kind: 'guard', goal: 'Proteja o posto do vigia',
+            before: [{ who: GARM, text: 'AU. AU. AU. AU. AU. AU.' }, { who: HEIMDALL, text: 'Ele latiu a noite inteira. Eu, que ouço a grama crescer, não consigo ouvir mais nada. Fique no meu posto, no feixe anil? Só enquanto eu… como é que se diz. Pisco.' }],
+            after: [{ who: HEIMDALL, text: 'Pronto. Pisquei. Quanto tempo foi?' }, 'Dois minutos! E você RONCOU! Vou contar para… …não. Essa eu não vou contar para ninguém.'],
+          },
+          {
+            kind: 'garm', goal: 'Passe pelo cão da porta',
+            before: [{ who: GARM, text: 'AU.' }, { who: HEL_LADY, text: 'Ele está no X cor de caramelo. É um bom cachorro. Só leva a porta a sério demais. Nunca aprendi do que ele gosta.' }],
+            after: [{ who: HEL_LADY, text: 'Isso no peito dele… é geleia de morango. Eu sabia que o pote não tinha se aberto sozinho.' }, { who: GARM, text: 'Au. Au-au. Auuu. Au.' }, { who: HEL_LADY, text: 'Ele não dorme, mas repara. Diz que toda noite uma senhora de preto atravessa a ponte e para ao lado do Heimdall. E pergunta: ele, já dormiu?' }, 'Uma senhora de PRETO! Que some no ESCURO! Heimdall, você viu? …Heimdall? Ele está falando com um poste.'],
           },
         ],
       },

@@ -22,6 +22,7 @@ import { buildCoffee } from './bodies/matinta.ts';
 import { buildHoney } from './bodies/fulo.ts';
 import { buildTiles } from './bodies/pisa.ts';
 import { buildNet } from './bodies/ran.ts';
+import { buildToy } from './bodies/garm.ts';
 import { buildWhirl } from './bodies/romao.ts';
 import { createSaci, type SaciAct } from './saci.ts';
 import { LINK as RUNG } from './bodies/nidhogg.ts';
@@ -73,6 +74,7 @@ const LOOKS: Record<Villain, { size: number; middle: number; radius: number; hea
   pisa: { size: 2.4, middle: 2.4, radius: 2.1, health: 400 },
   romao: { size: 2.2, middle: 2.6, radius: 2.1, health: 420 },
   ran: { size: 2.4, middle: 2.9, radius: 2.3, health: 400 },
+  garm: { size: 2.3, middle: 2.6, radius: 2.4, health: 395 },
   velha: { size: 2.7, middle: 2.8, radius: 2.2, health: 400 },
   alviss: { size: 2.6, middle: 2.6, radius: 2.1, health: 400 },
   logi: { size: 2.5, middle: 2.6, radius: 2.1, health: 390 },
@@ -198,6 +200,9 @@ const GALE = 14, BLOWN = 0.06, SACI_SIZE = 2.2, HOPPING = 3.4; // m/s; part of t
 /** Rán: her net stops every blow. Every now and then, and whenever somebody provokes her, she casts it: it opens like a wall and comes for the hero. One mesh is torn. Whoever is in the hole when the net goes by leaves her with an empty net, which she pulls so hard that she gets tangled in it, for KNOTTED seconds. How wide and tall it is, where the hole is (either side, above or below the middle) and how big (m). */
 export const KNOTTED = 9, NET = { wide: 28, tall: 15, x: 6.5, y: 2.5, gap: 3.3 };
 const UNFOLD = 1, NET_SPEED = 11, NET_REACH = 34, NETTED = 0.13; // seconds in which it opens; m/s; metres it goes; part of the shield
+/** Garm: his paw swats every blow away, and he never leaves his door. But whoever hits his ball, as big as a car, sends it bouncing: he forgets everything, runs after it and brings it back. With his mouth full he cannot bite, and he lies down with his belly up, for BELLY seconds. For DROOL seconds after that the ball is too slippery to throw again. */
+export const BELLY = 10, DROOL = 5;
+const TOY = 1.25, IN_AIR = 1.1, FETCHING = 14, GIVE_UP = 11; // the radius of the ball (m), seconds in the air, how fast he runs after it (m/s) and for how long
 /** The Old Lady of the Iron Wood: her shawl of mail stops everything. When she lifts her needles she pulls all the iron there is, the armour of the hero too. Without his armour there is nothing to pull: what she had gathered flies back at her all at once, and she is dizzy, without the shawl. Estrondo cannot undress, but his axe, thrown while she pulls, arrives so fast that it does the same. Seconds of pulling and of being dizzy, how far (m) and how hard (m/s²) she pulls, how near (m) is in her lap and what that costs, seconds from the needles going up until the pull works. */
 export const SPUN = 13;
 const PULLING = 5.5, MAGNET = 55, TOW = 15, LAP = 5.5, HUG = 0.24, HUM = 0.5;
@@ -211,8 +216,8 @@ const COFFEES = 4, BESIDE = 4.5, MANNERS = 0.7, DESCENT = 1.3, SWOOP = 44, SWOOP
 const BITE_REACH = 27, GNAW = 43, GNAW_DAMAGE = 0.2, MAW_UP = [0.62, 1.55], MAW_DOWN = [1.21, 0.28], DIG = 2, RUNGS = 34;
 const DASH = 58, DASH_DAMAGE = 0.2, HELPERS = 3, OPEN_TIME = 11;
 
-/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, a lady who has company at last, somebody's grandmother, whoever sleeps under the bed, who keeps a promise, who never knew what comes after, who only had an appetite, who has understood everything at last, whose pot has a flower, whose grandson finally sleeps, who is only naughty, who hates to look up, who only wants somebody to knock first, who never leaves the ground while somebody pokes her, who has not had an idea in a hundred years, who sings to three pots, who measures twice and gets it wrong both times, who finished each other, who dances, who is fond of gold, a man of few words, who is good at imitations, who learned to lose, who enjoyed the match more than anybody, who was, for once, second, who finally had a good night, who found his way home, who came to see who was not looking, who had company, who found every receipt, or who has just fallen asleep. */
-const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll', 'logi', 'alviss', 'velha', 'lobisomem', 'mula', 'iara', 'curupira', 'skrymir', 'hugi', 'elli', 'utgarda', 'cabra', 'vaqueiro', 'mae', 'boi', 'anoes', 'baugi', 'gunnlod', 'bragi', 'perna', 'fulo', 'pisa', 'romao', 'ran'];
+/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, a lady who has company at last, somebody's grandmother, whoever sleeps under the bed, who keeps a promise, who never knew what comes after, who only had an appetite, who has understood everything at last, whose pot has a flower, who only wanted somebody to throw the ball, whose grandson finally sleeps, who is only naughty, who hates to look up, who only wants somebody to knock first, who never leaves the ground while somebody pokes her, who has not had an idea in a hundred years, who sings to three pots, who measures twice and gets it wrong both times, who finished each other, who dances, who is fond of gold, a man of few words, who is good at imitations, who learned to lose, who enjoyed the match more than anybody, who was, for once, second, who finally had a good night, who found his way home, who came to see who was not looking, who had company, who found every receipt, or who has just fallen asleep. */
+const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll', 'logi', 'alviss', 'velha', 'lobisomem', 'mula', 'iara', 'curupira', 'skrymir', 'hugi', 'elli', 'utgarda', 'cabra', 'vaqueiro', 'mae', 'boi', 'anoes', 'baugi', 'gunnlod', 'bragi', 'perna', 'fulo', 'pisa', 'romao', 'ran', 'garm'];
 
 const rand = (n: number) => (Math.random() - 0.5) * 2 * n;
 const between = (a: number, b: number) => a + Math.random() * (b - a);
@@ -434,6 +439,8 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
   let frights = 0, lapse = 0, noticed = 0;
   const track = new THREE.Vector3(), course = new THREE.Vector3();
   let swell = 1, meals = 0, sunned = 0, note = 0, shade = 0, stayed = 0, hugged = 0;
+  let ballIs: 'still' | 'air' | 'mouth' = 'still', chase = 0; // the ball of Garm, and seconds since he started to run
+  const pitch = { from: new THREE.Vector3(), to: new THREE.Vector3(), t: 0 };
   let dry = 0; // Rán: seconds before she can cast the net again
   /** The net in the air: which way it goes, the height of its middle, how far it is from her, which side and which half the hole is on, and how far ahead of it the hero was. */
   const netting = { yaw: 0, way: new THREE.Vector3(), height: 0, off: 0, sx: 1, sy: 1, before: -1 };
@@ -713,6 +720,12 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       if ((act === 'walk' || act === 'idle') && dry <= 0) cast(f);
       return;
     }
+    if (who === 'garm' && act !== 'stun') {
+      f.flash = 0;
+      puff(f.position, 0xf2dcb4, 5);
+      if (hint <= 0) { say(['Ele rebateu com a pata. “AU.” Parece que isso é um não.', 'Nem coçou. “AU AU.” Isso são dois nãos.', 'Ele olhou para você, olhou para o lado, suspirou. “…au.”'][tries++ % 3]); hint = 9; }
+      return;
+    }
     if (who === 'velha' && act !== 'stun') {
       if (act === 'dash' && hero.hurled) { backfire(f, 'TUMMM! O machado chegou com tanta força que ela rodou feito um pião!'); return; }
       puff(f.position, 0xaab4c4, 4);
@@ -896,6 +909,20 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     for (let i = 0; i < 70; i++) combat.particles.emit(b.position.x, b.position.y, b.position.z, rand(9), 3 + Math.random() * 8, rand(9), 1.4 + Math.random(), 0.5, 0xfffaf0, 1);
     go('stun', FILING);
   });
+  /** The ball of Garm. `reload` counts the seconds in which it is too slippery to throw. */
+  const toy = roster.includes('garm') ? Object.assign(figure((b) => {
+    if (ballIs !== 'still' || act === 'stun' || act === 'leap') return;
+    if (b.reload > 0) { puff(b.position, 0xbfeef0, 4); if (hint <= 0) { say('A bola está toda babada: o golpe escorregou.'); hint = 6; } return; }
+    throwBall();
+    if (hint <= 4) { say(['A bola saiu quicando! As orelhas dele levantaram. As DUAS.', '“…AU?” Ele olhou para a porta. Olhou para a bola. Olhou para a porta…', 'Lá vai a bola! E lá vai a porta, sem ninguém.'][frights++ % 3]); hint = 5; }
+  }), { mesh: add(new THREE.Group()), hostile: false }) : null;
+  if (toy) {
+    const { skin, seam } = buildToy(), part = (geometry: THREE.BufferGeometry, color: number, glow: number) => { const m = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color, roughness: 0.75, emissive: color, emissiveIntensity: glow })); m.castShadow = true; toy.mesh.add(m); };
+    part(skin, 0xc6ea2c, 0.22);
+    part(seam, 0xffffff, 0.35);
+    toy.mesh.scale.setScalar(TOY);
+    toy.mesh.visible = false;
+  }
   /** The pots of Gunnlöð. `flash` is their light, `reload` a moment in which one that has just rung minds nothing. */
   const pots = roster.includes('gunnlod') ? [0, 1, 2].map((i) => Object.assign(figure((p) => {
     if (p.reload > 0) return;
@@ -961,6 +988,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     appear(bushes[lair]);
     if (landing()) { from.copy(boss.feet); go('leap', LEAP_TIME); } else { go('walk'); cool = 0.6; }
   }
+  if (toy) combat.foes.push(toy);
   combat.foes.push(...pots, brother, cat, bag, ...bushes, boss, ...reflections, ...cores, ...gifts, ...crates, ...oars, ...barrels);
 
   /** The act changes, and its clock starts again. */
@@ -3035,6 +3063,90 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     brawl(f, dt, () => { fan(f, 4, 0.15, 0.045, 1.9); puff(f.position, 0xbfeef0, 8); }, { near: 15, rest: [1.2, 1.9], wind: 0.9, trick: () => { if (dry > 0 || ++meals % 2) return false; return cast(f); } });
   }
 
+  // --- Garm: the best guard there is, but for one thing. ---
+  /** Throws the ball away from the hero, to where the dog can go and fetch it. */
+  function throwBall() {
+    const { from: start, to: end } = pitch, b = toy!, yaw = Math.atan2(b.feet.x - hero.position.x, b.feet.z - hero.position.z);
+    start.copy(b.feet);
+    end.copy(b.feet);
+    search: for (const far of [24, 18, 12, 7]) for (const turn of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.4, -2.4]) {
+      const x = b.feet.x + Math.sin(yaw + turn) * far, z = b.feet.z + Math.cos(yaw + turn) * far;
+      if (!contains(INNER, x, z)) continue;
+      const y = floor(x, z, b.feet.y + 1.5);
+      if (y < 0 || Math.abs(y - b.feet.y) > 1.5 || combat.blocked(spot.set(x, y + 2.4, z), 2.4)) continue;
+      const d = to.subVectors(spot, b.position).length();
+      if (city.raycast(b.position, to.divideScalar(d), d)) continue;
+      end.set(x, y, z);
+      break search;
+    }
+    pitch.t = 0;
+    ballIs = 'air';
+    b.reload = Infinity;
+    puff(b.position, 0xd6f24a, 24);
+  }
+  /** A new place for the ball, near the hero. */
+  function dropBall() {
+    if (!toy) return;
+    if (landing()) toy.feet.copy(aimed); else toy.feet.copy(boss.feet);
+    toy.position.copy(toy.feet).y += TOY;
+    ballIs = 'still';
+  }
+  /** The ball, every frame of the duel: it lies, flies or hangs from his mouth. */
+  function roll(f: Figure, dt: number) {
+    const b = toy!;
+    b.reload -= dt;
+    if (ballIs === 'air') {
+      pitch.t = Math.min(1, pitch.t + dt / IN_AIR);
+      const t = pitch.t, hop = t < 0.6 ? t / 0.6 : (t - 0.6) / 0.4; // one bounce on the way
+      b.feet.lerpVectors(pitch.from, pitch.to, t);
+      b.position.copy(b.feet).y += TOY + (t < 0.6 ? 6 : 2.2) * 4 * hop * (1 - hop);
+      if (t >= 1) ballIs = 'still';
+    } else if (ballIs === 'mouth') { onBody(f, [0, 1.52, 1.72], b.position); b.feet.set(b.position.x, f.feet.y, b.position.z); }
+    else if (act !== 'dash' && act !== 'stun' && Math.hypot(b.feet.x - chest.x, b.feet.z - chest.z) > 48) { puff(b.position, 0xd6f24a, 12); dropBall(); if (hint <= 0) { say('Ele empurrou a bola com o focinho para mais perto de você. Sem querer. Claro.'); hint = 9; } }
+  }
+  function mutt(f: Figure, dt: number) {
+    roll(f, dt);
+    if (act === 'stun') {
+      settle(f, dt);
+      face(f, dt, 1);
+      if (Math.random() < dt * 3) combat.particles.emit(f.feet.x + rand(1.5), f.feet.y + 3, f.feet.z + rand(1.5), rand(0.6), 2.4, rand(0.6), 1.3, 0.5, 0xff8fa6, 1);
+      if (clock < length) return;
+      toy!.reload = DROOL;
+      say(['Ele lembrou que está de serviço e levantou num pulo. “AU!”', 'Ele sacudiu a baba, em cima de você, e voltou para o posto. “AU.”'][bites++ % 2]);
+      go('strike', 0.6);
+      cool = pause(1.2, 1.8);
+      return;
+    }
+    if (ballIs === 'air' && act !== 'dash' && act !== 'leap') { velocity.set(0, 0, 0); chase = 0; go('dash', GIVE_UP * 2); }
+    if (act === 'dash') {
+      chase += dt;
+      const back = ballIs === 'mouth', goal = back ? chest : toy!.feet, flat = Math.hypot(goal.x - f.feet.x, goal.z - f.feet.z);
+      if (flat > (back ? 7 : 3.6) && chase < GIVE_UP) {
+        const was = clock;
+        stride(f, dt, FETCHING * level.speed, back ? 7 : 3.4, 7, goal);
+        act = 'dash';
+        clock = was;
+        return;
+      }
+      settle(f, dt);
+      if (ballIs === 'air' && chase < GIVE_UP) return; // it is still coming down
+      if (!back) { ballIs = 'mouth'; chase = 0; if (hint <= 0) { say('Pegou! E lá vem ele, com a boca cheia e o rabo a mil.'); hint = 5; } return; }
+      // He lays it down beside him, and himself next to it.
+      ballIs = 'still';
+      onBody(f, [1.35, 0, 0.7], toy!.feet).y = f.feet.y;
+      if (combat.blocked(spot.copy(toy!.feet).setY(f.feet.y + 2.4), 1.4)) onBody(f, [-1.35, 0, 0.7], toy!.feet).y = f.feet.y;
+      toy!.position.copy(toy!.feet).y += TOY;
+      say(['Ele largou a bola e rolou no chão, de barriga para cima! O maior cão de guarda do mundo.', 'Barriga para cima, língua de fora, chaves tilintando. Ninguém está na porta.', '“Au?” De novo? Ele está pedindo de novo!'][round++ % 3]);
+      hint = 6;
+      go('stun', BELLY);
+      return;
+    }
+    brawl(f, dt, (flat, up) => {
+      if (flat < 11 && up < 6) quake(f.feet); else fan(f, 3, 0.16, 0.05, 2.1); // a bark you can see
+      puff(onBody(f, [0, 1.6, 1.3], spot), 0xffe9c0, 14);
+    }, { near: 10, rest: [1.2, 2], wind: 0.8, walk: WALK * 1.2 });
+  }
+
   // --- The Old Lady: everything made of iron comes to her lap. ---
   function backfire(f: Figure, text: string) {
     velocity.set(0, 0, 0);
@@ -3725,7 +3837,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     placeCores(dt);
   }
 
-  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady, matinta: whistler, papao: bogey, mapinguari: keeper, cuca: sleepless, skoll: runner, logi: glutton, alviss: scholar, velha: weaver, ran: angler, romao: rascal, pisa: stamper, fulo: hostess, perna: hopper, bragi: poet, gunnlod: songstress, baugi: driller, anoes: siblings, boi: star, mae: gilded, vaqueiro: drover, cabra: mimic, utgarda: trickery, elli: champion, hugi: thought, skrymir: sleeper, curupira: guardian, iara: siren, mula: mare, lobisomem: clerk };
+  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady, matinta: whistler, papao: bogey, mapinguari: keeper, cuca: sleepless, skoll: runner, logi: glutton, alviss: scholar, velha: weaver, garm: mutt, ran: angler, romao: rascal, pisa: stamper, fulo: hostess, perna: hopper, bragi: poet, gunnlod: songstress, baugi: driller, anoes: siblings, boi: star, mae: gilded, vaqueiro: drover, cabra: mimic, utgarda: trickery, elli: champion, hugi: thought, skrymir: sleeper, curupira: guardian, iara: siren, mula: mare, lobisomem: clerk };
 
   function place(body: Body, feet: THREE.Vector3, yaw: number) {
     body.object.visible = true;
@@ -3760,6 +3872,8 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     nuggets,
     /** The Vaqueiro: does his rope hold the hero? */
     get roped() { return noosed === 2; },
+    /** The ball of Garm. */
+    toy,
     /** The net of Rán: where its hole will be (or, with -1, the same place on the other side), so many metres from her. */
     net: { at: (off: number, side = 1) => { const n = netting; n.sx *= side; hole(boss, off, spot); n.sx *= side; return spot.clone(); } },
     /** Romãozinho: whether he has lost the cap for good, and the Saci who waits for him. */
@@ -3910,6 +4024,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       if (name === 'pisa') { frights = tries = bites = lies = round = climbs = miffed = perched = 0; tower = false; }
       if (name === 'romao') { frights = tries = bites = lies = round = caught = winded = 0; tamed = lost = false; call(boss); saci.yaw = boss.yaw; }
       if (name === 'ran') { frights = tries = bites = lies = round = meals = 0; dry = 2; }
+      if (name === 'garm' && toy) { frights = tries = bites = lies = round = 0; dropBall(); Object.assign(toy, { wait: 0, health: 1, radius: TOY + 0.35, reload: 0, flash: 0, hostile: false }); }
       if (name === 'velha') hugged = frights = round = 0;
       if (name === 'alviss') sunned = note = shade = stayed = frights = 0;
       if (name === 'logi') { swell = 1; meals = frights = 0; barrels.forEach(pour); }
@@ -3950,7 +4065,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
         if (!GENTLE.includes(who)) combat.burst(boss.position, 1);
         for (const g of reflections) if (g.wait <= 0) puff(g.position, 0x6ff5ee);
       }
-      for (const f of [boss, ...reflections, ...cores, ...gifts, ...crates, ...oars, ...barrels, ...pots, brother, bag, cat, ...bushes]) remove(f);
+      for (const f of [boss, ...reflections, ...cores, ...gifts, ...crates, ...oars, ...barrels, ...pots, brother, bag, cat, ...bushes, ...toy ? [toy] : []]) remove(f);
       wave.live = false;
       lair = -1;
       who = null;
@@ -3992,6 +4107,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
           else if (falling.name === 'pisa') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xc4623a, 60);
           else if (falling.name === 'romao') for (let i = 0; i < 3; i++) puff(spot.copy(falling.feet).setY(falling.feet.y + 1 + i), [0xd8202c, 0x2f9a5c, 0xffd45e][i], 30);
           else if (falling.name === 'ran') for (let i = 0; i < 3; i++) puff(spot.copy(falling.feet).setY(falling.feet.y + 1 + i * 1.5), [0xf2fbfa, 0x2f8fb0, 0xff6426][i], 30);
+          else if (falling.name === 'garm') for (let i = 0; i < 3; i++) puff(spot.copy(falling.feet).setY(falling.feet.y + 1 + i), [0xc8803a, 0xc4122a, 0xd6f24a][i], 26);
           else if (falling.name === 'velha') puff(spot.copy(falling.feet).setY(falling.feet.y + 3), 0xffd23e, 60);
           else if (falling.name === 'alviss') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xf4e6c4, 50);
           else if (falling.name === 'logi') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xffb060, 50);
@@ -4236,6 +4352,12 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
         rungs.instanceMatrix.needsUpdate = true;
       }
       bodies.matinta?.owl(who === 'matinta' && act !== 'stun');
+      if (toy && (toy.mesh.visible = who === 'garm')) {
+        spot.subVectors(toy.position, toy.mesh.position).setY(0);
+        const far = spot.length();
+        if (far > 0.001 && far < 3 && ballIs !== 'mouth') toy.mesh.rotateOnWorldAxis(to.set(spot.z, 0, -spot.x).divideScalar(far), far / TOY); // it rolls
+        toy.mesh.position.copy(toy.position);
+      }
       if (seine && line) {
         bodies.ran.show('teia', who === 'ran' && act === 'stun');
         if (line.visible = seine.visible = who === 'ran' && act === 'dash') {

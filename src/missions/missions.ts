@@ -60,6 +60,7 @@ export const KINDS = {
   pisa: { name: 'Pisadeira', brief: 'Desta cidade eu só conheço o topo. Tenho horror a olhar para cima', color: 0x2fb8c8, fight: true },
   romao: { name: 'Romãozinho', brief: 'Correndo, ninguém me pega. Só me pega quem não tem pressa', color: 0xd8202c, fight: true },
   ran: { name: 'Rán, a Dona da Rede', brief: 'Cada nó eu dei à mão. Tenho mil malhas perfeitas. Quase mil', color: 0x2fc4c9, fight: true },
+  garm: { name: 'Garm, o Cão da Porta', brief: 'Nunca saio da porta. Só por uma coisa. E ninguém nunca joga', color: 0xe08a2e, fight: true },
   velha: { name: 'Velha do Bosque de Ferro', brief: 'O que é de ferro vem para o meu colo. O que não é, eu nem enxergo', color: 0x9fb4c8, fight: true },
   alviss: { name: 'Alvíss, o Sabe-Tudo', brief: 'Sei o nome de tudo, em todas as línguas. Só não me pergunte que horas são', color: 0xb08aff, fight: true },
   logi: { name: 'Logi, o Fogo Comilão', brief: 'Como a carne, o osso e o prato. Só não aceito o que me servem no copo', color: 0xff6a14, fight: true },
@@ -117,6 +118,7 @@ const LINES: Record<Villain, [string, string]> = {
   pisa: ['TOC, TOC, TOC! “Quem é que anda pisando no MEU telhado?”', '“Está bem, está bem! Pise onde quiser. Mas de meia, que eu quero dormir.”'],
   romao: ['“O Saci já era! Agora o Saci sou EU!” O vento girou, rindo.', '“Vocês… sabem o meu nome?” Ele parou de rodar. E sorriu, com um dente a menos.'],
   ran: ['Caiu no mar, é meu. Âncora, guarda-chuva, herói… Eu guardo tudo.', '“Está bem, está bem. Você passou por onde ninguém passa.” Ela dobrou a rede e arrumou o cabelo. “E o meu neto, já dormiu?”'],
+  garm: ['AU.', '“Au!” Ele lambeu você da cabeça aos pés e deixou a porta aberta. A mancha no peito tem cheiro de morango.'],
   velha: ['Leve tudo. Menos a lanterna. Por favor, menos a lanterna.', 'A Velha do Bosque de Ferro baixou as agulhas. No vaso vazio dela, alguma coisa verde se mexeu.'],
   alviss: ['Na verdade, tecnicamente, você está errado.', 'O Alvíss fechou o livro, coçou a barba e disse três palavras que nunca tinha dito: “eu não sei”.'],
   logi: ['Você vai terminar esse telhado?', 'Buuurp! O Logi pediu desculpas e devolveu os bancos da praça. Meio chamuscados.'],
@@ -540,7 +542,8 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
     else (shots.material as THREE.MeshBasicMaterial).color.setRGB(5, 0.7, 3);
     if (isVillain(b.kind)) {
       villains.begin(b.kind, b.position);
-      say(`“${b.kind === 'jormungandr' && hero.thunder ? 'Você outra vez? ' : ''}${LINES[b.kind][0]}” ${KINDS[b.kind].brief}${/[.…?!]$/.test(KINDS[b.kind].brief) ? '' : '.'}`, 9);
+      const hello = (b.kind === 'jormungandr' && hero.thunder ? 'Você outra vez? ' : '') + LINES[b.kind][0];
+      say(`${hello.startsWith('“') ? hello : `“${hello}”`} ${KINDS[b.kind].brief}${/[.…?!]$/.test(KINDS[b.kind].brief) ? '' : '.'}`, 9);
     } else say(KINDS[b.kind].brief);
   }
   function end(won: boolean, text: string) {
@@ -672,6 +675,7 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
         : missions.active === 'pisa' ? (villains.act === 'stun' ? 'Ela caiu sentada!' : villains.climbs > 1 ? 'As telhas estão acabando.' : villains.climbs ? 'Ela não aguenta ver ninguém acima dela.' : 'Tudo o que vem de baixo bate no tamanco.')
         : missions.active === 'romao' ? (villains.tamed ? 'Acabou o vento: o gorro está com o Saci!' : villains.act === 'stun' ? 'Ele caiu sentado, sem o gorro!' : villains.act === 'dash' ? 'Dentro do vento, nada o atinge.' : 'O Saci veio, devagar, com uma peneira.')
         : missions.active === 'ran' ? (villains.act === 'stun' ? 'Ela se enrolou na própria rede!' : villains.act === 'dash' ? 'A rede se abriu no ar e vem vindo!' : 'A rede dela não deixa passar nada.')
+        : missions.active === 'garm' ? (villains.act === 'stun' ? 'Barriga para cima! Ninguém está na porta!' : villains.act === 'dash' ? 'Ele esqueceu a porta e saiu correndo!' : 'Ele não sai da porta e rebate tudo com a pata.')
         : missions.active === 'velha' ? (villains.act === 'stun' ? 'Ela está tonta e sem o xale!' : villains.act === 'dash' ? 'Tudo o que é de ferro está indo para o colo dela…' : 'O xale dela apara tudo.')
         : missions.active === 'alviss' ? (villains.act === 'stun' ? 'Os pés dele viraram pedra!' : villains.sunned > 0.3 ? 'Ele está suando atrás do guarda-chuva…' : 'Ele tem resposta para tudo.')
         : missions.active === 'logi' ? (villains.act === 'stun' ? 'Virou uma brasinha com soluço!' : villains.swell > 1.3 ? 'Ele está cada vez maior!' : 'Ele ainda está com fome.')

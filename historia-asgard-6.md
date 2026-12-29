@@ -53,6 +53,8 @@ Aprovada para outubro de 2027: quatro capítulos, um por semana, às terças (5,
 
 O capítulo sai no Dia das Crianças, 12 de outubro. É o mais brincalhão dos quatro de propósito.
 
+**No jogo:** para sair na terça, 12 de outubro. A chave é `garm`. A bola nunca para dentro de um prédio: o lugar onde ela cai é escolhido antes, sempre com caminho livre. Se o herói vai para longe, ele a empurra para perto. Depois de cada brincadeira, ela fica babada por alguns segundos e não dá para jogar de novo.
+
 ## Capítulo 3: "A Senhora de Preto"
 
 **Vilã: Nótt, a Noite.** Giganta alta e calma, de manto azul-escuro cheio de estrelas e uma lua no cabelo. Vem com o cavalo Hrímfaxi, que deixa orvalho por onde passa. Está cansada de levar a culpa por tudo o que some no escuro.
