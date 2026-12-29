@@ -714,6 +714,7 @@ export function createBody(name: Villain, size: number, material: THREE.Material
         else if (act === 'walk') { set('quadril', 0, 0, s * 0.1); set('tronco', 0.1, s * 0.12); set('braco-e', s * 0.4, 0, 0.18); set('braco-d', -s * 0.4, 0, 0.18); }
         else if (act === 'aim') { set('tronco', -0.2); set('cabeca', -0.2); both('braco', -2.5, 0, 0.45 + Math.sin(time * 16) * 0.06); both('antebraco', -0.35); }
         else if (act === 'strike') { set('tronco', 0.35); set('cabeca', -0.15); both('braco', -1.4, 0, 0.3); both('antebraco', -0.1); rate = 24; }
+        else if (act === 'dash') { set('tronco', 0.2); set('cabeca', -0.1); both('braco', -1.2, 0, 0.35); both('antebraco', -0.2); }
         else if (act === 'leap') { set('tronco', 0.1); both('braco', -2.7, 0, 0.7); both('antebraco', -0.2); both('coxa', -0.6, 0, 0.3); both('canela', 0.8); }
         else if (act === 'stun') { set('tronco', 0.16, shiver); set('cabeca', 0.2, shiver * 1.5); both('braco', -1.5 + shiver, 0, -0.22); both('antebraco', -1.2, 0, -0.75); both('coxa', 0, 0, -0.05); rate = 14; } // if I can't see you, you can't see me
         else if (act === 'down') { set('tronco', 0.05 + breath * 0.02); set('cabeca', 0.12, sway * 0.2); both('coxa', -1.45, 0, 0.18); both('canela', 0.15); set('braco-e', -0.7, 0, -0.25); set('antebraco-e', -0.9, 0, -0.5); set('braco-d', -0.6, 0, -0.2); set('antebraco-d', -0.8, 0, -0.4); } // sits down and hugs his bear
