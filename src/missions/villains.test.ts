@@ -17,7 +17,7 @@ import { createMissions, KINDS } from './missions.ts';
 import { bodyParts, createBody, HAND_MADE, parentOf, rosterOf, TIDE, VILLAINS, walks } from './villain-body.ts';
 import type { Act, Part, Villain } from './villain-body.ts';
 import { SUN } from '../city/materials.ts';
-import { BITES, EMBER, BURNT, CORE_HEALTH, CRACKED, CRATE, ABREAST, AWAKE, CALM, CURIOUS, DEEP, EMBRACE, EXPOSED, DIZZY, FILING, GUST, LURKING, LOCK, PLEA, RESTING, SCREECH, SHY, SPRAWLED, TANGLED, TREMOR, WARNING, TWIGS, LOSE, ADRIFT, HEALS, NAPS, OAR, PERCHED, REFLECTIONS, REAL, RETURNED, SEEK, SHELL, SIP, SPLASH, SPUN, TRACK, TURNS, WEAK_BACK, WHISK, WOUND, FALLEN, JERK, ASTONISHED, BURNING, NUGGETS, PALM, COMPANY, FELLED, MERCY, NEARBY, HEAVE, SEEING_STARS, BAREHEADED, SPINNING, LISTENING, REPLY, SPEECHLESS, HOP, HOP_TIME, UPENDED, COMBED, OFFER } from './villains.ts';
+import { BITES, EMBER, BURNT, CORE_HEALTH, CRACKED, CRATE, ABREAST, AWAKE, CALM, CURIOUS, DEEP, EMBRACE, EXPOSED, DIZZY, FILING, GUST, LURKING, LOCK, PLEA, RESTING, SCREECH, SHY, SPRAWLED, TANGLED, TREMOR, WARNING, TWIGS, LOSE, ADRIFT, HEALS, NAPS, OAR, PERCHED, REFLECTIONS, REAL, RETURNED, SEEK, SHELL, SIP, SPLASH, SPUN, TRACK, TURNS, WEAK_BACK, WHISK, WOUND, FALLEN, JERK, ASTONISHED, BURNING, NUGGETS, PALM, COMPANY, FELLED, MERCY, NEARBY, HEAVE, SEEING_STARS, BAREHEADED, SPINNING, LISTENING, REPLY, SPEECHLESS, HOP, HOP_TIME, UPENDED, COMBED, OFFER, OVER, TEETER, GROUNDED } from './villains.ts';
 import { setLevel } from '../difficulty.ts';
 import { BEAM_TIME, TICK } from '../hero/beam.ts';
 import { STYLE } from '../hero/storm.ts';
@@ -253,6 +253,16 @@ function offer({ hero, missions, villains, run, boss }: ReturnType<typeof duel>)
     if (villains.gift) hero.position.copy(boss.feet).add(new Vector3(0, 1, OFFER - 2)); else if (pot) hero.position.copy(pot.at);
     return villains.act === 'stun';
   }), 'she never took it');
+}
+
+/** Stays above the Pisadeira until she has no tiles left. */
+function rise({ hero, missions, villains, run, boss }: ReturnType<typeof duel>) {
+  assert.ok(run(60, () => {
+    missions.shield = 1;
+    hero.velocity.set(0, 0, 0);
+    hero.position.copy(boss.feet).add(new Vector3(9, OVER + 3, 0));
+    return villains.act === 'stun';
+  }), 'she never fell');
 }
 
 /** Stands without armour before the Old Lady of the Iron Wood when she pulls. */
@@ -1055,6 +1065,28 @@ test('the hair of the Comadre Fulozinha opens only for whoever brings her honey 
   for (let i = 0; i < 6; i++) { pick(); boss.hurt(1); }
 });
 
+test('the Pisadeira cannot bear anybody above her, until the tiles run out', () => {
+  const fight = duel('pisa'), { hero, missions, villains, run, boss } = fight, { full } = boss;
+  const at = (up: number) => () => { missions.shield = 1; hero.velocity.set(0, 0, 0); hero.position.copy(boss.feet).add(new Vector3(9, up, 0)); };
+  boss.hurt(10);
+  assert.equal(boss.health, full);
+  // A hero below her stays below her.
+  run(4, at(1));
+  assert.equal(villains.climbs, 0);
+  // One jump, and nobody above her any more: she comes back down.
+  assert.ok(run(20, () => { at(OVER + 3)(); return villains.climbs === 1; }));
+  boss.hurt(10);
+  assert.equal(boss.health, full);
+  assert.ok(run(TEETER + 3, () => { at(-6)(); return villains.climbs === 0; }));
+  assert.notEqual(villains.act, 'stun');
+  rise(fight);
+  boss.hurt(10);
+  assert.equal(boss.health, full - 10);
+  assert.ok(run(GROUNDED + 1, () => { missions.shield = 1; return villains.act !== 'stun'; }));
+  boss.hurt(10);
+  assert.equal(boss.health, full - 10);
+});
+
 test('the shawl of the Old Lady keeps every blow until she pulls and there is no iron to pull', () => {
   const fight = duel('velha'), { hero, missions, villains, run, boss } = fight, { full } = boss;
   // In armour: she pulls the hero, and the blows are lost on her.
@@ -1511,6 +1543,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
     if (kind === 'hel') { sit(fight); missions.update(0, false); }
     if (kind === 'papao') meet(fight);
     if (kind === 'mapinguari') alarm(fight);
+    if (kind === 'pisa' && villains.act !== 'stun') rise(fight);
     if (kind === 'fulo' && villains.act !== 'stun') offer(fight);
     if (kind === 'perna' && villains.act !== 'stun') upend(fight);
     if (kind === 'bragi' && villains.act !== 'stun') surprise(fight);
@@ -1544,6 +1577,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
       if (kind === 'papao') meet(fight);
       if (kind === 'mapinguari') alarm(fight);
+      if (kind === 'pisa' && villains.act !== 'stun') rise(fight);
       if (kind === 'fulo' && villains.act !== 'stun') offer(fight);
       if (kind === 'perna' && villains.act !== 'stun') upend(fight);
       if (kind === 'bragi' && villains.act !== 'stun') surprise(fight);
@@ -1597,6 +1631,7 @@ test('no villain falls to two of the strongest attacks, even on a weak spot and 
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
       if (kind === 'papao') meet(fight);
       if (kind === 'mapinguari') alarm(fight);
+      if (kind === 'pisa' && villains.act !== 'stun') rise(fight);
       if (kind === 'fulo' && villains.act !== 'stun') offer(fight);
       if (kind === 'perna' && villains.act !== 'stun') upend(fight);
       if (kind === 'bragi' && villains.act !== 'stun') surprise(fight);

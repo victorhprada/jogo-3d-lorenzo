@@ -63,6 +63,8 @@ Para setembro de 2027: quatro capítulos, um por semana. Continua o final de Asg
 - **Charada:** "Desta cidade eu só conheço o topo. Tenho horror a olhar para cima."
 - **Gancho:** "O tal menino? Mora no alto da torre velha. Ri sozinho. E chora depois, achando que ninguém escuta. Eu moro no telhado, querido. Escuto tudo." A Nina junta as mentiras do Saci, e ele, enfim, conta da aposta.
 
+**No jogo:** capítulo 3, para sair na terça, 21 de setembro. A chave dela é `pisa`. Ela sobe numa pilha de telhas que cresce a cada pulo; se o herói desce, ela desaba pisando e recomeça a contar.
+
 ## Capítulo 4: "A Aposta"
 
 **Vilão: Romãozinho.** Um menino que não cresce nunca, descalço, de estilingue no bolso e com um gorro vermelho grande demais, que cai nos olhos. Conhece todas as travessuras do mundo, mas ninguém conhece o nome dele. Quando apronta, dizem: "Foi o Saci."

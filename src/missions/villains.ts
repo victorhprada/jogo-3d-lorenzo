@@ -20,6 +20,7 @@ import { BACK } from './bodies/mula.ts';
 import { buildPots } from './bodies/gunnlod.ts';
 import { buildCoffee } from './bodies/matinta.ts';
 import { buildHoney } from './bodies/fulo.ts';
+import { buildTiles } from './bodies/pisa.ts';
 import { LINK as RUNG } from './bodies/nidhogg.ts';
 import { BOX, PLACE, TILT } from './bodies/tenaz.ts';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -66,6 +67,7 @@ const LOOKS: Record<Villain, { size: number; middle: number; radius: number; hea
   bragi: { size: 2.4, middle: 2.95, radius: 2.4, health: 395 },
   perna: { size: 2.3, middle: 2.6, radius: 2.2, health: 395 },
   fulo: { size: 2.2, middle: 2.4, radius: 2.1, health: 400 },
+  pisa: { size: 2.4, middle: 2.4, radius: 2.1, health: 400 },
   velha: { size: 2.7, middle: 2.8, radius: 2.2, health: 400 },
   alviss: { size: 2.6, middle: 2.6, radius: 2.1, health: 400 },
   logi: { size: 2.5, middle: 2.6, radius: 2.1, health: 390 },
@@ -182,6 +184,9 @@ const FORGET = 16, SAME_BLOW = 0.8;
 export const POKED = 1.1, HOP = 13, HOP_TIME = 2.5, HANGING = 0.28, UPENDED = 13;
 /** The hair of the Comadre Fulozinha stops every blow. There are pots of honey on the roofs around: whoever comes within GRAB metres of one takes it, and whoever brings it to her, within OFFER metres, has asked for leave. She ties her hair up and fights fair for COMBED seconds. A blow on her on the way breaks the pot. */
 export const GRAB = 3.6, OFFER = 7, COMBED = 14;
+/** The Pisadeira is all strength downwards: whatever comes from below meets the sole of her clog. She cannot bear anybody above her. A hero OVER metres higher than she is, for MIFFED seconds, makes her jump past him, onto a tower of tiles; she stands there for TEETER seconds, and comes down stamping if he goes under her. On jump number JUMPS there are no tiles left: she falls and sits in the street for GROUNDED seconds. */
+export const OVER = 8, MIFFED = 0.7, TEETER = 6, JUMPS = 3, GROUNDED = 14;
+const SPRING = 0.75; // s, each jump
 /** The Old Lady of the Iron Wood: her shawl of mail stops everything. When she lifts her needles she pulls all the iron there is, the armour of the hero too. Without his armour there is nothing to pull: what she had gathered flies back at her all at once, and she is dizzy, without the shawl. Estrondo cannot undress, but his axe, thrown while she pulls, arrives so fast that it does the same. Seconds of pulling and of being dizzy, how far (m) and how hard (m/s²) she pulls, how near (m) is in her lap and what that costs, seconds from the needles going up until the pull works. */
 export const SPUN = 13;
 const PULLING = 5.5, MAGNET = 55, TOW = 15, LAP = 5.5, HUG = 0.24, HUM = 0.5;
@@ -195,8 +200,8 @@ const COFFEES = 4, BESIDE = 4.5, MANNERS = 0.7, DESCENT = 1.3, SWOOP = 44, SWOOP
 const BITE_REACH = 27, GNAW = 43, GNAW_DAMAGE = 0.2, MAW_UP = [0.62, 1.55], MAW_DOWN = [1.21, 0.28], DIG = 2, RUNGS = 34;
 const DASH = 58, DASH_DAMAGE = 0.2, HELPERS = 3, OPEN_TIME = 11;
 
-/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, a lady who has company at last, somebody's grandmother, whoever sleeps under the bed, who keeps a promise, who never knew what comes after, who only had an appetite, who has understood everything at last, whose pot has a flower, who only wants somebody to knock first, who never leaves the ground while somebody pokes her, who has not had an idea in a hundred years, who sings to three pots, who measures twice and gets it wrong both times, who finished each other, who dances, who is fond of gold, a man of few words, who is good at imitations, who learned to lose, who enjoyed the match more than anybody, who was, for once, second, who finally had a good night, who found his way home, who came to see who was not looking, who had company, who found every receipt, or who has just fallen asleep. */
-const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll', 'logi', 'alviss', 'velha', 'lobisomem', 'mula', 'iara', 'curupira', 'skrymir', 'hugi', 'elli', 'utgarda', 'cabra', 'vaqueiro', 'mae', 'boi', 'anoes', 'baugi', 'gunnlod', 'bragi', 'perna', 'fulo'];
+/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, a lady who has company at last, somebody's grandmother, whoever sleeps under the bed, who keeps a promise, who never knew what comes after, who only had an appetite, who has understood everything at last, whose pot has a flower, who hates to look up, who only wants somebody to knock first, who never leaves the ground while somebody pokes her, who has not had an idea in a hundred years, who sings to three pots, who measures twice and gets it wrong both times, who finished each other, who dances, who is fond of gold, a man of few words, who is good at imitations, who learned to lose, who enjoyed the match more than anybody, who was, for once, second, who finally had a good night, who found his way home, who came to see who was not looking, who had company, who found every receipt, or who has just fallen asleep. */
+const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll', 'logi', 'alviss', 'velha', 'lobisomem', 'mula', 'iara', 'curupira', 'skrymir', 'hugi', 'elli', 'utgarda', 'cabra', 'vaqueiro', 'mae', 'boi', 'anoes', 'baugi', 'gunnlod', 'bragi', 'perna', 'fulo', 'pisa'];
 
 const rand = (n: number) => (Math.random() - 0.5) * 2 * n;
 const between = (a: number, b: number) => a + Math.random() * (b - a);
@@ -269,6 +274,9 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
   const potOf = (size: number) => { const mesh = add(new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(jar!, clay)); mesh.scale.setScalar(size); mesh.castShadow = true; mesh.visible = false; return mesh; };
   const honeys = jar ? Array.from({ length: 5 }, () => ({ at: new THREE.Vector3(), full: false, mesh: potOf(1.35) })) : [], carried = jar ? potOf(0.5) : null;
   if (typeof document !== 'undefined' && carried) { const skin = createSkin('fulo'); for (const { mesh } of honeys) mesh.material = skin; carried.material = skin; }
+  // The tower of tiles under the Pisadeira.
+  const TILES = 90, tiles = roster.includes('pisa') ? add(new THREE.InstancedMesh<THREE.BufferGeometry, THREE.Material>(bodyParts(buildTiles())[0].geometry, new THREE.MeshStandardMaterial({ color: 0xc4623a }), TILES)) : null, tile = new THREE.Object3D();
+  if (tiles) { tiles.frustumCulled = false; tiles.castShadow = true; tiles.visible = false; if (typeof document !== 'undefined') tiles.material = createSkin('pisa'); }
   // The alarm clocks of the Cuca.
   const alarmShape = roster.includes('cuca') ? bodyParts(buildAlarm())[0].geometry : null, enamel = new THREE.MeshStandardMaterial({ color: 0xd8392e });
   const alarms = alarmShape ? Array.from({ length: CORES }, () => { const mesh = add(new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(alarmShape, enamel)); mesh.castShadow = true; return mesh; }) : [];
@@ -406,6 +414,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
   let frights = 0, lapse = 0, noticed = 0;
   const track = new THREE.Vector3(), course = new THREE.Vector3();
   let swell = 1, meals = 0, sunned = 0, note = 0, shade = 0, stayed = 0, hugged = 0;
+  let climbs = 0, miffed = 0, perched = 0, base = 0, tower = false; // jumps so far, how long she has had the hero above her, how long she has stood there, and the street under the tiles
   let gift = false; // a pot of honey in the hands of the hero
   let poked = 9, rooted = false; // the Perna Cabeluda: how long ago a blow came, and whether she was ready for one when she left the ground
   let heard: Weapon[] = [], novelty = 0, echoes = 0; // the different blows Bragi has heard in a row, how long ago the last new one was, and when he can give one back
@@ -651,6 +660,16 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
         if (hint <= 0) { say(['Os cabelos se fecharam na frente dela, e o golpe se perdeu lá dentro.', '“Entra sem bater, e ainda quer briga?” Nem um fio saiu do lugar.', '“Minha avó dizia: visita boa traz alguma coisa.” O cabelo aparou o golpe.'][tries++ % 3]); hint = 9; }
       }
       if (echoes <= 0 && sees(f)) { echoes = 2.8; fan(f, 1, 0, 0.045, 1.6); }
+      return;
+    }
+    if (who === 'pisa' && act !== 'stun') {
+      f.flash = 0;
+      const below = hero.position.y < f.position.y + 4;
+      puff(below ? spot.copy(f.feet).setY(f.feet.y + 0.5) : f.position, below ? 0xb87a45 : 0x2f8f9e, 6);
+      if (hint <= 0) {
+        say(below ? ['TOC! O golpe bateu na sola do tamanco e voltou para a rua.', '“Daqui de baixo, querido? Daqui de baixo só sobe barulho.” TOC!'][tries++ % 2] : ['Ela se encolheu toda. “Quem está aí EM CIMA? Desça já!”', '“Isso é golpe que se dê? DE CIMA? Que falta de modos!” Ela nem quis olhar.'][bites++ % 2]);
+        hint = 8;
+      }
       return;
     }
     if (who === 'velha' && act !== 'stun') {
@@ -2749,6 +2768,66 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     if (gift) wave.live = false; // nobody stamps on a guest who comes with a present
   }
 
+  // --- The Pisadeira: nobody is above her. ---
+  function stamper(f: Figure, dt: number) {
+    const flat = Math.hypot(chest.x - f.feet.x, chest.z - f.feet.z), up = hero.position.y - f.feet.y;
+    if (act === 'stun') {
+      settle(f, dt);
+      if (clock < length) return;
+      say('“Ai, minhas cadeiras.” Ela se levantou, contou os tamancos e fechou a cara.');
+      go('strike', 0.6);
+      cool = pause(1.4, 2.2);
+      return;
+    }
+    if (act === 'dash') { // up, past the hero, or down, on top of him
+      const t = Math.min(1, clock / length);
+      f.feet.lerpVectors(from, aimed, tower ? 1 - (1 - t) ** 2 : t * t);
+      face(f, dt, TURN);
+      if (t < 1) return;
+      if (tower && climbs >= JUMPS) {
+        tower = false;
+        puff(f.feet, 0xc4623a, 60);
+        say(['Ela esticou o pé para a próxima telha… e não tinha próxima telha. CATAPLOFT!', '“Mais alto que eu, NING…” Acabou o telhado. Ela caiu sentada na rua!'][lies++ % 2]);
+        hint = 6;
+        climbs = 0;
+        go('stun', GROUNDED);
+      } else if (tower) { miffed = 0; go('idle'); cool = 1.4; }
+      else { quake(f.feet); go('strike', 0.6); cool = pause(1.4, 2.2); }
+      return;
+    }
+    if (act !== 'leap') miffed = flat < 32 && up > OVER ? miffed + dt : Math.max(0, miffed - dt);
+    if (miffed > MIFFED) {
+      if (!tower) base = f.feet.y;
+      tower = true;
+      wave.live = false;
+      climbs++;
+      miffed = perched = 0;
+      velocity.set(0, 0, 0);
+      from.copy(f.feet);
+      aimed.copy(f.feet).setY(f.feet.y + Math.min(up + 3, 20));
+      puff(f.feet, 0xb87a45, 20);
+      if (climbs < JUMPS) { say(climbs === 1 ? ['“Em cima de mim, NINGUÉM!” Ela empilhou umas telhas e passou na frente.', '“Está pensando que é gato?” E lá foi ela, mais alto ainda.'][frights++ % 2] : ['A pilha já está bambeando. “Mais alto que EU? Nunca!”', '“Telha! Mais telha!” Ela olhou em volta, procurando.'][frights++ % 2]); hint = 6; }
+      go('dash', SPRING);
+      return;
+    }
+    if (tower) {
+      face(f, dt, TURN);
+      perched += dt;
+      if (act === 'aim') { if (clock >= length) { fan(f, 3, 0.13, 0.045, 1.6); go('strike', 0.5); } return; }
+      if (act === 'strike') { if (clock >= length) go('idle'); return; }
+      if (perched > TEETER) { // whoever is under her gets the clogs
+        tower = false;
+        climbs = 0;
+        from.copy(f.feet);
+        aimed.copy(f.feet).setY(base);
+        if (hint <= 0) { say('“Agora, sim. Todo mundo no seu lugar: EMBAIXO!” TOC, TOC, TOC!'); hint = 6; }
+        go('dash', 0.55);
+      } else if ((cool -= dt) <= 0) { cool = pause(1.6, 2.4); if (sees(f)) go('aim', 0.95); }
+      return;
+    }
+    brawl(f, dt, (near, high) => { if (near < 10 && high < 5) quake(f.feet); else fan(f, round++ % 2 ? 4 : 3, 0.13, 0.045, 1.7); }, { walk: WALK, near: 11, rest: [1.3, 2.1] });
+  }
+
   // --- The Old Lady: everything made of iron comes to her lap. ---
   function backfire(f: Figure, text: string) {
     velocity.set(0, 0, 0);
@@ -3439,7 +3518,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     placeCores(dt);
   }
 
-  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady, matinta: whistler, papao: bogey, mapinguari: keeper, cuca: sleepless, skoll: runner, logi: glutton, alviss: scholar, velha: weaver, fulo: hostess, perna: hopper, bragi: poet, gunnlod: songstress, baugi: driller, anoes: siblings, boi: star, mae: gilded, vaqueiro: drover, cabra: mimic, utgarda: trickery, elli: champion, hugi: thought, skrymir: sleeper, curupira: guardian, iara: siren, mula: mare, lobisomem: clerk };
+  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady, matinta: whistler, papao: bogey, mapinguari: keeper, cuca: sleepless, skoll: runner, logi: glutton, alviss: scholar, velha: weaver, pisa: stamper, fulo: hostess, perna: hopper, bragi: poet, gunnlod: songstress, baugi: driller, anoes: siblings, boi: star, mae: gilded, vaqueiro: drover, cabra: mimic, utgarda: trickery, elli: champion, hugi: thought, skrymir: sleeper, curupira: guardian, iara: siren, mula: mare, lobisomem: clerk };
 
   function place(body: Body, feet: THREE.Vector3, yaw: number) {
     body.object.visible = true;
@@ -3474,6 +3553,8 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     nuggets,
     /** The Vaqueiro: does his rope hold the hero? */
     get roped() { return noosed === 2; },
+    /** The Pisadeira: how many times she has jumped past the hero. */
+    get climbs() { return climbs; },
     /** The Comadre Fulozinha: the honey around, and whether the hero has some with him. */
     honeys,
     get gift() { return gift; },
@@ -3614,6 +3695,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       if (name === 'bragi') { frights = bites = lies = round = echoes = 0; heard = []; novelty = 9; }
       if (name === 'perna') { tries = bites = lies = round = echoes = 0; poked = 9; rooted = false; }
       if (name === 'fulo') { frights = tries = bites = lies = round = echoes = 0; gift = false; serve(boss.feet, honeys); }
+      if (name === 'pisa') { frights = tries = bites = lies = round = climbs = miffed = perched = 0; tower = false; }
       if (name === 'velha') hugged = frights = round = 0;
       if (name === 'alviss') sunned = note = shade = stayed = frights = 0;
       if (name === 'logi') { swell = 1; meals = frights = 0; barrels.forEach(pour); }
@@ -3693,6 +3775,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
           else if (falling.name === 'bragi') for (let i = 0; i < 3; i++) puff(spot.copy(falling.feet).setY(falling.feet.y + 1 + i * 1.6), i ? 0xf5ecd4 : 0xffd45e, 30);
           else if (falling.name === 'perna') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xf0bd48, 60);
           else if (falling.name === 'fulo') puff(spot.copy(falling.feet).setY(falling.feet.y + 2), 0x7cc04a, 60);
+          else if (falling.name === 'pisa') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xc4623a, 60);
           else if (falling.name === 'velha') puff(spot.copy(falling.feet).setY(falling.feet.y + 3), 0xffd23e, 60);
           else if (falling.name === 'alviss') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xf4e6c4, 50);
           else if (falling.name === 'logi') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xffb060, 50);
@@ -3937,6 +4020,17 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
         rungs.instanceMatrix.needsUpdate = true;
       }
       bodies.matinta?.owl(who === 'matinta' && act !== 'stun');
+      if (tiles && (tiles.visible = who === 'pisa' && tower && !!boss)) {
+        const { x, y, z } = boss!.feet, tall = Math.min(TILES, Math.ceil((y - base) / 0.85)), t = performance.now() / 1000;
+        for (let i = 0; i < (tiles.count = tall); i++) { // it sways the most in the middle
+          const bend = Math.sin((i / Math.max(1, tall)) * Math.PI) * Math.min(0.5, tall * 0.02);
+          tile.position.set(x + Math.sin(t * 2.1 + i * 0.15) * bend, y - i * 0.85, z + Math.cos(t * 1.7 + i * 0.12) * bend);
+          tile.rotation.y = i * 1.3;
+          tile.updateMatrix();
+          tiles.setMatrixAt(i, tile.matrix);
+        }
+        tiles.instanceMatrix.needsUpdate = true;
+      }
       for (const { at, full, mesh } of honeys) {
         if (!(mesh.visible = full)) continue;
         mesh.position.copy(at);

@@ -13,7 +13,7 @@ export interface Season { name: string; until: string; chapters: Chapter[] }
 export const SEASON_LENGTH = 4;
 
 /** Not Nina: the question mark is the clue. */
-const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', LOBISOMEM = 'Lobisomem', IARA = 'Iara', CURUPIRA = 'Curupira', CABRA = 'Cabra Cabriola', VAQUEIRO = 'Vaqueiro Misterioso', MAE = 'Mãe do Ouro', BOI = 'O Boi', FULO = 'Comadre Fulozinha', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', CUCA = 'A Cuca', RATATOSK = 'Ratatosk, de Asgard', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
+const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', LOBISOMEM = 'Lobisomem', IARA = 'Iara', CURUPIRA = 'Curupira', CABRA = 'Cabra Cabriola', VAQUEIRO = 'Vaqueiro Misterioso', MAE = 'Mãe do Ouro', BOI = 'O Boi', FULO = 'Comadre Fulozinha', PISA = 'Pisadeira', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', CUCA = 'A Cuca', RATATOSK = 'Ratatosk, de Asgard', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
 
 const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', ALVISS = 'Alvíss, o Sabe-Tudo', VELHA = 'Velha do Bosque de Ferro', SKRYMIR = 'Skrymir, o Dorminhoco', HUGI = 'Hugi, o Veloz', ELLI = 'Elli, a Vovó Campeã', UTGARDA = 'Utgarda-Loki', BRAGI = 'Bragi, o poeta', ANOES = 'Fjalar e Galar', BAUGI = 'Baugi, o Furador', GUNNLOD = 'Gunnlöð, a guardiã', FILHA = 'A filha da Sól', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
 
@@ -1194,6 +1194,32 @@ const PORTO: Season[] = [
             kind: 'fulo', goal: 'Visite a Comadre Fulozinha',
             before: [{ who: FULO, text: 'Ninguém mais pede licença. Ninguém mais traz nada. No tempo da sua avó, vinham com as mãos ocupadas.' }, { who: MAROLA, text: 'É verdade. Minha avó nunca entrou naquela mata de mãos vazias. O que era mesmo que ela levava?' }, 'Ela está no X verde do mapa, herói. Comporte-se.'],
             after: [{ who: FULO, text: 'O nó é meu, sim. Dei no gorro para ele não cair. Ficava grande na cabeça do menino.' }, 'Que menino? O Saci?', { who: FULO, text: 'O Saci? Não, filha. O Saci eu conheço desde pequeno. Era outro. Descalço, risonho e muito sozinho.' }, { who: SACI, text: 'Olhem, um passarinho!' }, 'Saci… essa você já usou.'],
+          },
+        ],
+      },
+      {
+        name: 'Em Cima do Telhado', villain: 'pisa',
+        about: 'Ninguém dorme no Porto. Tem gente pulando em telhado, e a dona dos telhados está furiosa. Ela ouve tudo o que acontece lá em cima. Tudo mesmo.',
+        steps: [
+          {
+            kind: 'tour', goal: 'Acorde a cidade com jeito',
+            before: ['Herói, foi noite de festa na padaria. A cidade inteira jantou DUAS vezes e dormiu de barriga para cima. Passe pelos feixes brancos e acorde o povo, com jeito.', { who: MAROLA, text: 'Minha avó dizia: jantou muito, durma de lado. Senão, ela vem.' }],
+            after: ['Todo mundo de pé! Ela quem, Marola?', { who: MAROLA, text: 'A do tamanco. TOC, TOC, TOC no telhado. Você nunca ouviu?' }, { who: SACI, text: 'Eu nunca ouvi. E não era eu, também. Ninguém perguntou, mas não era.' }],
+          },
+          {
+            kind: 'heavy', goal: 'Tire o Couraçado do telhado',
+            before: ['Um Couraçado encalhou bem em cima do melhor telhado do Porto, no feixe laranja.', { who: PISA, text: 'MEU telhado! Aquela telha do canto levou quarenta anos para ficar do jeito que eu gosto!' }],
+            after: [{ who: PISA, text: 'Hum. Obrigada. Agora diga ao moleque do redemoinho que PARE de pular. Eu trabalho à noite!' }, 'Moleque? Do redemoinho? Saci!', { who: SACI, text: 'O gorro eu perdi… no telhado! Isso! No telhado. Agora eu lembrei.' }, 'Com esta são três histórias, Saci.'],
+          },
+          {
+            kind: 'chase', goal: 'Siga o redemoinho pequeno',
+            before: ['Olhe ele lá! Um redemoinho pequeno, no feixe verde, tropeçando em todas as antenas do bairro. Atrás dele!', { who: LOBISOMEM, text: 'Já são onze antenas. Eu tenho a lista. E a multa.' }],
+            after: ['Escapou… Ele não sabe virar para a esquerda, mas corre! E deu para ouvir uma coisa: ele estava rindo.', { who: SACI, text: 'Rindo… com o MEU gorro. Quer dizer. Que gorro? Eu não disse nada.' }],
+          },
+          {
+            kind: 'pisa', goal: 'Suba ao telhado da Pisadeira',
+            before: [{ who: PISA, text: 'Chega. Antena no chão, telha quebrada, risada à meia-noite. Quem pisa aqui SOU EU.' }, 'Ela sabe quem é o menino, herói. Está no X azul-claro do mapa. E não pise forte!'],
+            after: [{ who: PISA, text: 'O tal menino? Mora no alto da torre velha. Ri sozinho. E chora depois, achando que ninguém escuta. Eu moro no telhado, querido. Escuto tudo.' }, 'Saci. O vento, o farol, o telhado. Chega de histórias.', { who: SACI, text: 'Está bem! Eu… apostei. Uma corrida, numa perna só. Um menino disse que ganhava de mim. E ganhou. Ninguém nunca tinha ganhado.' }, 'Ah, Saci. Por que não contou antes?', { who: SACI, text: 'Porque sem gorro eu sou só um menino que pula. E eu queria que vocês continuassem rindo.' }],
           },
         ],
       },
