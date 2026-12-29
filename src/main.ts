@@ -7,16 +7,17 @@ import { closeCover } from './cover/cover.ts';
 import { tutorial } from './cover/tutorial.ts';
 import { ASGARD, EVENT, PIPAS, VIRADA } from './city/layout.ts';
 import { EVENTS } from './events.ts';
-import { SUN } from './city/materials.ts';
+import { shared as sky, SUN } from './city/materials.ts';
 import { CARCARA, ESTRONDO, loadArmour } from './hero/blender-armour.ts';
 import { createHero } from './hero/hero.ts';
 import { createStorm } from './hero/storm.ts';
 import { createMinimap } from './minimap.ts';
-import { createCampaign } from './missions/campaign.ts';
+import { createCampaign, seasonsDone } from './missions/campaign.ts';
 import { createMissions, isVillain, KINDS, PARTY } from './missions/missions.ts';
 import { VILLAINS } from './missions/villain-body.ts';
 import { partyClock, showing, SHOW } from './party/clock.ts';
 import { createFireworks } from './party/fireworks.ts';
+import { createNightfall } from './party/nightfall.ts';
 import { createKites } from './party/kites.ts';
 import { loadProgress, saveProgress } from './progress.ts';
 import { createPadLog } from './pad-log.ts';
@@ -73,6 +74,11 @@ const outfit = createOutfit(scene, hero);
 outfit.wear(wallet.look);
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** The sun of Asgard has a piece missing from the start of its third season to the end. */
+const biteSun = () => { sky.uBite.value = ASGARD && campaign.season === 3 && !seasonsDone('asgard', campaign.done).includes(3) ? 1 : 0; };
+biteSun();
+const nightfall = createNightfall($('nightfall'));
+$('night-skip').addEventListener('click', nightfall.stop);
 const fireworks = VIRADA ? createFireworks(scene, !still) : null, kites = PIPAS ? createKites(scene, world, still) : null;
 /** The mission of the event, if it has one. */
 const special = EVENT && PARTY[EVENT];
@@ -207,6 +213,7 @@ addEventListener('blur', () => setPlaying(false));
 addEventListener('keydown', (e) => {
   if (!playing) return;
   if (e.code === 'Escape') return setPlaying(false);
+  if (e.code === 'Enter' && nightfall.on) return nightfall.stop();
   if (['Space', 'Tab'].includes(e.code)) e.preventDefault();
   if (!e.repeat) pressed.add(e.code);
   keys.add(e.code);
@@ -412,8 +419,10 @@ function payCoins(dt: number) {
       if (guide === 'party') guide = campaign.step ? 'story' : 'near';
     }
     const step = campaign.win(kind);
+    if (step) biteSun();
     if (step) guide = 'story'; // also when the player had put the story aside
     if (step === 'chapter') {
+      if (kind === 'cuca') nightfall.start(6); // she lets go of the last minute of the day
       won += PAY.chapter;
       missions.notice += ` E mais ${PAY.chapter} por completar o capítulo!`;
       if (awardBadges(wallet, stepsWon()).length) missions.notice += ' Temporada completa: sua insígnia está na loja, de graça!';
@@ -555,7 +564,7 @@ function updateMissionHud() {
     $('boss-row').hidden = missions.boss === null;
     $('boss').style.transform = `scaleX(${missions.boss ?? 0})`;
   }
-  const telling = !active && guide === 'story' && !!(campaign.step || campaign.line);
+  const telling = !active && !nightfall.coming && guide === 'story' && !!(campaign.step || campaign.line);
   $('story').hidden = !telling;
   if (telling) {
     text('story-title', campaign.title);
@@ -638,14 +647,16 @@ renderer.setAnimationLoop((now: number) => {
   const dt = Math.min(rawDt, 0.05);
   readInput(dt, now);
   if ($('cover').checkVisibility() && warmUp-- <= 0) return; // nothing of the game shows
-  if (playing) swayView(dt);
+  if (playing) nightfall.update(dt);
+  const live = playing && !nightfall.on;
+  if (live) swayView(dt);
   aim.set(-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
-  if (playing) {
+  if (live) {
     hero.update(dt, input, aim, combat.world);
     combat.update(dt, input.missiles && hero.suited && !storm, aim);
     missions.update(dt, act);
     payCoins(dt);
-    if (!missions.active && guide === 'story') campaign.update(dt);
+    if (!missions.active && guide === 'story' && !nightfall.coming) campaign.update(dt);
     frighten();
     rumble(now);
   }
@@ -663,4 +674,4 @@ renderer.setAnimationLoop((now: number) => {
   post.render(now);
 });
 
-if (import.meta.env.DEV) Object.assign(window, { game: { post, sensors, get watch() { return watch; }, hero, world, combat, missions, campaign, wallet, outfit, coins, fireworks, kites, shop, profile, renderer, camera, scene, director, look(toYaw: number, toPitch: number) { yaw = toYaw; pitch = toPitch; } } });
+if (import.meta.env.DEV) Object.assign(window, { game: { post, sensors, get watch() { return watch; }, hero, world, combat, missions, campaign, nightfall, wallet, outfit, coins, fireworks, kites, shop, profile, renderer, camera, scene, director, look(toYaw: number, toPitch: number) { yaw = toYaw; pitch = toPitch; } } });
