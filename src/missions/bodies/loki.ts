@@ -59,9 +59,9 @@ export function buildLoki() {
   for (let i = 0; i < 26; i++) { // swept up and back, like a fire in the wind
     const a = (i / 25) * 2 - 1, up = 1 - Math.abs(a), long = 0.2 + up * 0.16 + roll(-0.03, 0.05), back = i % 2;
     const x = a * 0.1, y = 1.885 + up * 0.035 - back * 0.03, z = 0.085 - back * 0.1 - Math.abs(a) * 0.06;
-    hair.push(['cabelo', strand([[x, y - 0.02, z], [x * 1.35 + roll(-0.015, 0.015), y + long * (0.32 + up * 0.25), z - long * 0.25], [x * 1.5 + roll(-0.03, 0.03), y + long * (0.35 + up * 0.35), z - long * 0.85], [x * 1.25, y + long * (0.3 + up * 0.6), z - long * 1.25]], [0.03, 0.045, 0.03, 0], 4, 4, false)]);
+    hair.push(['cabelo', strand([[x, y - 0.02, z], [x * 1.35 + roll(-0.015, 0.015), y + long * (0.32 + up * 0.25), z - long * 0.25], [x * 1.5 + roll(-0.03, 0.03), y + long * (0.35 + up * 0.35), z - long * 0.85], [x * 1.25, y + long * (0.3 + up * 0.6), z - long * 1.25]], [0.038, 0.049, 0.029, 0], 4, 4, false)]);
   }
-  for (const s of [1, -1]) for (let i = 0; i < 4; i++) hair.push(['cabelo', strand([[s * 0.1, 1.86 - i * 0.045, -0.02 - i * 0.02], [s * 0.115, 1.76 - i * 0.04, -0.09 - i * 0.02], [s * 0.09, 1.66 - i * 0.03, -0.12 - i * 0.015]], [0.035, 0.04, 0], 4, 3, false)]);
+  for (const s of [1, -1]) for (let i = 0; i < 4; i++) hair.push(['cabelo', strand([[s * 0.1, 1.86 - i * 0.045, -0.02 - i * 0.02], [s * 0.115, 1.76 - i * 0.04, -0.09 - i * 0.02], [s * 0.09, 1.66 - i * 0.03, -0.12 - i * 0.015]], [0.039, 0.046, 0], 4, 3, false)]);
   for (let row = 0; row < 3; row++) for (let i = -2; i <= 2; i++) hair.push(['cabelo', strand([[i * 0.035, 1.92 - row * 0.05, -0.07 - row * 0.02], [i * 0.045, 1.83 - row * 0.05, -0.145 + Math.abs(i) * 0.012], [i * 0.04, 1.7 - row * 0.05, -0.15 + Math.abs(i) * 0.02]], [0.035, 0.04, 0], 4, 3, false)]);
   hair.push(['cabelo', strand([[0, 1.655, 0.115], [0.004, 1.61, 0.135], [0.012, 1.565, 0.12]], [0.022, 0.018, 0], 5, 3)]); // a thin goatee
   part('cabeca', [

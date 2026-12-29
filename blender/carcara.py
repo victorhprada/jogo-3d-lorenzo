@@ -22,13 +22,13 @@ from ferramentas import *
 # ---- Ajustes ------------------------------------------------------------------------------------------
 # cor (sRGB), rugosidade, metal, quanto a tinta gasta nas bordas (0 a 1)
 ACABAMENTOS = {
-    'vermelho': ('#94201b', 0.42, 0.28, 0.9),
-    'preto':    ('#43454b', 0.50, 0.40, 0.8),
-    'aco':      ('#75777b', 0.34, 0.90, 0.5),
+    'vermelho': ('#852720', 0.45, 0.32, 0.68),
+    'preto':    ('#383a40', 0.48, 0.38, 0.65),   # as skins acham esta placa pela cor: mais escuro que isto, ela some (src/hero/dye.ts)
+    'aco':      ('#646b72', 0.38, 0.86, 0.45),
     'borracha': ('#222327', 0.62, 0.00, 0.0),
     'sola':     ('#0e0f10', 0.85, 0.00, 0.0),
 }
-AZUL, NUCLEO, LAMPADA = (0, 0.75, 3.4), (0.6, 3.2, 9), (2.2, 2.5, 2.8)   # acima de 1 para brilhar no jogo
+AZUL, NUCLEO, LAMPADA = (0, 0.5, 2.6), (0.3, 1.8, 6), (1.4, 1.7, 2.0)   # acima de 1 para brilhar no jogo
 # Quanto cada membro engrossa em volta da própria junta: altura na peça, vezes na largura (X), vezes no fundo (Y).
 PROPORCOES = {
     'ombro':     [(-0.32, 1.06, 1.05), (-0.12, 1.06, 1.05), (-0.03, 1, 1)],
@@ -126,7 +126,7 @@ def reator(j):
     for i in range(6):
         a = math.pi / 3 * i; u, w = V(math.sin(a), 0, math.cos(a)), V(math.cos(a), 0, -math.sin(a))
         P = [[c + V(0, y, 0) + u * r + w * k * s for k, y in ((-1, 0.008), (-0.6, 0.019), (0.6, 0.019), (1, 0.008))] for r, s in ((0.013, 0.0036), (0.057, 0.0050))]
-        malha(j, 'preto', P, esp=0, bisel=0.0008, eixo=centro(*(c + u * 0.035)))
+        malha(j, 'aco', P, esp=0.002, bisel=0.0011, eixo=centro(*(c + u * 0.035)))
 
 
 def costas():
@@ -165,7 +165,7 @@ def capacete():
           parafusos=[(1.5, c) for c in (0.18, 0.82, 1.5, 2.4, 4.5, 5.6, 7.4, 8.5, 10.6, 11.5)], frisos=[[(0, c), (3, c)] for c in (1.15, 2.7, 4.95, 8.05, 10.3, 11.85)])
     caixa(j, 'vermelho', (0, 0.134, 0.213), (0.074, 0.026, 0.014), (-88, 0, 0), 0.0025, chanfro=0.006, rebaixos=[(2, 1, 0, 0, 0)])
     # Visor e linha azul.
-    vis = [[(math.sin(rad(a)) * (0.104 + 0.004 * math.sin(math.pi * k / 5)), math.cos(rad(a)) * (0.124 + 0.009 * math.sin(math.pi * k / 5)), 0.190 - k * 0.0215) for a in np.linspace(-78, 78, 17)] for k in range(6)]
+    vis = [[(math.sin(rad(a)) * (0.104 + 0.004 * math.sin(math.pi * k / 5)), math.cos(rad(a)) * (0.124 + 0.009 * math.sin(math.pi * k / 5)), 0.190 - k * 0.0215) for a in np.linspace(-78, 78, 23)] for k in range(6)]
     malha(j, 'vidro', vis, esp=0, lista=VIDROS, angulo=180)
     luz(j, AZUL, [(math.sin(rad(a)) * 0.110, math.cos(rad(a)) * 0.137, z) for a, z in ((-62, 0.124), (-44, 0.105), (-22, 0.0915), (0, 0.0905), (22, 0.0915), (44, 0.105), (62, 0.124))], 0.0025)
     # Máscara: focinho em cunha e bochechas.
@@ -329,6 +329,20 @@ def proporcoes():
         s.marcas = [(m[0], ajustar(s.junta, m[1]), *m[2:]) for m in s.marcas]
 
 
-for montar in (tronco, costas, capacete, quadril, braco, antebraco, coxa, canela, bota, painel): montar()
+def detalhes():
+    # Reforço de cada propulsor, com aletas, luz e anéis no bocal.
+    for a in (-1, 1):
+        x = a * 0.112
+        caixa('peito', 'preto', (x, -0.242, 0.345), (0.062, 0.023, 0.116), bisel=0.003, chanfro=0.007)
+        for k in range(6): caixa('peito', 'aco', (x, -0.257, 0.301 + k * 0.015), (0.042, 0.006, 0.005), bisel=0)   # finas demais para a quina aparecer
+        luz('peito', AZUL, [(x, -0.251, 0.263), (x, -0.251, 0.280)], 0.003)
+        for r in range(3): torno('peito', 'aco', [(0.046, 0), (0.047, 0.0015), (0.046, 0.003)], (x, -0.178, 0.175 - r * 0.014), (0, 0, -1), 12)
+    # Travas da sola: ficam 2 mm acima do chão.
+    for a in (-1, 1):
+        for y in (-0.070, 0.050, 0.105, 0.160):
+            caixa('tornozelo', 'sola', (a * (0.063 if y < 0.06 else 0.075), y, -0.130), (0.019, 0.024, 0.016), bisel=0.002)
+
+
+for montar in (tronco, costas, capacete, quadril, braco, antebraco, coxa, canela, bota, painel, detalhes): montar()
 proporcoes()
 COLECAO = construir('Carcará', ACABAMENTOS, SAIDA)
