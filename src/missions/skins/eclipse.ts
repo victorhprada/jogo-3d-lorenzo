@@ -19,7 +19,12 @@ if (cloth) {
   float burnt = smoothstep(0., .3, low), frayed = smoothstep(.16, .32, low) * smoothstep(.45, .7, noise(vec3(p.x * 170., p.y * 7., 5.)));
   paint = mix(paint, vec3(.011, .006, .006) * shade, burnt * (is(k_capa) ? .88 : .5));
   paint = mix(paint, (is(k_capa) ? vec3(.075, .016, .014) : vec3(.022, .017, .017)) * shade, frayed * .6);
-  rough = .93;
+  // Gold thread on the royal red cape, with a double border above the scorched hem.
+  float stripe = max(1. - smoothstep(.012, .028, abs(p.y + 1.10)), 1. - smoothstep(.008, .018, abs(p.y + 1.04)));
+  stripe *= (1. - burnt) * (is(k_capa) ? 1. : 0.);
+  paint = mix(paint, vec3(.46, .23, .047) * shade, stripe * .8);
+  metal = mix(metal, .65, stripe);
+  rough = mix(.93, .50, stripe);
   height = weave * .0007 + (slub - .5) * .0012 + (mid - .5) * .003;
 } else {
   // Marks of the hammer: shallow and close together.
@@ -33,7 +38,7 @@ if (cloth) {
     // Ash of the burn, in soft clouds and caught in the gaps.
     float ash = clamp(smoothstep(.5, .7, broad * .5 + mid * .5) + gap * .3, 0., 1.);
     bool plate = is(k_negro);
-    paint *= mix(.75, 1.2, blows);
+    paint *= mix(.75, 1.2, blows) * vec3(.84, .91, 1.08);
     paint = mix(paint, vec3(.052, .047, .045) * shade * mix(.7, 1.3, grain), ash * (plate ? .5 : .25));
     rough = mix(rough + .12 + (blows - .5) * .25, .88, ash * .8);
     metal = mix(metal, .2, ash * .7);
@@ -49,6 +54,7 @@ if (cloth) {
   } else if (is(k_rubro)) {
     // Enamel: deep and glossy, smoked in the gaps, broken only on the edges.
     paint *= mix(.62, 1.08, smoothstep(.3, .66, broad)) * mix(1., .55, gap);
+    paint *= vec3(1.20, .78, .76);
     rough = mix(.24, .5, smoothstep(.4, .65, mid));
     float chip = smoothstep(.7, .73, noise(p * 85. + 3.) * .8 + mid * .3 + (grain - .5) * .1) * smoothstep(.3, .7, edge);
     paint = mix(paint, mix(vec3(.02, .018, .02), vec3(.1, .092, .09), smoothstep(.5, .65, noise(p * 90.))) * shade, chip);
@@ -58,7 +64,8 @@ if (cloth) {
   } else {
     // Old gold: brown in the corners and in soft stains, still bright where it is rubbed.
     float patina = clamp((1. - smoothstep(.7, 1.02, shade)) * .9 + smoothstep(.4, .58, mid * .7 + broad * .3) * .8, 0., 1.) * (1. - edge * .35);
-    paint = mix(paint * vec3(1., .94, .82), vec3(.07, .035, .012) * shade, patina * .8);
+    paint = mix(paint * vec3(1., .94, .82), vec3(.07, .035, .012) * shade, patina * .65);
+    paint = mix(paint, vec3(.74, .47, .13) * shade, edge * .22);
     rough = mix(rough + .08 + (mid - .5) * .2, .72, patina);
     metal = mix(metal, .55, patina);
     paint *= 1. - scratch * .25;
