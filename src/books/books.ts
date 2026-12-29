@@ -1,5 +1,8 @@
 // The books of the characters: first the story in the game, then the myth or the fact it came from. Pure data, written for children.
 // Every page has a picture in public/livros, recorded from the scene of the same name in scenes.ts.
+import { ASGARD_BOOKS } from './texts/asgard.ts';
+import { ISLAND_BOOKS } from './texts/island.ts';
+
 export interface Page { picture: string; title: string; text: string[]; /** Shown as a list, after the first paragraph. */ list?: string[]; /** Small print at the end. */ note?: string }
 export interface Book { title: string; about: string; cover: string; pages: Page[] }
 
@@ -99,4 +102,6 @@ export const BOOKS: Record<string, Book> = {
       ], note: 'O mito está na Edda em prosa, escrita na Islândia por Snorri Sturluson, por volta de 1220.' },
     ],
   },
+  ...ISLAND_BOOKS,
+  ...ASGARD_BOOKS,
 };
