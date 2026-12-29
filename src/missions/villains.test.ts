@@ -16,7 +16,7 @@ import { createMotion, stepMotion } from '../hero/movement.ts';
 import { createMissions, KINDS } from './missions.ts';
 import { bodyParts, createBody, HAND_MADE, parentOf, rosterOf, TIDE, VILLAINS, walks } from './villain-body.ts';
 import type { Act, Part, Villain } from './villain-body.ts';
-import { BITES, BURNT, CORE_HEALTH, CRACKED, CRATE, DIZZY, GUST, LOSE, ADRIFT, HEALS, NAPS, OAR, PERCHED, REFLECTIONS, REAL, RETURNED, SEEK, SHELL, SIP, TURNS, WEAK_BACK, WHISK, WOUND } from './villains.ts';
+import { BITES, BURNT, CORE_HEALTH, CRACKED, CRATE, DIZZY, GUST, LOSE, ADRIFT, HEALS, NAPS, OAR, PERCHED, REFLECTIONS, REAL, RETURNED, SEEK, SHELL, SIP, TRACK, TURNS, WEAK_BACK, WHISK, WOUND } from './villains.ts';
 import { setLevel } from '../difficulty.ts';
 import { BEAM_TIME, TICK } from '../hero/beam.ts';
 import { STYLE } from '../hero/storm.ts';
@@ -114,6 +114,16 @@ function treat({ hero, missions, villains, run }: ReturnType<typeof duel>, state
   const sat = run(5, () => { missions.shield = 1; return villains.act === 'stun'; });
   hero.state = before;
   return sat;
+}
+
+/** Waits ahead of Sköll, on his way, until he notices. */
+function startle({ hero, missions, villains, run, boss }: ReturnType<typeof duel>) {
+  assert.ok(run(8, () => {
+    missions.shield = 1;
+    hero.velocity.set(0, 0, 0);
+    hero.position.copy(boss.position).add(new Vector3(Math.sin(boss.yaw) * 12, -1, Math.cos(boss.yaw) * 12));
+    return villains.act === 'stun';
+  }), 'he never looked ahead');
 }
 
 /** Stops every clock around the Cuca and keeps quiet until she yawns. */
@@ -302,7 +312,7 @@ test('the ice of Thrym only cracks after he hits the ground, and only from the f
 
 test('the villains of Asgard never leave it, and those of the tide never go there', () => {
   for (const name of TIDE) assert.ok(rosterOf(false, false).includes(name) && !rosterOf(true, true).includes(name));
-  for (const name of ['thrym', 'thjazi', 'loki', 'fenrir', 'nidhogg', 'hrungnir', 'hrym', 'hel'] as const) {
+  for (const name of ['thrym', 'thjazi', 'loki', 'fenrir', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'skoll'] as const) {
     assert.ok(rosterOf(true, true).includes(name));
     assert.ok(!rosterOf(true, false).includes(name));
   }
@@ -433,6 +443,33 @@ test('the belly of the Mapinguari only opens on the hour, pulls the hero in and 
   assert.ok(run(9, () => { missions.shield = 1; return villains.act !== 'stun'; }));
   assert.ok(villains.hour < 0.1);
   assert.equal(hit(), 0);
+});
+
+test('Sköll runs in a ring and feels nothing until somebody turns up ahead of him', () => {
+  const fight = duel('skoll'), { hero, missions, villains, run, boss } = fight, full = boss.full;
+  run(3, () => { missions.shield = 1; hero.position.copy(villains.track).y += 40; }); // up to his track in the sky
+  hero.position.copy(villains.track).setY(boss.position.y);
+  const turned = { last: boss.yaw, sum: 0 };
+  run(6, () => {
+    missions.shield = 1;
+    const step = Math.atan2(Math.sin(boss.yaw - turned.last), Math.cos(boss.yaw - turned.last));
+    turned.last = boss.yaw;
+    turned.sum += step;
+    assert.ok(step >= 0, 'always the same way');
+    assert.ok(Math.abs(Math.hypot(boss.position.x - villains.track.x, boss.position.z - villains.track.z) - TRACK) < 0.1);
+  });
+  assert.ok(turned.sum > 3, `${turned.sum}`);
+  // Behind him, however close, he never knows.
+  run(4, () => { missions.shield = 1; hero.position.copy(boss.position).add(new Vector3(-Math.sin(boss.yaw) * 8, 0, -Math.cos(boss.yaw) * 8)); boss.hurt(5); assert.notEqual(villains.act, 'stun'); });
+  assert.equal(boss.health, full);
+  startle(fight);
+  boss.hurt(10);
+  assert.equal(boss.health, full - 10);
+  // And the ring goes after a hero who leaves.
+  const before = villains.track.clone();
+  hero.position.x += 120;
+  run(12, () => { missions.shield = 1; });
+  assert.ok(villains.track.distanceTo(before) > 20);
 });
 
 test('no blow helps against the Cuca: she yawns in silence, once the clocks have stopped, and noise wakes them', () => {
@@ -795,6 +832,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
     if (kind === 'hel') { sit(fight); missions.update(0, false); }
     if (kind === 'papao') meet(fight);
     if (kind === 'mapinguari') alarm(fight);
+    if (kind === 'skoll' && villains.act !== 'stun') startle(fight);
     if (kind === 'matinta' && villains.act !== 'stun') assert.ok(treat(fight), 'she never came down');
     if (kind === 'jormungandr') for (let i = 0; i < BITES; i++) lure(fight);
     if (kind === 'cuca') for (let i = 0; i < NAPS; i++) lull(fight);
@@ -806,6 +844,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
       if (kind === 'papao') meet(fight);
       if (kind === 'mapinguari') alarm(fight);
+      if (kind === 'skoll' && villains.act !== 'stun') startle(fight);
       if (kind === 'matinta' && villains.act !== 'stun') assert.ok(treat(fight), 'she never came down');
       boss.hurt(boss.full / 10);
       missions.update(DT, false);
@@ -837,6 +876,7 @@ test('no villain falls to two of the strongest attacks, even on a weak spot and 
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
       if (kind === 'papao') meet(fight);
       if (kind === 'mapinguari') alarm(fight);
+      if (kind === 'skoll' && villains.act !== 'stun') startle(fight);
       if (kind === 'matinta' && villains.act !== 'stun') assert.ok(treat(fight), 'she never came down');
       if (kind === 'tenaz') boss.hurt(SHELL * 2);
       const before = boss.health;

@@ -16,21 +16,22 @@ import { buildMapinguari } from './bodies/mapinguari.ts';
 import { buildMatinta } from './bodies/matinta.ts';
 import { buildNidhogg } from './bodies/nidhogg.ts';
 import { buildPapao } from './bodies/papao.ts';
+import { buildSkoll } from './bodies/skoll.ts';
 import { buildTenaz } from './bodies/tenaz.ts';
 import { buildThjazi } from './bodies/thjazi.ts';
 import { buildThrym } from './bodies/thrym.ts';
 import { createCold, skinOf } from './skin.ts';
 
-export const VILLAINS = ['ferrugem', 'vespeira', 'miragem', 'eclipse', 'noel', 'thrym', 'thjazi', 'loki', 'fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca'] as const;
+export const VILLAINS = ['ferrugem', 'vespeira', 'miragem', 'eclipse', 'noel', 'thrym', 'thjazi', 'loki', 'fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll'] as const;
 export type Villain = (typeof VILLAINS)[number];
 /** Villains who never leave Asgard. */
-const NORSE: readonly Villain[] = ['thrym', 'thjazi', 'loki', 'fenrir', 'nidhogg', 'hrungnir', 'hrym', 'hel'];
+const NORSE: readonly Villain[] = ['thrym', 'thjazi', 'loki', 'fenrir', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'skoll'];
 /** Those who came in with the tide of Porto Áureo or later, and stay there. */
 export const TIDE: readonly Villain[] = ['tenaz', 'boto', 'boitata', 'jormungandr', 'matinta', 'papao', 'mapinguari', 'cuca'];
 /** Who is on the island: Noel only comes for the Christmas special. */
 export const rosterOf = (natal: boolean, asgard = ASGARD): Villain[] => VILLAINS.filter((v) => (natal || v !== 'noel') && !(asgard ? TIDE : NORSE).includes(v));
 /** Those that go on foot; the others hover. */
-export const walks = (name: Villain | null) => name === 'ferrugem' || name === 'noel' || name === 'thrym' || name === 'fenrir' || name === 'tenaz' || name === 'hrungnir' || name === 'papao' || name === 'mapinguari';
+export const walks = (name: Villain | null) => name === 'ferrugem' || name === 'noel' || name === 'thrym' || name === 'fenrir' || name === 'tenaz' || name === 'hrungnir' || name === 'papao' || name === 'mapinguari' || name === 'skoll';
 /** What the body is doing. */
 export type Act = 'idle' | 'walk' | 'fly' | 'aim' | 'strike' | 'dash' | 'leap' | 'stun' | 'down';
 
@@ -69,7 +70,7 @@ export function bodyParts(model: THREE.Object3D, skins?: Parameters<typeof skinO
 }
 
 /** Villains made in code, without a file to download. */
-export const HAND_MADE: Partial<Record<Villain, () => THREE.Object3D>> = { thrym: buildThrym, thjazi: buildThjazi, loki: buildLoki, fenrir: buildFenrir, tenaz: buildTenaz, boto: buildBoto, boitata: buildBoitata, jormungandr: buildJormungandr, nidhogg: buildNidhogg, hrungnir: buildHrungnir, hrym: buildHrym, hel: buildHel, matinta: buildMatinta, papao: buildPapao, mapinguari: buildMapinguari, cuca: buildCuca };
+export const HAND_MADE: Partial<Record<Villain, () => THREE.Object3D>> = { thrym: buildThrym, thjazi: buildThjazi, loki: buildLoki, fenrir: buildFenrir, skoll: buildSkoll, tenaz: buildTenaz, boto: buildBoto, boitata: buildBoitata, jormungandr: buildJormungandr, nidhogg: buildNidhogg, hrungnir: buildHrungnir, hrym: buildHrym, hel: buildHel, matinta: buildMatinta, papao: buildPapao, mapinguari: buildMapinguari, cuca: buildCuca };
 let making = Promise.resolve();
 /** One at a time, with room for a frame between them. */
 const make = (build: () => THREE.Object3D) => { const made = making.then(() => new Promise<Part[]>((done, fail) => setTimeout(() => { try { done(bodyParts(build())); } catch (error) { fail(error); } }))); making = made.then(() => {}, () => {}); return made; };
@@ -118,7 +119,7 @@ function outline(geometry: THREE.BufferGeometry) {
 type Turn = [x: number, y: number, out: number];
 
 export function createBody(name: Villain, size: number, material: THREE.Material, shadow = true) {
-  const bears = name === 'fenrir' ? ON_FOURS : BEARS;
+  const bears = name === 'fenrir' || name === 'skoll' ? ON_FOURS : BEARS;
   const object = new THREE.Group(), joints = new Map<string, THREE.Object3D>(), rest = new Map<string, THREE.Vector3>();
   object.name = name;
   object.rotation.order = 'YXZ';
@@ -432,7 +433,7 @@ export function createBody(name: Villain, size: number, material: THREE.Material
         }
       }
 
-      if (name === 'fenrir') { // on four legs, nothing of the above serves
+      if (name === 'fenrir' || name === 'skoll') { // on four legs, nothing of the above serves
         goals.clear();
         const run = Math.sin(stride * 0.8), lift = Math.cos(stride * 0.8), jaw = (x: number) => set('mandibula', x);
         const leg = (side: 'e' | 'd', front: number, knee: number, hind: number, hock: number) => { set(`braco-${side}`, front); set(`antebraco-${side}`, knee); set(`coxa-${side}`, hind); set(`canela-${side}`, hock); };
@@ -478,6 +479,22 @@ export function createBody(name: Villain, size: number, material: THREE.Material
           jaw(0.2);
           drop = 0.9;
           rate = 5;
+        }
+        if (name === 'skoll') {
+          const hic = Math.max(0, Math.sin(time * 2.6)) ** 24; // hiccups, with a flash of light
+          if (act === 'walk') { // a gallop, stretched and gathered
+            const reach = Math.sin(stride * 0.55), fold = Math.max(0, -reach);
+            legs(-reach * 0.95, fold * 0.45, reach * 0.95, fold * 0.25);
+            set('quadril', reach * 0.1); set('tronco', -reach * 0.14); set('cabeca', -0.1 + reach * 0.1); set('cauda', 0.1 + reach * 0.15); jaw(0.3);
+            drop = 0.6; // the ground holds him up
+            rate = 24;
+          } else if (act === 'stun') { // all brakes on: up on his haunches, with the belly in the light
+            set('quadril', -0.38); set('tronco', -0.14 + Math.sin(time * 8) * 0.02 - hic * 0.15); set('cabeca', 0.55 - hic * 0.5, Math.sin(time * 1.9) * 0.35);
+            leg('e', -0.85 + breath * 0.1, 0.5, -0.35, 0.35); leg('d', -0.55 - breath * 0.1, 0.6, -0.35, 0.35);
+            jaw(0.35 + hic * 0.5); set('cauda', 0.55, Math.sin(time * 3) * 0.2);
+            drop = 0.14;
+            rate = 14;
+          } else if (act === 'idle' || act === 'down') { set('tronco', breath * 0.02 - hic * 0.1); set('cabeca', act === 'down' ? 0 : 0.05 - hic * 0.35, sway * 0.4); jaw(0.15 + hic * 0.45); }
         }
       }
 

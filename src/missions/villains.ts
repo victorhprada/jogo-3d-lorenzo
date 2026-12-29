@@ -38,6 +38,7 @@ const LOOKS: Record<Villain, { size: number; middle: number; radius: number; hea
   hel: { size: 2.4, middle: 2.8, radius: 2, health: 480 },
   hrym: { size: 3.6, middle: 2.6, radius: 2.4, health: 480 },
   cuca: { size: 2.7, middle: 2.6, radius: 2.3, health: 300 },
+  skoll: { size: 2.4, middle: 2.7, radius: 2.4, health: 400 },
   mapinguari: { size: 2.8, middle: 2.75, radius: 2.4, health: 400 },
   papao: { size: 2.4, middle: 2.4, radius: 2.1, health: 420 },
   matinta: { size: 2.5, middle: 2.6, radius: 2, health: 440 },
@@ -92,12 +93,15 @@ const TURN_OF_HAND = 8, YAWN = 6.5, INHALE = 34, SUCK = 13, MOUTHFUL = 5.5, CHOM
 /** Cuca: no blow tires her, it only wakes her up. What keeps her awake are the alarm clocks around the bed; without them, and without anybody shooting, she yawns, and each yawn takes a part of her strength. Then the snooze is over and they ring again. Yawns until she sleeps, blows to stop a clock, how far from her they turn (m), seconds of silence for a yawn, seconds of noise until a spare clock rings, how close a yawn is catching (m), and how much she can be hit before she loses a yawn: six times as much while the clocks ring, for they are in front of her. For some seconds after the last clock stops she minds nothing: a beam that began before may finish. */
 export const NAPS = 3, WOUND = 20;
 const ROUND_BED = 7.5, HUSH = 3.2, DIN = 2.2, CATCHING = 13, RUDE = 10, GRACE = 5.5;
+/** Sköll: he runs round and round, always the way of the sun, and his tail sweeps away whatever comes. He has never looked ahead: somebody who comes the other way, or waits on his track, gives him such a fright that he brakes, and the light in his belly is there to be hit. Metres from the middle of the track, metres and share of the way ahead that he notices, how far up or down, his speed (m/s) and what each fright adds, seconds stopped, seconds until he can be frightened again, and the damage of being run over. */
+export const TRACK = 27;
+const AHEAD = 17, IN_THE_WAY = 0.72, LEVEL = 7, GALLOP = 19, FASTER = 1.2, BRAKES = 5.6, BLIND = 2.4, TRAMPLE = 0.2;
 const COFFEES = 4, BESIDE = 4.5, MANNERS = 0.7, DESCENT = 1.3, SWOOP = 44, SWOOP_DAMAGE = 0.18;
 const BITE_REACH = 27, GNAW = 43, GNAW_DAMAGE = 0.2, MAW_UP = [0.62, 1.55], MAW_DOWN = [1.21, 0.28], DIG = 2, RUNGS = 34;
 const DASH = 58, DASH_DAMAGE = 0.2, HELPERS = 3, OPEN_TIME = 11;
 
-/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, a lady who has company at last, somebody's grandmother, whoever sleeps under the bed, who keeps a promise, or who has just fallen asleep. */
-const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca'];
+/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, a lady who has company at last, somebody's grandmother, whoever sleeps under the bed, who keeps a promise, who never knew what comes after, or who has just fallen asleep. */
+const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll'];
 
 const rand = (n: number) => (Math.random() - 0.5) * 2 * n;
 const between = (a: number, b: number) => a + Math.random() * (b - a);
@@ -266,6 +270,8 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     for (let i = 0; i < n; i++) combat.particles.emit(at.x + rand(1), at.y + rand(1.8), at.z + rand(1), rand(6), rand(6), rand(6), 0.4 + Math.random() * 0.5, 0.4, hex, 0);
   }
 
+  let frights = 0, lapse = 0, noticed = 0;
+  const track = new THREE.Vector3(), course = new THREE.Vector3();
   let naps = 0, quiet = 0, din = 0, rude = 0, drowsy = 0, grace = 0;
   let hour = 0, bitten = 0;
   let grown = 1, shadowy = false;
@@ -318,6 +324,11 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     if (who === 'hrym' && act !== 'stun') {
       puff(f.position, 0xe8cfa8, 3);
       if (hint <= 0) { say(++round % 2 ? 'O casco cresceu de novo, igualzinho a uma unha!' : 'Não adianta lixar esse casco! Mas alguém está fazendo força para o navio andar…'); hint = 10; }
+      return;
+    }
+    if (who === 'skoll' && act !== 'stun') {
+      puff(f.position, 0xffa030, 3);
+      if (hint <= 0) { say(++volley % 2 ? 'A cauda dele varreu o golpe! Ele nem olhou para trás.' : 'Ele não olha para trás, nem para os lados. Nem para a frente, pelo visto…'); hint = 10; }
       return;
     }
     if (who === 'cuca') {
@@ -1311,6 +1322,69 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     }
   }
 
+  // --- Sköll: a level ring in the sky, right above the roofs, that follows the hero from afar. ---
+  /** The highest roof, or water, under the ring around (x, z). */
+  function roofs(x: number, z: number) {
+    let top = 0;
+    for (let i = 0; i < 32; i++) {
+      const a = (i / 32) * Math.PI * 2, px = x + Math.sin(a) * TRACK, pz = z + Math.cos(a) * TRACK;
+      top = Math.max(top, city.groundHeight(px, pz, 400), city.water?.(px, pz) ?? 0);
+    }
+    return top;
+  }
+  /** Lays the ring where the roofs are lowest, not far from a place. */
+  function layTrack(at: THREE.Vector3) {
+    let best = Infinity;
+    for (let i = 0; i < 40; i++) {
+      const a = i * 2.4, d = 5.5 * Math.sqrt(i), x = at.x + Math.cos(a) * d, z = at.z + Math.sin(a) * d, top = roofs(x, z);
+      if (top + d * 0.3 < best) { best = top + d * 0.3; course.set(x, top + 0.6, z); }
+    }
+  }
+  function runner(f: Figure, dt: number) {
+    const x = Math.sin(f.yaw), z = Math.cos(f.yaw), dx = chest.x - f.position.x, dz = chest.z - f.position.z, flat = Math.hypot(dx, dz);
+    noticed -= dt;
+    if (act === 'stun') {
+      if (clock < 0.45) { lapse += (pace * (1 - clock / 0.45) * dt) / TRACK; gallop(f, dt); }
+      if (clock < length) return;
+      if (f.position.distanceTo(chest) < 6.5) strike(BITE);
+      noticed = BLIND;
+      cool = 1.2;
+      go('walk');
+      return;
+    }
+    // The ring goes after a hero who leaves it far behind.
+    const away = Math.hypot(chest.x - track.x, chest.z - track.z);
+    if (away > TRACK + 45 && course.distanceTo(track) < 4) layTrack(spot.copy(chest));
+    pace = Math.min(30, GALLOP + frights * FASTER) * level.speed;
+    lapse += (pace * dt) / TRACK;
+    gallop(f, dt);
+    act = 'walk';
+    if (noticed <= 0 && flat < AHEAD && flat > 1 && (dx * x + dz * z) / flat > IN_THE_WAY && Math.abs(chest.y - f.position.y) < LEVEL) {
+      frights++;
+      puff(f.feet, 0xffa030, 24);
+      say(['“AAAH! De onde você saiu?!”', '“Vinha alguém na FRENTE?!”', '“Hic! Você de novo?!”'][(frights - 1) % 3]);
+      hint = 6;
+      go('stun', BRAKES);
+      return;
+    }
+    if (Math.random() < 22 * dt) combat.particles.emit(f.feet.x + rand(0.6), f.feet.y + 0.3, f.feet.z + rand(0.6), rand(1), 1.5, rand(1), 0.7, 0.35, 0xff8a2a, 0);
+    // After a fright he starts again with his eyes shut, over whoever is still there.
+    if (frights && noticed > 0 && f.position.distanceTo(chest) < 4.6 && bitten <= 0) { bitten = 1.5; strike(TRAMPLE); say('Ele saiu em disparada, de olhos fechados!'); }
+    bitten -= dt;
+    if ((cool -= dt) > 0) return;
+    cool = pause(1.4, 2.2);
+    // A hiccup of sunlight, for whoever is behind or beside him: he does not know that there is an ahead.
+    // It rains on heroes far below his track, wherever they hide.
+    const low = f.position.y - chest.y > LEVEL * 1.5;
+    if ((low || (dx * x + dz * z) / Math.max(1, flat) < 0.35 && flat < 36) && sees(f)) { f.flash = 0.7; fan(f, low ? 5 : 3 + Math.min(2, frights), low ? 0.05 : 0.14, 0.07, 1.6); }
+  }
+  function gallop(f: Figure, dt: number) {
+    const k = 1 - Math.exp(-1.6 * dt);
+    track.lerp(course, k);
+    f.feet.set(track.x + Math.sin(lapse) * TRACK, track.y, track.z + Math.cos(lapse) * TRACK);
+    f.yaw = wrap(lapse + Math.PI / 2);
+  }
+
   // --- Cuca: a bed on a cloud. She fights whoever makes noise, and there is no fight at all without noise. ---
   function wind(count: number) {
     for (const c of cores.filter((o) => o.wait > 0).slice(0, count)) { c.wait = 0; c.health = WOUND * level.health; c.radius = 1.5; c.reload = pause(2, 4); }
@@ -1746,7 +1820,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     placeCores(dt);
   }
 
-  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady, matinta: whistler, papao: bogey, mapinguari: keeper, cuca: sleepless };
+  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady, matinta: whistler, papao: bogey, mapinguari: keeper, cuca: sleepless, skoll: runner };
 
   function place(body: Body, feet: THREE.Vector3, yaw: number) {
     body.object.visible = true;
@@ -1771,6 +1845,8 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     /** The body in the duel: Loki wears that of others. */
     get form() { return form; },
     get burning() { return burning > 0; },
+    /** Sköll: the middle of the ring he runs. */
+    get track() { return track; },
     /** The Cuca: how many times she has yawned. */
     get naps() { return naps; },
     /** The Mapinguari: how far round the hand on his belly is, 0 to 1. */
@@ -1849,6 +1925,15 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       if (name === 'matinta') { seat = null; serve(chest); }
       if (name === 'miragem') shuffle();
       if (name === 'cuca') wind(CORES);
+      if (name === 'skoll') {
+        frights = 0;
+        noticed = BLIND;
+        lapse = Math.random() * Math.PI * 2;
+        layTrack(at);
+        lapse = Math.atan2(at.x - course.x, at.z - course.z);
+        track.set(at.x - Math.sin(lapse) * TRACK, at.y, at.z - Math.cos(lapse) * TRACK); // and climbs from it to the sky
+        go('walk');
+      }
       if (name === 'eclipse') { open = OPEN_TIME; charge(); }
     },
     /** True when the villain is beaten. */
@@ -1897,6 +1982,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
           else if (falling.name === 'nidhogg') for (let i = 0; i < 40; i++) combat.particles.emit(falling.feet.x + rand(1.5), falling.feet.y + 1 + rand(1), falling.feet.z + rand(1.5), rand(5), 5 + rand(3), rand(5), 1.6, 0.5, i % 3 ? 0x7fae3a : 0xc9781f, 1);
           else if (falling.name === 'hel') puff(spot.copy(falling.feet).setY(falling.feet.y + 1.5), 0xcfeffa, 60);
           else if (falling.name === 'hrym') for (let i = 0; i < 6; i++) puff(spot.copy(falling.feet).add(to.set(rand(5), 1 + rand(1), rand(5))), 0xcfe6f0, 14);
+          else if (falling.name === 'skoll') for (let i = 0; i < 60; i++) combat.particles.emit(falling.feet.x + rand(1), falling.feet.y + 1.5, falling.feet.z + rand(1), rand(4), 9 + rand(5), rand(4), 2, 0.6, i % 3 ? 0xffb52e : 0xfff0b0, 0);
           else if (falling.name === 'cuca') for (let i = 0; i < 60; i++) combat.particles.emit(falling.feet.x + rand(2), falling.feet.y + 1.5 + rand(1.5), falling.feet.z + rand(2), rand(1), 1 + rand(0.6), rand(1), 2.6, 0.5, i % 3 ? 0xcfc4ee : 0xffe08a, 0);
           else if (falling.name === 'mapinguari') for (let i = 0; i < 50; i++) combat.particles.emit(falling.feet.x + rand(1.5), falling.feet.y + 1 + rand(1), falling.feet.z + rand(1.5), rand(6), 5 + rand(4), rand(6), 1.5, 0.5, i % 3 ? 0xe0a83c : 0xfff6dc, 0.5);
           else if (falling.name === 'papao') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0x6a549c, 50);

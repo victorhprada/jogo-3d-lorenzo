@@ -34,6 +34,8 @@ O sol nasceu torto. Pelos telhados corre um lobo enorme, de barriga acesa, com s
 - **Fala dele:** "E agora? Alguém me explica o que se faz DEPOIS de alcançar?"
 - **Gancho:** com o último soluço, ele cospe o pedaço de sol. O pedaço cai na serra de lenha de Asgard, e a lenha começa a rir.
 
+**No jogo:** capítulo 1, para sair na terça, 6 de abril. O Sköll corre no céu, logo acima dos telhados, num círculo que acompanha o herói de longe. A pista fica no lugar mais baixo por perto, para não passar por cima de torres. Quem fica parado na frente dele depois do susto é atropelado. Vale tanto ir ao encontro dele quanto esperar no caminho. A cada susto ele volta a correr mais depressa. O sol do céu aparece mordido desde o começo da temporada até o fim dela.
+
 ## Capítulo 2: "O Fogo que Come Tudo"
 
 O fogo da lenha criou pernas, guardanapo e muito apetite. Já comeu a serraria, dois bancos e uma placa de "não alimente o fogo".
@@ -99,7 +101,7 @@ A leste de tudo há um bosque onde as árvores são de ferro e as folhas fazem b
 | Logi, o fogo, vence Loki num concurso de comida. | Igual, e o Loki ainda reclama. |
 | Alvíss responde às perguntas do Thor até amanhecer, e a luz o transforma em pedra. | É o segredo do duelo. Só os pés viram pedra, e depois passa. |
 
-As fontes são as Eddas, como nas outras temporadas. **Inventado por nós:** o motivo da Velha, a flor, o ímã, os barris e o guarda-chuva. **A conferir antes de publicar:** o concurso do Logi, que escrevemos de memória. As duas Eddas nem sempre concordam sobre qual lobo persegue o quê; seguimos a versão mais conhecida.
+As fontes são as Eddas, como nas outras temporadas. **Inventado por nós:** o motivo da Velha, a flor, o ímã, os barris e o guarda-chuva. As duas Eddas nem sempre concordam sobre qual lobo persegue o quê; seguimos a versão mais conhecida.
 
 ## O que é preciso fazer
 

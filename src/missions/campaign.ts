@@ -15,7 +15,7 @@ export const SEASON_LENGTH = 4;
 /** Not Nina: the question mark is the clue. */
 const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', CUCA = 'A Cuca', RATATOSK = 'Ratatosk, de Asgard', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
 
-const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
+const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
 
 // The whole season is planned in historia-asgard.md.
 const ASGARD: Season[] = [
@@ -232,6 +232,38 @@ const ASGARD: Season[] = [
             kind: 'hel', goal: 'Vença a Hel',
             before: ['Ela está no X verde-água do mapa. Vá com cuidado e com educação.', { who: HERMOD, text: 'Reparem no rosto dela. Metade está brava. A outra metade… acho que está com saudade.' }],
             after: ['Olhem quem veio correndo! O Fenrir! Pulou direto no colo da irmã!', { who: LOKI, text: 'Filha, desculpe. Eu devia ter vindo antes. Não tem piada nenhuma. Eu só devia ter vindo.' }, 'Ele está… O Loki está chorando! É a última! É a última lágrima!', { who: HEL_LADY, text: 'Fiquem para o jantar. Eu esquento a sopa.' }, { who: HEIMDALL, text: 'Ouço um bocejo. E uma barriga roncando. O Balder acordou, e está perguntando se tem pão.' }, 'A mesa encheu! Cem lugares, e ainda faltou cadeira. A da Hel, agora, fica guardada em Asgard, para quando ela quiser.', { who: NINA, text: 'Krrr… herói? Desculpe estragar a festa. Os relógios daqui pararam. Todos, na mesma hora… krrr…' }],
+          },
+        ],
+      },
+    ],
+  },
+  // Planned in historia-asgard-3.md.
+  {
+    name: 'Uma Mordida no Sol', until: '2027-05-09',
+    chapters: [
+      {
+        name: 'O Lobo que Alcançou', villain: 'skoll',
+        about: 'O sol nasceu atrasado, torto e com um pedaço faltando. E um lobo enorme corre pelos telhados de Asgard, com soluço e a barriga acesa.',
+        steps: [
+          {
+            kind: 'tour', goal: 'Veja onde o dia ficou escuro',
+            before: ['Herói! Estou de cachecol! Eu tenho PELO e estou de cachecol! Olhe para o sol. Devagar, com cuidado. Está vendo? Falta um pedaço!', { who: SOL, text: 'Aqui é a Sól, eu dirijo o sol, não posso parar, tenho horário! Alguém me mordeu na curva! Vejam aí embaixo onde ficou escuro, por favor, obrigada, já passei!' }, 'Ela fala mais depressa que eu! Siga os feixes brancos e olhe a cidade lá de cima.'],
+            after: ['O norte está no escuro, e tem gelo na minha noz preferida.', { who: HEIMDALL, text: 'Ouço patas. Quatro. Correndo nos telhados, sempre para o mesmo lado. E, de vez em quando… hic.' }],
+          },
+          {
+            kind: 'delivery', goal: 'Leve cobertores aos telhados frios',
+            before: [{ who: HEIMDALL, text: 'As casas do norte estão congelando. Não vou deixar meus vizinhos no frio.' }, 'Cobertor, lenha e chocolate quente! Está tudo no feixe amarelo, herói. O chocolate eu já provei. Duas vezes.'],
+            after: ['Todo mundo de cobertor! Até o Thrym pediu um. Ele é feito de gelo, mas achou bonito.', { who: SOL, text: 'Eu vi, passei por cima, muito gentil! Uma faísca minha caiu por aí, alguém pegue antes que ela aprenda a dirigir!' }],
+          },
+          {
+            kind: 'chase', goal: 'Alcance a faísca do sol',
+            before: ['Uma faísca do sol, solta, e com pressa! Puxou a mãe. Vá até o feixe verde e alcance a danada antes que ela suma no mar!'],
+            after: ['Pegou! Está quentinha. Posso guardar no bolso? Não tenho bolso.', { who: HEIMDALL, text: 'Repare para onde ela aponta. Ela quer voltar para o resto do pedaço. E o resto do pedaço está correndo.' }],
+          },
+          {
+            kind: 'skoll', goal: 'Pare o Sköll',
+            before: ['É o Sköll! O lobo que corre atrás do sol desde que o mundo é mundo! Ele alcançou! Ninguém tinha combinado nada para se ele alcançasse!', { who: SKOLL, text: 'Eu também não sei o que… hic… o que se faz agora! Continuo correndo, por garantia!' }, 'Ele está no X dourado do mapa. Se é que ele está em algum lugar por mais de um segundo.'],
+            after: [{ who: SKOLL, text: 'Hic… HIC! Saiu! Ai, que alívio. Desculpe, dona Sól. Eu abri a boca de susto. A senhora parou, e a senhora nunca para!' }, { who: SOL, text: 'Eu parei por causa de Porto Áureo, foi UM dia, desculpas aceitas, cadê o meu pedaço?' }, 'Caiu ali, na pilha de lenha. Bem no meio da… da lenha. Herói? A lenha está rindo.'],
           },
         ],
       },

@@ -7,12 +7,12 @@ import { closeCover } from './cover/cover.ts';
 import { tutorial } from './cover/tutorial.ts';
 import { ASGARD, EVENT, PIPAS, VIRADA } from './city/layout.ts';
 import { EVENTS } from './events.ts';
-import { SUN } from './city/materials.ts';
+import { shared as sky, SUN } from './city/materials.ts';
 import { CARCARA, ESTRONDO, loadArmour } from './hero/blender-armour.ts';
 import { createHero } from './hero/hero.ts';
 import { createStorm } from './hero/storm.ts';
 import { createMinimap } from './minimap.ts';
-import { createCampaign } from './missions/campaign.ts';
+import { createCampaign, seasonsDone } from './missions/campaign.ts';
 import { createMissions, isVillain, KINDS, PARTY } from './missions/missions.ts';
 import { VILLAINS } from './missions/villain-body.ts';
 import { partyClock, showing, SHOW } from './party/clock.ts';
@@ -74,6 +74,9 @@ const outfit = createOutfit(scene, hero);
 outfit.wear(wallet.look);
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** The sun of Asgard has a piece missing from the start of its third season to the end. */
+const biteSun = () => { sky.uBite.value = ASGARD && campaign.season === 3 && !seasonsDone('asgard', campaign.done).includes(3) ? 1 : 0; };
+biteSun();
 const nightfall = createNightfall($('nightfall'));
 $('night-skip').addEventListener('click', nightfall.stop);
 const fireworks = VIRADA ? createFireworks(scene, !still) : null, kites = PIPAS ? createKites(scene, world, still) : null;
@@ -416,6 +419,7 @@ function payCoins(dt: number) {
       if (guide === 'party') guide = campaign.step ? 'story' : 'near';
     }
     const step = campaign.win(kind);
+    if (step) biteSun();
     if (step) guide = 'story'; // also when the player had put the story aside
     if (step === 'chapter') {
       if (kind === 'cuca') nightfall.start(6); // she lets go of the last minute of the day

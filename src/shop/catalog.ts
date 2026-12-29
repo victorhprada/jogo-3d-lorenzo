@@ -55,6 +55,11 @@ export const CATALOG = {
     ['M46 34H54L72 94H60L56 80H44L40 94H28ZM14 92H86V99H14Z', 0xf6ead4],
     ['M50 18C56 18 60 22 60 28 60 34 56 38 50 38 44 38 40 34 40 28 40 22 44 18 50 18Z', 0xff4a2f],
   ] },
+  'insignia-asgard-3': { shelf: 'badge', name: 'A Flor de Ferro', price: 0, about: 'Para quem seguiu um pedaço de sol até o lugar onde ele nunca tinha batido.', world: 'asgard', season: 3, enamel: 0x2c3a52, art: [
+    ['M30 66H70L64 96H36ZM26 58H74V66H26ZM48 38H52V58H48ZM51 52 66 42 70 50 53 57ZM49 52 34 42 30 50 47 57Z', 0x8f98a8],
+    ['M50 2 56 12 67 7 67 19 79 21 72 31 79 41 67 42 66 53 56 47 50 56 44 47 34 53 33 42 21 41 28 31 21 21 33 19 33 7 44 12Z', 0xffc23a],
+    ['M50 21 57 24 60 31 57 38 50 41 43 38 40 31 43 24Z', 0xb0481f],
+  ] },
   'insignia-asgard-2': { shelf: 'badge', name: 'A Cadeira da Hel', price: 0, about: 'Para quem desceu até o fim da raiz e aceitou o convite que ninguém mais leu.', world: 'asgard', season: 2, enamel: 0x1f3a4a, art: [
     ['M28 6 38 15 50 2 62 15 72 6V56H81V66H74V97H64V66H36V97H26V66H19V56H28Z', 0xbfe6ea],
     ['M35 23H65V53H35Z', 0x16242c],
