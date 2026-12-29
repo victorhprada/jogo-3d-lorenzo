@@ -42,7 +42,7 @@ export function droneGeometry() {
 export interface Solid { object: THREE.Object3D; radius: number; height: number }
 
 export function createCombat(scene: THREE.Scene, hero: Hero, city: World) {
-  const particles = createParticles(scene, 1600, city.cars?.shove);
+  const particles = createParticles(scene, 1600, city.cars?.shove), view = new THREE.Vector3();
   const drones: Drone[] = Array.from({ length: DRONES }, () => {
     const drone: Drone = {
       position: new THREE.Vector3(), home: new THREE.Vector3(), goal: new THREE.Vector3(), velocity: new THREE.Vector3(), health: 0, wait: 0.01, radius: DRONE_RADIUS, visible: false, flash: 0,
@@ -273,8 +273,11 @@ export function createCombat(scene: THREE.Scene, hero: Hero, city: World) {
         return best;
       },
     } satisfies World as World,
+    /** Where the player is looking, since the last update. */
+    view,
     /** Call after hero.update, so the pods are where they are drawn. */
     update(dt: number, fire: boolean, aim: THREE.Vector3) {
+      view.copy(aim);
       time += dt;
       cone = Math.cos(LOCK_CONE * level.lock);
       eye.copy(hero.position);

@@ -17,7 +17,7 @@ import { createMissions, KINDS } from './missions.ts';
 import { bodyParts, createBody, HAND_MADE, parentOf, rosterOf, TIDE, VILLAINS, walks } from './villain-body.ts';
 import type { Act, Part, Villain } from './villain-body.ts';
 import { SUN } from '../city/materials.ts';
-import { BITES, EMBER, BURNT, CORE_HEALTH, CRACKED, CRATE, CALM, DIZZY, FILING, GUST, LOCK, LOSE, ADRIFT, HEALS, NAPS, OAR, PERCHED, REFLECTIONS, REAL, RETURNED, SEEK, SHELL, SIP, SPLASH, SPUN, TRACK, TURNS, WEAK_BACK, WHISK, WOUND } from './villains.ts';
+import { BITES, EMBER, BURNT, CORE_HEALTH, CRACKED, CRATE, CALM, CURIOUS, DIZZY, FILING, GUST, LOCK, SHY, LOSE, ADRIFT, HEALS, NAPS, OAR, PERCHED, REFLECTIONS, REAL, RETURNED, SEEK, SHELL, SIP, SPLASH, SPUN, TRACK, TURNS, WEAK_BACK, WHISK, WOUND } from './villains.ts';
 import { setLevel } from '../difficulty.ts';
 import { BEAM_TIME, TICK } from '../hero/beam.ts';
 import { STYLE } from '../hero/storm.ts';
@@ -30,12 +30,13 @@ const city = createCity(new Scene()), DT = 1 / 60;
 function duel(kind: Villain) {
   const hero = { position: city.spawn.clone(), velocity: new Vector3(), shake: 0, state: 'hover', pods: [new Object3D(), new Object3D()] } as unknown as Hero;
   const combat = createCombat(new Scene(), hero, city), missions = createMissions(new Scene(), hero, city, combat, true, rosterOf(true, !TIDE.includes(kind))), { villains } = missions;
-  const run = (seconds: number, each: () => unknown = () => {}) => { for (let t = 0; t < seconds; t += DT) { combat.update(DT, false, new Vector3(0, 0, -1)); missions.update(DT, false); if (each() === true) return true; } return false; };
+  const view = new Vector3(0, 0, -1);
+  const run = (seconds: number, each: () => unknown = () => {}) => { for (let t = 0; t < seconds; t += DT) { combat.update(DT, false, view); missions.update(DT, false); if (each() === true) return true; } return false; };
   const beacon = missions.beacons.find((b) => b.kind === kind)!;
   hero.position.copy(beacon.position).z += 4; // the ground is clear and flat up to here
   missions.update(DT, true);
   assert.equal(missions.active, kind);
-  return { hero, combat, missions, villains, run, beacon, boss: villains.boss };
+  return { hero, combat, missions, villains, run, view, beacon, boss: villains.boss };
 }
 
 /** Flies past the Boto, fast and close enough to take his hat. */
@@ -127,6 +128,11 @@ function perch({ hero, boss }: ReturnType<typeof duel>) { hero.position.copy(bos
 function mount(fight: ReturnType<typeof duel>) {
   assert.ok(fight.run(20, () => { fight.missions.shield = 1; perch(fight); return fight.villains.act === 'stun'; }), 'she never calmed down');
   fight.hero.position.addScaledVector(new Vector3(Math.sin(fight.boss.yaw), 0, Math.cos(fight.boss.yaw)), 9);
+}
+
+/** Keeps his back to the Iara until she comes to see why. */
+function ignore({ hero, missions, villains, run, boss, view }: ReturnType<typeof duel>) {
+  assert.ok(run(60, () => { missions.shield = 1; view.subVectors(hero.position, boss.position).setY(0).normalize(); return villains.act === 'stun'; }), 'she never came');
 }
 
 /** Stands without armour before the Old Lady of the Iron Wood when she pulls. */
@@ -516,6 +522,23 @@ test('blows only feed the fire of the Mula sem Cabeça: she wants company on her
   assert.equal(boss.health, full - 10);
   hero.position.x += 20;
   assert.ok(run(CALM + 1, () => { missions.shield = 1; return villains.act !== 'stun'; }));
+  boss.hurt(10);
+  assert.equal(boss.health, full - 10);
+});
+
+test('the Iara sings for whoever looks, and comes out of the water for whoever does not', () => {
+  const fight = duel('iara'), { hero, missions, villains, run, boss, view } = fight, { full } = boss, away = new Vector3();
+  const look = (sign: number) => { away.subVectors(boss.position, hero.position).setY(0).normalize().multiplyScalar(sign); view.copy(away); };
+  let low = 1;
+  run(40, () => { look(1); low = Math.min(low, missions.shield); missions.shield = 1; boss.hurt(1); assert.notEqual(villains.act, 'stun'); });
+  assert.equal(boss.health, full);
+  assert.ok(low < 1, 'nothing happens to who listens');
+  // Turning his back when she is not singing means nothing.
+  assert.ok(run(40, () => { look(villains.act === 'dash' ? 1 : -1); missions.shield = 1; return villains.act === 'dash'; }));
+  assert.ok(run(SHY + 2, () => { look(-1); missions.shield = 1; return villains.act === 'stun'; }), 'she was not curious');
+  boss.hurt(10);
+  assert.equal(boss.health, full - 10);
+  assert.ok(run(CURIOUS + 1, () => { missions.shield = 1; return villains.act !== 'stun'; }));
   boss.hurt(10);
   assert.equal(boss.health, full - 10);
 });
@@ -975,6 +998,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
     if (kind === 'hel') { sit(fight); missions.update(0, false); }
     if (kind === 'papao') meet(fight);
     if (kind === 'mapinguari') alarm(fight);
+    if (kind === 'iara' && villains.act !== 'stun') ignore(fight);
     if (kind === 'mula' && villains.act !== 'stun') mount(fight);
     if (kind === 'lobisomem' && villains.act !== 'stun') spill(fight);
     if (kind === 'velha' && villains.act !== 'stun') undress(fight);
@@ -992,6 +1016,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
       if (kind === 'papao') meet(fight);
       if (kind === 'mapinguari') alarm(fight);
+      if (kind === 'iara' && villains.act !== 'stun') ignore(fight);
       if (kind === 'mula' && villains.act !== 'stun') mount(fight);
       if (kind === 'lobisomem' && villains.act !== 'stun') spill(fight);
       if (kind === 'velha' && villains.act !== 'stun') undress(fight);
@@ -1029,6 +1054,7 @@ test('no villain falls to two of the strongest attacks, even on a weak spot and 
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
       if (kind === 'papao') meet(fight);
       if (kind === 'mapinguari') alarm(fight);
+      if (kind === 'iara' && villains.act !== 'stun') ignore(fight);
       if (kind === 'mula' && villains.act !== 'stun') mount(fight);
       if (kind === 'lobisomem' && villains.act !== 'stun') spill(fight);
       if (kind === 'velha' && villains.act !== 'stun') undress(fight);

@@ -13,7 +13,7 @@ export interface Season { name: string; until: string; chapters: Chapter[] }
 export const SEASON_LENGTH = 4;
 
 /** Not Nina: the question mark is the clue. */
-const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', LOBISOMEM = 'Lobisomem', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', CUCA = 'A Cuca', RATATOSK = 'Ratatosk, de Asgard', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
+const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', LOBISOMEM = 'Lobisomem', IARA = 'Iara', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', CUCA = 'A Cuca', RATATOSK = 'Ratatosk, de Asgard', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
 
 const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', ALVISS = 'Alvíss, o Sabe-Tudo', VELHA = 'Velha do Bosque de Ferro', FILHA = 'A filha da Sól', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
 
@@ -754,6 +754,32 @@ const PORTO: Season[] = [
             kind: 'mula', goal: 'Encare a Mula sem Cabeça',
             before: ['Ela está no X laranja do mapa. O freio de ferro está preso nela, e dá para ouvir daqui como incomoda. Ninguém nunca chegou perto para tirar.', { who: SACI, text: 'Eu falo a língua dela! Ela disse: “cadê todo mundo?”. Disse isso umas quarenta vezes, coitada.' }],
             after: ['Ela… ela está balançando o rabo? Herói, ela está balançando o rabo!', { who: SACI, text: 'Ela disse que hoje foi o melhor passeio da vida dela. E que o seu cabelo tem cheiro de poste. É elogio.' }, 'Ela está mostrando o caminho por onde veio. É a beira do rio. Espera, tem alguém cantando lá?', { who: MAROLA, text: 'Cantando no rio? Ai, meu São Pedro. Tampe os ouvidos, criatura.' }],
+          },
+        ],
+      },
+      {
+        name: 'Não Olhe para o Rio', villain: 'iara',
+        about: 'Uma voz sobe do rio todo fim de tarde. Os barcos pararam, os pescadores pararam, e está todo mundo virado para o mesmo lado, de boca aberta.',
+        steps: [
+          {
+            kind: 'delivery', goal: 'Leve tampões aos pescadores',
+            before: ['Herói, ninguém pesca há dois dias! Está todo mundo no cais, parado, olhando para a água com cara de bobo.', { who: MAROLA, text: 'É a Iara, minha filha. Fiz tampão de cera de abelha para todos. Está no feixe amarelo. Leve depressa, que o Zeca já está babando.' }],
+            after: ['Funcionou! Acordaram todos com o pescoço duro.', { who: MAROLA, text: 'O meu avô remava de costas nesse trecho do rio. Dizia que era por educação. Hoje eu acho que não era, não.' }],
+          },
+          {
+            kind: 'heavy', goal: 'Tire o Couraçado da ponte',
+            before: ['Até um Couraçado parou para ouvir! Está pendurado em cima da ponte, no feixe laranja, e o trânsito parou embaixo. Se ele dormir ali, a ponte não aguenta.'],
+            after: ['Ponte liberada! Juro que o Couraçado estava balançando no ritmo.'],
+          },
+          {
+            kind: 'chase', goal: 'Recupere o espelho dela',
+            before: ['Sumiu o espelho da Iara! Tem um mensageiro com ele no feixe verde. E antes que perguntem…', { who: SACI, text: 'Desta vez fui eu, sim. Queria ver se o meu gorro estava torto. Só que o drone pegou de mim, e aí já não é culpa minha!' }],
+            after: [{ who: SACI, text: 'Estava torto mesmo.' }, { who: IARA, text: 'O meu espelho! Obrigada. É com ele que eu olho a trilha da mata, para ver se alguém voltou.' }],
+          },
+          {
+            kind: 'iara', goal: 'Encare a Iara',
+            before: ['Ela está no X verde-água do mapa. Eu fui dar uma espiada pela câmera e acordei quarenta minutos depois. Eu nem gosto dessa música!', { who: MAROLA, text: 'Os barcos só saem de lá quando ela deixar. E lembre do meu avô, criatura.' }],
+            after: [{ who: IARA, text: 'Você foi a primeira pessoa em cem anos que me fez uma pergunta. Todos os outros só suspiram.' }, 'E por que tanta cantoria?', { who: IARA, text: 'Porque a mata esvaziou. Todos saíram para procurar o menino. Eu fiquei, para o caso de ele voltar. E cantei alto, para ele achar o caminho.' }, 'Que menino?', { who: IARA, text: 'O de cabelo de fogo. Aquele que nunca se perde. É por isso que ninguém sabe o que fazer.' }],
           },
         ],
       },

@@ -64,6 +64,8 @@ Para maio de 2027: quatro capítulos, um por semana. Continua o final de Asgard:
 - **Fala dela:** "Fique mais um pouco. Só mais uma música."
 - **Gancho:** ela canta para chamar gente porque a mata esvaziou: "Todos saíram para procurar o menino. Eu fiquei, para o caso de ele voltar."
 
+**No jogo:** capítulo 3, para sair na terça, 18 de maio. O que conta é para onde a câmera olha. Menos de dois segundos de costas durante a música basta; ela fica fora da onda uns treze segundos.
+
 ## Capítulo 4: "As Pegadas ao Contrário"
 
 **Vilão: o Curupira.** Pequeno, cabelo de fogo, pés virados para trás. O maior especialista do mundo em fazer os outros se perderem.
