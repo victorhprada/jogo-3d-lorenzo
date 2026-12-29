@@ -5,6 +5,11 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 85, day: '2027-09-21', area: 'aventura', title: 'O Saci sem Gorro: capítulo 3, Em Cima do Telhado', news: [
+    'Ninguém dorme no Porto. Acorde a cidade com jeito, livre o melhor telhado do bairro e siga um redemoinho pequeno que tropeça em todas as antenas.',
+    'Pisadeira: de pijama listrado, bobes no cabelo e os tamancos mais barulhentos da cidade. Ela não aceita ninguém pisando mais forte do que ela.',
+    'E o Saci, enfim, conta o que aconteceu com o gorro.',
+  ] },
   { pull: 83, day: '2027-09-14', area: 'aventura', title: 'O Saci sem Gorro: capítulo 2, O Nó que Ninguém Desfaz', news: [
     'Todos os fios do Porto viraram uma trança só. Siga a ponta, proteja uma conversa de vizinhos e tire da mata quem entrou sem licença.',
     'Comadre Fulozinha: a dona da mata, com o cabelo até o chão, que se mexe sozinho e segura qualquer golpe.',
