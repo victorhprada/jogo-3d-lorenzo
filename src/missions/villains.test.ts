@@ -185,7 +185,8 @@ function alarm({ hero, missions, villains, run, boss }: ReturnType<typeof duel>)
 function meet({ hero, missions, villains, run, boss }: ReturnType<typeof duel>, away = 7) {
   run(4, () => { missions.shield = 1; return villains.act === 'walk'; }); // after his entrance
   hero.position.copy(boss.feet).x += away;
-  run(1, () => { missions.shield = 1; hero.position.copy(boss.feet).x += away; return away < 10 && villains.grown < REAL && villains.act === 'stun'; });
+  // Up close, he finishes his blow before he gives up.
+  run(away < 10 ? 5 : 1, () => { missions.shield = 1; hero.position.copy(boss.feet).x += away; return away < 10 && villains.grown < REAL && villains.act === 'stun'; });
 }
 
 const models: Record<string, { file: { length: number }; parts: Part[] }> = Object.fromEntries(await Promise.all(VILLAINS.map(async (name) => {
