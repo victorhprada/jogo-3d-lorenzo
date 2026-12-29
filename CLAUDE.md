@@ -5,6 +5,7 @@ Textos do jogo, documentos, commits e scripts do Blender em português; código 
 
 - `npm run dev` abre o jogo, `npm test` roda os testes, `npm run build` confere os tipos e gera a versão final.
 - O teste "scene stays within budget" também mede tempo: rode os testes sem outra coisa pesada ao mesmo tempo.
+- O site sai da `main`, pelo Vercel. Os outros ramos não geram publicação (`vercel.json`), para não gastar o limite diário do plano: rode `npm run build` e `npm test` antes do merge.
 - `src/hero`, `src/combat`, `src/missions`, `src/city`: herói, naves inimigas, missões e vilões, cidade. `src/post.ts`: imagem final.
 - `src/cover`: capa animada e tutorial. Abrem antes do jogo (`src/start.ts`). As artes de `public/capa` saem de `capas/preparar-capa.py`, em Full HD e em 4K (`-4k`, só em tela grande e fora do pacote sem internet).
   Mudou um controle? Mude também o tutorial, no `index.html`: teclado, controle e toque.
