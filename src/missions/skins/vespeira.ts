@@ -14,7 +14,14 @@ float gap = 1. - smoothstep(.55, 1., shade + (mid - .5) * .6);
 if (is(k_casca)) {
   // the pale lemon of the eyes: lighter than the gold, and greener
   float lamp = smoothstep(.0, .06, paint.g - paint.r * .97) * smoothstep(.55, .75, paint.g) * (1. - smoothstep(.35, .6, paint.b));
-  paint = mix(pow(paint, vec3(1.3)) * .9, vec3(.3, .5, .03), lamp);
+  float gold = smoothstep(.035, .20, paint.r - paint.b) * smoothstep(.02, .15, paint.g);
+  float shell = fbm(p * 12. + 3.);
+  vec3 obsidian = pow(paint, vec3(1.12)) * vec3(.83, .96, 1.15);
+  vec3 amber = paint * vec3(1.20, .99, .62) * mix(.83, 1.12, shell);
+  paint = mix(mix(obsidian, amber, gold), vec3(.3, .5, .03), lamp);
+  rough = mix(.29, .42, gold) + (mid - .5) * .12;
+  metal = mix(.50, .72, gold) * (1. - lamp);
+  height = (grain - .5) * .0005;
   skinGlow = vec3(.5, .95, .08) * lamp * 1.3;
 } else if (is(k_preto)) {
   // The sheen goes from teal to violet and bronze over a hand's breadth.
@@ -55,11 +62,11 @@ if (is(k_casca)) {
   vein *= mix(.45, 1., fine);
   // Smoky at the root and the tips, honey in the middle, each cell a little different.
   float cellTone = hash(vec3(row, floor(rung), 1.));
-  vec3 tone = mix(vec3(.2, .075, .012), vec3(.4, .2, .042), smoothstep(.1, .55, far + (broad - .5) * .5));
+  vec3 tone = mix(vec3(.2, .075, .012), vec3(.62, .31, .055), smoothstep(.1, .55, far + (broad - .5) * .5));
   tone = mix(tone, vec3(.17, .07, .018), smoothstep(.85, 1.4, far + (broad - .5) * .6) * .7);
-  tone *= 1. + vec3(.12, .14, .3) * cos(broad * 14. + far * 7. + vec3(0., .5, 2.4));
+  tone *= 1. + vec3(.17, .19, .42) * cos(broad * 14. + far * 7. + vec3(0., .5, 2.4));
   paint = tone * mix(.78, 1.12, cellTone) * shade;
-  paint = mix(paint, vec3(.022, .01, .005), vein * .9);
+  paint = mix(paint, vec3(.017, .012, .009), vein * .94);
   rough += .22 + (cellTone - .5) * .14 + vein * .2;
   height = vein * .0004 + (mid - .5) * .0015;
 }`,
