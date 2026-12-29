@@ -17,6 +17,7 @@ import { CASE } from './bodies/lobisomem.ts';
 import { buildCat } from './bodies/utgarda.ts';
 import { buildBush, buildPrint } from './bodies/curupira.ts';
 import { BACK } from './bodies/mula.ts';
+import { buildPots } from './bodies/gunnlod.ts';
 import { buildCoffee } from './bodies/matinta.ts';
 import { LINK as RUNG } from './bodies/nidhogg.ts';
 import { BOX, PLACE, TILT } from './bodies/tenaz.ts';
@@ -60,6 +61,7 @@ const LOOKS: Record<Villain, { size: number; middle: number; radius: number; hea
   boi: { size: 2.3, middle: 2.6, radius: 2.4, health: 395 },
   anoes: { size: 2.2, middle: 2.55, radius: 2.3, health: 430 },
   baugi: { size: 2.5, middle: 2.95, radius: 2.6, health: 395 },
+  gunnlod: { size: 2.4, middle: 2.9, radius: 2.3, health: 395 },
   velha: { size: 2.7, middle: 2.8, radius: 2.2, health: 400 },
   alviss: { size: 2.6, middle: 2.6, radius: 2.1, health: 400 },
   logi: { size: 2.5, middle: 2.6, radius: 2.1, health: 390 },
@@ -164,6 +166,11 @@ const LANE = 3.4, SANDWICH = 0.2, COLLIDE = 17;
 export const SPINNING = 15, UNSCREW = 6, BAREHEADED = 11;
 /** Farther than this, going round him does nothing (m). */
 const AROUND_HIM = 24;
+/** Gunnlöð sings the three pots, one after the other, NOTE seconds each, and then waits for REPLY seconds. Whoever hits them in the same order finishes the song, and she lowers her guard to listen, for LISTENING seconds. Out of order, she sighs and sings another one. */
+export const NOTE = 0.95, REPLY = 18, LISTENING = 15;
+/** Where the pots float beside her: across, up and towards the hero (m). The tall one over her head, the round one on one side, the flat one low on the other. */
+const POT_GLOW = [0xff7a3a, 0x59b8ff, 0x7be07a];
+const PERCH = [[0, 7.7, 0.6], [4.9, 4.3, 1.4], [-5, 1.7, 1.8]] as const, POT_NAMES = ['o alto', 'o redondo', 'o baixo'];
 /** The Old Lady of the Iron Wood: her shawl of mail stops everything. When she lifts her needles she pulls all the iron there is, the armour of the hero too. Without his armour there is nothing to pull: what she had gathered flies back at her all at once, and she is dizzy, without the shawl. Estrondo cannot undress, but his axe, thrown while she pulls, arrives so fast that it does the same. Seconds of pulling and of being dizzy, how far (m) and how hard (m/s²) she pulls, how near (m) is in her lap and what that costs, seconds from the needles going up until the pull works. */
 export const SPUN = 13;
 const PULLING = 5.5, MAGNET = 55, TOW = 15, LAP = 5.5, HUG = 0.24, HUM = 0.5;
@@ -177,8 +184,8 @@ const COFFEES = 4, BESIDE = 4.5, MANNERS = 0.7, DESCENT = 1.3, SWOOP = 44, SWOOP
 const BITE_REACH = 27, GNAW = 43, GNAW_DAMAGE = 0.2, MAW_UP = [0.62, 1.55], MAW_DOWN = [1.21, 0.28], DIG = 2, RUNGS = 34;
 const DASH = 58, DASH_DAMAGE = 0.2, HELPERS = 3, OPEN_TIME = 11;
 
-/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, a lady who has company at last, somebody's grandmother, whoever sleeps under the bed, who keeps a promise, who never knew what comes after, who only had an appetite, who has understood everything at last, whose pot has a flower, who measures twice and gets it wrong both times, who finished each other, who dances, who is fond of gold, a man of few words, who is good at imitations, who learned to lose, who enjoyed the match more than anybody, who was, for once, second, who finally had a good night, who found his way home, who came to see who was not looking, who had company, who found every receipt, or who has just fallen asleep. */
-const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll', 'logi', 'alviss', 'velha', 'lobisomem', 'mula', 'iara', 'curupira', 'skrymir', 'hugi', 'elli', 'utgarda', 'cabra', 'vaqueiro', 'mae', 'boi', 'anoes', 'baugi'];
+/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, a lady who has company at last, somebody's grandmother, whoever sleeps under the bed, who keeps a promise, who never knew what comes after, who only had an appetite, who has understood everything at last, whose pot has a flower, who sings to three pots, who measures twice and gets it wrong both times, who finished each other, who dances, who is fond of gold, a man of few words, who is good at imitations, who learned to lose, who enjoyed the match more than anybody, who was, for once, second, who finally had a good night, who found his way home, who came to see who was not looking, who had company, who found every receipt, or who has just fallen asleep. */
+const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll', 'logi', 'alviss', 'velha', 'lobisomem', 'mula', 'iara', 'curupira', 'skrymir', 'hugi', 'elli', 'utgarda', 'cabra', 'vaqueiro', 'mae', 'boi', 'anoes', 'baugi', 'gunnlod'];
 
 const rand = (n: number) => (Math.random() - 0.5) * 2 * n;
 const between = (a: number, b: number) => a + Math.random() * (b - a);
@@ -260,6 +267,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
   }) : [];
   if (barrelMeshes.length && typeof document !== 'undefined') { const skin = createSkin('logi'); for (const mesh of barrelMeshes) mesh.material = skin; }
   // The cat of Utgard.
+  const potMeshes = roster.includes('gunnlod') ? buildPots().map((geometry, i) => { const mesh = add(new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0.05, emissive: POT_GLOW[i], emissiveIntensity: 0 }))); mesh.castShadow = true; return mesh; }) : [];
   /** The wind around Baugi: three comets, thick where they are going. */
   const gust = roster.includes('baugi') ? add(new THREE.Mesh(mergeGeometries([0, 1, 2].map((i) => strand(Array.from({ length: 13 }, (_, k): [number, number, number] => { const a = i * 2.1 + k * 0.15; return [Math.sin(a) * (3.7 + i * 0.35), 1.1 + i * 1.5, Math.cos(a) * (3.7 + i * 0.35)]; }), Array.from({ length: 13 }, (_, k) => 0.012 + (k / 12) ** 1.5 * 0.34), 6, 26)))!, new THREE.MeshBasicMaterial({ color: 0xf4fbff, transparent: true, opacity: 0.7, side: THREE.DoubleSide, depthWrite: false }))) : null;
   const catMesh = roster.includes('utgarda') ? add(new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(bodyParts(buildCat())[0].geometry, new THREE.MeshStandardMaterial({ color: 0x8f97a6 }))) : null;
@@ -378,6 +386,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
   let frights = 0, lapse = 0, noticed = 0;
   const track = new THREE.Vector3(), course = new THREE.Vector3();
   let swell = 1, meals = 0, sunned = 0, note = 0, shade = 0, stayed = 0, hugged = 0;
+  let tune: number[] = [], answered = 0, sung = -1, reply = 0; // the song of Gunnlöð, how much of it has been given back, the note she is on and how long she still waits
   let threads = 0, drift = 1, bearing = 0; // how far the drill of Baugi is unscrewed, which way he spins and where the hero was
   let amid = 0; // for how long the hero has been between Fjalar and Galar
   let vigil = 0; // for how long somebody has kept the Boi company
@@ -557,6 +566,12 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       f.flash = 0;
       puff(f.position, 0xaeb8c2, 4);
       if (hint <= 0) { say((act === 'dash' ? ['ZUUUM! O golpe entrou no giro e saiu pelo outro lado.', 'O giro jogou tudo longe. “Chegue para lá! Eu estou trabalhando!”'] : ['TOC! “Capacete de segurança. É para isso mesmo.”', '“Bateu na broca. Todo mundo bate na broca. Ela é bem apertada.”'])[tries++ % 2]); hint = 9; }
+      return;
+    }
+    if (who === 'gunnlod' && act !== 'stun') {
+      f.flash = 0;
+      puff(f.position, 0xffcf6a, 4);
+      if (hint <= 0) { say(['O golpe virou uma nota e se perdeu. “Isso não é resposta.”', '“Eu prometi guardar. E eu guardo.” Nada passou.', '“Você fala alto. Escuta baixo?”'][tries++ % 3]); hint = 9; }
       return;
     }
     if (who === 'velha' && act !== 'stun') {
@@ -742,6 +757,23 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     for (let i = 0; i < 70; i++) combat.particles.emit(b.position.x, b.position.y, b.position.z, rand(9), 3 + Math.random() * 8, rand(9), 1.4 + Math.random(), 0.5, 0xfffaf0, 1);
     go('stun', FILING);
   });
+  /** The pots of Gunnlöð. `flash` is their light, `reload` a moment in which one that has just rung minds nothing. */
+  const pots = roster.includes('gunnlod') ? [0, 1, 2].map((i) => Object.assign(figure((p) => {
+    if (p.reload > 0) return;
+    puff(p.position, POT_GLOW[i], 6);
+    if (!tune.length || act === 'dash' || act === 'stun') { p.flash = Math.max(p.flash, 0.3); return; }
+    p.flash = 1;
+    for (const o of pots) o.reload = 0.25;
+    p.reload = 0.9; // the rest of the same shot
+    if (tune[answered] !== i) { bites++; resing(['Plém… A nota saiu fora do lugar. Ela suspirou e começou a pensar em outra.', '“Quase. Era bonito, mas não era essa.”'][bites % 2]); return; }
+    puff(p.position, POT_GLOW[i], 18);
+    if (++answered < 3) return;
+    say(['A canção ficou completa. “Você… você ouviu!” Ela baixou os braços para escutar.', 'A montanha inteira cantou junto. “De novo. Por favor. Só mais um pouquinho.”', 'As três notas ficaram no ar, e ela esqueceu a guarda.'][round % 3]);
+    hint = 5;
+    tune = [];
+    velocity.set(0, 0, 0);
+    go('stun', LISTENING);
+  }), { mesh: potMeshes[i], hostile: false })) : [];
   /** Galar: whatever hits him hits them both. `goal.x` is how fast he goes. */
   const brother = figure((b, damage) => { b.flash = act === 'stun' ? 1 : 0; boss.hurt(damage); });
   if (roster.includes('anoes')) { brother.body = createBody('anoes', LOOKS.anoes.size, createSkin('anoes')); brother.body.second(); scene.add(brother.body.object); }
@@ -790,7 +822,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     appear(bushes[lair]);
     if (landing()) { from.copy(boss.feet); go('leap', LEAP_TIME); } else { go('walk'); cool = 0.6; }
   }
-  combat.foes.push(brother, cat, bag, ...bushes, boss, ...reflections, ...cores, ...gifts, ...crates, ...oars, ...barrels);
+  combat.foes.push(...pots, brother, cat, bag, ...bushes, boss, ...reflections, ...cores, ...gifts, ...crates, ...oars, ...barrels);
 
   /** The act changes, and its clock starts again. */
   function go(next: Act, seconds = 1) { act = next; clock = 0; length = next === 'aim' || next === 'stun' ? seconds * level.opening : seconds; }
@@ -2482,6 +2514,71 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     });
   }
 
+  // --- Gunnlöð: she sings once, and hopes. ---
+  function roost(f: Figure, dt: number, k = 1 - Math.exp(-5 * dt)) {
+    const a = act === 'stun' ? f.yaw : Math.atan2(chest.x - f.feet.x, chest.z - f.feet.z), x = Math.sin(a), z = Math.cos(a), t = performance.now() / 1000;
+    pots.forEach((p, i) => {
+      const [across, up, ahead] = PERCH[i], back = act === 'stun' ? -3 : ahead; // out of the way while she listens
+      const put = (near: number) => {
+        p.goal.set(f.feet.x + z * across * near + x * back, f.feet.y + up + Math.sin(t * 1.3 + i * 2) * 0.2, f.feet.z - x * across * near + z * back);
+        p.goal.y = Math.max(p.goal.y, city.groundHeight(p.goal.x, p.goal.z, f.feet.y + 6) + 1.2);
+        const d = to.subVectors(p.goal, chest).length();
+        return !city.raycast(chest, to.divideScalar(d), d + 0.8);
+      };
+      if (!put(1)) put(0.35); // closer to her when a wall is in the way
+      p.position.lerp(p.goal, k);
+      p.feet.copy(p.position);
+    });
+  }
+  function resing(line: string) { // the song is lost: another one soon
+    tune = [];
+    answered = 0;
+    say(line);
+    hint = 5;
+    cool = pause(0.8, 1.4);
+  }
+  function songstress(f: Figure, dt: number) {
+    roost(f, dt);
+    reply -= dt;
+    if (act === 'stun') {
+      settle(f, dt);
+      face(f, dt, TURN);
+      if (clock < length) return;
+      resing('“Desculpe. Eu me distraí. Faz muito tempo que ninguém…” E ergueu a guarda de novo.');
+      go('strike', 0.6);
+      return;
+    }
+    if (act === 'dash') { // sings
+      settle(f, dt);
+      face(f, dt, TURN);
+      const n = Math.floor(clock / NOTE);
+      if (n < tune.length) {
+        if (n !== sung) { sung = n; const p = pots[tune[n]]; p.flash = 1; puff(p.position, POT_GLOW[tune[n]], 14); }
+        return;
+      }
+      sung = -1;
+      reply = REPLY;
+      if (hint <= 0) { say(['A canção parou no ar, esperando.', '“…” Ela inclinou a cabeça, à espera.'][lies++ % 2]); hint = 6; }
+      go('walk');
+      cool = pause(1.4, 2);
+      return;
+    }
+    if (tune.length && reply <= 0) resing(['Ela suspirou. “Ninguém nunca responde.”', '“Não faz mal. Eu canto outra.”'][frights++ % 2]);
+    brawl(f, dt, (flat, up) => { if (flat < 9 && up < 5) quake(f.feet); else fan(f, 3, 0.13, 0.04, 1.7); }, {
+      walk: WALK * 0.9, near: 14, rest: [1, 1.7],
+      trick: (flat) => {
+        if (tune.length || flat > 40) return false;
+        const [a, b, c] = [0, 1, 2].sort(() => Math.random() - 0.5);
+        tune = [a, b, c];
+        answered = 0;
+        sung = -1;
+        if (hint <= 0) { say(['Ela fechou os olhos e cantou, um pote de cada vez.', '“Escute.” E cantou outra.'][round++ % 2]); hint = 4; }
+        go('dash', NOTE * 3 + 0.1);
+        return true;
+      },
+    });
+  }
+
   // --- The Old Lady: everything made of iron comes to her lap. ---
   function backfire(f: Figure, text: string) {
     velocity.set(0, 0, 0);
@@ -3170,7 +3267,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     placeCores(dt);
   }
 
-  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady, matinta: whistler, papao: bogey, mapinguari: keeper, cuca: sleepless, skoll: runner, logi: glutton, alviss: scholar, velha: weaver, baugi: driller, anoes: siblings, boi: star, mae: gilded, vaqueiro: drover, cabra: mimic, utgarda: trickery, elli: champion, hugi: thought, skrymir: sleeper, curupira: guardian, iara: siren, mula: mare, lobisomem: clerk };
+  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady, matinta: whistler, papao: bogey, mapinguari: keeper, cuca: sleepless, skoll: runner, logi: glutton, alviss: scholar, velha: weaver, gunnlod: songstress, baugi: driller, anoes: siblings, boi: star, mae: gilded, vaqueiro: drover, cabra: mimic, utgarda: trickery, elli: champion, hugi: thought, skrymir: sleeper, curupira: guardian, iara: siren, mula: mare, lobisomem: clerk };
 
   function place(body: Body, feet: THREE.Vector3, yaw: number) {
     body.object.visible = true;
@@ -3205,6 +3302,12 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     nuggets,
     /** The Vaqueiro: does his rope hold the hero? */
     get roped() { return noosed === 2; },
+    /** Gunnlöð: her pots, the song, whether she waits for it, how much of it came back and the pot she is singing. */
+    pots,
+    get tune() { return tune; },
+    get waiting() { return who === 'gunnlod' && tune.length > 0 && act !== 'dash'; },
+    get answered() { return answered; },
+    get note() { return POT_NAMES[tune[sung]] ?? ''; },
     /** Baugi: which way he spins, 1 when his yaw grows, and whether his drill is coming off. */
     get drift() { return drift; },
     get loosened() { return who === 'baugi' && threads > UNSCREW * 0.5; },
@@ -3322,6 +3425,13 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
         middle(brother);
       }
       if (name === 'baugi') { frights = bites = lies = threads = 0; round = 1; }
+      if (name === 'gunnlod') {
+        frights = bites = lies = round = answered = 0;
+        tune = [];
+        sung = -1;
+        pots.forEach((p) => Object.assign(p, { wait: 0, health: 1, full: 1, radius: 1.35, reload: 0, flash: 0 }));
+        roost(boss, 0, 1);
+      }
       if (name === 'velha') hugged = frights = round = 0;
       if (name === 'alviss') sunned = note = shade = stayed = frights = 0;
       if (name === 'logi') { swell = 1; meals = frights = 0; barrels.forEach(pour); }
@@ -3362,7 +3472,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
         if (!GENTLE.includes(who)) combat.burst(boss.position, 1);
         for (const g of reflections) if (g.wait <= 0) puff(g.position, 0x6ff5ee);
       }
-      for (const f of [boss, ...reflections, ...cores, ...gifts, ...crates, ...oars, ...barrels, brother, bag, cat, ...bushes]) remove(f);
+      for (const f of [boss, ...reflections, ...cores, ...gifts, ...crates, ...oars, ...barrels, ...pots, brother, bag, cat, ...bushes]) remove(f);
       wave.live = false;
       lair = -1;
       who = null;
@@ -3397,6 +3507,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
           else if (falling.name === 'boi') { puff(spot.copy(falling.feet).setY(falling.feet.y + 3), 0xff5aa0, 50); puff(spot, 0xffcf4a, 50); puff(spot, 0x4fa0ff, 50); }
           else if (falling.name === 'anoes') for (const at of [falling.feet, brother.feet]) puff(spot.copy(at).setY(at.y + 2), 0xffc04a, 50);
           else if (falling.name === 'baugi') puff(spot.copy(falling.feet).setY(falling.feet.y + 2), 0xf2b90f, 60);
+          else if (falling.name === 'gunnlod') puff(spot.copy(falling.feet).setY(falling.feet.y + 2), 0xffcf6a, 70);
           else if (falling.name === 'velha') puff(spot.copy(falling.feet).setY(falling.feet.y + 3), 0xffd23e, 60);
           else if (falling.name === 'alviss') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xf4e6c4, 50);
           else if (falling.name === 'logi') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xffb060, 50);
@@ -3551,6 +3662,19 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
         place(f.body, f.feet, f.yaw + (1 - (1 - twirl) ** 2) * Math.PI * 2);
         f.body.object.scale.setScalar(LOOKS[form].size * (1 + f.flash * 0.05 + (who === 'fenrir' ? bound * 0.1 : 0)) * bulk());
         f.body.pose(f === boss ? act : f.reload < 0.6 ? 'aim' : f.reload > 1.7 ? 'strike' : 'fly', dt, clock / length, act === 'walk' ? pace : velocity.length());
+      }
+      for (const [i, p] of pots.entries()) {
+        const post = waiting.find((o) => o.kind === 'gunnlod'), near = !who && !!post && bodies.gunnlod.object.visible;
+        p.reload -= dt;
+        p.flash = Math.max(0, p.flash - dt * (act === 'dash' ? 0.9 : 1.6));
+        if (!(p.mesh.visible = p.wait <= 0 || near)) continue;
+        if (p.wait <= 0) p.mesh.position.copy(p.position);
+        else { const { position: at, rotation: { y } } = bodies.gunnlod.object, [across, up] = PERCH[i]; p.mesh.position.set(at.x + Math.cos(y) * across, at.y + up, at.z - Math.sin(y) * across); }
+        const kept = who === 'gunnlod' && act !== 'dash' && (act === 'stun' || tune.slice(0, answered).includes(i)); // the ones that answered stay lit
+        p.mesh.rotation.y += dt * (0.5 + p.flash * 5);
+        p.mesh.rotation.z = Math.sin(performance.now() / 90) * p.flash * 0.12;
+        p.mesh.scale.setScalar(1 + p.flash * 0.3);
+        p.mesh.material.emissiveIntensity = Math.max(p.flash * 1.6, kept ? 0.55 : 0);
       }
       if (gust) {
         const off = who === 'baugi' ? act === 'stun' : falling.left > 0 && falling.name === 'baugi';

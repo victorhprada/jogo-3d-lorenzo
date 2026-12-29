@@ -17,7 +17,7 @@ import { createMissions, KINDS } from './missions.ts';
 import { bodyParts, createBody, HAND_MADE, parentOf, rosterOf, TIDE, VILLAINS, walks } from './villain-body.ts';
 import type { Act, Part, Villain } from './villain-body.ts';
 import { SUN } from '../city/materials.ts';
-import { BITES, EMBER, BURNT, CORE_HEALTH, CRACKED, CRATE, ABREAST, AWAKE, CALM, CURIOUS, DEEP, EMBRACE, EXPOSED, DIZZY, FILING, GUST, LURKING, LOCK, PLEA, RESTING, SCREECH, SHY, SPRAWLED, TANGLED, TREMOR, WARNING, TWIGS, LOSE, ADRIFT, HEALS, NAPS, OAR, PERCHED, REFLECTIONS, REAL, RETURNED, SEEK, SHELL, SIP, SPLASH, SPUN, TRACK, TURNS, WEAK_BACK, WHISK, WOUND, FALLEN, JERK, ASTONISHED, BURNING, NUGGETS, PALM, COMPANY, FELLED, MERCY, NEARBY, HEAVE, SEEING_STARS, BAREHEADED, SPINNING } from './villains.ts';
+import { BITES, EMBER, BURNT, CORE_HEALTH, CRACKED, CRATE, ABREAST, AWAKE, CALM, CURIOUS, DEEP, EMBRACE, EXPOSED, DIZZY, FILING, GUST, LURKING, LOCK, PLEA, RESTING, SCREECH, SHY, SPRAWLED, TANGLED, TREMOR, WARNING, TWIGS, LOSE, ADRIFT, HEALS, NAPS, OAR, PERCHED, REFLECTIONS, REAL, RETURNED, SEEK, SHELL, SIP, SPLASH, SPUN, TRACK, TURNS, WEAK_BACK, WHISK, WOUND, FALLEN, JERK, ASTONISHED, BURNING, NUGGETS, PALM, COMPANY, FELLED, MERCY, NEARBY, HEAVE, SEEING_STARS, BAREHEADED, SPINNING, LISTENING, REPLY } from './villains.ts';
 import { setLevel } from '../difficulty.ts';
 import { BEAM_TIME, TICK } from '../hero/beam.ts';
 import { STYLE } from '../hero/storm.ts';
@@ -223,6 +223,13 @@ function unscrew(fight: ReturnType<typeof duel>) {
   const { missions, villains, run } = fight;
   for (let i = 0; i < 12 && villains.act !== 'stun'; i++) { run(60, () => { missions.shield = 1; return villains.act === 'dash'; }); circle(fight, -villains.drift, SPINNING); }
   assert.equal(villains.act, 'stun', 'the drill never fell');
+}
+
+/** Gives the song of Gunnlöð back, pot by pot. */
+function answer({ missions, villains, run }: ReturnType<typeof duel>) {
+  assert.ok(run(60, () => { missions.shield = 1; return villains.waiting; }), 'she never sang');
+  for (const i of [...villains.tune]) { villains.pots[i].hurt(1); run(0.3, () => { missions.shield = 1; }); }
+  assert.equal(villains.act, 'stun', 'she did not listen');
 }
 
 /** Stands without armour before the Old Lady of the Iron Wood when she pulls. */
@@ -446,7 +453,7 @@ test('the ice of Thrym only cracks after he hits the ground, and only from the f
 
 test('the villains of Asgard never leave it, and those of the tide never go there', () => {
   for (const name of TIDE) assert.ok(rosterOf(false, false).includes(name) && !rosterOf(true, true).includes(name));
-  for (const name of ['thrym', 'thjazi', 'loki', 'fenrir', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'skoll', 'logi', 'alviss', 'velha', 'baugi', 'anoes', 'utgarda', 'elli', 'hugi', 'skrymir'] as const) {
+  for (const name of ['thrym', 'thjazi', 'loki', 'fenrir', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'skoll', 'logi', 'alviss', 'velha', 'gunnlod', 'baugi', 'anoes', 'utgarda', 'elli', 'hugi', 'skrymir'] as const) {
     assert.ok(rosterOf(true, true).includes(name));
     assert.ok(!rosterOf(true, false).includes(name));
   }
@@ -920,6 +927,35 @@ test('Baugi loses his drill to whoever goes round against his spin', () => {
   assert.equal(boss.health, full - 10);
 });
 
+test('Gunnlöð listens to whoever gives her song back in order', () => {
+  const fight = duel('gunnlod'), { hero, missions, villains, run, boss } = fight, { full } = boss, { pots } = villains, safe = () => { missions.shield = 1; };
+  run(2, () => { safe(); boss.hurt(1); pots[0].hurt(1); });
+  assert.equal(boss.health, full);
+  // Out of order the song is lost.
+  assert.ok(run(60, () => { safe(); return villains.waiting; }), 'she never sang');
+  pots[villains.tune[1]].hurt(1);
+  assert.ok(!villains.waiting);
+  // And nobody answers forever.
+  assert.ok(run(60, () => { safe(); return villains.waiting; }));
+  assert.ok(run(REPLY + 1, () => { safe(); return !villains.waiting; }));
+  // Whoever sees her sees the pots, wherever she goes.
+  let hidden = 0, looks = 0;
+  run(20, () => {
+    safe();
+    const see = (p: Vector3) => { const d = p.clone().sub(hero.position); return !city.raycast(hero.position, d.clone().normalize(), d.length() - 0.5); };
+    if (villains.act === 'leap' || !see(boss.position)) return;
+    looks++;
+    if (pots.some((p) => !see(p.position))) hidden++;
+  });
+  assert.ok(looks > 60 && hidden < looks * 0.15, `${hidden} of ${looks} looks missed a pot`);
+  answer(fight);
+  boss.hurt(10);
+  assert.equal(boss.health, full - 10);
+  assert.ok(run(LISTENING + 1, () => { safe(); return villains.act !== 'stun'; }));
+  boss.hurt(10);
+  assert.equal(boss.health, full - 10);
+});
+
 test('the shawl of the Old Lady keeps every blow until she pulls and there is no iron to pull', () => {
   const fight = duel('velha'), { hero, missions, villains, run, boss } = fight, { full } = boss;
   // In armour: she pulls the hero, and the blows are lost on her.
@@ -1376,6 +1412,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
     if (kind === 'hel') { sit(fight); missions.update(0, false); }
     if (kind === 'papao') meet(fight);
     if (kind === 'mapinguari') alarm(fight);
+    if (kind === 'gunnlod' && villains.act !== 'stun') answer(fight);
     if (kind === 'baugi' && villains.act !== 'stun') unscrew(fight);
     if (kind === 'anoes' && villains.act !== 'stun') sandwich(fight);
     if (kind === 'boi') applaud(fight);
@@ -1405,6 +1442,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
       if (kind === 'papao') meet(fight);
       if (kind === 'mapinguari') alarm(fight);
+      if (kind === 'gunnlod' && villains.act !== 'stun') answer(fight);
       if (kind === 'baugi' && villains.act !== 'stun') unscrew(fight);
       if (kind === 'anoes' && villains.act !== 'stun') sandwich(fight);
       if (kind === 'boi') applaud(fight);
@@ -1454,6 +1492,7 @@ test('no villain falls to two of the strongest attacks, even on a weak spot and 
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
       if (kind === 'papao') meet(fight);
       if (kind === 'mapinguari') alarm(fight);
+      if (kind === 'gunnlod' && villains.act !== 'stun') answer(fight);
       if (kind === 'baugi' && villains.act !== 'stun') unscrew(fight);
       if (kind === 'anoes' && villains.act !== 'stun') sandwich(fight);
       if (kind === 'mae' && villains.act !== 'stun') decline(fight);

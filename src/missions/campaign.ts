@@ -15,7 +15,7 @@ export const SEASON_LENGTH = 4;
 /** Not Nina: the question mark is the clue. */
 const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', LOBISOMEM = 'Lobisomem', IARA = 'Iara', CURUPIRA = 'Curupira', CABRA = 'Cabra Cabriola', VAQUEIRO = 'Vaqueiro Misterioso', MAE = 'Mãe do Ouro', BOI = 'O Boi', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', CUCA = 'A Cuca', RATATOSK = 'Ratatosk, de Asgard', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
 
-const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', ALVISS = 'Alvíss, o Sabe-Tudo', VELHA = 'Velha do Bosque de Ferro', SKRYMIR = 'Skrymir, o Dorminhoco', HUGI = 'Hugi, o Veloz', ELLI = 'Elli, a Vovó Campeã', UTGARDA = 'Utgarda-Loki', BRAGI = 'Bragi, o poeta', ANOES = 'Fjalar e Galar', BAUGI = 'Baugi, o Furador', FILHA = 'A filha da Sól', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
+const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', ALVISS = 'Alvíss, o Sabe-Tudo', VELHA = 'Velha do Bosque de Ferro', SKRYMIR = 'Skrymir, o Dorminhoco', HUGI = 'Hugi, o Veloz', ELLI = 'Elli, a Vovó Campeã', UTGARDA = 'Utgarda-Loki', BRAGI = 'Bragi, o poeta', ANOES = 'Fjalar e Galar', BAUGI = 'Baugi, o Furador', GUNNLOD = 'Gunnlöð, a guardiã', FILHA = 'A filha da Sól', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
 
 // The whole season is planned in historia-asgard.md.
 const ASGARD: Season[] = [
@@ -517,6 +517,32 @@ const ASGARD: Season[] = [
             kind: 'baugi', goal: 'Pare a broca do Baugi',
             before: ['O dono da broca está no X azul-petróleo! Vá com cuidado, senão você vira… repolho!', { who: BAUGI, text: 'Não me atrapalhe! O serviço tem de sair redondo. Tudo meu sai redondo. Até quando era para sair reto.' }, { who: LOKI, text: 'Já montou um móvel, herói? Sempre sobra um parafuso. E sempre alguém vira para o lado errado.' }],
             after: [{ who: BAUGI, text: 'Eu só fiz o buraco. Quem guarda o mel lá dentro é a minha sobrinha. Ela canta. Bonito, até. Ninguém nunca respondeu.' }, { who: BAUGI, text: 'Quem encomendou? Um senhor de barba. Pagou com um bilhete. Rimava, mas era uma rima velha.' }, { who: BRAGI, text: 'Não me pergunte que horas são.' }, 'Ninguém perguntou! Mas que voz de veludo! Vamos à montanha, buscar o… canudo!'],
+          },
+        ],
+      },
+      {
+        name: 'A Guardiã dos Três Potes', villain: 'gunnlod',
+        about: 'Dentro da montanha oca mora uma giganta que nunca quebrou uma promessa. Os três potes flutuam em volta dela, e ela canta para eles todos os dias.',
+        steps: [
+          {
+            kind: 'delivery', goal: 'Junte notícias para a guardiã',
+            before: ['A guardiã só recebe quem traz novidade! Então vamos juntar, por toda a… a… metade!', { who: HEIMDALL, text: 'Uma notícia em cada telhado, no feixe amarelo. Ela não sai da montanha há muitos invernos. Vai querer saber de tudo.' }, { who: BRAGI, text: 'Diga a ela que a grama cresceu.' }],
+            after: ['Nasceu um bezerro! Consertaram a ponte! E o Loki lavou a louça, que grande… rinoceronte!', { who: LOKI, text: 'Foi uma vez. Uma xícara.' }],
+          },
+          {
+            kind: 'swarm', goal: 'Espante o que tem ferrão',
+            before: ['O cheiro do mel atraiu cada zumbido! Tem ferrão, tem Ferrão, tem… tem… vestido!', { who: IDUNA, text: 'Estão no feixe rosa, em volta da montanha. O Bragi disse para ninguém ir lá. Ele nunca diz nada tão depressa.' }],
+            after: [{ who: HEIMDALL, text: 'Espalharam-se. Engraçado. Tanto ferrão, tanto cheiro de mel, e nenhum pousou nos potes.' }, { who: LOKI, text: 'Abelha não perde tempo com pote vazio. Eu não disse nada. Só pensei alto.' }],
+          },
+          {
+            kind: 'race', goal: 'Leve o eco de volta à montanha',
+            before: ['O eco da montanha fugiu e se perdeu! Eu grito “olá” e quem responde… sou… pneu!', { who: HEIMDALL, text: 'Ele está preso nos anéis azuis. Passe por todos, sem parar, e ele vai atrás de você.' }],
+            after: ['Olá! …Olá! …Olá! Voltou! Agora a montanha repete tudo, igualzinho, sem mudar um… um… camarão!', { who: IDUNA, text: 'Repete tudo, igualzinho… Conheço alguém assim.' }],
+          },
+          {
+            kind: 'gunnlod', goal: 'Fale com a guardiã dos potes',
+            before: ['A guardiã está no X cor de mel queimado! Seja gentil, seja… seja… telhado!', { who: GUNNLOD, text: 'Boa tarde. Ou bom dia? Aqui dentro não dá para saber. Eu canto e depois fico quieta. É para respirar.' }, { who: IDUNA, text: 'Herói, o meu marido também fala muito e escuta pouco. Não faça como ele.' }],
+            after: [{ who: GUNNLOD, text: 'Pode levar, você mereceu… Estão vazios. Os três! Lambidos! E tem um bilhete rimado em cada um.' }, { who: GUNNLOD, text: 'Ele disse que ia devolver. Era um senhor de barba, muito educado. Com uma harpa.' }, { who: IDUNA, text: 'Com uma harpa. Bragi? …Bragi, você está ouvindo?' }, { who: HEIMDALL, text: 'Está. Ouço a respiração dele. É a primeira vez, desde o primeiro dia, que ele não diz nada.' }],
           },
         ],
       },

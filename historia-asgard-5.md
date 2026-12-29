@@ -66,6 +66,8 @@ Aprovada para agosto de 2027: quatro capítulos, um por semana, às terças (3, 
 - **Final do capítulo:** ela abre os potes. Estão vazios, lambidos, com um bilhete rimado em cada um. "Ele disse que ia devolver. Era um senhor de barba, muito educado. Com uma harpa."
 - **Gancho:** no rádio, o Bragi fica quieto pela primeira vez.
 
+**No jogo:** capítulo 3, para sair na terça, 17 de agosto de 2027. A chave dela é `gunnlod`; os potes são três figuras à parte (`buildPots`, em `bodies/gunnlod.ts`): o alto fica por cima, o redondo de um lado, o baixo do outro. A barra da missão também diz qual deles está cantando.
+
 ## Capítulo 4: "A Folha em Branco"
 
 **Vilão: Bragi, o poeta sem ideia.** Alto, manto feito de páginas em branco, harpa de uma corda só. Ele não quer lutar. Quer que ninguém leia a folha.
