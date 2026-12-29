@@ -5,6 +5,12 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 87, day: '2027-10-05', area: 'aventura', title: 'A Vez do Vigia: capítulo 1, Cai na Rede', news: [
+    'Uma temporada nova em Asgard: falta uma cor na ponte do arco-íris, e o Heimdall, que vê tudo, não viu nada. Conte as cores da ponte, siga as nove ondas e solte o que a rede pescou.',
+    'Rán, a Dona da Rede: elegante, organizada e avó. Guarda com etiqueta tudo o que cai no mar.',
+    'Repare na ponte: a faixa vermelha está mesmo apagada, e só volta quando a história terminar.',
+    'Quem completar os quatro capítulos até 7 de novembro pega a insígnia “A Faixa Vermelha” na loja, de graça.',
+  ] },
   { pull: 86, day: '2027-09-28', area: 'aventura', title: 'O Saci sem Gorro: capítulo 4, A Aposta', news: [
     'O fim da temporada: devolva o que saiu do lugar, atravesse os redemoinhos tortos e proteja o Saci, que resolveu falar no rádio sem gorro e sem piada pronta.',
     'Romãozinho: um menino que não cresce nunca, conhece todas as travessuras do mundo e quer que alguém saiba o nome dele.',
