@@ -5,6 +5,11 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 74, day: '2027-07-06', area: 'aventura', title: 'O Boi que Não Queria Cair: capítulo 1, Quem Bate?', news: [
+    'Começa a temporada 5 de Porto Áureo. A maior festa do ano está pronta, mas o Boi de fitas sumiu.',
+    'Uma vilã nova, a Cabra Cabriola, de avental xadrez e barba penteada. Ela fala no rádio com a voz dos outros.',
+    'Uma insígnia nova, “O Boi de Fitas”, de graça na loja para quem completar os quatro capítulos até 8 de agosto.',
+  ] },
   { pull: 73, day: '2027-06-22', area: 'aventura', title: 'Os Jogos de Utgard: capítulo 4, O Rei que Trapaceava', news: [
     'A final é no castelo do rei, que muda de lugar cada vez que se pisca. As regras também.',
     'Um vilão novo, o Utgarda-Loki, de coroa torta e cortina de teatro. Seus golpes o atravessam.',
