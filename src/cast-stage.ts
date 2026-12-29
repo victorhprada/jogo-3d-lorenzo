@@ -61,7 +61,14 @@ async function open(id: string, environment: THREE.Texture): Promise<Show> {
   const scene = room(1, environment), body = createBody(name, 1, createSkin(name));
   body.object.visible = true;
   scene.add(body.object);
-  return { scene, front: 1, tick: (dt) => body.pose('idle', dt) };
+  if (name !== 'anoes') return { scene, front: 1, tick: (dt) => body.pose('idle', dt) };
+  const twin = createBody(name, 1, createSkin(name)); // two of them
+  twin.second();
+  twin.object.visible = true;
+  body.object.position.x = -0.72;
+  twin.object.position.x = 0.72;
+  scene.add(twin.object);
+  return { scene, front: 1, tick: (dt) => { body.pose('idle', dt); twin.pose('idle', dt); } };
 }
 
 /** Fills #stage. show: puts a character there; what a hero wears comes from the shop. */
