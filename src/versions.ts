@@ -5,6 +5,10 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 82, day: '2026-12-29', area: 'visual', title: 'Falas e avisos de cara nova', news: [
+    'Durante o jogo, as falas da campanha, os avisos e o painel da missão aparecem em cartões de cantos redondos, mais fáceis de ler sobre a cidade.',
+    'Um ponto azul ao lado do nome mostra quem está falando.',
+  ] },
   { pull: 57, day: '2026-12-28', area: 'visual', title: 'Vilões de Porto Áureo mais caprichados', news: [
     'O Ferrugem mostra melhor o que é aço e o que é ferrugem, e a Vespeira tem a casca dourada e as asas cor de âmbar mais vivas.',
     'O Miragem ganhou uma faixa de losangos prateados na túnica, e a capa do Barão Eclipse, dois filetes de ouro.',

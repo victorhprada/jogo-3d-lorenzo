@@ -1,6 +1,6 @@
 # Design das páginas de release
 
-Diretrizes do visual de `release.html`, `personagens.html`, `eventos.html` e `historico.html`. Valem para tudo o que entrar nelas. O jogo, a capa e a loja de dentro do jogo têm outro visual.
+Diretrizes do visual de `release.html`, `personagens.html`, `eventos.html` e `historico.html`. Valem para tudo o que entrar nelas. O menu do jogo, a capa, o tutorial e a loja de dentro do jogo têm outro visual; os textos que aparecem sobre o jogo seguem este: veja “Textos sobre o jogo”.
 
 Os valores vivem nas variáveis do `:root`, em `src/release.css`, que as quatro páginas usam. Se este texto e o código discordarem, corrija um dos dois.
 
@@ -127,6 +127,15 @@ Cartão novo: uma função em `src/release-cards.ts`, chamada em `startCards`.
 - O que muda de lugar usa a mola `--spring`, por volta de meio segundo. Cor e opacidade, de 0,2 a 0,3 s.
 - Ao apertar, o botão encolhe um pouco.
 - Quem pede menos movimento no aparelho (`calm`) vê tudo parado, mas completo.
+
+## Textos sobre o jogo
+
+As falas da campanha (`#story`), o painel da missão (`#mission`) e os avisos (`#notice`), no `index.html`.
+
+- São cartões como os daqui: mesma letra, peso normal, cantos de 24 px, área funda de 16 px para a fala.
+- Sempre os do tema escuro, um pouco transparentes: precisam ser lidos sobre o céu claro e sobre a noite da festa.
+- O ponto azul ao lado do nome diz quem está falando agora. As barras do vilão e do escudo mantêm as cores do jogo.
+- No celular ficam menores, para não cobrir a mira nem os botões.
 
 ## Antes de enviar
 
