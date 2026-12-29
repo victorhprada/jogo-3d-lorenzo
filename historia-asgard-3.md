@@ -74,6 +74,8 @@ Debaixo da cidade, alguém fechou o pedaço de sol numa lanterna de chumbo. O di
 - **Fala dele:** "Na verdade, tecnicamente, você está errado."
 - **Gancho:** ele confessa que a lanterna era encomenda. Uma senhora do Bosque de Ferro já pagou e veio buscar. "E ela disse que é a mãe do lobo. Tecnicamente, dos lobos."
 
+**No jogo:** capítulo 3, para sair na terça, 20 de abril. O sol leva menos de dois segundos nas costas dele para os pés virarem pedra, e a pedra dura uns oito segundos. Só um prédio bem perto faz sombra que o proteja, e aí ele logo voa para outro lugar. Com os pés presos, o guarda-chuva fica parado: é preciso dar a volta e acertar por trás.
+
 ## Capítulo 4: "O Bosque de Ferro"
 
 A leste de tudo há um bosque onde as árvores são de ferro e as folhas fazem barulho de talher. Ali nunca bateu sol. No meio, uma senhora rega um vaso vazio.

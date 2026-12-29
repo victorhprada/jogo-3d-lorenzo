@@ -16,6 +16,7 @@ import { createMotion, stepMotion } from '../hero/movement.ts';
 import { createMissions, KINDS } from './missions.ts';
 import { bodyParts, createBody, HAND_MADE, parentOf, rosterOf, TIDE, VILLAINS, walks } from './villain-body.ts';
 import type { Act, Part, Villain } from './villain-body.ts';
+import { SUN } from '../city/materials.ts';
 import { BITES, EMBER, BURNT, CORE_HEALTH, CRACKED, CRATE, DIZZY, GUST, LOSE, ADRIFT, HEALS, NAPS, OAR, PERCHED, REFLECTIONS, REAL, RETURNED, SEEK, SHELL, SIP, SPLASH, TRACK, TURNS, WEAK_BACK, WHISK, WOUND } from './villains.ts';
 import { setLevel } from '../difficulty.ts';
 import { BEAM_TIME, TICK } from '../hero/beam.ts';
@@ -114,6 +115,14 @@ function treat({ hero, missions, villains, run }: ReturnType<typeof duel>, state
   const sat = run(5, () => { missions.shield = 1; return villains.act === 'stun'; });
   hero.state = before;
   return sat;
+}
+
+/** Keeps away from the sun, before Alvíss, until his feet are stone, and then goes behind him. */
+function sunstroke({ hero, missions, villains, run, boss }: ReturnType<typeof duel>) {
+  const flat = Math.hypot(SUN.x, SUN.z), by = (d: number) => { hero.velocity.set(0, 0, 0); hero.position.set(boss.feet.x + (SUN.x / flat) * d, boss.feet.y + 2, boss.feet.z + (SUN.z / flat) * d); };
+  assert.ok(run(30, () => { missions.shield = 1; if (villains.act !== 'leap') by(-11); return villains.act === 'stun'; }), 'his feet never set');
+  by(9);
+  missions.update(0, false);
 }
 
 /** Bursts a barrel beside Logi, wherever it stood. */
@@ -322,7 +331,7 @@ test('the ice of Thrym only cracks after he hits the ground, and only from the f
 
 test('the villains of Asgard never leave it, and those of the tide never go there', () => {
   for (const name of TIDE) assert.ok(rosterOf(false, false).includes(name) && !rosterOf(true, true).includes(name));
-  for (const name of ['thrym', 'thjazi', 'loki', 'fenrir', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'skoll', 'logi'] as const) {
+  for (const name of ['thrym', 'thjazi', 'loki', 'fenrir', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'skoll', 'logi', 'alviss'] as const) {
     assert.ok(rosterOf(true, true).includes(name));
     assert.ok(!rosterOf(true, false).includes(name));
   }
@@ -453,6 +462,26 @@ test('the belly of the Mapinguari only opens on the hour, pulls the hero in and 
   assert.ok(run(9, () => { missions.shield = 1; return villains.act !== 'stun'; }));
   assert.ok(villains.hour < 0.1);
   assert.equal(hit(), 0);
+});
+
+test('the umbrella of Alvíss stops every blow until the sun is on his back, and then only what comes from behind gets by', () => {
+  const fight = duel('alviss'), { hero, missions, villains, run, boss } = fight, full = boss.full, flat = Math.hypot(SUN.x, SUN.z);
+  const by = (d: number) => { hero.velocity.set(0, 0, 0); hero.position.set(boss.feet.x + (SUN.x / flat) * d, boss.feet.y + 2, boss.feet.z + (SUN.z / flat) * d); };
+  // With the sun behind the hero, the umbrella does both of its jobs.
+  run(12, () => { missions.shield = 1; if (villains.act !== 'leap') by(11); boss.hurt(1); assert.notEqual(villains.act, 'stun'); });
+  assert.equal(boss.health, full);
+  sunstroke(fight);
+  const { yaw } = boss;
+  boss.hurt(10);
+  assert.equal(boss.health, full - 10);
+  by(-9);
+  missions.update(0, false);
+  boss.hurt(10);
+  assert.equal(boss.health, full - 10, 'the umbrella is still there');
+  run(3, () => { missions.shield = 1; });
+  assert.equal(boss.yaw, yaw, 'stone does not turn');
+  run(8, () => { missions.shield = 1; by(9); });
+  assert.notEqual(villains.act, 'stun');
 });
 
 test('Logi eats every blow and grows, and only a barrel of water beside him makes him small enough to feel one', () => {
@@ -864,6 +893,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
     if (kind === 'hel') { sit(fight); missions.update(0, false); }
     if (kind === 'papao') meet(fight);
     if (kind === 'mapinguari') alarm(fight);
+    if (kind === 'alviss' && villains.act !== 'stun') sunstroke(fight);
     if (kind === 'logi' && villains.act !== 'stun') soak(fight);
     if (kind === 'skoll' && villains.act !== 'stun') startle(fight);
     if (kind === 'matinta' && villains.act !== 'stun') assert.ok(treat(fight), 'she never came down');
@@ -877,6 +907,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
       if (kind === 'papao') meet(fight);
       if (kind === 'mapinguari') alarm(fight);
+      if (kind === 'alviss' && villains.act !== 'stun') sunstroke(fight);
       if (kind === 'logi' && villains.act !== 'stun') soak(fight);
       if (kind === 'skoll' && villains.act !== 'stun') startle(fight);
       if (kind === 'matinta' && villains.act !== 'stun') assert.ok(treat(fight), 'she never came down');
@@ -910,6 +941,7 @@ test('no villain falls to two of the strongest attacks, even on a weak spot and 
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
       if (kind === 'papao') meet(fight);
       if (kind === 'mapinguari') alarm(fight);
+      if (kind === 'alviss' && villains.act !== 'stun') sunstroke(fight);
       if (kind === 'logi' && villains.act !== 'stun') soak(fight);
       if (kind === 'skoll' && villains.act !== 'stun') startle(fight);
       if (kind === 'matinta' && villains.act !== 'stun') assert.ok(treat(fight), 'she never came down');

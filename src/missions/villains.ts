@@ -5,6 +5,7 @@ import type { createCombat } from '../combat/combat.ts';
 import { level } from '../difficulty.ts';
 import { createCold, createSkin } from './skin.ts';
 import { INNER } from '../city/layout.ts';
+import { SUN } from '../city/materials.ts';
 import { contains } from '../city/polygon.ts';
 import { GIRTH, LINK } from './bodies/boitata.ts';
 import { GIRTH as THICK, LINK as STEP, TAIL } from './bodies/jormungandr.ts';
@@ -39,6 +40,7 @@ const LOOKS: Record<Villain, { size: number; middle: number; radius: number; hea
   hel: { size: 2.4, middle: 2.8, radius: 2, health: 480 },
   hrym: { size: 3.6, middle: 2.6, radius: 2.4, health: 480 },
   cuca: { size: 2.7, middle: 2.6, radius: 2.3, health: 300 },
+  alviss: { size: 2.6, middle: 2.6, radius: 2.1, health: 400 },
   logi: { size: 2.5, middle: 2.6, radius: 2.1, health: 390 },
   skoll: { size: 2.4, middle: 2.7, radius: 2.4, health: 400 },
   mapinguari: { size: 2.8, middle: 2.75, radius: 2.4, health: 400 },
@@ -98,6 +100,9 @@ const ROUND_BED = 7.5, HUSH = 3.2, DIN = 2.2, CATCHING = 13, RUDE = 10, GRACE = 
 /** Sköll: he runs round and round, always the way of the sun, and his tail sweeps away whatever comes. He has never looked ahead: somebody who comes the other way, or waits on his track, gives him such a fright that he brakes, and the light in his belly is there to be hit. Metres from the middle of the track, metres and share of the way ahead that he notices, how far up or down, his speed (m/s) and what each fright adds, seconds stopped, seconds until he can be frightened again, and the damage of being run over. */
 export const TRACK = 27;
 const AHEAD = 17, IN_THE_WAY = 0.72, LEVEL = 7, GALLOP = 19, FASTER = 1.2, BRAKES = 5.6, BLIND = 2.4, TRAMPLE = 0.2;
+/** Alvíss: his umbrella of stone stops everything, and he always turns it to the hero, but it is also his shade. When the hero is on the side away from the sun, his own back is in the light; a while of that and his feet are stone. He cannot turn any more, and from behind blows reach him. How well opposite the sun the hero must be (cosine), seconds until the feet set, seconds they stay so, seconds until the sun can catch him again, how far (m) something tall must be not to give him shade, seconds he stays in it before he moves on, and those he stays anywhere. */
+export const SUNSTROKE = 1.7;
+const AGAINST = 0.6, SET = 8.5, SHADED = 4, SHADE = 5, COOL = 3.5, CHAPTER = 13;
 /** Logi: he eats whatever is thrown at him, and grows. Water is the only thing he cannot swallow: a barrel that bursts beside him puts him out, and the ember that is left feels every blow until it catches fire again. What a barrel takes, how far it splashes from his middle (m), seconds he stays wet, and those until another barrel comes; how small and how big he gets, times his size, and the damage that fills him up. */
 export const SPLASH = 7.5, EMBER = 0.58, FULL = 1.5;
 const BARRELS = 4, STAVES = 9, WET = 8.5, REFILL = 9, MEAL = 55;
@@ -105,8 +110,8 @@ const COFFEES = 4, BESIDE = 4.5, MANNERS = 0.7, DESCENT = 1.3, SWOOP = 44, SWOOP
 const BITE_REACH = 27, GNAW = 43, GNAW_DAMAGE = 0.2, MAW_UP = [0.62, 1.55], MAW_DOWN = [1.21, 0.28], DIG = 2, RUNGS = 34;
 const DASH = 58, DASH_DAMAGE = 0.2, HELPERS = 3, OPEN_TIME = 11;
 
-/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, a lady who has company at last, somebody's grandmother, whoever sleeps under the bed, who keeps a promise, who never knew what comes after, who only had an appetite, or who has just fallen asleep. */
-const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll', 'logi'];
+/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, a lady who has company at last, somebody's grandmother, whoever sleeps under the bed, who keeps a promise, who never knew what comes after, who only had an appetite, who has understood everything at last, or who has just fallen asleep. */
+const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll', 'logi', 'alviss'];
 
 const rand = (n: number) => (Math.random() - 0.5) * 2 * n;
 const between = (a: number, b: number) => a + Math.random() * (b - a);
@@ -287,7 +292,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
 
   let frights = 0, lapse = 0, noticed = 0;
   const track = new THREE.Vector3(), course = new THREE.Vector3();
-  let swell = 1, meals = 0;
+  let swell = 1, meals = 0, sunned = 0, note = 0, shade = 0, stayed = 0;
   let naps = 0, quiet = 0, din = 0, rude = 0, drowsy = 0, grace = 0;
   let hour = 0, bitten = 0;
   let grown = 1, shadowy = false;
@@ -340,6 +345,15 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     if (who === 'hrym' && act !== 'stun') {
       puff(f.position, 0xe8cfa8, 3);
       if (hint <= 0) { say(++round % 2 ? 'O casco cresceu de novo, igualzinho a uma unha!' : 'Não adianta lixar esse casco! Mas alguém está fazendo força para o navio andar…'); hint = 10; }
+      return;
+    }
+    if (who === 'alviss' && !(act === 'stun' && facing < 0.15)) {
+      puff(spot.copy(f.position).addScaledVector(side.set(Math.sin(f.yaw), 0, Math.cos(f.yaw)), facing > 0 ? 2.4 : -1), 0xaab2bd, 4);
+      if (hint <= 0) {
+        say(act === 'stun' ? 'Plim! O guarda-chuva continua virado para cá. Mas ele não consegue mais se virar!'
+          : ['“Na verdade, tecnicamente, você errou.” O golpe bateu no guarda-chuva.', 'Plim! E ele se virou de novo. Para que alguém anda de guarda-chuva num dia sem chuva?', '“Nota de rodapé: ai não.” Ele deu uma espiada no céu e se encolheu.'][tries++ % 3]);
+        hint = 9;
+      }
       return;
     }
     if (who === 'logi' && act !== 'stun') { // yum
@@ -1360,6 +1374,65 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     }
   }
 
+  // --- Alvíss: all the answers, and one umbrella. ---
+  const sunward = Math.hypot(SUN.x, SUN.z);
+  function scholar(f: Figure, dt: number) {
+    const flat = Math.hypot(chest.x - f.feet.x, chest.z - f.feet.z), up = hero.position.y - f.feet.y;
+    if (act !== 'stun') {
+      const turned = act !== 'leap' && note <= 0 && -(Math.sin(f.yaw) * SUN.x + Math.cos(f.yaw) * SUN.z) / sunward > AGAINST;
+      const shady = turned && !!city.raycast(spot.copy(f.position).setY(f.feet.y + 4), SUN, SHADE), warm = turned && !shady;
+      shade = shady ? shade + dt : 0;
+      stayed += dt;
+      note -= dt;
+      sunned = THREE.MathUtils.clamp(sunned + (warm ? dt : -dt * 1.5), 0, SUNSTROKE);
+      if (warm && Math.random() < dt * 30) combat.particles.emit(f.feet.x + rand(1), f.feet.y + Math.random() * 1.2, f.feet.z + rand(1), rand(0.6), 1.2, rand(0.6), 0.7, 0.35, 0xffd27a, 0); // his coat smokes a little
+      if (sunned >= SUNSTROKE) {
+        velocity.set(0, 0, 0);
+        say(['CRAC! “Meus pés! Tecnicamente… isto é granito!”', 'CRAC! “De novo, não! Esqueci de olhar para onde estava o sol!”'][frights++ % 2]);
+        hint = 5;
+        for (let i = 0; i < 26; i++) combat.particles.emit(f.feet.x + rand(1.2), f.feet.y + 0.4, f.feet.z + rand(1.2), rand(4), 2 + Math.random() * 3, rand(4), 0.8, 0.7, 0xaab2bd, 1);
+        go('stun', SET);
+        return;
+      }
+    }
+    if (act === 'leap') { // the umbrella carries him
+      arc(f);
+      face(f, dt, 5);
+      if (clock >= length) { quake(f.feet); go('strike', 0.5); cool = pause(1, 1.6); }
+    } else if (act === 'stun') { // his feet stay where they are, and so does his nose
+      settle(f, dt);
+      if (clock < length) return;
+      sunned = stayed = 0;
+      note = SHADED;
+      puff(f.feet, 0xaab2bd, 30);
+      say('A pedra se esfarelou. “Passou. Onde eu estava? Ah, sim: capítulo quarenta e sete.”');
+      go('strike', 0.5);
+      cool = pause(1.4, 2);
+    } else if (act === 'aim') {
+      face(f, dt, TURN * 1.6);
+      if (clock < length) return;
+      if (flat < STOMP + 2 && up < 9) quake(spot.copy(f.feet).addScaledVector(side.set(Math.sin(f.yaw), 0, Math.cos(f.yaw)), 2.4)); // the umbrella hits the ground
+      else fan(f, 3 + (++volley % 3), 0.13, 0.07, 3); // books, all of them overdue
+      go('strike', 0.5);
+    } else if (act === 'strike') {
+      settle(f, dt);
+      face(f, dt, TURN);
+      if (clock >= length) { go('walk'); cool = pause(1.3, 2.1); }
+    } else {
+      stride(f, dt, WALK * 0.8 * level.speed, sees(f) ? 12 : 4, TURN * 1.6);
+      if ((cool -= dt) > 0) return;
+      const bored = shade > COOL; // nobody is left waiting by a wall
+      if ((flat > 42 || up > 16 || up < -4 || stuck > 0.8 || bored || stayed > CHAPTER && sunned <= 0) && landing()) {
+        if (bored) { say('“Que sombra agradável! Pena que aqui não dá para ler.” E lá se foi ele!'); hint = 6; }
+        from.copy(f.feet);
+        stuck = shade = stayed = 0;
+        go('leap', LEAP_TIME * 1.2);
+      }
+      else if (sees(f)) go('aim', 0.95);
+      else cool = 0.5;
+    }
+  }
+
   // --- Logi: a bonfire at the table. ---
   /** Rolls a barrel in, on level ground, not far from him. */
   function pour(c: (typeof barrels)[number], i: number) {
@@ -1920,7 +1993,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     placeCores(dt);
   }
 
-  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady, matinta: whistler, papao: bogey, mapinguari: keeper, cuca: sleepless, skoll: runner, logi: glutton };
+  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady, matinta: whistler, papao: bogey, mapinguari: keeper, cuca: sleepless, skoll: runner, logi: glutton, alviss: scholar };
 
   function place(body: Body, feet: THREE.Vector3, yaw: number) {
     body.object.visible = true;
@@ -1945,6 +2018,8 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     /** The body in the duel: Loki wears that of others. */
     get form() { return form; },
     get burning() { return burning > 0; },
+    /** Alvíss: how much sun his back has had, 0 to 1. */
+    get sunned() { return sunned / SUNSTROKE; },
     /** Logi: his barrels of water, and how big he is, times his size. */
     barrels, get swell() { return swell; },
     /** Sköll: the middle of the ring he runs. */
@@ -2027,6 +2102,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       if (name === 'matinta') { seat = null; serve(chest); }
       if (name === 'miragem') shuffle();
       if (name === 'cuca') wind(CORES);
+      if (name === 'alviss') sunned = note = shade = stayed = frights = 0;
       if (name === 'logi') { swell = 1; meals = frights = 0; barrels.forEach(pour); }
       if (name === 'skoll') {
         frights = 0;
@@ -2085,6 +2161,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
           else if (falling.name === 'nidhogg') for (let i = 0; i < 40; i++) combat.particles.emit(falling.feet.x + rand(1.5), falling.feet.y + 1 + rand(1), falling.feet.z + rand(1.5), rand(5), 5 + rand(3), rand(5), 1.6, 0.5, i % 3 ? 0x7fae3a : 0xc9781f, 1);
           else if (falling.name === 'hel') puff(spot.copy(falling.feet).setY(falling.feet.y + 1.5), 0xcfeffa, 60);
           else if (falling.name === 'hrym') for (let i = 0; i < 6; i++) puff(spot.copy(falling.feet).add(to.set(rand(5), 1 + rand(1), rand(5))), 0xcfe6f0, 14);
+          else if (falling.name === 'alviss') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xf4e6c4, 50);
           else if (falling.name === 'logi') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xffb060, 50);
           else if (falling.name === 'skoll') for (let i = 0; i < 60; i++) combat.particles.emit(falling.feet.x + rand(1), falling.feet.y + 1.5, falling.feet.z + rand(1), rand(4), 9 + rand(5), rand(4), 2, 0.6, i % 3 ? 0xffb52e : 0xfff0b0, 0);
           else if (falling.name === 'cuca') for (let i = 0; i < 60; i++) combat.particles.emit(falling.feet.x + rand(2), falling.feet.y + 1.5 + rand(1.5), falling.feet.z + rand(2), rand(1), 1 + rand(0.6), rand(1), 2.6, 0.5, i % 3 ? 0xcfc4ee : 0xffe08a, 0);
@@ -2100,6 +2177,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       bodies.boto?.dance(who === 'boto' ? beats : performance.now() / 1000 / BEAT);
       const bowed = falling.left > 0 && falling.name === 'boitata';
       bodies.boitata?.burn(who === 'boitata' ? !dark : !bowed, who !== 'boitata');
+      bodies.alviss?.petrify(who === 'alviss' && act === 'stun');
       const lit = who === 'logi' ? act !== 'stun' : !(falling.left > 0 && falling.name === 'logi');
       bodies.logi?.burn(lit, false);
       if (lit && who !== 'logi') bodies.logi?.object.scale.setScalar(LOOKS.logi.size);

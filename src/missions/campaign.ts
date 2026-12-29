@@ -15,7 +15,7 @@ export const SEASON_LENGTH = 4;
 /** Not Nina: the question mark is the clue. */
 const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', CUCA = 'A Cuca', RATATOSK = 'Ratatosk, de Asgard', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
 
-const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
+const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', ALVISS = 'Alvíss, o Sabe-Tudo', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
 
 // The whole season is planned in historia-asgard.md.
 const ASGARD: Season[] = [
@@ -290,6 +290,32 @@ const ASGARD: Season[] = [
             kind: 'logi', goal: 'Encare o Logi',
             before: [{ who: LOGI, text: 'Boa noite! Mesa para um. O que tem hoje? Raio? Míssil? Aceito os dois, com molho!' }, 'Os vizinhos já estão levando água para a praça. É o que se faz com fogo, não é? Ele está no X laranja do mapa!'],
             after: [{ who: LOGI, text: 'Desculpem, hic! Faz mil anos que ninguém me convida para comer. Eu exagerei. Devolvo os bancos.' }, { who: SOL, text: 'E o meu pedaço? Cadê o meu pedaço? Estou atrasada, estou atrasadíssima!' }, { who: LOGI, text: 'Ah, a brasa brilhante? Troquei por sobremesa. Com um senhor baixinho, de guarda-chuva. Ele fala muito.' }, 'De guarda-chuva? Mas não está chovendo.'],
+          },
+        ],
+      },
+      {
+        name: 'O Anão que Sabia Tudo', villain: 'alviss',
+        about: 'Alguém trancou o pedaço de sol numa lanterna de chumbo. O dono da lanterna tem resposta para tudo e nunca pede licença para dar.',
+        steps: [
+          {
+            kind: 'delivery', goal: 'Devolva os livros atrasados',
+            before: ['Achei a porta do anão! Ela fica embaixo da cidade, e tem um bilhete: “Só abro para quem devolver os livros da biblioteca.”', { who: HEIMDALL, text: 'Os livros estão atrasados há duzentos anos. Um deles é meu. Não quero falar sobre isso.' }, 'Estão todos no feixe amarelo, herói. Leve de telhado em telhado, e não dobre a pontinha da página!'],
+            after: ['A porta abriu! Só um pouquinho. Saiu um dedo lá de dentro.', { who: ALVISS, text: 'Na verdade, não é uma porta. É um portal. E faltou um marcador de página. Vou anotar.' }],
+          },
+          {
+            kind: 'swarm', goal: 'Espante as traças',
+            before: ['Ele abriu a biblioteca, e saíram as traças! São do tamanho de Ferrões!', { who: ALVISS, text: 'Tecnicamente, são Ferrões que comeram a letra F da minha enciclopédia. Agora se chamam “errões”.' }, 'Que piada horrível. Gostei! Estão no feixe rosa!'],
+            after: ['Chega de traça. E eu vi a lanterna, herói! Está em cima da pilha de livros, nas costas dele!', { who: SOL, text: 'Nas costas?! O MEU pedaço, num engradado?! Peguem logo, que já são… que horas são? Ninguém sabe que horas são!' }],
+          },
+          {
+            kind: 'chase', goal: 'Alcance o ajudante',
+            before: ['O ajudante do anão fugiu com a chave da lanterna! Está no feixe verde, e corre muito para quem mora num porão!'],
+            after: ['Pegamos a chave! O ajudante até agradeceu. Disse que não aguenta mais nota de rodapé.', { who: HEIMDALL, text: 'Curioso. O anão atravessou a praça inteira, e só andou onde havia sombra.' }],
+          },
+          {
+            kind: 'alviss', goal: 'Encare o Alvíss',
+            before: [{ who: ALVISS, text: 'Um duelo? Na verdade, chama-se “divergência acadêmica”. Trouxe quarenta e oito argumentos. Sete são de capa dura.' }, 'Está no X lilás do mapa, embaixo daquele guarda-chuva. É de pedra, herói! Quem carrega um guarda-chuva de PEDRA num dia de sol?'],
+            after: [{ who: ALVISS, text: 'Eu… não sei. Olhe só. Eu disse, e não caiu nada. Que alívio! Sentem, sentem, alguém quer perguntar alguma coisa?' }, 'Eu quero! Cadê a lanterna? Estava aí nas suas costas agora mesmo!', { who: ALVISS, text: 'Era uma encomenda. Uma senhora do Bosque de Ferro já tinha pago, e levou enquanto nós discutíamos. Ela disse que é a mãe do lobo.' }, { who: ALVISS, text: 'Tecnicamente, dos lobos.' }],
           },
         ],
       },
