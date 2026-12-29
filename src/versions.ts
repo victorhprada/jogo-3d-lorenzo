@@ -5,6 +5,12 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 86, day: '2027-09-28', area: 'aventura', title: 'O Saci sem Gorro: capítulo 4, A Aposta', news: [
+    'O fim da temporada: devolva o que saiu do lugar, atravesse os redemoinhos tortos e proteja o Saci, que resolveu falar no rádio sem gorro e sem piada pronta.',
+    'Romãozinho: um menino que não cresce nunca, conhece todas as travessuras do mundo e quer que alguém saiba o nome dele.',
+    'O Saci aparece em pessoa pela primeira vez, e vai com você. Devagar.',
+    'Quem completar os quatro capítulos até 10 de outubro pega a insígnia “O Gorro Vermelho” na loja, de graça.',
+  ] },
   { pull: 85, day: '2027-09-21', area: 'aventura', title: 'O Saci sem Gorro: capítulo 3, Em Cima do Telhado', news: [
     'Ninguém dorme no Porto. Acorde a cidade com jeito, livre o melhor telhado do bairro e siga um redemoinho pequeno que tropeça em todas as antenas.',
     'Pisadeira: de pijama listrado, bobes no cabelo e os tamancos mais barulhentos da cidade. Ela não aceita ninguém pisando mais forte do que ela.',
