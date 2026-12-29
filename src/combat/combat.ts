@@ -214,7 +214,7 @@ export function createCombat(scene: THREE.Scene, hero: Hero, city: World) {
   function look(d: Foe) {
     if (d.wait > 0) return;
     const distance = to.subVectors(d.position, eye).length();
-    d.visible = distance < LOCK_RANGE && !city.raycast(eye, to.divideScalar(distance), distance - d.radius);
+    d.visible = !d.secret && distance < LOCK_RANGE && !city.raycast(eye, to.divideScalar(distance), distance - d.radius);
   }
 
   const push = new THREE.Vector3();

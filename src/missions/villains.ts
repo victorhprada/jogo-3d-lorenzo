@@ -14,6 +14,7 @@ import { BLADE, HELM, OARS } from './bodies/hrym.ts';
 import { buildBarrel } from './bodies/logi.ts';
 import { buildAlarm } from './bodies/cuca.ts';
 import { CASE } from './bodies/lobisomem.ts';
+import { buildCat } from './bodies/utgarda.ts';
 import { buildBush, buildPrint } from './bodies/curupira.ts';
 import { BACK } from './bodies/mula.ts';
 import { buildCoffee } from './bodies/matinta.ts';
@@ -50,6 +51,7 @@ const LOOKS: Record<Villain, { size: number; middle: number; radius: number; hea
   skrymir: { size: 2.9, middle: 3, radius: 2.5, health: 400 },
   hugi: { size: 2, middle: 2.6, radius: 1.8, health: 395 },
   elli: { size: 2.1, middle: 2.6, radius: 2, health: 400 },
+  utgarda: { size: 2.7, middle: 2.9, radius: 2.3, health: 440 },
   velha: { size: 2.7, middle: 2.8, radius: 2.2, health: 400 },
   alviss: { size: 2.6, middle: 2.6, radius: 2.1, health: 400 },
   logi: { size: 2.5, middle: 2.6, radius: 2.1, health: 390 },
@@ -132,6 +134,9 @@ const BARGE = 0.55, SHOVE = 0.17, STUMBLE = 0.7, SKID = 22;
 /** Elli is old age: no blow moves her. Every now and then she opens her arms and comes for a hug, for EMBRACE seconds. Whoever is in the air, or still moving, is thrown (THROW); whoever waits for her, both feet on the ground, gets the hug, and she sits down for RESTING seconds and lets them practise on her belt. */
 export const EMBRACE = 3.2, RESTING = 10.5;
 const THROW = 0.2, REACH = 3.4, HURRY = 13;
+/** Utgarda-Loki: the giant king is a stage set, and every blow goes through him. The king is the grey cat who watches the fight, never far away. Hit the cat, and the curtain falls: there he is, SHRUNK, for EXPOSED seconds. How big the cat is (m). */
+export const EXPOSED = 10;
+const SHRUNK = 0.62, CAT = 1.9;
 /** The Old Lady of the Iron Wood: her shawl of mail stops everything. When she lifts her needles she pulls all the iron there is, the armour of the hero too. Without his armour there is nothing to pull: what she had gathered flies back at her all at once, and she is dizzy, without the shawl. Estrondo cannot undress, but his axe, thrown while she pulls, arrives so fast that it does the same. Seconds of pulling and of being dizzy, how far (m) and how hard (m/s²) she pulls, how near (m) is in her lap and what that costs, seconds from the needles going up until the pull works. */
 export const SPUN = 13;
 const PULLING = 5.5, MAGNET = 55, TOW = 15, LAP = 5.5, HUG = 0.24, HUM = 0.5;
@@ -145,8 +150,8 @@ const COFFEES = 4, BESIDE = 4.5, MANNERS = 0.7, DESCENT = 1.3, SWOOP = 44, SWOOP
 const BITE_REACH = 27, GNAW = 43, GNAW_DAMAGE = 0.2, MAW_UP = [0.62, 1.55], MAW_DOWN = [1.21, 0.28], DIG = 2, RUNGS = 34;
 const DASH = 58, DASH_DAMAGE = 0.2, HELPERS = 3, OPEN_TIME = 11;
 
-/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, a lady who has company at last, somebody's grandmother, whoever sleeps under the bed, who keeps a promise, who never knew what comes after, who only had an appetite, who has understood everything at last, whose pot has a flower, who enjoyed the match more than anybody, who was, for once, second, who finally had a good night, who found his way home, who came to see who was not looking, who had company, who found every receipt, or who has just fallen asleep. */
-const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll', 'logi', 'alviss', 'velha', 'lobisomem', 'mula', 'iara', 'curupira', 'skrymir', 'hugi', 'elli'];
+/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, a lady who has company at last, somebody's grandmother, whoever sleeps under the bed, who keeps a promise, who never knew what comes after, who only had an appetite, who has understood everything at last, whose pot has a flower, who learned to lose, who enjoyed the match more than anybody, who was, for once, second, who finally had a good night, who found his way home, who came to see who was not looking, who had company, who found every receipt, or who has just fallen asleep. */
+const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll', 'logi', 'alviss', 'velha', 'lobisomem', 'mula', 'iara', 'curupira', 'skrymir', 'hugi', 'elli', 'utgarda'];
 
 const rand = (n: number) => (Math.random() - 0.5) * 2 * n;
 const between = (a: number, b: number) => a + Math.random() * (b - a);
@@ -227,6 +232,9 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     return mesh;
   }) : [];
   if (barrelMeshes.length && typeof document !== 'undefined') { const skin = createSkin('logi'); for (const mesh of barrelMeshes) mesh.material = skin; }
+  // The cat of Utgard.
+  const catMesh = roster.includes('utgarda') ? add(new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(bodyParts(buildCat())[0].geometry, new THREE.MeshStandardMaterial({ color: 0x8f97a6 }))) : null;
+  if (catMesh) { catMesh.castShadow = catMesh.receiveShadow = true; if (typeof document !== 'undefined') catMesh.material = createSkin('utgarda'); }
   // The bushes and the footprints of the Curupira. They stand on the origin of the mesh.
   const wild = roster.includes('curupira') ? [buildBush(), buildPrint()].map((o) => bodyParts(o)[0].geometry) : [], leaves = new THREE.MeshStandardMaterial({ color: 0x3f8f35 });
   const bushMeshes = wild.length ? Array.from({ length: BUSHES }, () => { const mesh = add(new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(wild[0], leaves)); mesh.castShadow = mesh.receiveShadow = true; return mesh; }) : [];
@@ -333,6 +341,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
   let frights = 0, lapse = 0, noticed = 0;
   const track = new THREE.Vector3(), course = new THREE.Vector3();
   let swell = 1, meals = 0, sunned = 0, note = 0, shade = 0, stayed = 0, hugged = 0;
+  let rested = 0;
   let hugging = false, calm = 0;
   let abreast = 0, rush = 9, struck = false;
   const heading = new THREE.Vector3(0, 0, 1), flank = new THREE.Vector3();
@@ -434,6 +443,12 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     if (who === 'elli' && act !== 'stun') {
       f.flash = 0;
       if (hint <= 0) { say(['“Isso foi um golpe, meu bem? Que mimo.”', 'Ela nem se mexeu. Ajeitou os óculos e sorriu.', '“Eu já tive a sua idade. Todo mundo que já teve me conhece.”'][tries++ % 3]); hint = 9; }
+      return;
+    }
+    if (who === 'utgarda' && act !== 'stun') {
+      f.flash = 0;
+      puff(f.position, 0xa3172c, 5);
+      if (hint <= 0) { say(['O golpe atravessou o rei como se ele fosse de papel. Um gato bocejou.', '“Errou! E pela regra nova, isso vale menos dois pontos.”', 'Atrás do rei, dava para ver um pedaço de madeira pintada. Que rei é esse?'][tries++ % 3]); hint = 9; }
       return;
     }
     if (who === 'velha' && act !== 'stun') {
@@ -619,6 +634,17 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     for (let i = 0; i < 70; i++) combat.particles.emit(b.position.x, b.position.y, b.position.z, rand(9), 3 + Math.random() * 8, rand(9), 1.4 + Math.random(), 0.5, 0xfffaf0, 1);
     go('stun', FILING);
   });
+  /** The one who watches: Utgarda-Loki himself. The giant is scenery. */
+  const cat = Object.assign(figure((c) => {
+    puff(c.position, 0xc9ccd4, 40);
+    remove(c);
+    say(['“MIAAAU!” A cortina caiu! O rei era… deste tamanhinho?!', '“Miau! Quer dizer… ai!” A cortina caiu outra vez!'][frights++ % 2]);
+    hint = 5;
+    puff(boss.position, 0xa3172c, 60);
+    boss.feet.copy(c.feet);
+    middle(boss);
+    go('stun', EXPOSED);
+  }), { mesh: catMesh, hostile: false, secret: true });
   /** The bushes of the Curupira: one guess for each time he hides. */
   const bushes = bushMeshes.map((mesh, i) => Object.assign(figure((b, damage) => {
     b.flash = 1;
@@ -653,14 +679,14 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     appear(bushes[lair]);
     if (landing()) { from.copy(boss.feet); go('leap', LEAP_TIME); } else { go('walk'); cool = 0.6; }
   }
-  combat.foes.push(bag, ...bushes, boss, ...reflections, ...cores, ...gifts, ...crates, ...oars, ...barrels);
+  combat.foes.push(cat, bag, ...bushes, boss, ...reflections, ...cores, ...gifts, ...crates, ...oars, ...barrels);
 
   /** The act changes, and its clock starts again. */
   function go(next: Act, seconds = 1) { act = next; clock = 0; length = next === 'aim' || next === 'stun' ? seconds * level.opening : seconds; }
   /** Seconds until the next attack. */
   const pause = (a: number, b: number) => between(a, b) * level.pause;
   /** How big the villain is right now, times his size. */
-  const bulk = () => (form === 'papao' ? grown : form === 'logi' ? swell : 1);
+  const bulk = () => (form === 'papao' ? grown : form === 'logi' || form === 'utgarda' ? swell : 1);
   const middle = (f: Figure) => { f.position.copy(f.feet).y += LOOKS[form].middle * bulk(); };
   const face = (f: Figure, dt: number, turn = 6, at = chest) => {
     const want = wrap(Math.atan2(at.x - f.position.x, at.z - f.position.z) - f.yaw);
@@ -1908,6 +1934,59 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     });
   }
 
+  // --- Utgarda-Loki: a stage king, and a cat with a very good view of the stage. ---
+  /** Sits the cat somewhere open, close enough to be seen. False when there is no room. */
+  function prowl(f: Figure) {
+    for (let tries = 0; tries < 60; tries++) {
+      const a = Math.random() * 6.3, d = between(9, 16 + tries * 0.2), x = chest.x + Math.cos(a) * d, z = chest.z + Math.sin(a) * d;
+      if (!contains(INNER, x, z) || Math.hypot(x - f.feet.x, z - f.feet.z) < 7) continue;
+      const y = city.groundHeight(x, z, f.feet.y + 1.2);
+      if (y < (city.water?.(x, z) ?? -Infinity) || Math.abs(y - f.feet.y) > 3 || combat.blocked(spot.set(x, y + 1.6, z), 1.4)) continue;
+      if (tries < 40 && city.raycast(spot.set(x, y + 1.4, z), to.subVectors(chest, spot).normalize(), d)) continue;
+      puff(cat.position, 0xc9ccd4, 8);
+      cat.feet.set(x, y, z);
+      cat.position.set(x, y + 0.9, z);
+      Object.assign(cat, { health: 1, radius: 1.35, wait: 0, yaw: Math.atan2(chest.x - x, chest.z - z) });
+      puff(cat.position, 0xc9ccd4, 8);
+      rested = between(9, 14);
+      return true;
+    }
+    return false;
+  }
+  function trickery(f: Figure, dt: number) {
+    swell += ((act === 'stun' ? SHRUNK : 1) - swell) * (1 - Math.exp(-7 * dt));
+    f.radius = Math.max(1.8, LOOKS.utgarda.radius * swell);
+    if (act === 'stun') {
+      settle(f, dt);
+      face(f, dt, TURN);
+      if (clock < length) return;
+      say('“Segundo ato! Suba a cortina!” E lá estava o gigante de novo.');
+      puff(f.position, 0xa3172c, 60);
+      go('strike', 0.6);
+      cool = pause(1, 1.6);
+      rested = 0.8;
+      return;
+    }
+    rested -= dt;
+    if (cat.wait <= 0) { const want = wrap(Math.atan2(chest.x - cat.feet.x, chest.z - cat.feet.z) - cat.yaw); cat.yaw += THREE.MathUtils.clamp(want, -2 * dt, 2 * dt); }
+    if (rested <= 0 || cat.wait <= 0 && Math.hypot(cat.feet.x - chest.x, cat.feet.z - chest.z) > 45) { if (!prowl(f)) rested = 0.5; }
+    brawl(f, dt, (flat, up) => { if (flat < 14 && up < 5) quake(f.feet); else fan(f, 5, 0.1, 0.055, 1.6); }, {
+      walk: WALK * 1.1, near: 12, wind: 0.95, rest: [1.1, 1.9],
+      trick: (flat) => { // the rules have changed: he is somewhere else
+        if (flat > 40 || ++round < 4 || !landing()) return false;
+        round = 0;
+        puff(f.position, 0xa3172c, 50);
+        f.feet.copy(aimed);
+        middle(f);
+        puff(f.position, 0xa3172c, 50);
+        if (hint <= 0) { say(['“Regra nova: agora eu estou aqui!”', '“As regras mudaram! Você não leu? Que pena!”'][Math.floor(Math.random() * 2)]); hint = 6; }
+        go('strike', 0.6);
+        cool = pause(0.8, 1.4);
+        return true;
+      },
+    });
+  }
+
   // --- The Old Lady: everything made of iron comes to her lap. ---
   function backfire(f: Figure, text: string) {
     velocity.set(0, 0, 0);
@@ -2596,7 +2675,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     placeCores(dt);
   }
 
-  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady, matinta: whistler, papao: bogey, mapinguari: keeper, cuca: sleepless, skoll: runner, logi: glutton, alviss: scholar, velha: weaver, elli: champion, hugi: thought, skrymir: sleeper, curupira: guardian, iara: siren, mula: mare, lobisomem: clerk };
+  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady, matinta: whistler, papao: bogey, mapinguari: keeper, cuca: sleepless, skoll: runner, logi: glutton, alviss: scholar, velha: weaver, utgarda: trickery, elli: champion, hugi: thought, skrymir: sleeper, curupira: guardian, iara: siren, mula: mare, lobisomem: clerk };
 
   function place(body: Body, feet: THREE.Vector3, yaw: number) {
     body.object.visible = true;
@@ -2625,6 +2704,8 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     get sunned() { return sunned / SUNSTROKE; },
     /** Logi: his barrels of water, and how big he is, times his size. */
     get ridden() { return ridden > 0; },
+    /** Utgarda-Loki: the cat. */
+    cat,
     /** Elli: is she coming for a hug? */
     get hugging() { return hugging || who === 'elli' && act === 'dash'; },
     /** Hugi: seconds side by side with the hero. */
@@ -2718,6 +2799,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       if (name === 'skrymir') { frights = 0; asleep = 5; }
       if (name === 'hugi') { abreast = frights = 0; rush = 9; round = 0; veer = 1; heading.set(0, 0, 1); }
       if (name === 'elli') { frights = bites = 0; round = 0; hugging = false; }
+      if (name === 'utgarda') { swell = 1; round = frights = 0; rested = 1.2; }
       if (name === 'velha') hugged = frights = round = 0;
       if (name === 'alviss') sunned = note = shade = stayed = frights = 0;
       if (name === 'logi') { swell = 1; meals = frights = 0; barrels.forEach(pour); }
@@ -2758,7 +2840,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
         if (!GENTLE.includes(who)) combat.burst(boss.position, 1);
         for (const g of reflections) if (g.wait <= 0) puff(g.position, 0x6ff5ee);
       }
-      for (const f of [boss, ...reflections, ...cores, ...gifts, ...crates, ...oars, ...barrels, bag, ...bushes]) remove(f);
+      for (const f of [boss, ...reflections, ...cores, ...gifts, ...crates, ...oars, ...barrels, bag, cat, ...bushes]) remove(f);
       wave.live = false;
       lair = -1;
       who = null;
@@ -2786,6 +2868,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
           else if (falling.name === 'skrymir') puff(spot.copy(falling.feet).setY(falling.feet.y + 3), 0xdfe9ff, 60);
           else if (falling.name === 'hugi') puff(spot.copy(falling.feet).setY(falling.feet.y + 2), 0x8fdcff, 70);
           else if (falling.name === 'elli') puff(spot.copy(falling.feet).setY(falling.feet.y + 2), 0xf2c4d8, 60);
+          else if (falling.name === 'utgarda') puff(spot.copy(falling.feet).setY(falling.feet.y + 2), 0xa3172c, 80);
           else if (falling.name === 'velha') puff(spot.copy(falling.feet).setY(falling.feet.y + 3), 0xffd23e, 60);
           else if (falling.name === 'alviss') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xf4e6c4, 50);
           else if (falling.name === 'logi') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xffb060, 50);
@@ -2814,6 +2897,12 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
         c.mesh.rotation.y = c.yaw;
         c.mesh.scale.setScalar(2.3 * (1 + c.flash * 0.08));
         if (Math.random() < dt * 3) combat.particles.emit(c.feet.x + rand(0.5), c.feet.y + 2, c.feet.z + rand(0.5), rand(0.8), 2.4, rand(0.8), 0.8, 0.3, 0x9fe4ff, 1); // it slops over
+      }
+      if (cat.mesh) {
+        cat.mesh.visible = cat.wait <= 0;
+        cat.mesh.position.copy(cat.feet);
+        cat.mesh.rotation.set(0, cat.yaw + Math.sin(performance.now() / 900) * 0.12, 0);
+        cat.mesh.scale.setScalar(CAT);
       }
       for (const b of bushes) {
         b.flash = Math.max(0, b.flash - 4 * dt);

@@ -80,6 +80,8 @@ Para junho de 2027: quatro capítulos, um por semana. Continua o final de Porto 
 - **Final:** ele confessa. Os três golpes que o Skrymir chamou de folhas abriram três vales na terra dele. Teve medo, e quem tem medo inventa regra. Devolve o trovão, que volta todo de uma vez, no meio do discurso do Loki. O castelo some, e fica só um campo onde todos jogam bola, inclusive a Elli, no gol.
 - **Última cena:** um cartão-postal da Dona Marola: "Aqui, tudo pronto para a festa. Bandeirinha, milho, fogueira. Só falta o Boi. Falta mesmo: ele sumiu."
 
+**No jogo:** capítulo 4, para sair na terça, 22 de junho. O gato muda de lugar a cada dez segundos, mais ou menos, e nunca fica longe do herói. O rei e o gato usam a mesma medalha: é a pista.
+
 **Insígnia da temporada:** "A Luva do Gigante", para quem terminar até 4 de julho.
 
 ## O que vem dos mitos e o que mudamos

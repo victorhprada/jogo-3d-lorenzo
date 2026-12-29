@@ -19,6 +19,8 @@ export interface Foe extends Prey {
   visible: boolean;
   /** Shoots back, so missiles go for it first. */
   hostile?: boolean;
+  /** Missiles and the aim never lock on it: that would give it away. */
+  secret?: boolean;
 }
 
 export interface Hit { distance: number; point: Vector3; normal: Vector3; /** Set when something destructible was hit. */ target?: Target }

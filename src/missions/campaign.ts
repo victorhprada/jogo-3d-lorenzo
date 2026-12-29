@@ -15,7 +15,7 @@ export const SEASON_LENGTH = 4;
 /** Not Nina: the question mark is the clue. */
 const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', LOBISOMEM = 'Lobisomem', IARA = 'Iara', CURUPIRA = 'Curupira', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', CUCA = 'A Cuca', RATATOSK = 'Ratatosk, de Asgard', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
 
-const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', ALVISS = 'Alvíss, o Sabe-Tudo', VELHA = 'Velha do Bosque de Ferro', SKRYMIR = 'Skrymir, o Dorminhoco', HUGI = 'Hugi, o Veloz', ELLI = 'Elli, a Vovó Campeã', FILHA = 'A filha da Sól', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
+const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', ALVISS = 'Alvíss, o Sabe-Tudo', VELHA = 'Velha do Bosque de Ferro', SKRYMIR = 'Skrymir, o Dorminhoco', HUGI = 'Hugi, o Veloz', ELLI = 'Elli, a Vovó Campeã', UTGARDA = 'Utgarda-Loki', FILHA = 'A filha da Sól', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
 
 // The whole season is planned in historia-asgard.md.
 const ASGARD: Season[] = [
@@ -433,6 +433,32 @@ const ASGARD: Season[] = [
             kind: 'elli', goal: 'Lute com a Vovó Campeã',
             before: ['Ela está no X rosa do mapa. Um metro e meio de altura! Cinturão de campeã! Nove mil lutas, nove mil vitórias!', { who: ELLI, text: 'Não fique nervoso, meu bem. Todo mundo luta comigo. A maioria sai correndo, e eu vou atrás, sem pressa.' }, { who: HEIMDALL, text: 'Herói, uma coisa. Eu ouço o coração de quem luta com ela. Os que se cansam são os que fogem.' }],
             after: [{ who: ELLI, text: 'Ah, que luta gostosa! Fique com a medalha. Não porque você ganhou, viu? Porque você não teve pressa.' }, 'Placar: Asgard uma medalha, Utgard uma medalha, todo mundo um abraço! Eu estou chorando! É suor!', { who: LOKI, text: 'Ela me deu um cachecol. Tem o meu nome. Ela já tinha feito.' }, { who: ELLI, text: 'Quer um conselho de velha? Desconfie do gato.' }],
+          },
+        ],
+      },
+      {
+        name: 'O Rei que Trapaceava', villain: 'utgarda',
+        about: 'A final é no castelo do rei, que muda de lugar cada vez que se pisca. As regras também. Só um gato cinza parece entender tudo.',
+        steps: [
+          {
+            kind: 'tour', goal: 'Encontre o castelo de Utgard',
+            before: ['Última prova! É no castelo do rei! Que fica ali. Não, ali. Eu pisquei, e ele mudou de lugar!', { who: HEIMDALL, text: 'Não ouço passos dentro dele. Nem portas. Ouço uma lona batendo no vento. Vá pelos feixes brancos e olhe de perto.' }],
+            after: ['Achou? É pintado? O castelo é PINTADO?!', { who: LOGI, text: 'A comida também era. Eu comi um frango de gesso inteiro. Achei meio seco.' }],
+          },
+          {
+            kind: 'swarm', goal: 'Enfrente o exército de cartolina',
+            before: ['O rei mandou o exército, no feixe rosa! Uma parte é de cartolina! A outra não! Eu não sei qual é qual!', { who: LOKI, text: 'Trapacear nos jogos, que coisa feia. Eu? Eu nunca. Quase nunca. Com ESSE nome, ainda por cima! Não somos parentes!' }],
+            after: ['Exército vencido! Placar: Asgard mil, cartolina zero! E sabe quem assistia, sentadinho no meio da pista? Um gato. Lambendo a pata.', { who: ELLI, text: 'Ah, ele vai a todas as lutas, meu bem. Nunca pagou ingresso.' }],
+          },
+          {
+            kind: 'guard', goal: 'Mantenha acesa a luz do Heimdall',
+            before: [{ who: HEIMDALL, text: 'Vou acender a luz da ponte, no feixe anil. Ela desmancha disfarces. Preciso de um minuto sem que ninguém a apague.' }],
+            after: [{ who: HEIMDALL, text: 'Vejo o Hugi: é um pensamento. Vejo a Elli: é a velhice. Vejo o fogo no Logi, isso eu já sabia. E no trono… não vejo ninguém.' }, 'NINGUÉM? Então com quem a gente está jogando?!'],
+          },
+          {
+            kind: 'utgarda', goal: 'Vença a última prova',
+            before: [{ who: UTGARDA, text: 'Bem-vindos à final! Regra um: eu ganho. Regra dois: leia a regra um.' }, 'Ele está no X vermelho do mapa! É ENORME! Tem uma coroa! Tem uma cortina! Tem um gato! Não, o gato é da plateia.', { who: ELLI, text: 'Lembra o que a vovó disse, meu bem?' }],
+            after: [{ who: UTGARDA, text: 'Está bem. Era tudo de mentira. Sabem as três folhas do Skrymir? Vocês abriram três vales na minha terra. Eu tive medo. E quem tem medo inventa regra.' }, { who: LOKI, text: 'Eu aceito as desculpas em nome de todos, e gostaria de dizer, neste momento solene, que o trovão—' }, 'BRRRRRUUUMMM!!! O TROVÃO VOLTOU! Todo de uma vez! No meio do discurso! O castelo sumiu, e sobrou só um campo enorme!', { who: ELLI, text: 'Um campo? Então vamos jogar bola. Eu fico no gol.' }, 'Placar final: ninguém contou! Ninguém quis contar! E o rei está rindo, herói. Está perdendo de seis e está rindo.', { who: 'Dona Marola, de Porto Áureo', text: 'Um cartão-postal para vocês! Aqui, tudo pronto para a festa: bandeirinha, milho, fogueira. Só falta o Boi. Falta mesmo: ele sumiu.' }],
           },
         ],
       },

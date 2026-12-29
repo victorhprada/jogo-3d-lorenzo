@@ -17,7 +17,7 @@ import { createMissions, KINDS } from './missions.ts';
 import { bodyParts, createBody, HAND_MADE, parentOf, rosterOf, TIDE, VILLAINS, walks } from './villain-body.ts';
 import type { Act, Part, Villain } from './villain-body.ts';
 import { SUN } from '../city/materials.ts';
-import { BITES, EMBER, BURNT, CORE_HEALTH, CRACKED, CRATE, ABREAST, AWAKE, CALM, CURIOUS, DEEP, EMBRACE, DIZZY, FILING, GUST, LURKING, LOCK, RESTING, SCREECH, SHY, SPRAWLED, TANGLED, TREMOR, TWIGS, LOSE, ADRIFT, HEALS, NAPS, OAR, PERCHED, REFLECTIONS, REAL, RETURNED, SEEK, SHELL, SIP, SPLASH, SPUN, TRACK, TURNS, WEAK_BACK, WHISK, WOUND } from './villains.ts';
+import { BITES, EMBER, BURNT, CORE_HEALTH, CRACKED, CRATE, ABREAST, AWAKE, CALM, CURIOUS, DEEP, EMBRACE, EXPOSED, DIZZY, FILING, GUST, LURKING, LOCK, RESTING, SCREECH, SHY, SPRAWLED, TANGLED, TREMOR, TWIGS, LOSE, ADRIFT, HEALS, NAPS, OAR, PERCHED, REFLECTIONS, REAL, RETURNED, SEEK, SHELL, SIP, SPLASH, SPUN, TRACK, TURNS, WEAK_BACK, WHISK, WOUND } from './villains.ts';
 import { setLevel } from '../difficulty.ts';
 import { BEAM_TIME, TICK } from '../hero/beam.ts';
 import { STYLE } from '../hero/storm.ts';
@@ -160,6 +160,13 @@ function hug({ hero, missions, villains, run }: ReturnType<typeof duel>) {
   motion.state = 'ground';
   assert.ok(run(60, () => { missions.shield = 1; hero.velocity.set(0, 0, 0); return villains.act === 'stun'; }), 'she never came');
   motion.state = before;
+}
+
+/** Hits the cat of Utgard. */
+function shoo({ missions, villains, run }: ReturnType<typeof duel>) {
+  assert.ok(run(30, () => { missions.shield = 1; return villains.cat.wait <= 0; }), 'no cat');
+  villains.cat.hurt(1);
+  assert.equal(villains.act, 'stun');
 }
 
 /** Stands without armour before the Old Lady of the Iron Wood when she pulls. */
@@ -383,7 +390,7 @@ test('the ice of Thrym only cracks after he hits the ground, and only from the f
 
 test('the villains of Asgard never leave it, and those of the tide never go there', () => {
   for (const name of TIDE) assert.ok(rosterOf(false, false).includes(name) && !rosterOf(true, true).includes(name));
-  for (const name of ['thrym', 'thjazi', 'loki', 'fenrir', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'skoll', 'logi', 'alviss', 'velha', 'elli', 'hugi', 'skrymir'] as const) {
+  for (const name of ['thrym', 'thjazi', 'loki', 'fenrir', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'skoll', 'logi', 'alviss', 'velha', 'utgarda', 'elli', 'hugi', 'skrymir'] as const) {
     assert.ok(rosterOf(true, true).includes(name));
     assert.ok(!rosterOf(true, false).includes(name));
   }
@@ -673,6 +680,30 @@ test('Elli throws whoever is in the air and sits down with whoever waits for her
   boss.hurt(10);
   assert.equal(boss.health, full - 10);
   assert.ok(run(RESTING + 1, () => { missions.shield = 1; return villains.act !== 'stun'; }));
+  boss.hurt(10);
+  assert.equal(boss.health, full - 10);
+});
+
+test('Utgarda-Loki is the one who watches', () => {
+  const { hero, missions, villains, run, boss } = duel('utgarda'), { full } = boss, { cat } = villains, safe = () => { missions.shield = 1; };
+  run(6, () => { safe(); boss.hurt(1); });
+  assert.equal(boss.health, full);
+  for (let i = 0; i < 4; i++) {
+    assert.ok(run(20, () => { safe(); return cat.wait <= 0; }), 'nobody is watching');
+    assert.ok(cat.position.distanceTo(hero.position) < 48);
+    run(7, safe);
+  }
+  assert.ok(run(20, () => { safe(); return cat.wait <= 0; }));
+  assert.ok(!cat.visible, 'the aim gives him away');
+  cat.hurt(1);
+  assert.ok(villains.act === 'stun' && cat.wait > 0);
+  run(1, safe);
+  assert.ok(villains.swell < 0.75);
+  boss.hurt(10);
+  assert.equal(boss.health, full - 10);
+  assert.ok(run(EXPOSED + 1, () => { safe(); return villains.act !== 'stun'; }));
+  run(1, safe);
+  assert.ok(villains.swell > 0.9);
   boss.hurt(10);
   assert.equal(boss.health, full - 10);
 });
@@ -1132,6 +1163,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
     if (kind === 'hel') { sit(fight); missions.update(0, false); }
     if (kind === 'papao') meet(fight);
     if (kind === 'mapinguari') alarm(fight);
+    if (kind === 'utgarda' && villains.act !== 'stun') shoo(fight);
     if (kind === 'elli' && villains.act !== 'stun') hug(fight);
     if (kind === 'hugi' && villains.act !== 'stun') outrun(fight);
     if (kind === 'skrymir' && villains.act !== 'stun') shakeBed(fight);
@@ -1154,6 +1186,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
       if (kind === 'papao') meet(fight);
       if (kind === 'mapinguari') alarm(fight);
+      if (kind === 'utgarda' && villains.act !== 'stun') shoo(fight);
       if (kind === 'elli' && villains.act !== 'stun') hug(fight);
       if (kind === 'hugi' && villains.act !== 'stun') outrun(fight);
       if (kind === 'skrymir' && villains.act !== 'stun') shakeBed(fight);
@@ -1196,6 +1229,7 @@ test('no villain falls to two of the strongest attacks, even on a weak spot and 
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
       if (kind === 'papao') meet(fight);
       if (kind === 'mapinguari') alarm(fight);
+      if (kind === 'utgarda' && villains.act !== 'stun') shoo(fight);
       if (kind === 'elli' && villains.act !== 'stun') hug(fight);
       if (kind === 'hugi' && villains.act !== 'stun') outrun(fight);
       if (kind === 'skrymir' && villains.act !== 'stun') shakeBed(fight);
