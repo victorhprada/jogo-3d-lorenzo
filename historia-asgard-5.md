@@ -84,6 +84,8 @@ Aprovada para agosto de 2027: quatro capítulos, um por semana, às terças (3, 
 - **Final:** ele confessa, e ninguém briga. O Loki pede para ouvir a pior poesia dele. Ele faz uma na hora, horrível, rimando "coração" com "macarrão", e o Ratatosk chora de emoção. É a primeira nova em cem anos. O mel volta para os potes, mas agora fica no meio da praça, aberto, e cada um serve o seu. A Gunnlöð canta, e a cidade inteira responde.
 - **Última cena:** a Nina, no rádio: "Herói? O Saci passou aqui agora. Andando. Devagar. Sem fazer uma piada. Ele perdeu o gorro." É o gancho sugerido para setembro, em Porto Áureo.
 
+**No jogo:** capítulo 4, para sair na terça, 24 de agosto de 2027. A chave dele é `bragi`. Todo golpe agora diz de que arma veio (`Weapon`, em `src/contracts.ts`). São três golpes diferentes em seguida, sem repetir nenhum no meio; as três folhas em volta dele mostram quantos já foram.
+
 **Insígnia da temporada:** "O Pote de Mel", um pote aberto com uma nota dourada saindo dele, para quem terminar até 5 de setembro.
 
 ## O que vem dos mitos e o que mudamos

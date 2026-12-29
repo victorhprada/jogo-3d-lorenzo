@@ -3,7 +3,9 @@ import type { Finish, TRAILS } from './shop/catalog.ts';
 
 // Units: metres, seconds. Y is up. The hero model faces -Z at yaw 0.
 
-export interface Target { hurt(damage: number): void }
+/** What a blow came from: each hero has four or five of these. */
+export type Weapon = 'bolt' | 'missile' | 'chest' | 'hands' | 'axe' | 'throw' | 'thunder';
+export interface Target { hurt(damage: number, by?: Weapon): void }
 
 /** Something missiles can chase. */
 export interface Prey extends Target {

@@ -546,6 +546,32 @@ const ASGARD: Season[] = [
           },
         ],
       },
+      {
+        name: 'A Folha em Branco', villain: 'bragi',
+        about: 'Um senhor de barba, muito educado, com uma harpa. A Iduna já entendeu. O Heimdall ouviu desde o começo. Falta alguém perguntar por quê.',
+        steps: [
+          {
+            kind: 'guard', goal: 'Proteja a conversa da Iduna',
+            before: [{ who: IDUNA, text: 'Vou falar com o meu marido pelo rádio, no feixe anil. Não deixe ninguém interromper. Bragi? Sou eu. Volte para casa.' }, { who: BRAGI, text: 'Já terminaram, meus queridos?' }, { who: IDUNA, text: 'Isso é da Elli. Quero ouvir uma frase sua.' }],
+            after: [{ who: BRAGI, text: '…' }, { who: BRAGI, text: 'Eu não tenho.' }, { who: IDUNA, text: 'Essa era sua. Foi a primeira em cem anos.' }, { who: HEIMDALL, text: 'Eu ouvi tudo desde o começo. O papel amassado, a harpa parada. Devia ter contado. Fiquei com pena, e pena não ajuda ninguém.' }],
+          },
+          {
+            kind: 'chase', goal: 'Alcance a folha em branco',
+            before: ['A folha dele voou pela janela! Siga o feixe verde, depressa, seja… seja… canela!', { who: BRAGI, text: 'Caiu uma folha.' }, { who: LOKI, text: 'Essa é do Skrymir. Mas serve.' }],
+            after: ['Peguei! Está em branco. Dos dois lados. Tem só uma mancha, bem no cantinho. Parece uma… lagriminha.', { who: LOKI, text: 'Rimou. Pela primeira vez rimou direito, e eu preferia que não tivesse.' }],
+          },
+          {
+            kind: 'swarm', goal: 'Recolha os rascunhos',
+            before: ['Os rascunhos amassados criaram asa e saíram voando! São cem anos de papel, tem até… até… morango!', { who: IDUNA, text: 'Estão no feixe rosa. Com jeito, herói. Cada um deles é uma história que ele não teve coragem de terminar.' }],
+            after: [{ who: IDUNA, text: 'Li alguns. São horríveis. “Ó lua, que é redonda, e…” E para aí. Mas são dele!' }, { who: LOKI, text: 'Horríveis? Quão horríveis? Pergunto como crítico. Estou muito interessado.' }],
+          },
+          {
+            kind: 'bragi', goal: 'Conte uma nova para o Bragi',
+            before: [{ who: BRAGI, text: 'Eu sei o nome de tudo, em todas as línguas. Sei todas as histórias que já contaram. E não tenho nenhuma.' }, { who: GUNNLOD, text: 'Ele está no X cor de papel. Não estou zangada. Eu também achava que ninguém ia responder.' }, 'Herói, não leve a mesma piada duas vezes! Ele conhece todas! Ele conhece até… até… rabanetes!'],
+            after: [{ who: LOKI, text: 'Bragi, quero a sua pior poesia. A pior de todas. Agora, sem pensar.' }, { who: BRAGI, text: '“Ó Asgard do meu coração… que saudade me dá… macarrão.”' }, 'É A COISA MAIS LINDA QUE EU JÁ OUVI! Eu não estou chorando! É… é… é choro mesmo.', { who: IDUNA, text: 'O mel volta para os potes, e os potes ficam na praça, abertos. Cada um serve o seu.' }, { who: GUNNLOD, text: 'Eu cantei hoje, na mesma hora. E a cidade inteira respondeu.' }, { who: NINA, text: 'Recebemos o poema! O Porto inteiro está recitando o macarrão. …Herói? O Saci passou aqui agora. Andando. Devagar. Sem fazer uma piada. Ele perdeu o gorro.' }],
+          },
+        ],
+      },
     ],
   },
 ];

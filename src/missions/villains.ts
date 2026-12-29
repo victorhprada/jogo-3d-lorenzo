@@ -1,6 +1,6 @@
 // The duels with the villains. Each one has a rule of its own; its brief is only a riddle about it.
 import * as THREE from 'three';
-import type { Foe, Hero, World } from '../contracts.ts';
+import type { Foe, Hero, Weapon, World } from '../contracts.ts';
 import type { createCombat } from '../combat/combat.ts';
 import { level } from '../difficulty.ts';
 import { createCold, createSkin } from './skin.ts';
@@ -62,6 +62,7 @@ const LOOKS: Record<Villain, { size: number; middle: number; radius: number; hea
   anoes: { size: 2.2, middle: 2.55, radius: 2.3, health: 430 },
   baugi: { size: 2.5, middle: 2.95, radius: 2.6, health: 395 },
   gunnlod: { size: 2.4, middle: 2.9, radius: 2.3, health: 395 },
+  bragi: { size: 2.4, middle: 2.95, radius: 2.4, health: 395 },
   velha: { size: 2.7, middle: 2.8, radius: 2.2, health: 400 },
   alviss: { size: 2.6, middle: 2.6, radius: 2.1, health: 400 },
   logi: { size: 2.5, middle: 2.6, radius: 2.1, health: 390 },
@@ -171,6 +172,9 @@ export const NOTE = 0.95, REPLY = 18, LISTENING = 15;
 /** Where the pots float beside her: across, up and towards the hero (m). The tall one over her head, the round one on one side, the flat one low on the other. */
 const POT_GLOW = [0xff7a3a, 0x59b8ff, 0x7be07a];
 const PERCH = [[0, 7.7, 0.6], [4.9, 4.3, 1.4], [-5, 1.7, 1.8]] as const, POT_NAMES = ['o alto', 'o redondo', 'o baixo'];
+/** Bragi knows every blow by heart, and gives back the ones he has just heard. SURPRISES different ones in a row, with no other in between, and the harp slips from his hand: he listens for SPEECHLESS seconds. One he has heard since the first breaks the row, and so do FORGET seconds without a new one. */
+export const SURPRISES = 3, SPEECHLESS = 12;
+const FORGET = 16, SAME_BLOW = 0.8;
 /** The Old Lady of the Iron Wood: her shawl of mail stops everything. When she lifts her needles she pulls all the iron there is, the armour of the hero too. Without his armour there is nothing to pull: what she had gathered flies back at her all at once, and she is dizzy, without the shawl. Estrondo cannot undress, but his axe, thrown while she pulls, arrives so fast that it does the same. Seconds of pulling and of being dizzy, how far (m) and how hard (m/s²) she pulls, how near (m) is in her lap and what that costs, seconds from the needles going up until the pull works. */
 export const SPUN = 13;
 const PULLING = 5.5, MAGNET = 55, TOW = 15, LAP = 5.5, HUG = 0.24, HUM = 0.5;
@@ -184,8 +188,8 @@ const COFFEES = 4, BESIDE = 4.5, MANNERS = 0.7, DESCENT = 1.3, SWOOP = 44, SWOOP
 const BITE_REACH = 27, GNAW = 43, GNAW_DAMAGE = 0.2, MAW_UP = [0.62, 1.55], MAW_DOWN = [1.21, 0.28], DIG = 2, RUNGS = 34;
 const DASH = 58, DASH_DAMAGE = 0.2, HELPERS = 3, OPEN_TIME = 11;
 
-/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, a lady who has company at last, somebody's grandmother, whoever sleeps under the bed, who keeps a promise, who never knew what comes after, who only had an appetite, who has understood everything at last, whose pot has a flower, who sings to three pots, who measures twice and gets it wrong both times, who finished each other, who dances, who is fond of gold, a man of few words, who is good at imitations, who learned to lose, who enjoyed the match more than anybody, who was, for once, second, who finally had a good night, who found his way home, who came to see who was not looking, who had company, who found every receipt, or who has just fallen asleep. */
-const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll', 'logi', 'alviss', 'velha', 'lobisomem', 'mula', 'iara', 'curupira', 'skrymir', 'hugi', 'elli', 'utgarda', 'cabra', 'vaqueiro', 'mae', 'boi', 'anoes', 'baugi', 'gunnlod'];
+/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, a lady who has company at last, somebody's grandmother, whoever sleeps under the bed, who keeps a promise, who never knew what comes after, who only had an appetite, who has understood everything at last, whose pot has a flower, who has not had an idea in a hundred years, who sings to three pots, who measures twice and gets it wrong both times, who finished each other, who dances, who is fond of gold, a man of few words, who is good at imitations, who learned to lose, who enjoyed the match more than anybody, who was, for once, second, who finally had a good night, who found his way home, who came to see who was not looking, who had company, who found every receipt, or who has just fallen asleep. */
+const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll', 'logi', 'alviss', 'velha', 'lobisomem', 'mula', 'iara', 'curupira', 'skrymir', 'hugi', 'elli', 'utgarda', 'cabra', 'vaqueiro', 'mae', 'boi', 'anoes', 'baugi', 'gunnlod', 'bragi'];
 
 const rand = (n: number) => (Math.random() - 0.5) * 2 * n;
 const between = (a: number, b: number) => a + Math.random() * (b - a);
@@ -268,6 +272,10 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
   if (barrelMeshes.length && typeof document !== 'undefined') { const skin = createSkin('logi'); for (const mesh of barrelMeshes) mesh.material = skin; }
   // The cat of Utgard.
   const potMeshes = roster.includes('gunnlod') ? buildPots().map((geometry, i) => { const mesh = add(new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0.05, emissive: POT_GLOW[i], emissiveIntensity: 0 }))); mesh.castShadow = true; return mesh; }) : [];
+  /** The three pages over Bragi: blank, or written in gold. */
+  const leaf = roster.includes('bragi') ? new THREE.PlaneGeometry(0.95, 1.3, 1, 6) : null;
+  if (leaf) { const at = leaf.getAttribute('position'); for (let i = 0; i < at.count; i++) at.setZ(i, Math.sin((at.getY(i) / 1.3 + 0.5) * Math.PI * 1.5) * 0.12); leaf.computeVertexNormals(); }
+  const sheets = leaf ? [0, 1, 2].map(() => { const mesh = add(new THREE.Mesh(leaf, new THREE.MeshStandardMaterial({ color: 0xf5ecd4, roughness: 0.9, side: THREE.DoubleSide, emissive: 0xff8c14, emissiveIntensity: 0 }))); mesh.castShadow = true; return mesh; }) : [];
   /** The wind around Baugi: three comets, thick where they are going. */
   const gust = roster.includes('baugi') ? add(new THREE.Mesh(mergeGeometries([0, 1, 2].map((i) => strand(Array.from({ length: 13 }, (_, k): [number, number, number] => { const a = i * 2.1 + k * 0.15; return [Math.sin(a) * (3.7 + i * 0.35), 1.1 + i * 1.5, Math.cos(a) * (3.7 + i * 0.35)]; }), Array.from({ length: 13 }, (_, k) => 0.012 + (k / 12) ** 1.5 * 0.34), 6, 26)))!, new THREE.MeshBasicMaterial({ color: 0xf4fbff, transparent: true, opacity: 0.7, side: THREE.DoubleSide, depthWrite: false }))) : null;
   const catMesh = roster.includes('utgarda') ? add(new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(bodyParts(buildCat())[0].geometry, new THREE.MeshStandardMaterial({ color: 0x8f97a6 }))) : null;
@@ -365,11 +373,11 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     return mesh;
   });
 
-  const figure = (onHurt: (f: Figure, damage: number) => void): Figure => {
+  const figure = (onHurt: (f: Figure, damage: number, by: Weapon) => void): Figure => {
     const f: Figure = {
       position: new THREE.Vector3(), feet: new THREE.Vector3(), goal: new THREE.Vector3(), yaw: 0, health: 0, full: 1, radius: 1, reload: 0, flash: 0, body: null,
       wait: Infinity, visible: false, hostile: true,
-      hurt(damage) { if (f.wait <= 0) onHurt(f, damage); },
+      hurt(damage, by = 'bolt') { if (f.wait <= 0) onHurt(f, damage, by); },
     };
     return f;
   };
@@ -386,6 +394,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
   let frights = 0, lapse = 0, noticed = 0;
   const track = new THREE.Vector3(), course = new THREE.Vector3();
   let swell = 1, meals = 0, sunned = 0, note = 0, shade = 0, stayed = 0, hugged = 0;
+  let heard: Weapon[] = [], novelty = 0, echoes = 0; // the different blows Bragi has heard in a row, how long ago the last new one was, and when he can give one back
   let tune: number[] = [], answered = 0, sung = -1, reply = 0; // the song of Gunnlöð, how much of it has been given back, the note she is on and how long she still waits
   let threads = 0, drift = 1, bearing = 0; // how far the drill of Baugi is unscrewed, which way he spins and where the hero was
   let amid = 0; // for how long the hero has been between Fjalar and Galar
@@ -416,7 +425,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
   const aimedAt = new THREE.Vector3(), ahead = new THREE.Vector3();
   const falling = { left: 0, time: FALL, yaw: 0, body: null as Body | null, name: 'ferrugem' as Villain, feet: new THREE.Vector3(), ground: 0 };
 
-  const boss = figure((f, damage) => {
+  const boss = figure((f, damage, by) => {
     const facing = to.subVectors(chest, f.position).setY(0).normalize().dot(side.set(Math.sin(f.yaw), 0, Math.cos(f.yaw)));
     const cracked = form === 'thrym' && act === 'stun' && facing > 0;
     if (who === 'loki' && form !== 'loki') {
@@ -572,6 +581,31 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       f.flash = 0;
       puff(f.position, 0xffcf6a, 4);
       if (hint <= 0) { say(['O golpe virou uma nota e se perdeu. “Isso não é resposta.”', '“Eu prometi guardar. E eu guardo.” Nada passou.', '“Você fala alto. Escuta baixo?”'][tries++ % 3]); hint = 9; }
+      return;
+    }
+    if (who === 'bragi' && act !== 'stun') {
+      f.flash = 0;
+      const last = heard.at(-1);
+      if (by !== last && heard.includes(by) && novelty < SAME_BLOW) return; // still in the air when the new one landed
+      if (by === last || heard.includes(by)) {
+        puff(f.position, 0xf5ecd4, 4);
+        if (by !== last) {
+          heard = [by];
+          novelty = 0;
+          say(['As folhas se apagaram. “Essa eu já ouvi. Agora há pouco, aliás.”', '“Essa também.” E as folhas voltaram a ficar em branco.'][frights++ % 2]);
+          hint = 6;
+        } else if (hint <= 0) { say(['“Já ouvi essa.” Ele tocou a corda, e o golpe voltou igualzinho.', '“Essa também.” Ele repetiu junto, sem errar uma vírgula.', '“Conheço essa de cor. Quer ver?” E devolveu.'][tries++ % 3]); hint = 9; }
+        if (echoes <= 0 && sees(f)) { echoes = 1.1; fan(f, 1, 0, 0.045, 1.6); }
+        return;
+      }
+      heard.push(by);
+      novelty = 0;
+      puff(f.position, 0xffd45e, 26);
+      if (heard.length < SURPRISES) { say(['Uma folha se escreveu sozinha! “Espere. Como é que é essa?”', 'Outra folha! “Essa… essa eu não conhecia.”'][heard.length - 1]); hint = 5; return; }
+      say(['As três folhas se acenderam! A harpa escorregou da mão dele. “Continue. Por favor, continue.”', 'A harpa caiu. “Faz cem anos! Faz cem anos que ninguém…”', 'Ele largou a harpa e ficou de boca aberta, ouvindo.'][bites++ % 3]);
+      hint = 5;
+      velocity.set(0, 0, 0);
+      go('stun', SPEECHLESS);
       return;
     }
     if (who === 'velha' && act !== 'stun') {
@@ -2579,6 +2613,25 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     });
   }
 
+  // --- Bragi: he has heard them all, and has none of his own. ---
+  function poet(f: Figure, dt: number) {
+    novelty += dt;
+    echoes -= dt;
+    if (act === 'stun') {
+      settle(f, dt);
+      face(f, dt, TURN);
+      if (clock < length) return;
+      heard = [];
+      say('“…Perdi o fio. Desculpe. Onde está a minha harpa?” As folhas ficaram em branco de novo.');
+      hint = 5;
+      go('strike', 0.6);
+      cool = pause(1, 1.6);
+      return;
+    }
+    if (heard.length && novelty > FORGET) { heard = []; if (hint <= 0) { say('“Do que falávamos? Fugiu.” As folhas ficaram em branco.'); hint = 6; } }
+    brawl(f, dt, (flat, up) => { if (flat < 9 && up < 5) quake(f.feet); else fan(f, round++ % 2 ? 5 : 3, 0.12, 0.045, 1.8); }, { walk: WALK, near: 14, rest: [1.4, 2.2] });
+  }
+
   // --- The Old Lady: everything made of iron comes to her lap. ---
   function backfire(f: Figure, text: string) {
     velocity.set(0, 0, 0);
@@ -3267,7 +3320,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     placeCores(dt);
   }
 
-  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady, matinta: whistler, papao: bogey, mapinguari: keeper, cuca: sleepless, skoll: runner, logi: glutton, alviss: scholar, velha: weaver, gunnlod: songstress, baugi: driller, anoes: siblings, boi: star, mae: gilded, vaqueiro: drover, cabra: mimic, utgarda: trickery, elli: champion, hugi: thought, skrymir: sleeper, curupira: guardian, iara: siren, mula: mare, lobisomem: clerk };
+  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady, matinta: whistler, papao: bogey, mapinguari: keeper, cuca: sleepless, skoll: runner, logi: glutton, alviss: scholar, velha: weaver, bragi: poet, gunnlod: songstress, baugi: driller, anoes: siblings, boi: star, mae: gilded, vaqueiro: drover, cabra: mimic, utgarda: trickery, elli: champion, hugi: thought, skrymir: sleeper, curupira: guardian, iara: siren, mula: mare, lobisomem: clerk };
 
   function place(body: Body, feet: THREE.Vector3, yaw: number) {
     body.object.visible = true;
@@ -3302,6 +3355,8 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     nuggets,
     /** The Vaqueiro: does his rope hold the hero? */
     get roped() { return noosed === 2; },
+    /** Bragi: the different blows he has heard in a row. */
+    get heard() { return heard; },
     /** Gunnlöð: her pots, the song, whether she waits for it, how much of it came back and the pot she is singing. */
     pots,
     get tune() { return tune; },
@@ -3432,6 +3487,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
         pots.forEach((p) => Object.assign(p, { wait: 0, health: 1, full: 1, radius: 1.35, reload: 0, flash: 0 }));
         roost(boss, 0, 1);
       }
+      if (name === 'bragi') { frights = bites = lies = round = echoes = 0; heard = []; novelty = 9; }
       if (name === 'velha') hugged = frights = round = 0;
       if (name === 'alviss') sunned = note = shade = stayed = frights = 0;
       if (name === 'logi') { swell = 1; meals = frights = 0; barrels.forEach(pour); }
@@ -3508,6 +3564,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
           else if (falling.name === 'anoes') for (const at of [falling.feet, brother.feet]) puff(spot.copy(at).setY(at.y + 2), 0xffc04a, 50);
           else if (falling.name === 'baugi') puff(spot.copy(falling.feet).setY(falling.feet.y + 2), 0xf2b90f, 60);
           else if (falling.name === 'gunnlod') puff(spot.copy(falling.feet).setY(falling.feet.y + 2), 0xffcf6a, 70);
+          else if (falling.name === 'bragi') for (let i = 0; i < 3; i++) puff(spot.copy(falling.feet).setY(falling.feet.y + 1 + i * 1.6), i ? 0xf5ecd4 : 0xffd45e, 30);
           else if (falling.name === 'velha') puff(spot.copy(falling.feet).setY(falling.feet.y + 3), 0xffd23e, 60);
           else if (falling.name === 'alviss') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xf4e6c4, 50);
           else if (falling.name === 'logi') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xffb060, 50);
@@ -3662,6 +3719,17 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
         place(f.body, f.feet, f.yaw + (1 - (1 - twirl) ** 2) * Math.PI * 2);
         f.body.object.scale.setScalar(LOOKS[form].size * (1 + f.flash * 0.05 + (who === 'fenrir' ? bound * 0.1 : 0)) * bulk());
         f.body.pose(f === boss ? act : f.reload < 0.6 ? 'aim' : f.reload > 1.7 ? 'strike' : 'fly', dt, clock / length, act === 'walk' ? pace : velocity.length());
+      }
+      if (sheets.length) {
+        const after = falling.left > 0 && falling.name === 'bragi', t = performance.now() / 1000;
+        bodies.bragi.unhand(who === 'bragi' ? act === 'stun' : after);
+        sheets.forEach((mesh, i) => {
+          if (!(mesh.visible = who === 'bragi' || after)) return;
+          const { position: at } = bodies.bragi.object, a = t * 0.9 + i * 2.094, lit = after || act === 'stun' || i < heard.length;
+          mesh.position.set(at.x + Math.sin(a) * 1.9, at.y + 6.1 + Math.sin(t * 1.7 + i) * 0.2, at.z + Math.cos(a) * 1.9);
+          mesh.rotation.set(0.15, a, Math.sin(t * 1.3 + i * 2) * 0.2);
+          mesh.material.emissiveIntensity += ((lit ? 0.9 : 0) - mesh.material.emissiveIntensity) * (1 - Math.exp(-6 * dt));
+        });
       }
       for (const [i, p] of pots.entries()) {
         const post = waiting.find((o) => o.kind === 'gunnlod'), near = !who && !!post && bodies.gunnlod.object.visible;

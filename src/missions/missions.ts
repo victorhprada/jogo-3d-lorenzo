@@ -54,6 +54,7 @@ export const KINDS = {
   anoes: { name: 'Fjalar e Galar, os Irmãos do Pote', brief: 'Eu começo a frase, ele termina. Só não fique no meio da conversa', color: 0xd9e04a, fight: true },
   baugi: { name: 'Baugi, o Furador', brief: 'Para um lado, eu aperto. Do outro, prefiro nem falar', color: 0x2f9ab0, fight: true },
   gunnlod: { name: 'Gunnlöð, a Guardiã', brief: 'Canto uma vez só. Quem escuta sabe o que responder', color: 0xc9671f, fight: true },
+  bragi: { name: 'Bragi, o Poeta sem Ideia', brief: 'Já ouvi essa. Essa também. Faz cem anos que ninguém me conta uma nova', color: 0xf3ead2, fight: true },
   velha: { name: 'Velha do Bosque de Ferro', brief: 'O que é de ferro vem para o meu colo. O que não é, eu nem enxergo', color: 0x9fb4c8, fight: true },
   alviss: { name: 'Alvíss, o Sabe-Tudo', brief: 'Sei o nome de tudo, em todas as línguas. Só não me pergunte que horas são', color: 0xb08aff, fight: true },
   logi: { name: 'Logi, o Fogo Comilão', brief: 'Como a carne, o osso e o prato. Só não aceito o que me servem no copo', color: 0xff6a14, fight: true },
@@ -105,6 +106,7 @@ const LINES: Record<Villain, [string, string]> = {
   anoes: ['Bem-vindo à nossa… —loja! Palavra fresca, no… —vidrinho! Quer levar… —PANCADA?', 'Os irmãos se abraçaram, com um galo em cada testa. “A gente promete que…” “…devolve o troco!”'],
   baugi: ['Quem mandou parar a obra? Eu tenho hora marcada! Medi duas vezes: você está bem no meio do meu buraco.', 'Baugi olhou para a broca, caída no chão. “Eu nunca perguntei o que tinha dentro. Ninguém me disse que podia perguntar.”'],
   gunnlod: ['“Eu prometi guardar três potes, e nunca quebrei uma promessa. Você veio me trazer notícias… ou veio buscar?”', 'Ela riu, pela primeira vez em muito tempo. “Você ouviu. Alguém finalmente ouviu!” E destampou os potes.'],
+  bragi: ['“Não leia a folha. Por favor. Não tem nada nela. Não tem nada nela há cem anos.”', 'Bragi olhou para as folhas e respirou fundo. “Fui eu. Eu escondi o mel. Achei que, se ninguém tivesse palavras, ninguém ia notar que as minhas acabaram.”'],
   velha: ['Leve tudo. Menos a lanterna. Por favor, menos a lanterna.', 'A Velha do Bosque de Ferro baixou as agulhas. No vaso vazio dela, alguma coisa verde se mexeu.'],
   alviss: ['Na verdade, tecnicamente, você está errado.', 'O Alvíss fechou o livro, coçou a barba e disse três palavras que nunca tinha dito: “eu não sei”.'],
   logi: ['Você vai terminar esse telhado?', 'Buuurp! O Logi pediu desculpas e devolveu os bancos da praça. Meio chamuscados.'],
@@ -654,6 +656,7 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
         : missions.active === 'anoes' ? (villains.act === 'stun' ? 'Um acertou o outro! Estão vendo estrelas!' : villains.act === 'dash' ? 'Eles ergueram as colheres!' : 'Cada um defende o irmão.')
         : missions.active === 'baugi' ? (villains.act === 'stun' ? 'A broca caiu! Ele está de cabeça descoberta!' : villains.act === 'dash' ? villains.loosened ? 'A broca está balançando…' : 'Baugi gira, gira e não sai do lugar.' : 'A broca dele está bem apertada.')
         : missions.active === 'gunnlod' ? (villains.act === 'stun' ? 'Ela parou para ouvir a canção!' : villains.act === 'dash' ? `♪ ${villains.note || '…'}` : villains.answered ? `A canção continua: ${villains.answered} de 3.` : villains.waiting ? 'Ela espera uma resposta.' : 'Os três potes flutuam em volta dela.')
+        : missions.active === 'bragi' ? (villains.act === 'stun' ? 'Ele largou a harpa e está ouvindo!' : villains.heard.length ? `Folhas escritas: ${villains.heard.length} de 3.` : 'As três folhas estão em branco.')
         : missions.active === 'velha' ? (villains.act === 'stun' ? 'Ela está tonta e sem o xale!' : villains.act === 'dash' ? 'Tudo o que é de ferro está indo para o colo dela…' : 'O xale dela apara tudo.')
         : missions.active === 'alviss' ? (villains.act === 'stun' ? 'Os pés dele viraram pedra!' : villains.sunned > 0.3 ? 'Ele está suando atrás do guarda-chuva…' : 'Ele tem resposta para tudo.')
         : missions.active === 'logi' ? (villains.act === 'stun' ? 'Virou uma brasinha com soluço!' : villains.swell > 1.3 ? 'Ele está cada vez maior!' : 'Ele ainda está com fome.')

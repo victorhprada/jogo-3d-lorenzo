@@ -17,7 +17,7 @@ import { createMissions, KINDS } from './missions.ts';
 import { bodyParts, createBody, HAND_MADE, parentOf, rosterOf, TIDE, VILLAINS, walks } from './villain-body.ts';
 import type { Act, Part, Villain } from './villain-body.ts';
 import { SUN } from '../city/materials.ts';
-import { BITES, EMBER, BURNT, CORE_HEALTH, CRACKED, CRATE, ABREAST, AWAKE, CALM, CURIOUS, DEEP, EMBRACE, EXPOSED, DIZZY, FILING, GUST, LURKING, LOCK, PLEA, RESTING, SCREECH, SHY, SPRAWLED, TANGLED, TREMOR, WARNING, TWIGS, LOSE, ADRIFT, HEALS, NAPS, OAR, PERCHED, REFLECTIONS, REAL, RETURNED, SEEK, SHELL, SIP, SPLASH, SPUN, TRACK, TURNS, WEAK_BACK, WHISK, WOUND, FALLEN, JERK, ASTONISHED, BURNING, NUGGETS, PALM, COMPANY, FELLED, MERCY, NEARBY, HEAVE, SEEING_STARS, BAREHEADED, SPINNING, LISTENING, REPLY } from './villains.ts';
+import { BITES, EMBER, BURNT, CORE_HEALTH, CRACKED, CRATE, ABREAST, AWAKE, CALM, CURIOUS, DEEP, EMBRACE, EXPOSED, DIZZY, FILING, GUST, LURKING, LOCK, PLEA, RESTING, SCREECH, SHY, SPRAWLED, TANGLED, TREMOR, WARNING, TWIGS, LOSE, ADRIFT, HEALS, NAPS, OAR, PERCHED, REFLECTIONS, REAL, RETURNED, SEEK, SHELL, SIP, SPLASH, SPUN, TRACK, TURNS, WEAK_BACK, WHISK, WOUND, FALLEN, JERK, ASTONISHED, BURNING, NUGGETS, PALM, COMPANY, FELLED, MERCY, NEARBY, HEAVE, SEEING_STARS, BAREHEADED, SPINNING, LISTENING, REPLY, SPEECHLESS } from './villains.ts';
 import { setLevel } from '../difficulty.ts';
 import { BEAM_TIME, TICK } from '../hero/beam.ts';
 import { STYLE } from '../hero/storm.ts';
@@ -230,6 +230,13 @@ function answer({ missions, villains, run }: ReturnType<typeof duel>) {
   assert.ok(run(60, () => { missions.shield = 1; return villains.waiting; }), 'she never sang');
   for (const i of [...villains.tune]) { villains.pots[i].hurt(1); run(0.3, () => { missions.shield = 1; }); }
   assert.equal(villains.act, 'stun', 'she did not listen');
+}
+
+const FORGET_AFTER = 18;
+/** Three different blows in a row for Bragi. */
+function surprise({ missions, villains, run, boss }: ReturnType<typeof duel>) {
+  for (const by of ['axe', 'throw', 'thunder'] as const) { boss.hurt(1, by); run(0.5, () => { missions.shield = 1; }); }
+  assert.equal(villains.act, 'stun', 'he had heard them all');
 }
 
 /** Stands without armour before the Old Lady of the Iron Wood when she pulls. */
@@ -453,7 +460,7 @@ test('the ice of Thrym only cracks after he hits the ground, and only from the f
 
 test('the villains of Asgard never leave it, and those of the tide never go there', () => {
   for (const name of TIDE) assert.ok(rosterOf(false, false).includes(name) && !rosterOf(true, true).includes(name));
-  for (const name of ['thrym', 'thjazi', 'loki', 'fenrir', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'skoll', 'logi', 'alviss', 'velha', 'gunnlod', 'baugi', 'anoes', 'utgarda', 'elli', 'hugi', 'skrymir'] as const) {
+  for (const name of ['thrym', 'thjazi', 'loki', 'fenrir', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'skoll', 'logi', 'alviss', 'velha', 'bragi', 'gunnlod', 'baugi', 'anoes', 'utgarda', 'elli', 'hugi', 'skrymir'] as const) {
     assert.ok(rosterOf(true, true).includes(name));
     assert.ok(!rosterOf(true, false).includes(name));
   }
@@ -956,6 +963,37 @@ test('Gunnlöð listens to whoever gives her song back in order', () => {
   assert.equal(boss.health, full - 10);
 });
 
+test('Bragi gives back what he has heard, and three new blows in a row leave him speechless', () => {
+  const fight = duel('bragi'), { missions, villains, run, boss, combat } = fight, { full } = boss, safe = () => { missions.shield = 1; };
+  run(1, () => { safe(); boss.hurt(1, 'bolt'); });
+  assert.equal(boss.health, full);
+  assert.deepEqual(villains.heard, ['bolt']);
+  boss.hurt(3, 'missile');
+  assert.equal(villains.heard.length, 2);
+  // Those that were in the air do no harm; one he knows, later, wipes the pages.
+  boss.hurt(1, 'bolt');
+  assert.equal(villains.heard.length, 2);
+  run(1, safe);
+  boss.hurt(1, 'bolt');
+  assert.deepEqual(villains.heard, ['bolt']);
+  run(FORGET_AFTER, safe);
+  assert.equal(villains.heard.length, 0);
+  surprise(fight);
+  boss.hurt(10, 'bolt');
+  assert.equal(boss.health, full - 10);
+  assert.ok(run(SPEECHLESS + 1, () => { safe(); return villains.act !== 'stun'; }));
+  boss.hurt(10, 'bolt');
+  assert.equal(boss.health, full - 10);
+  assert.ok(combat);
+});
+
+test('every weapon of both heroes says what it is', () => {
+  const sources = ['hero/effects.ts', 'hero/beam.ts', 'hero/storm.ts', 'hero/thunder.ts', 'combat/combat.ts'].map((f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8')).join('\n');
+  const blows = [...sources.matchAll(/\.hurt\(([^)]*)\)/g)].map((m) => m[1]);
+  assert.ok(blows.length >= 6);
+  for (const blow of blows) assert.match(blow, /, /, `hurt(${blow}) does not say its weapon`);
+});
+
 test('the shawl of the Old Lady keeps every blow until she pulls and there is no iron to pull', () => {
   const fight = duel('velha'), { hero, missions, villains, run, boss } = fight, { full } = boss;
   // In armour: she pulls the hero, and the blows are lost on her.
@@ -1412,6 +1450,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
     if (kind === 'hel') { sit(fight); missions.update(0, false); }
     if (kind === 'papao') meet(fight);
     if (kind === 'mapinguari') alarm(fight);
+    if (kind === 'bragi' && villains.act !== 'stun') surprise(fight);
     if (kind === 'gunnlod' && villains.act !== 'stun') answer(fight);
     if (kind === 'baugi' && villains.act !== 'stun') unscrew(fight);
     if (kind === 'anoes' && villains.act !== 'stun') sandwich(fight);
@@ -1442,6 +1481,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
       if (kind === 'papao') meet(fight);
       if (kind === 'mapinguari') alarm(fight);
+      if (kind === 'bragi' && villains.act !== 'stun') surprise(fight);
       if (kind === 'gunnlod' && villains.act !== 'stun') answer(fight);
       if (kind === 'baugi' && villains.act !== 'stun') unscrew(fight);
       if (kind === 'anoes' && villains.act !== 'stun') sandwich(fight);
@@ -1492,6 +1532,7 @@ test('no villain falls to two of the strongest attacks, even on a weak spot and 
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
       if (kind === 'papao') meet(fight);
       if (kind === 'mapinguari') alarm(fight);
+      if (kind === 'bragi' && villains.act !== 'stun') surprise(fight);
       if (kind === 'gunnlod' && villains.act !== 'stun') answer(fight);
       if (kind === 'baugi' && villains.act !== 'stun') unscrew(fight);
       if (kind === 'anoes' && villains.act !== 'stun') sandwich(fight);

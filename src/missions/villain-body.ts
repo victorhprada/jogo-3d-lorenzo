@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { join } from '../combat/ships.ts';
 import { ASGARD } from '../city/layout.ts';
+import { buildBragi } from './bodies/bragi.ts';
 import { buildGunnlod } from './bodies/gunnlod.ts';
 import { buildBaugi } from './bodies/baugi.ts';
 import { buildAnoes } from './bodies/anoes.ts';
@@ -40,16 +41,16 @@ import { buildThjazi } from './bodies/thjazi.ts';
 import { buildThrym } from './bodies/thrym.ts';
 import { createCold, skinOf } from './skin.ts';
 
-export const VILLAINS = ['ferrugem', 'vespeira', 'miragem', 'eclipse', 'noel', 'thrym', 'thjazi', 'loki', 'fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll', 'logi', 'alviss', 'velha', 'lobisomem', 'mula', 'iara', 'curupira', 'skrymir', 'hugi', 'elli', 'utgarda', 'cabra', 'vaqueiro', 'mae', 'boi', 'anoes', 'baugi', 'gunnlod'] as const;
+export const VILLAINS = ['ferrugem', 'vespeira', 'miragem', 'eclipse', 'noel', 'thrym', 'thjazi', 'loki', 'fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll', 'logi', 'alviss', 'velha', 'lobisomem', 'mula', 'iara', 'curupira', 'skrymir', 'hugi', 'elli', 'utgarda', 'cabra', 'vaqueiro', 'mae', 'boi', 'anoes', 'baugi', 'gunnlod', 'bragi'] as const;
 export type Villain = (typeof VILLAINS)[number];
 /** Villains who never leave Asgard. */
-const NORSE: readonly Villain[] = ['thrym', 'thjazi', 'loki', 'fenrir', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'skoll', 'logi', 'alviss', 'velha', 'skrymir', 'hugi', 'elli', 'utgarda', 'anoes', 'baugi', 'gunnlod'];
+const NORSE: readonly Villain[] = ['thrym', 'thjazi', 'loki', 'fenrir', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'skoll', 'logi', 'alviss', 'velha', 'skrymir', 'hugi', 'elli', 'utgarda', 'anoes', 'baugi', 'gunnlod', 'bragi'];
 /** Those who came in with the tide of Porto Áureo or later, and stay there. */
 export const TIDE: readonly Villain[] = ['tenaz', 'boto', 'boitata', 'jormungandr', 'matinta', 'papao', 'mapinguari', 'cuca', 'lobisomem', 'mula', 'iara', 'curupira', 'cabra', 'vaqueiro', 'mae', 'boi'];
 /** Who is on the island: Noel only comes for the Christmas special. */
 export const rosterOf = (natal: boolean, asgard = ASGARD): Villain[] => VILLAINS.filter((v) => (natal || v !== 'noel') && !(asgard ? TIDE : NORSE).includes(v));
 /** Those that go on foot; the others hover. */
-export const walks = (name: Villain | null) => name === 'ferrugem' || name === 'noel' || name === 'thrym' || name === 'fenrir' || name === 'tenaz' || name === 'hrungnir' || name === 'papao' || name === 'mapinguari' || name === 'skoll' || name === 'logi' || name === 'alviss' || name === 'velha' || name === 'gunnlod' || name === 'baugi' || name === 'anoes' || name === 'boi' || name === 'mae' || name === 'vaqueiro' || name === 'cabra' || name === 'utgarda' || name === 'elli' || name === 'hugi' || name === 'skrymir' || name === 'curupira' || name === 'iara' || name === 'mula' || name === 'lobisomem';
+export const walks = (name: Villain | null) => name === 'ferrugem' || name === 'noel' || name === 'thrym' || name === 'fenrir' || name === 'tenaz' || name === 'hrungnir' || name === 'papao' || name === 'mapinguari' || name === 'skoll' || name === 'logi' || name === 'alviss' || name === 'velha' || name === 'bragi' || name === 'gunnlod' || name === 'baugi' || name === 'anoes' || name === 'boi' || name === 'mae' || name === 'vaqueiro' || name === 'cabra' || name === 'utgarda' || name === 'elli' || name === 'hugi' || name === 'skrymir' || name === 'curupira' || name === 'iara' || name === 'mula' || name === 'lobisomem';
 /** What the body is doing. */
 export type Act = 'idle' | 'walk' | 'fly' | 'aim' | 'strike' | 'dash' | 'leap' | 'stun' | 'down';
 
@@ -61,7 +62,7 @@ const PARENT: Record<string, string> = {
   cadeira: 'quadril', escudo: 'quadril', remo1: 'quadril', remo2: 'quadril', remo3: 'quadril', chapeu: 'cabeca', boto: 'quadril', rabo: 'boto',
   rolo: 'quadril', fogueira: 'rolo', gomo: 'quadril', labareda: 'quadril', chama: 'tronco', juba: 'cabeca',
   crista: 'tronco', palpebra: 'cabeca', recife: 'rolo', navio: 'rolo', leque: 'rolo',
-  sono: 'cabeca', pilha: 'tronco', broca: 'cabeca', gorro: 'cabeca', panela: 'cabeca', aventalr: 'tronco', aventalz: 'tronco', fogo: 'cabeca', maleta: 'tronco', xale: 'tronco', trancas: 'cabeca', vaso: 'quadril', flor: 'quadril', tampa: 'tronco', goela: 'tronco', ponteiro: 'tronco', saia: 'quadril', coruja: 'quadril', mascara: 'coruja', voo: 'coruja', pluma: 'voo',
+  sono: 'cabeca', pilha: 'tronco', harpa: 'antebraco', broca: 'cabeca', gorro: 'cabeca', panela: 'cabeca', aventalr: 'tronco', aventalz: 'tronco', fogo: 'cabeca', maleta: 'tronco', xale: 'tronco', trancas: 'cabeca', vaso: 'quadril', flor: 'quadril', tampa: 'tronco', goela: 'tronco', ponteiro: 'tronco', saia: 'quadril', coruja: 'quadril', mascara: 'coruja', voo: 'coruja', pluma: 'voo',
   peao: 'quadril', pernas: 'peao', mao: 'peao',
 };
 export function parentOf(part: string) {
@@ -89,7 +90,7 @@ export function bodyParts(model: THREE.Object3D, skins?: Parameters<typeof skinO
 }
 
 /** Villains made in code, without a file to download. */
-export const HAND_MADE: Partial<Record<Villain, () => THREE.Object3D>> = { thrym: buildThrym, thjazi: buildThjazi, loki: buildLoki, fenrir: buildFenrir, skoll: buildSkoll, logi: buildLogi, alviss: buildAlviss, gunnlod: buildGunnlod, baugi: buildBaugi, anoes: buildAnoes, boi: buildBoi, mae: buildMae, vaqueiro: buildVaqueiro, cabra: buildCabra, utgarda: buildUtgarda, elli: buildElli, hugi: buildHugi, skrymir: buildSkrymir, curupira: buildCurupira, iara: buildIara, mula: buildMula, lobisomem: buildLobisomem, velha: buildVelha, tenaz: buildTenaz, boto: buildBoto, boitata: buildBoitata, jormungandr: buildJormungandr, nidhogg: buildNidhogg, hrungnir: buildHrungnir, hrym: buildHrym, hel: buildHel, matinta: buildMatinta, papao: buildPapao, mapinguari: buildMapinguari, cuca: buildCuca };
+export const HAND_MADE: Partial<Record<Villain, () => THREE.Object3D>> = { thrym: buildThrym, thjazi: buildThjazi, loki: buildLoki, fenrir: buildFenrir, skoll: buildSkoll, logi: buildLogi, alviss: buildAlviss, bragi: buildBragi, gunnlod: buildGunnlod, baugi: buildBaugi, anoes: buildAnoes, boi: buildBoi, mae: buildMae, vaqueiro: buildVaqueiro, cabra: buildCabra, utgarda: buildUtgarda, elli: buildElli, hugi: buildHugi, skrymir: buildSkrymir, curupira: buildCurupira, iara: buildIara, mula: buildMula, lobisomem: buildLobisomem, velha: buildVelha, tenaz: buildTenaz, boto: buildBoto, boitata: buildBoitata, jormungandr: buildJormungandr, nidhogg: buildNidhogg, hrungnir: buildHrungnir, hrym: buildHrym, hel: buildHel, matinta: buildMatinta, papao: buildPapao, mapinguari: buildMapinguari, cuca: buildCuca };
 let making = Promise.resolve();
 /** One at a time, with room for a frame between them. */
 const make = (build: () => THREE.Object3D) => { const made = making.then(() => new Promise<Part[]>((done, fail) => setTimeout(() => { try { done(bodyParts(build())); } catch (error) { fail(error); } }))); making = made.then(() => {}, () => {}); return made; };
@@ -209,6 +210,13 @@ export function createBody(name: Villain, size: number, material: THREE.Material
     carry(on: boolean) {
       const gift = joints.get('presente-d');
       if (gift) gift.visible = on;
+    },
+    /** The harp of Bragi: in his hand, or on the ground at his feet. */
+    unhand(off: boolean) {
+      const joint = joints.get('harpa-e'), home = off ? object : joints.get('antebraco-e');
+      if (!joint || !home || joint.parent === home) return;
+      home.add(joint);
+      if (off) { joint.position.set(0.95, 0.1, 0.62); joint.rotation.set(0.1, 0.5, -1.45); } else { joint.position.copy(rest.get('harpa-e')!); joint.rotation.set(0, 0, 0); }
     },
     /** The drill of Baugi: on his head, turned and lifted, or on the ground beside him. */
     drill(off: boolean, turn: number, lift: number) {
@@ -995,6 +1003,20 @@ export function createBody(name: Villain, size: number, material: THREE.Material
         else if (act === 'down') { both('coxa', 0); both('canela', 0); set('tronco', 0.12); set('cabeca', 0.12); set('braco-e', -0.6, 0, 0.1); set('antebraco-e', -1.6, 0, -0.5); set('braco-d', -1.1, 0, 0.35); set('antebraco-d', -0.3); drop = 0.01; rate = 5; } // offers a hand
       }
 
+      if (name === 'bragi') { // a careful old man, who apologises to the furniture
+        const s = Math.sin(stride);
+        set('saia', -0.02 + breath * 0.01, sway * 0.03); set('tronco', 0.06 + breath * 0.02, sway * 0.04); set('cabeca', 0.06 + breath * 0.03, sway * 0.16, 0.05); set('juba', -0.05 - breath * 0.02, 0, sway * 0.03); set('capa', 0.03 + breath * 0.02);
+        set('braco-e', -0.1, 0, 0.16); set('antebraco-e', -0.12); set('braco-d', -0.2 + breath * 0.02, 0, 0.14); set('antebraco-d', -0.6); set('harpa-e', 0.22); drop = 0.01;
+        if (act === 'idle') { if (Math.sin(time * 0.5) > 0) { set('braco-d', -1.1, 0, -0.2); set('antebraco-d', -1.75, 0, -0.25); set('cabeca', -0.1, 0.22, 0.1); } else { set('braco-d', -0.95 + Math.sin(time * 3) * 0.05, 0, -0.45); set('antebraco-d', -0.9, 0, -0.5); set('cabeca', 0.2, 0.25); } } // strokes his beard, or plucks the one string
+        else if (act === 'walk') { set('quadril', 0, s * 0.06, s * 0.03); set('tronco', 0.12, -s * 0.07); set('coxa-e', -s * 0.32); set('coxa-d', s * 0.32); set('canela-e', Math.max(0, -s) * 0.4); set('canela-d', Math.max(0, s) * 0.4); set('braco-d', -s * 0.3 - 0.1, 0, 0.18); set('saia', 0.03, -s * 0.05, s * 0.03); set('capa', 0.16, 0, s * 0.03); drop = 0.03; rate = 12; }
+        else if (act === 'aim') { set('tronco', -0.08, -0.15); set('braco-e', -1.35, 0, 0.1); set('antebraco-e', -0.35); set('harpa-e', 1.55); set('braco-d', -1.5, 0, -0.25); set('antebraco-d', -0.9, 0, -0.3); set('cabeca', 0.05, 0.2); }
+        else if (act === 'strike') { set('tronco', 0.12, 0.25); set('braco-e', -1.35, 0, 0.1); set('antebraco-e', -0.25); set('harpa-e', 1.45); set('braco-d', -1.4, 0, 0.75); set('antebraco-d', -0.15); set('capa', 0.3); rate = 20; }
+        else if (act === 'dash') { set('quadril', 0); set('tronco', 0.2); set('capa', 0.5); both('coxa', 0); both('canela', 0); }
+        else if (act === 'leap') { both('coxa', -0.4, 0, 0.05); both('canela', 0.6); set('braco-d', -0.9, 0, 0.9); set('capa', 0.7); set('juba', -0.4); set('saia', -0.08); }
+        else if (act === 'stun') { const k = Math.sin(time * 2.1); set('tronco', -0.06, k * 0.04); set('cabeca', -0.16, k * 0.08, k * 0.06); both('braco', -0.55, 0, 0.35 + k * 0.05); both('antebraco', -1.35, 0, -0.1); set('harpa-e', 1.8); set('juba', 0.06); drop = 0.01; rate = 6; } // empty hands, all ears
+        else if (act === 'down') { both('coxa', 0); both('canela', 0); set('tronco', 0.26); set('cabeca', 0.3); set('braco-d', -0.75, 0, -0.15); set('antebraco-d', -1.7, 0, -0.45); set('braco-e', -0.1, 0, 0.12); set('antebraco-e', -0.3); set('harpa-e', 0.4); drop = 0.01; rate = 5; } // a hand on his heart, and a long bow
+      }
+
       if (name === 'velha') { // knits while she walks, and while she fights
         const s = Math.sin(stride * 1.1), knit = Math.sin(time * 9), tug = Math.sin(time * 24), shawl = joints.get('xale'), flower = joints.get('flor');
         if (shawl) shawl.visible = act !== 'stun' && act !== 'down';
@@ -1065,7 +1087,7 @@ export function createBody(name: Villain, size: number, material: THREE.Material
       const k = 1 - Math.exp(-rate * dt);
       for (const [part, [x, y, out]] of goals) {
         const joint = joints.get(part);
-        if (!joint) continue;
+        if (!joint || part === 'harpa-e' && joint.parent === object) continue; // it lies where it fell
         const r = joint.rotation, z = part.endsWith('-d') ? -out : out;
         r.set(r.x + (x - r.x) * k, r.y + (y - r.y) * k, r.z + (z - r.z) * k);
       }
