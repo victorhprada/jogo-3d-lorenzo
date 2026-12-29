@@ -18,6 +18,7 @@ Textos do jogo, documentos, commits e scripts do Blender em português; código 
 - As temporadas de maio (Porto, `historia-porto-4.md`), junho (Asgard, `historia-asgard-4.md`) e julho de 2027 (Porto, `historia-porto-5.md`) seguem o mesmo formato.
 - A temporada 5 de Asgard, para agosto de 2027, está em `historia-asgard-5.md`.
 - A temporada 6 de Porto Áureo, para setembro de 2027, está em `historia-porto-6.md`.
+  O Saci em 3D (`src/missions/saci.ts`) é um amigo, e não um vilão: aparece na luta do Romãozinho e ao lado dele em `personagens.html`.
 - **Toda melhoria nova entra também na tela de release** (`release.html` e `src/release.ts`), na mesma entrega. Sem contagem de heróis, vilões ou itens.
 - **Não conte como vencer os vilões**, nem no jogo nem na release: o `brief` deles é uma charada, e as falas só dão pistas. A resposta fica nos comentários de `villains.ts`.
 - `release.html`: página de release. **Leia `design.md` antes de mudar o visual dela.** `src/release.ts` cuida do 3D, da campanha e da loja; `src/release-cards.ts`, dos cartões que reagem ao toque. Eles usam dados do jogo (mapa, falas, preços): não escreva números à mão.

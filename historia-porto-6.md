@@ -83,6 +83,8 @@ Para setembro de 2027: quatro capítulos, um por semana. Continua o final de Asg
 
 **Insígnia da temporada:** "O Gorro Vermelho", para quem terminar até 10 de outubro.
 
+**No jogo:** capítulo 4, para sair na terça, 28 de setembro. A chave dele é `romao`, e o modelo do Saci está no mesmo arquivo, `bodies/romao.ts`. Na terceira vez em que a peneira desce, acaba o vento, e a luta termina sem ele. O Saci aparece ao lado do menino também em `personagens.html`.
+
 ## O que vem das tradições e o que mudamos
 
 | Na tradição | Na nossa história |

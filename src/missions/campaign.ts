@@ -13,7 +13,7 @@ export interface Season { name: string; until: string; chapters: Chapter[] }
 export const SEASON_LENGTH = 4;
 
 /** Not Nina: the question mark is the clue. */
-const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', LOBISOMEM = 'Lobisomem', IARA = 'Iara', CURUPIRA = 'Curupira', CABRA = 'Cabra Cabriola', VAQUEIRO = 'Vaqueiro Misterioso', MAE = 'Mãe do Ouro', BOI = 'O Boi', FULO = 'Comadre Fulozinha', PISA = 'Pisadeira', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', CUCA = 'A Cuca', RATATOSK = 'Ratatosk, de Asgard', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
+const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', LOBISOMEM = 'Lobisomem', IARA = 'Iara', CURUPIRA = 'Curupira', CABRA = 'Cabra Cabriola', VAQUEIRO = 'Vaqueiro Misterioso', MAE = 'Mãe do Ouro', BOI = 'O Boi', FULO = 'Comadre Fulozinha', PISA = 'Pisadeira', ROMAO = 'Romãozinho', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', CUCA = 'A Cuca', RATATOSK = 'Ratatosk, de Asgard', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
 
 const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', ALVISS = 'Alvíss, o Sabe-Tudo', VELHA = 'Velha do Bosque de Ferro', SKRYMIR = 'Skrymir, o Dorminhoco', HUGI = 'Hugi, o Veloz', ELLI = 'Elli, a Vovó Campeã', UTGARDA = 'Utgarda-Loki', BRAGI = 'Bragi, o poeta', ANOES = 'Fjalar e Galar', BAUGI = 'Baugi, o Furador', GUNNLOD = 'Gunnlöð, a guardiã', FILHA = 'A filha da Sól', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
 
@@ -1220,6 +1220,32 @@ const PORTO: Season[] = [
             kind: 'pisa', goal: 'Suba ao telhado da Pisadeira',
             before: [{ who: PISA, text: 'Chega. Antena no chão, telha quebrada, risada à meia-noite. Quem pisa aqui SOU EU.' }, 'Ela sabe quem é o menino, herói. Está no X azul-claro do mapa. E não pise forte!'],
             after: [{ who: PISA, text: 'O tal menino? Mora no alto da torre velha. Ri sozinho. E chora depois, achando que ninguém escuta. Eu moro no telhado, querido. Escuto tudo.' }, 'Saci. O vento, o farol, o telhado. Chega de histórias.', { who: SACI, text: 'Está bem! Eu… apostei. Uma corrida, numa perna só. Um menino disse que ganhava de mim. E ganhou. Ninguém nunca tinha ganhado.' }, 'Ah, Saci. Por que não contou antes?', { who: SACI, text: 'Porque sem gorro eu sou só um menino que pula. E eu queria que vocês continuassem rindo.' }],
+          },
+        ],
+      },
+      {
+        name: 'A Aposta', villain: 'romao',
+        about: 'O menino do redemoinho tem um gorro grande demais e um nome que ninguém conhece. O Saci quer falar com ele. Sem gorro, sem vento e sem piada pronta.',
+        steps: [
+          {
+            kind: 'delivery', goal: 'Devolva o que ele tirou do lugar',
+            before: ['Herói, a cidade acordou trocada: o sino está na peixaria, e o peixe, no campanário. Devolva tudo, pelos feixes amarelos.', { who: MAROLA, text: 'Cada coisa tem um bilhete. Ninguém leu, porque a letra é um horror.' }],
+            after: [{ who: MAROLA, text: 'Coloquei os óculos. Aqui diz: “Fui eu. Assinado: Romãozinho.” Em TODOS.' }, 'Romãozinho? E todo mundo dizendo que foi o Saci…', { who: SACI, text: 'Vinte anos levando a fama pelas travessuras dele. E eu nunca perguntei de quem eram.' }],
+          },
+          {
+            kind: 'race', goal: 'Atravesse os redemoinhos tortos',
+            before: ['Ele encheu o céu de redemoinhos, pelos anéis azuis! Mas são todos tortos.', { who: SACI, text: 'É o gorro. Ele obedece a quem sabe pular. E o menino só sabe correr.' }],
+            after: ['Passou por todos! No último, ouvi uma voz pequena: “Alguém viu? Fui eu que fiz!”', { who: ROMAO, text: 'Eu não disse nada! Quem falou foi… o Saci! Quer dizer, o Saci sou eu!' }],
+          },
+          {
+            kind: 'guard', goal: 'Proteja o Saci no ar',
+            before: ['O Saci pediu o microfone. Ao vivo, sem gorro e sem piada pronta. Cuide da antena, herói, no feixe anil.', { who: SACI, text: 'Alô, Porto. Aqui é o Saci. Eu não perdi o gorro para o vento. Perdi uma aposta. E fiquei com vergonha.' }],
+            after: [{ who: SACI, text: 'Romãozinho, se você está ouvindo: a corrida foi justa. E as suas travessuras são muito boas. Eu devia ter dito isso antes.' }, { who: MAROLA, text: 'Olhem só. A cidade inteira parou para escutar. E ele não fez nem uma piada.' }],
+          },
+          {
+            kind: 'romao', goal: 'Ajude o Saci a falar com o Romãozinho',
+            before: [{ who: ROMAO, text: 'É mentira! Ninguém nunca lembra de mim. Agora o Saci sou EU!' }, { who: SACI, text: 'Eu vou com você, herói. Devagar, que é numa perna só. Peguei emprestada a peneira da Marola.' }, 'Eles estão no X vermelho do mapa. Vá, e não perca o Saci de vista!'],
+            after: [{ who: SACI, text: 'O gorro? Já ponho. Antes, uma. O que o tomate foi fazer no banco? Foi tirar extrato!' }, 'Saci… essa é PÉSSIMA. A cidade inteira está rindo!', { who: SACI, text: 'Sem gorro! Viram? Perdi a aposta cedo demais.' }, { who: MAROLA, text: 'E este é seu, menino. Verde, do tamanho certo. Bordei o seu nome, para ninguém mais errar.' }, 'No dia seguinte sumiu o pandeiro da torre. Isso só pode ser coisa do ROMÃOZINHO!', { who: ROMAO, text: 'FUI EEEEEU!' }, { who: HEIMDALL, text: 'Nina? Conte as cores da ponte para mim, por favor. Eu contei três vezes. Está faltando uma.' }],
           },
         ],
       },

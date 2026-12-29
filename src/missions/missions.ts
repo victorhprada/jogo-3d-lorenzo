@@ -58,6 +58,7 @@ export const KINDS = {
   perna: { name: 'Perna Cabeluda', brief: 'Quem tem o pé no chão não cai. Está escrito na minha sola', color: 0x9a5fe0, fight: true },
   fulo: { name: 'Comadre Fulozinha', brief: 'Entraram sem bater na porta. Em casa alheia, primeiro vem o agrado', color: 0x3fae5a, fight: true },
   pisa: { name: 'Pisadeira', brief: 'Desta cidade eu só conheço o topo. Tenho horror a olhar para cima', color: 0x2fb8c8, fight: true },
+  romao: { name: 'Romãozinho', brief: 'Correndo, ninguém me pega. Só me pega quem não tem pressa', color: 0xd8202c, fight: true },
   velha: { name: 'Velha do Bosque de Ferro', brief: 'O que é de ferro vem para o meu colo. O que não é, eu nem enxergo', color: 0x9fb4c8, fight: true },
   alviss: { name: 'Alvíss, o Sabe-Tudo', brief: 'Sei o nome de tudo, em todas as línguas. Só não me pergunte que horas são', color: 0xb08aff, fight: true },
   logi: { name: 'Logi, o Fogo Comilão', brief: 'Como a carne, o osso e o prato. Só não aceito o que me servem no copo', color: 0xff6a14, fight: true },
@@ -113,6 +114,7 @@ const LINES: Record<Villain, [string, string]> = {
   perna: ['TOC. TOC. TOC-TOC-TOC. (O Saci traduz: “ela disse que hoje ninguém fica de pé”.)', 'A Perna dobrou o joelho, numa reverência. Preso no cadarço, há um fio de lã vermelha.'],
   fulo: ['“Quem entrou na minha mata sem pedir licença? E ainda de sapato!”', '“Briga boa. Volte quando quiser. Mas bata na porta.” E ela acenou, contente.'],
   pisa: ['TOC, TOC, TOC! “Quem é que anda pisando no MEU telhado?”', '“Está bem, está bem! Pise onde quiser. Mas de meia, que eu quero dormir.”'],
+  romao: ['“O Saci já era! Agora o Saci sou EU!” O vento girou, rindo.', '“Vocês… sabem o meu nome?” Ele parou de rodar. E sorriu, com um dente a menos.'],
   velha: ['Leve tudo. Menos a lanterna. Por favor, menos a lanterna.', 'A Velha do Bosque de Ferro baixou as agulhas. No vaso vazio dela, alguma coisa verde se mexeu.'],
   alviss: ['Na verdade, tecnicamente, você está errado.', 'O Alvíss fechou o livro, coçou a barba e disse três palavras que nunca tinha dito: “eu não sei”.'],
   logi: ['Você vai terminar esse telhado?', 'Buuurp! O Logi pediu desculpas e devolveu os bancos da praça. Meio chamuscados.'],
@@ -666,6 +668,7 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
         : missions.active === 'perna' ? (villains.act === 'stun' ? 'Ela caiu de sola para cima!' : villains.act === 'dash' ? 'Ela tirou o pé do chão!' : 'O pé dela está firme no chão.')
         : missions.active === 'fulo' ? (villains.act === 'stun' ? 'Licença pedida. Ela prendeu o cabelo!' : villains.gift ? 'O pote de mel está com você.' : 'O cabelo dela segura tudo.')
         : missions.active === 'pisa' ? (villains.act === 'stun' ? 'Ela caiu sentada!' : villains.climbs > 1 ? 'As telhas estão acabando.' : villains.climbs ? 'Ela não aguenta ver ninguém acima dela.' : 'Tudo o que vem de baixo bate no tamanco.')
+        : missions.active === 'romao' ? (villains.tamed ? 'Acabou o vento: o gorro está com o Saci!' : villains.act === 'stun' ? 'Ele caiu sentado, sem o gorro!' : villains.act === 'dash' ? 'Dentro do vento, nada o atinge.' : 'O Saci veio, devagar, com uma peneira.')
         : missions.active === 'velha' ? (villains.act === 'stun' ? 'Ela está tonta e sem o xale!' : villains.act === 'dash' ? 'Tudo o que é de ferro está indo para o colo dela…' : 'O xale dela apara tudo.')
         : missions.active === 'alviss' ? (villains.act === 'stun' ? 'Os pés dele viraram pedra!' : villains.sunned > 0.3 ? 'Ele está suando atrás do guarda-chuva…' : 'Ele tem resposta para tudo.')
         : missions.active === 'logi' ? (villains.act === 'stun' ? 'Virou uma brasinha com soluço!' : villains.swell > 1.3 ? 'Ele está cada vez maior!' : 'Ele ainda está com fome.')
