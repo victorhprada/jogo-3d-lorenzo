@@ -4,7 +4,7 @@ import { KINDS } from './missions/missions.ts';
 import { rosterOf, VILLAINS, type Villain } from './missions/villain-body.ts';
 
 export const HEROES = {
-  carcara: { name: 'Carcará', text: 'Soldado de armadura pesada, vermelha e preta, com reator azul no peito. Voa, dispara, lança mísseis e tem o raio do peito e os lasers das mãos.',
+  carcara: { name: 'Carcará', text: 'Soldado de armadura pesada, vermelha e preta, com reator azul no peito e propulsores reforçados nas costas. Voa, dispara, lança mísseis e tem o raio do peito e os lasers das mãos.',
     story: 'Ninguém em Porto Áureo sabe quem veste a armadura. Por baixo dela há uma pessoa comum, de camiseta e calça, que um dia viu as primeiras naves no céu da ilha e decidiu não ficar só olhando. Desde então, quando o reator azul acende, a cidade sabe que o Carcará está no ar.' },
   estrondo: { name: 'Estrondo', text: 'Deus do trovão de armadura azul-petróleo e cobre. Golpeia e arremessa o Racha-Céu, lança raios e chama a tempestade.',
     story: 'Guardião de Asgard, Estrondo aprendeu a chamar a tempestade antes de aprender a andar. Quando o portal se abriu sobre Porto Áureo, ele atravessou com o Racha-Céu na mão para lutar ao lado do Carcará. O martelo Trovoada fica guardado: só sai quando a luta pede o golpe supremo.' },
