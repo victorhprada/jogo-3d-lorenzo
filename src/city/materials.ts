@@ -14,6 +14,8 @@ export const RIPPLES = 16;
 export const shared = {
   uTime: { value: 0 }, uFocus: { value: new THREE.Vector3() },
   uNoise: { value: null as THREE.Texture | null }, uCity: { value: null as THREE.Texture | null }, uSigns: { value: null as THREE.Texture | null },
+  /** 1 while a piece of the sun is missing, in the third season of Asgard. */
+  uBite: { value: 0 },
   /** Rings spreading over the water: x, z, the time they started and their strength. */
   uRipples: { value: Array.from({ length: RIPPLES }, () => new THREE.Vector4(0, 0, -1e3, 0)) },
 };
@@ -160,7 +162,7 @@ export function createLeaves() {
 }
 
 const COMMON = /* glsl */`
-uniform float uTime;
+uniform float uTime, uBite;
 uniform vec3 uFocus;
 uniform sampler2D uNoise, uCity, uSigns;
 const vec3 SUN = ${vec(SUN.x, SUN.y, SUN.z)};
@@ -949,7 +951,13 @@ varying vec3 vDir;
 void main() {
   vec3 d = normalize(vDir), c = skyColor(d);
   float s = max(dot(d, SUN), 0.);
-  c += ${VIRADA ? 'vec3(.92, .95, 1.) * (smoothstep(.99968, .99974, s) * (1.5 - .7 * noise(d.xy * 9.).r) + pow(s, 900.) * .16)' : 'vec3(1., .86, .62) * (smoothstep(.99985, .99996, s) * 14. + pow(s, 900.) * 1.5)'};
+  c += ${VIRADA ? 'vec3(.92, .95, 1.) * (smoothstep(.99968, .99974, s) * (1.5 - .7 * noise(d.xy * 9.).r) + pow(s, 900.) * .16)' : 'vec3(1., .86, .62) * (smoothstep(.99985, .99996, s) * 14. + pow(s, 900.) * 1.5) * (1. - uBite)'};
+  ${ASGARD && !VIRADA ? /* glsl */`if (uBite > 0. && s > .9) { // a bigger disc, or nobody would see what is missing: three tooth marks on one side
+    vec3 right = normalize(cross(vec3(0., 1., 0.), SUN)), up = cross(SUN, right);
+    vec2 q = vec2(dot(d, right), dot(d, up)) / .055;
+    float disc = smoothstep(1., .93, length(q)), gap = min(length(q - vec2(.8, .66)) - .56, min(length(q - vec2(.3, 1.)) - .42, length(q - vec2(1.06, .12)) - .42));
+    c = mix(c, vec3(1.6, .9, .28) * 1.15, disc * smoothstep(-.02, .05, gap) * uBite);
+  }` : ''}
   ${ASGARD || VIRADA ? /* glsl */`// Stars, in Asgard also by day, and there a green veil of northern lights.
   float high = smoothstep(.2, .85, d.y); vec2 sp = d.xz / (d.y + .4) * 70.;
   c += high * step(.98, hash(floor(sp))) * smoothstep(.4, 0., length(fract(sp) - .5)) * 1.6;

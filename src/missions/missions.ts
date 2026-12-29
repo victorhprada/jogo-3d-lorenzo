@@ -31,6 +31,37 @@ export const KINDS = {
   thjazi: { name: 'Thjazi, a Águia Gigante', brief: 'O céu inteiro é meu, mas nunca faço ninho perto da lareira', color: 0x9a86ff, fight: true },
   loki: { name: 'Loki, o Homem de Mil Caras', brief: 'Roubo a cara dos outros, e o ponto fraco vem junto', color: 0x35d07a, fight: true },
   fenrir: { name: 'Fenrir, o Lobo Gigante', brief: 'Ferro nenhum me prende. Já um laço de fita, quando perco o fôlego…', color: 0xffc9f4, fight: true },
+  tenaz: { name: 'Mestre Tenaz, o Eremita', brief: 'Minha casa vai comigo. O problema é o dia da mudança', color: 0x3d8bff, fight: true },
+  boto: { name: 'O Boto', brief: 'Danço com qualquer vento, menos o que mexe com a minha elegância', color: 0xff6fb5, fight: true },
+  boitata: { name: 'Boitatá, a Cobra de Fogo', brief: 'Enxergo tudo o que corre. O resto, para mim, é escuridão', color: 0xb8ff4a, fight: true },
+  nidhogg: { name: 'Nidhogg, o Dragão Roedor', brief: 'Mordo antes de pensar. Pensar, só quando não consigo mais abrir a boca', color: 0xff8f3a, fight: true },
+  hrungnir: { name: 'Hrungnir, o Gigante de Pedra', brief: 'Meu escudo para qualquer golpe. Só preciso saber de onde ele vem', color: 0xe6d3a3, fight: true },
+  hel: { name: 'Hel, a Senhora do Mundo de Baixo', brief: 'Metade de mim sente tudo. A outra agradece a visita', color: 0x2fd0b0, fight: true },
+  hrym: { name: 'Hrym, o Capitão do Naglfar', brief: 'Cortam, e eu cresço. Só perco a paciência quando ando em círculos', color: 0xb87a45, fight: true },
+  cuca: { name: 'Cuca, a que Não Consegue Dormir', brief: 'Já fiz dormir o mundo inteiro. Comigo ninguém conseguiu, com esse barulho todo', color: 0xb59cf0, fight: true },
+  lobisomem: { name: 'Lobisomem', brief: 'Perco a cabeça uma vez por mês. O que eu não posso perder são os recibos', color: 0xd8b06a, fight: true },
+  mula: { name: 'Mula sem Cabeça', brief: 'Todo mundo foge da minha frente. Ninguém nunca me fez companhia', color: 0xff7a1a, fight: true },
+  iara: { name: 'Iara', brief: 'Todos param para me olhar. Quem será que não olharia?', color: 0x2fd6a8, fight: true },
+  curupira: { name: 'Curupira', brief: 'Siga os meus passos e nunca vai me achar', color: 0x9be04a, fight: true },
+  skrymir: { name: 'Skrymir, o Dorminhoco', brief: 'Caiu uma folha? Duas? Ora, é só mexer a cama que eu acordo', color: 0x8fb4ff, fight: true },
+  hugi: { name: 'Hugi, o Veloz', brief: 'Já cheguei. E você, já pensou em parar?', color: 0x3f8cff, fight: true },
+  elli: { name: 'Elli, a Vovó Campeã', brief: 'Ninguém me vence em pé. Os que me esperam chegar são os meus preferidos', color: 0xe58fc0, fight: true },
+  utgarda: { name: 'Utgarda-Loki', brief: 'Olhe bem para mim. Não, não ali. Para MIM', color: 0xe0324a, fight: true },
+  cabra: { name: 'Cabra Cabriola', brief: 'Abra a porta, sou eu. Pode confiar: eu nunca digo a verdade', color: 0xffb21a, fight: true },
+  vaqueiro: { name: 'Vaqueiro Misterioso', brief: 'Laço meu não solta. Às vezes me arrependo', color: 0xc9762f, fight: true },
+  mae: { name: 'Mãe do Ouro', brief: 'Sirva-se. Todos se servem. Um dia alguém ainda me surpreende', color: 0xffe08a, fight: true },
+  boi: { name: 'O Boi', brief: 'Todo ano eu caio. Todo ano é igual. Só falta alguém mudar o fim', color: 0xf25aa0, fight: true },
+  anoes: { name: 'Fjalar e Galar, os Irmãos do Pote', brief: 'Eu começo a frase, ele termina. Só não fique no meio da conversa', color: 0xd9e04a, fight: true },
+  baugi: { name: 'Baugi, o Furador', brief: 'Para um lado, eu aperto. Do outro, prefiro nem falar', color: 0x2f9ab0, fight: true },
+  gunnlod: { name: 'Gunnlöð, a Guardiã', brief: 'Canto uma vez só. Quem escuta sabe o que responder', color: 0xc9671f, fight: true },
+  velha: { name: 'Velha do Bosque de Ferro', brief: 'O que é de ferro vem para o meu colo. O que não é, eu nem enxergo', color: 0x9fb4c8, fight: true },
+  alviss: { name: 'Alvíss, o Sabe-Tudo', brief: 'Sei o nome de tudo, em todas as línguas. Só não me pergunte que horas são', color: 0xb08aff, fight: true },
+  logi: { name: 'Logi, o Fogo Comilão', brief: 'Como a carne, o osso e o prato. Só não aceito o que me servem no copo', color: 0xff6a14, fight: true },
+  skoll: { name: 'Sköll, o Lobo que Alcançou o Sol', brief: 'Passei a vida correndo atrás. Nunca olhei se vinha alguém na frente', color: 0xffb52e, fight: true },
+  mapinguari: { name: 'Mapinguari, o Guardador de Horas', brief: 'Engoli todas as horas. De vez em quando, uma delas quer sair', color: 0xd9702e, fight: true },
+  papao: { name: 'Bicho-Papão, o do Embaixo da Cama', brief: 'De longe, sou do tamanho do seu medo. De perto, prefiro que ninguém repare', color: 0x7a55d8, fight: true },
+  matinta: { name: 'Matinta Perera, a Dona do Assobio', brief: 'Nenhum vento me derruba. Já uma boa educação me faz sentar', color: 0xe0a060, fight: true },
+  jormungandr: { name: 'Jörmungandr, a Serpente do Mundo', brief: 'Dei a volta no mundo inteiro e só encontrei a mim mesma', color: 0xa45cff, fight: true },
 } as const;
 export type Kind = keyof typeof KINDS;
 /** The mission of an event, on the island only while it lasts. */
@@ -53,6 +84,37 @@ const LINES: Record<Villain, [string, string]> = {
   thjazi: ['Tudo o que voa em Asgard é meu!', 'O Thjazi caiu do céu! Iduna e as maçãs estão a salvo.'],
   loki: ['Eu nunca minto. Só mudo de cara.', 'As máscaras do Loki acabaram!'],
   fenrir: ['Auuuuu!', 'A fita segurou! E o Fenrir… virou filhote?'],
+  tenaz: ['Alugado! Este porto está alugado!', 'O Mestre Tenaz se rendeu! Agora ele só quer um cantinho para morar.'],
+  boitata: ['Fogo contra fogo. Ninguém passa.', 'O Boitatá baixou a cabeça. Ele não era o inimigo.'],
+  nidhogg: ['Quem foi que me chamou de minhoca?', 'O Nidhogg largou a raiz! Ele só queria um pedido de desculpas.'],
+  hrungnir: ['Pedra não chora!', 'O Hrungnir sentou no escudo e… está chorando?'],
+  hel: ['Fique. Todo mundo sempre vai embora.', 'A Hel se sentou… e alguém pulou no colo dela!'],
+  cuca: ['Silêncio… por favor. É só uma noite.', 'Shhh… A Cuca dormiu.'],
+  lobisomem: ['Auuu… com licença. Auuuuu!', 'O Lobisomem ajeitou a gravata, pediu desculpas pela mordida e entregou um cartão de visita.'],
+  mula: ['Hiiiiinhóóó! (O Saci traduz: “ela disse boa noite”.)', 'O freio de ferro caiu no chão. A Mula sem Cabeça balançou o rabo, e a fogueira ficou do tamanho de uma vela de aniversário.'],
+  iara: ['Chegue mais perto. Eu só quero companhia.', 'A Iara riu, ajeitou a flor no cabelo e soltou os barcos. O porto inteiro acordou com torcicolo.'],
+  curupira: ['Perdido, eu? Quem está perdido é você!', 'O Curupira parou, olhou para um lado, olhou para o outro e disse, bem baixinho: “Tá bom. Eu me perdi.”'],
+  skrymir: ['Zzzz… hum… mais cinco minutinhos… zzzz…', 'Skrymir acordou, pediu desculpas pelo ronco, carimbou os ingressos e voltou a dormir. Agora, fora da pista.'],
+  hugi: ['Já ganhei. Quer que eu espere você começar?', 'Hugi ficou de mãos nos joelhos, tentando lembrar como se respira. É a primeira vez que alguém chega antes dele em algum lugar: na linha de chegada, parado.'],
+  elli: ['Não tenha pressa, meu bem. Eu alcanço todo mundo.', 'Elli bateu palmas, tirou a medalha do próprio pescoço e pôs no seu. “Comigo todo mundo cai um dia. Você caiu com elegância.”'],
+  utgarda: ['Bem-vindo à última prova! As regras mudaram enquanto você lia esta frase.', 'O rei tirou a coroa torta e fez uma reverência. “Eu perdi. Nossa. Então é assim? Nem dói tanto.”'],
+  cabra: ['Toc, toc, toc! Quem bate? É a Nina! Bééé… quer dizer, é a Nina!', 'A Cabra cuspiu uma bandeirinha, quase inteira. “Bééé. Está bem. Desta vez a voz é minha mesmo.”'],
+  vaqueiro: ['Boa noite. Não leve a mal, moço: é serviço.', 'Ele tirou o chapéu, só um pouquinho. “Pela primeira vez, fico até o fim. Quer ouvir uma história?”'],
+  mae: ['Que armadura bonita. Brilha. Então deve ser minha.', 'Ela guardou a bola de fogo no bolso. “Fique com o Boi. E com isto: nenhum recibo.” Do chapéu do Lobisomem saiu um gemido.'],
+  boi: ['Já sei como termina. Sempre termina igual. Vamos acabar logo com isso.', 'O Boi se levantou devagar, e ninguém tinha mandado. “Então… dá para acabar assim?” E a festa começou!'],
+  anoes: ['Bem-vindo à nossa… —loja! Palavra fresca, no… —vidrinho! Quer levar… —PANCADA?', 'Os irmãos se abraçaram, com um galo em cada testa. “A gente promete que…” “…devolve o troco!”'],
+  baugi: ['Quem mandou parar a obra? Eu tenho hora marcada! Medi duas vezes: você está bem no meio do meu buraco.', 'Baugi olhou para a broca, caída no chão. “Eu nunca perguntei o que tinha dentro. Ninguém me disse que podia perguntar.”'],
+  gunnlod: ['“Eu prometi guardar três potes, e nunca quebrei uma promessa. Você veio me trazer notícias… ou veio buscar?”', 'Ela riu, pela primeira vez em muito tempo. “Você ouviu. Alguém finalmente ouviu!” E destampou os potes.'],
+  velha: ['Leve tudo. Menos a lanterna. Por favor, menos a lanterna.', 'A Velha do Bosque de Ferro baixou as agulhas. No vaso vazio dela, alguma coisa verde se mexeu.'],
+  alviss: ['Na verdade, tecnicamente, você está errado.', 'O Alvíss fechou o livro, coçou a barba e disse três palavras que nunca tinha dito: “eu não sei”.'],
+  logi: ['Você vai terminar esse telhado?', 'Buuurp! O Logi pediu desculpas e devolveu os bancos da praça. Meio chamuscados.'],
+  skoll: ['E agora? Alguém me explica o que se faz DEPOIS de alcançar?', 'Hic! Ele cuspiu o pedaço do sol!'],
+  mapinguari: ['Não abro a boca! Prometi!', 'Buuurp! O Mapinguari soltou um arroto, e os relógios voltaram para a cidade.'],
+  papao: ['Buu! Não? Nem um pouquinho?', 'O Bicho-Papão sentou no chão e abraçou o ursinho. Medo de quem, mesmo?'],
+  matinta: ['Prometeu, tem que cumprir!', 'A Matinta Perera pousou de vez! Agora ela quer saber se tem mais bolo.'],
+  hrym: ['Todos a bordo! Não é pergunta.', 'O Naglfar encalhou, e o capitão cruzou os braços!'],
+  jormungandr: ['Onde está o meu irmão?', 'O círculo se fechou! A serpente dormiu em volta da ilha.'],
+  boto: ['Tire o pé do chão, meu bem, e não toque no chapéu.', 'Fim do baile! O Boto devolveu a lâmpada do farol.'],
   eclipse: ['O sol desta cidade se apaga hoje!', 'O Barão Eclipse foi derrotado! O sol volta a brilhar.'],
 };
 
@@ -351,7 +413,8 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
       if (noel && i < NOEL_TRIES) { const a = rand(Math.PI), d = between(NOEL_NEAR, NOEL_FAR); x = hero.position.x + Math.cos(a) * d; z = hero.position.z + Math.sin(a) * d; }
       const p = flat(x, z, 0);
       if (!p || Math.hypot(hero.position.x - p.x, hero.position.z - p.z) < 100) continue;
-      if (isVillain(b.kind) && combat.blocked(spot.copy(p).setY(p.y + 4.5), 4.5)) continue; // villains are tall and wide
+      const berth = b.kind === 'hrym' ? 8 : 4.5; // villains are tall and wide, and one of them is a ship
+      if (isVillain(b.kind) && combat.blocked(spot.copy(p).setY(p.y + 4.5), berth)) continue;
       if (isVillain(b.kind) && (p.y > 1 || city.nearRoad?.(p.x, p.z, OFF_ROAD))) continue; // on the ground, away from the cars
       if (isVillain(b.kind) && (city.crownGap?.(p.x, p.z) ?? Infinity) < CLEAR) continue; // no leaves may hide them
       found++;
@@ -465,7 +528,7 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
     else (shots.material as THREE.MeshBasicMaterial).color.setRGB(5, 0.7, 3);
     if (isVillain(b.kind)) {
       villains.begin(b.kind, b.position);
-      say(`“${LINES[b.kind][0]}” ${KINDS[b.kind].brief}${/[.…]$/.test(KINDS[b.kind].brief) ? '' : '.'}`, 9);
+      say(`“${b.kind === 'jormungandr' && hero.thunder ? 'Você outra vez? ' : ''}${LINES[b.kind][0]}” ${KINDS[b.kind].brief}${/[.…?!]$/.test(KINDS[b.kind].brief) ? '' : '.'}`, 9);
     } else say(KINDS[b.kind].brief);
   }
   function end(won: boolean, text: string) {
@@ -571,6 +634,41 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
       missions.objective = missions.active === 'eclipse' ? (left ? `O escudo dele está ligado${left < 3 ? ', mas enfraqueceu!' : '.'}` : 'O escudo caiu!')
         : missions.active === 'loki' ? (villains.form === 'loki' ? 'É o Loki de verdade!' : `Aquele é mesmo o ${KINDS[villains.form].name.split(',')[0]}?`)
         : missions.active === 'fenrir' && villains.loops.some((l) => l.on) ? `Ele está sem fôlego! Fita: ${villains.loops.filter((l) => l.done).length} de ${villains.loops.length}`
+        : missions.active === 'tenaz' && !villains.home ? 'Ele está sem casa!'
+        : missions.active === 'jormungandr' && villains.act === 'stun' ? 'O círculo se fechou!'
+        : missions.active === 'hel' && villains.act === 'leap' ? 'Ela está mudando de lado!'
+        : missions.active === 'cuca' && villains.act === 'leap' ? 'Uaaaaah…'
+        : missions.active === 'cuca' && !left ? 'Ela está cochilando… Shhh.'
+        : missions.active === 'lobisomem' ? (villains.act === 'stun' ? 'Ele largou tudo para juntar os papéis!' : 'Ele se desvia de tudo, com muita educação.')
+        : missions.active === 'mula' ? (villains.act === 'stun' ? 'Ela parou, e o freio está à mostra!' : villains.ridden ? 'Ela sentiu alguém ali. Segure firme!' : 'Os golpes só atiçam o fogo dela.')
+        : missions.active === 'iara' ? (villains.act === 'stun' ? 'Ela saiu da onda para ver quem é você!' : villains.act === 'dash' ? 'Que música bonita… o escudo está indo embora…' : 'A onda dela apara tudo.')
+        : missions.active === 'curupira' ? (villains.act === 'stun' ? 'Ele caiu da moita, todo enroscado!' : villains.lair >= 0 ? 'Ele se escondeu! Ficaram só as pegadas.' : 'No aberto, ninguém acerta esse menino.')
+        : missions.active === 'skrymir' ? (villains.act === 'stun' ? 'Ele acordou, sentado e zonzo!' : 'Ele luta dormindo, e nem sente os golpes.')
+        : missions.active === 'hugi' ? (villains.act === 'stun' ? 'Ele tropeçou e ficou sem fôlego!' : 'Ele se desvia antes de o golpe sair.')
+        : missions.active === 'elli' ? (villains.act === 'stun' ? 'Ela se sentou para descansar!' : 'Nada tira a vovó do lugar.')
+        : missions.active === 'utgarda' ? (villains.act === 'stun' ? 'A cortina caiu! Ele é pequenininho!' : 'Os golpes atravessam o rei.')
+        : missions.active === 'cabra' ? (villains.act === 'stun' ? 'A voz está pedindo para você não atacar…' : villains.act === 'dash' ? 'A voz está mandando você atacar!' : 'Que voz é essa no rádio?')
+        : missions.active === 'vaqueiro' ? (villains.act === 'stun' ? 'Ele caiu do cavalo!' : villains.roped ? 'Você está no laço dele!' : villains.act === 'leap' ? 'O laço está girando…' : 'O cavalo se desvia de tudo.')
+        : missions.active === 'mae' ? (villains.act === 'stun' ? 'Ela desceu para olhar você de perto!' : villains.act === 'dash' ? 'Quanto ouro! “Sirva-se!”' : 'O brilho dela engole os golpes.')
+        : missions.active === 'boi' ? (villains.act === 'stun' ? (villains.vigil > 0 ? 'O Boi está olhando para você…' : 'A plateia pede: “O último golpe!”') : 'Ele luta dançando. Ou dança lutando.')
+        : missions.active === 'anoes' ? (villains.act === 'stun' ? 'Um acertou o outro! Estão vendo estrelas!' : villains.act === 'dash' ? 'Eles ergueram as colheres!' : 'Cada um defende o irmão.')
+        : missions.active === 'baugi' ? (villains.act === 'stun' ? 'A broca caiu! Ele está de cabeça descoberta!' : villains.act === 'dash' ? villains.loosened ? 'A broca está balançando…' : 'Baugi gira, gira e não sai do lugar.' : 'A broca dele está bem apertada.')
+        : missions.active === 'gunnlod' ? (villains.act === 'stun' ? 'Ela parou para ouvir a canção!' : villains.act === 'dash' ? `♪ ${villains.note || '…'}` : villains.answered ? `A canção continua: ${villains.answered} de 3.` : villains.waiting ? 'Ela espera uma resposta.' : 'Os três potes flutuam em volta dela.')
+        : missions.active === 'velha' ? (villains.act === 'stun' ? 'Ela está tonta e sem o xale!' : villains.act === 'dash' ? 'Tudo o que é de ferro está indo para o colo dela…' : 'O xale dela apara tudo.')
+        : missions.active === 'alviss' ? (villains.act === 'stun' ? 'Os pés dele viraram pedra!' : villains.sunned > 0.3 ? 'Ele está suando atrás do guarda-chuva…' : 'Ele tem resposta para tudo.')
+        : missions.active === 'logi' ? (villains.act === 'stun' ? 'Virou uma brasinha com soluço!' : villains.swell > 1.3 ? 'Ele está cada vez maior!' : 'Ele ainda está com fome.')
+        : missions.active === 'skoll' ? (villains.act === 'stun' ? 'Ele freou! A barriga está acesa!' : 'Ele não para de correr…')
+        : missions.active === 'mapinguari' && villains.act === 'stun' ? 'TRIIIIIM! A barriga abriu!'
+        : missions.active === 'mapinguari' && villains.hour > 0.7 ? 'O tique-taque está acelerando…'
+        : missions.active === 'papao' && villains.act === 'stun' ? 'Ele é… desse tamaninho?'
+        : missions.active === 'matinta' && villains.act === 'leap' ? 'Ela está descendo!'
+        : missions.active === 'matinta' && villains.act === 'stun' ? 'Ela parou para o café!'
+        : missions.active === 'hrym' && villains.act === 'stun' ? 'O capitão ficou tonto!'
+        : missions.active === 'hrungnir' && villains.act === 'stun' ? 'O coração dele está à mostra!'
+        : missions.active === 'nidhogg' && villains.act === 'stun' ? 'Os dentes dele estão presos!'
+        : missions.active === 'nidhogg' && villains.act === 'leap' ? 'Ele sumiu! O chão está tremendo…'
+        : villains.unlit && villains.act !== 'aim' ? 'O fogo dele apagou.'
+        : villains.hatless ? "Um boto fora d'água!"
         : villains.burning ? 'As asas dele pegaram fogo!'
         : villains.act === 'stun' && missions.active === 'thrym' ? 'O gelo do peito dele rachou!'
         : villains.act === 'stun' ? 'Está tonto!' : villains.act === 'aim' && missions.active !== 'miragem' ? 'Cuidado, vai atacar!' : `Derrote o vilão.${helpers}`;
@@ -602,7 +700,7 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
     if (missions.active && isVillain(missions.active)) {
       // Pointing at the real Miragem would spoil the trick.
       const core = villains.cores.find((c) => c.wait <= 0);
-      missions.target = missions.active === 'miragem' ? null : villains.loops.find((l) => l.on && !l.done)?.at ?? core?.position ?? villains.boss.position;
+      missions.target = missions.active === 'miragem' || villains.lair >= 0 ? null : villains.loops.find((l) => l.on && !l.done)?.at ?? core?.position ?? villains.boss.position;
       return;
     }
     missions.target = missions.active === 'kites' ? missions.kite : missions.active === 'race' || missions.active === 'delivery' || missions.active === 'tour' || missions.active === 'fireworks' ? route[next]
