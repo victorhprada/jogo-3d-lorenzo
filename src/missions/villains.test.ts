@@ -17,7 +17,7 @@ import { createMissions, KINDS } from './missions.ts';
 import { bodyParts, createBody, HAND_MADE, parentOf, rosterOf, TIDE, VILLAINS, walks } from './villain-body.ts';
 import type { Act, Part, Villain } from './villain-body.ts';
 import { SUN } from '../city/materials.ts';
-import { BITES, EMBER, BURNT, CORE_HEALTH, CRACKED, CRATE, ABREAST, AWAKE, CALM, CURIOUS, DEEP, EMBRACE, EXPOSED, DIZZY, FILING, GUST, LURKING, LOCK, PLEA, RESTING, SCREECH, SHY, SPRAWLED, TANGLED, TREMOR, WARNING, TWIGS, LOSE, ADRIFT, HEALS, NAPS, OAR, PERCHED, REFLECTIONS, REAL, RETURNED, SEEK, SHELL, SIP, SPLASH, SPUN, TRACK, TURNS, WEAK_BACK, WHISK, WOUND, FALLEN, JERK, ASTONISHED, BURNING, NUGGETS, PALM, COMPANY, FELLED, MERCY, NEARBY, HEAVE, SEEING_STARS } from './villains.ts';
+import { BITES, EMBER, BURNT, CORE_HEALTH, CRACKED, CRATE, ABREAST, AWAKE, CALM, CURIOUS, DEEP, EMBRACE, EXPOSED, DIZZY, FILING, GUST, LURKING, LOCK, PLEA, RESTING, SCREECH, SHY, SPRAWLED, TANGLED, TREMOR, WARNING, TWIGS, LOSE, ADRIFT, HEALS, NAPS, OAR, PERCHED, REFLECTIONS, REAL, RETURNED, SEEK, SHELL, SIP, SPLASH, SPUN, TRACK, TURNS, WEAK_BACK, WHISK, WOUND, FALLEN, JERK, ASTONISHED, BURNING, NUGGETS, PALM, COMPANY, FELLED, MERCY, NEARBY, HEAVE, SEEING_STARS, BAREHEADED, SPINNING } from './villains.ts';
 import { setLevel } from '../difficulty.ts';
 import { BEAM_TIME, TICK } from '../hero/beam.ts';
 import { STYLE } from '../hero/storm.ts';
@@ -212,6 +212,17 @@ function sandwich({ hero, missions, villains, run, boss }: ReturnType<typeof due
     hero.position.addVectors(boss.feet, brother.feet).multiplyScalar(0.5).y += since > HEAVE ? 12 : 0;
     return villains.act === 'stun';
   }), 'they never hit each other');
+}
+
+/** Goes round Baugi, `way` 1 the way the yaw grows, for some seconds or until his drill falls. */
+function circle({ hero, missions, villains, run, boss }: ReturnType<typeof duel>, way: number, seconds: number) {
+  let a = Math.atan2(hero.position.x - boss.feet.x, hero.position.z - boss.feet.z);
+  return run(seconds, () => { missions.shield = 1; hero.velocity.set(0, 0, 0); a += way * 1.4 * DT; hero.position.set(boss.feet.x + Math.sin(a) * 11, boss.feet.y + 2, boss.feet.z + Math.cos(a) * 11); return villains.act !== 'dash'; });
+}
+function unscrew(fight: ReturnType<typeof duel>) {
+  const { missions, villains, run } = fight;
+  for (let i = 0; i < 12 && villains.act !== 'stun'; i++) { run(60, () => { missions.shield = 1; return villains.act === 'dash'; }); circle(fight, -villains.drift, SPINNING); }
+  assert.equal(villains.act, 'stun', 'the drill never fell');
 }
 
 /** Stands without armour before the Old Lady of the Iron Wood when she pulls. */
@@ -435,7 +446,7 @@ test('the ice of Thrym only cracks after he hits the ground, and only from the f
 
 test('the villains of Asgard never leave it, and those of the tide never go there', () => {
   for (const name of TIDE) assert.ok(rosterOf(false, false).includes(name) && !rosterOf(true, true).includes(name));
-  for (const name of ['thrym', 'thjazi', 'loki', 'fenrir', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'skoll', 'logi', 'alviss', 'velha', 'anoes', 'utgarda', 'elli', 'hugi', 'skrymir'] as const) {
+  for (const name of ['thrym', 'thjazi', 'loki', 'fenrir', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'skoll', 'logi', 'alviss', 'velha', 'baugi', 'anoes', 'utgarda', 'elli', 'hugi', 'skrymir'] as const) {
     assert.ok(rosterOf(true, true).includes(name));
     assert.ok(!rosterOf(true, false).includes(name));
   }
@@ -889,6 +900,24 @@ test('Fjalar and Galar guard each other until somebody leaves the middle in time
   assert.ok(run(SEEING_STARS + 1, () => { safe(); return villains.act !== 'stun'; }));
   boss.hurt(10);
   assert.equal(boss.health, full - 20);
+});
+
+test('Baugi loses his drill to whoever goes round against his spin', () => {
+  const fight = duel('baugi'), { missions, villains, run, boss } = fight, { full } = boss, safe = () => { missions.shield = 1; };
+  run(3, () => { safe(); boss.hurt(1); });
+  assert.equal(boss.health, full);
+  // With the spin it only gets tighter.
+  assert.ok(run(60, () => { safe(); return villains.act === 'dash'; }), 'he never spun');
+  circle(fight, villains.drift, 6);
+  boss.hurt(1);
+  assert.equal(boss.health, full);
+  assert.ok(!villains.loosened);
+  unscrew(fight);
+  boss.hurt(10);
+  assert.equal(boss.health, full - 10);
+  assert.ok(run(BAREHEADED + 1, () => { safe(); return villains.act !== 'stun'; }));
+  boss.hurt(10);
+  assert.equal(boss.health, full - 10);
 });
 
 test('the shawl of the Old Lady keeps every blow until she pulls and there is no iron to pull', () => {
@@ -1347,6 +1376,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
     if (kind === 'hel') { sit(fight); missions.update(0, false); }
     if (kind === 'papao') meet(fight);
     if (kind === 'mapinguari') alarm(fight);
+    if (kind === 'baugi' && villains.act !== 'stun') unscrew(fight);
     if (kind === 'anoes' && villains.act !== 'stun') sandwich(fight);
     if (kind === 'boi') applaud(fight);
     if (kind === 'mae' && villains.act !== 'stun') decline(fight);
@@ -1375,6 +1405,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
       if (kind === 'papao') meet(fight);
       if (kind === 'mapinguari') alarm(fight);
+      if (kind === 'baugi' && villains.act !== 'stun') unscrew(fight);
       if (kind === 'anoes' && villains.act !== 'stun') sandwich(fight);
       if (kind === 'boi') applaud(fight);
       if (kind === 'mae' && villains.act !== 'stun') decline(fight);
@@ -1423,6 +1454,7 @@ test('no villain falls to two of the strongest attacks, even on a weak spot and 
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
       if (kind === 'papao') meet(fight);
       if (kind === 'mapinguari') alarm(fight);
+      if (kind === 'baugi' && villains.act !== 'stun') unscrew(fight);
       if (kind === 'anoes' && villains.act !== 'stun') sandwich(fight);
       if (kind === 'mae' && villains.act !== 'stun') decline(fight);
       if (kind === 'vaqueiro' && villains.act !== 'stun') unseat(fight);

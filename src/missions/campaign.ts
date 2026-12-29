@@ -15,7 +15,7 @@ export const SEASON_LENGTH = 4;
 /** Not Nina: the question mark is the clue. */
 const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', LOBISOMEM = 'Lobisomem', IARA = 'Iara', CURUPIRA = 'Curupira', CABRA = 'Cabra Cabriola', VAQUEIRO = 'Vaqueiro Misterioso', MAE = 'Mãe do Ouro', BOI = 'O Boi', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', CUCA = 'A Cuca', RATATOSK = 'Ratatosk, de Asgard', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
 
-const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', ALVISS = 'Alvíss, o Sabe-Tudo', VELHA = 'Velha do Bosque de Ferro', SKRYMIR = 'Skrymir, o Dorminhoco', HUGI = 'Hugi, o Veloz', ELLI = 'Elli, a Vovó Campeã', UTGARDA = 'Utgarda-Loki', BRAGI = 'Bragi, o poeta', ANOES = 'Fjalar e Galar', FILHA = 'A filha da Sól', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
+const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', ALVISS = 'Alvíss, o Sabe-Tudo', VELHA = 'Velha do Bosque de Ferro', SKRYMIR = 'Skrymir, o Dorminhoco', HUGI = 'Hugi, o Veloz', ELLI = 'Elli, a Vovó Campeã', UTGARDA = 'Utgarda-Loki', BRAGI = 'Bragi, o poeta', ANOES = 'Fjalar e Galar', BAUGI = 'Baugi, o Furador', FILHA = 'A filha da Sól', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
 
 // The whole season is planned in historia-asgard.md.
 const ASGARD: Season[] = [
@@ -491,6 +491,32 @@ const ASGARD: Season[] = [
             kind: 'anoes', goal: 'Tenha uma conversa com os irmãos',
             before: ['Os irmãos estão no X amarelo-limão! Um começa a briga, o outro… vende o pão!', { who: ANOES, text: 'A gente nunca briga. —A gente sempre briga! —Só que nunca com… —…o outro!' }, { who: LOKI, text: 'Eu tentei conversar com eles. Fiquei bem no meio. Não recomendo. Ou recomendo muito, depende da pressa.' }],
             after: [{ who: ANOES, text: 'Os potes grandes? Um gigante… —…levou! —Pagou adiantado, com um… com um… —Bilhete! —Isso! Rimado!' }, { who: IDUNA, text: 'Rimado? Em Asgard só uma pessoa rima de verdade. E o Bragi não escreve nada desde o inverno.' }, { who: BRAGI, text: 'Eu… sei o nome de tudo, em todas as línguas. Só não me pergunte que horas são.' }, 'Que resposta profunda! Que resposta de artista! O gigante tem uma broca. Já temos uma… lagartixa!'],
+          },
+        ],
+      },
+      {
+        name: 'O Gigante da Broca', villain: 'baugi',
+        about: 'Os potes grandes foram parar dentro de uma montanha, e alguém precisou abrir o buraco. Ele tem uma broca no lugar do chapéu e mede tudo duas vezes.',
+        steps: [
+          {
+            kind: 'race', goal: 'Siga o túnel pelos respiros',
+            before: ['Um gigante com broca, que grande perigo! Ele levou o mel e deixou um… um… umbigo!', { who: HEIMDALL, text: 'É um respiro. Ele furou a cidade por baixo e deixou uma fila de buracos. Siga os anéis azuis, por cima.' }, { who: BRAGI, text: 'Parece fácil. Tudo parece fácil visto da torre.' }],
+            after: ['O túnel vai reto, depois faz um laço, depois volta e passa debaixo do… do… palhaço!', { who: LOKI, text: 'Ele cavou em círculo. Duas vezes. Ou é um gênio, ou não sabe usar a régua.' }],
+          },
+          {
+            kind: 'heavy', goal: 'Desligue a máquina que fura sozinha',
+            before: ['A máquina dele ficou ligada e está furando a… a… salada!', { who: IDUNA, text: 'Está furando a praça, Ratatosk. É o Couraçado, no feixe laranja. Desliguem antes que chegue ao pomar!' }],
+            after: [{ who: IDUNA, text: 'Obrigada. O Bragi nem levantou da cadeira com o barulho. Ele diz que está escrevendo. A folha está em branco desde o inverno.' }, { who: BRAGI, text: 'Já terminaram, meus queridos?' }, { who: LOKI, text: 'Engraçado. A vovó Elli falava igualzinho.' }],
+          },
+          {
+            kind: 'guard', goal: 'Proteja a escuta do Heimdall',
+            before: [{ who: HEIMDALL, text: 'Eu quase ouço onde o mel está. Preciso de silêncio no posto, no feixe anil. Afaste tudo o que zumbe.' }, 'Silêncio total! Boca fechada! Eu nem respiro! Eu não falo… goiabada!'],
+            after: [{ who: HEIMDALL, text: 'Ouvi. Dentro da montanha, alguém canta. E mais perto, muito mais perto, alguém amassa papel. Vamos por partes.' }, { who: LOKI, text: 'Quando ele diz “por partes”, é porque não quer dizer uma das partes.' }],
+          },
+          {
+            kind: 'baugi', goal: 'Pare a broca do Baugi',
+            before: ['O dono da broca está no X azul-petróleo! Vá com cuidado, senão você vira… repolho!', { who: BAUGI, text: 'Não me atrapalhe! O serviço tem de sair redondo. Tudo meu sai redondo. Até quando era para sair reto.' }, { who: LOKI, text: 'Já montou um móvel, herói? Sempre sobra um parafuso. E sempre alguém vira para o lado errado.' }],
+            after: [{ who: BAUGI, text: 'Eu só fiz o buraco. Quem guarda o mel lá dentro é a minha sobrinha. Ela canta. Bonito, até. Ninguém nunca respondeu.' }, { who: BAUGI, text: 'Quem encomendou? Um senhor de barba. Pagou com um bilhete. Rimava, mas era uma rima velha.' }, { who: BRAGI, text: 'Não me pergunte que horas são.' }, 'Ninguém perguntou! Mas que voz de veludo! Vamos à montanha, buscar o… canudo!'],
           },
         ],
       },

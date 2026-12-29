@@ -48,6 +48,8 @@ Aprovada para agosto de 2027: quatro capítulos, um por semana, às terças (3, 
 - **Charada:** "Para um lado, eu aperto. Do outro, prefiro nem falar."
 - **Gancho:** "Eu só fiz o buraco. Quem guarda o mel lá dentro é a minha sobrinha. Ela canta. Bonito, até. Ninguém nunca respondeu."
 
+**No jogo:** capítulo 2, para sair na terça, 10 de agosto de 2027. A chave dele é `baugi`; a `broca` é uma peça à parte, que sobe enquanto se desatarraxa e cai no chão ao lado dele.
+
 ## Capítulo 3: "A Guardiã dos Três Potes"
 
 **Vilã: Gunnlöð, a guardiã.** Giganta alta, de tranças douradas e vestido cor de mel, dentro de uma montanha oca. Prometeu guardar os três potes e nunca quebrou uma promessa. Os potes flutuam em volta dela, e cada um tem uma nota.
