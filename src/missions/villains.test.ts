@@ -14,9 +14,9 @@ import { createRoads } from '../city/roads.ts';
 import { createCombat } from '../combat/combat.ts';
 import { createMotion, stepMotion } from '../hero/movement.ts';
 import { createMissions, KINDS } from './missions.ts';
-import { bodyParts, createBody, HAND_MADE, parentOf, rosterOf, VILLAINS, walks } from './villain-body.ts';
+import { bodyParts, createBody, HAND_MADE, parentOf, rosterOf, TIDE, VILLAINS, walks } from './villain-body.ts';
 import type { Act, Part, Villain } from './villain-body.ts';
-import { BURNT, CORE_HEALTH, CRACKED, DIZZY, REFLECTIONS, RETURNED, TURNS, WEAK_BACK } from './villains.ts';
+import { BITES, BURNT, CORE_HEALTH, CRACKED, CRATE, DIZZY, GUST, LOSE, REFLECTIONS, RETURNED, SEEK, SHELL, TURNS, WEAK_BACK, WHISK } from './villains.ts';
 import { setLevel } from '../difficulty.ts';
 import { BEAM_TIME, TICK } from '../hero/beam.ts';
 import { STYLE } from '../hero/storm.ts';
@@ -28,13 +28,38 @@ const city = createCity(new Scene()), DT = 1 / 60;
 
 function duel(kind: Villain) {
   const hero = { position: city.spawn.clone(), velocity: new Vector3(), shake: 0, state: 'hover', pods: [new Object3D(), new Object3D()] } as unknown as Hero;
-  const combat = createCombat(new Scene(), hero, city), missions = createMissions(new Scene(), hero, city, combat, true, rosterOf(true, true)), { villains } = missions;
+  const combat = createCombat(new Scene(), hero, city), missions = createMissions(new Scene(), hero, city, combat, true, rosterOf(true, !TIDE.includes(kind))), { villains } = missions;
   const run = (seconds: number, each: () => unknown = () => {}) => { for (let t = 0; t < seconds; t += DT) { combat.update(DT, false, new Vector3(0, 0, -1)); missions.update(DT, false); if (each() === true) return true; } return false; };
   const beacon = missions.beacons.find((b) => b.kind === kind)!;
   hero.position.copy(beacon.position).z += 4; // the ground is clear and flat up to here
   missions.update(DT, true);
   assert.equal(missions.active, kind);
   return { hero, combat, missions, villains, run, beacon, boss: villains.boss };
+}
+
+/** Flies past the Boto, fast and close enough to take his hat. */
+function gust({ hero, missions, villains }: ReturnType<typeof duel>) {
+  const { position } = villains.boss, before = hero.position.clone();
+  hero.position.copy(position).add(new Vector3(4, -1, 0));
+  hero.velocity.set(0, 0, 60);
+  for (let i = 0; i < 300 && !villains.hatless; i++) { missions.shield = 1; hero.position.copy(position).add(new Vector3(4, -1, 0)); missions.update(DT, false); }
+  hero.velocity.set(0, 0, 0);
+  hero.position.copy(before);
+  assert.ok(villains.hatless, 'the hat stayed on');
+}
+
+/** Stands still until the Boitatá puts its fire out. */
+function hush({ hero, missions, villains, run }: ReturnType<typeof duel>) {
+  hero.velocity.set(0, 0, 0);
+  assert.ok(run(20, () => { missions.shield = 1; return villains.unlit; }), 'it never lost sight of the hero');
+}
+
+/** Waits by the end of the tail of Jörmungandr, always on the move, until she bites it. */
+function lure({ hero, missions, villains }: ReturnType<typeof duel>) {
+  const before = villains.bites;
+  for (let i = 0; i < 60 * 40 && missions.active && villains.bites === before; i++) { missions.shield = 1; hero.position.copy(villains.tail).y -= 1; hero.velocity.set(9, 0, 0); missions.update(DT, false); }
+  hero.velocity.set(0, 0, 0);
+  assert.equal(villains.bites, before + 1, 'she never bit it');
 }
 
 const models: Record<string, { file: { length: number }; parts: Part[] }> = Object.fromEntries(await Promise.all(VILLAINS.map(async (name) => {
@@ -49,7 +74,7 @@ for (const name of VILLAINS) test(`the ${name} model is light, stands on its fee
   t.diagnostic(`${triangles} triangles, ${parts.length} parts, ${Math.round(file.length / 1024)} kB`);
   // Noel, the star of the special, is sculpted in more detail; he is only downloaded in December.
   assert.ok(name === 'noel' ? triangles < 60_000 && file.length < 2_300_000 : triangles < 12_000 && file.length < 600_000);
-  for (const part of ['quadril', 'tronco', 'cabeca', 'braco-e', 'braco-d', 'antebraco-e', 'antebraco-d']) assert.ok(names.includes(part), part);
+  for (const part of ['quadril', 'tronco', 'cabeca', ...(name === 'boitata' || name === 'jormungandr' ? ['mandibula', 'rolo', 'gomo'] : ['braco-e', 'braco-d', 'antebraco-e', 'antebraco-d'])]) assert.ok(names.includes(part), part);
   for (const p of names) if (p !== 'quadril') assert.ok(names.includes(parentOf(p)), `${p} hangs from ${parentOf(p)}`);
   for (const { geometry, name: part } of parts) for (const key of ['position', 'normal', 'color', 'aMat']) assert.ok(geometry.attributes[key].array.every(Number.isFinite), `${part} ${key}`);
   const body = createBody(name, 2, new MeshBasicMaterial());
@@ -63,13 +88,14 @@ for (const name of VILLAINS) test(`the ${name} model is light, stands on its fee
   }
 });
 
-for (const name of VILLAINS) test(`${name} neither sinks into the ground nor floats over it in any pose`, () => {
+for (const [name, fish] of [...VILLAINS.map((v) => [v, false] as const), ['boto', true] as const]) test(`${name}${fish ? ' without his hat' : ''} neither sinks into the ground nor floats over it in any pose`, () => {
   const { parts } = models[name], wrong: string[] = [], point = new Vector3();
   // A third of the points is plenty, and much faster on Noel.
   const lows = (body: ReturnType<typeof createBody>) => {
     body.object.updateMatrixWorld(true);
     const found = new Map<string, number>();
-    body.object.traverse((o) => {
+    body.object.visible = true;
+    body.object.traverseVisible((o) => {
       const part = parts.find((p) => p.geometry === (o as Mesh).geometry);
       if (!part) return;
       const { position } = part.geometry.attributes;
@@ -79,11 +105,12 @@ for (const name of VILLAINS) test(`${name} neither sinks into the ground nor flo
     });
     return found;
   };
-  const stands: Act[] = walks(name) ? ['idle', 'walk', 'aim', 'strike', 'stun', 'down'] : ['down'];
+  const stands: Act[] = fish ? [] : walks(name) ? ['idle', 'walk', 'aim', 'strike', 'stun', 'down'] : ['down'];
   for (const act of ['idle', 'walk', 'fly', 'aim', 'strike', 'dash', 'leap', 'stun', 'down'] as Act[]) {
     if (act === 'walk' && !walks(name) || act === 'fly' && walks(name)) continue;
     const body = createBody(name, 1, new MeshBasicMaterial()), length = act === 'down' ? 2.8 : 1.4;
     body.dress(parts);
+    if (fish) body.hatless(true);
     for (let k = 0; k < 30; k++) body.pose('idle', DT);
     for (let time = 0, k = 0; time < length; time += DT, k++) {
       body.pose(act, DT, time / length, act === 'walk' ? 7 / 2.6 : 0);
@@ -187,7 +214,8 @@ test('the ice of Thrym only cracks after he hits the ground, and only from the f
   assert.ok(run(5, () => { missions.shield = 1; return villains.act !== 'stun'; }), 'it freezes again');
 });
 
-test('the villains of Asgard never leave it', () => {
+test('the villains of Asgard never leave it, and those of the tide never go there', () => {
+  for (const name of TIDE) assert.ok(rosterOf(false, false).includes(name) && !rosterOf(true, true).includes(name));
   for (const name of ['thrym', 'thjazi', 'loki', 'fenrir'] as const) {
     assert.ok(rosterOf(true, true).includes(name));
     assert.ok(!rosterOf(true, false).includes(name));
@@ -294,6 +322,115 @@ test('blows only tire Fenrir: three turns of the ribbon hold him', () => {
   assert.ok(missions.beaten.has('fenrir'));
 });
 
+test('blows only crack the shell of Tenaz; bare, he runs to the nearest container, and stays bare without one', () => {
+  const { hero, missions, villains, run, boss } = duel('tenaz'), away = hero.position.clone(), up = () => { missions.shield = 1; hero.position.copy(away).y += 25; };
+  const standing = () => villains.crates.filter((c) => c.wait <= 0), clear = () => { for (const c of standing()) c.hurt(CRATE * 2); };
+  assert.ok(standing().length >= 2, `${standing().length} containers`);
+  boss.hurt(SHELL - 1);
+  assert.equal(boss.health, boss.full);
+  assert.ok(villains.home);
+  boss.hurt(500);
+  assert.equal(boss.health, boss.full, 'nothing of the last blow goes through');
+  assert.equal(villains.home, 0);
+  boss.hurt(10);
+  assert.equal(boss.health, boss.full - 10);
+  missions.update(DT, false);
+  assert.match(missions.objective, /sem casa/);
+  let bare = 0;
+  assert.ok(run(20, () => { up(); bare += DT; return !!villains.home; }), 'he never found a home');
+  assert.ok(bare > 1.5, `${bare} s without a shell`);
+  boss.hurt(10);
+  assert.equal(boss.health, boss.full - 10);
+  // With the others destroyed there is nowhere to go for a good while.
+  clear();
+  boss.hurt(SHELL * 2);
+  assert.ok(!run(8, () => { up(); return !!villains.home; }), 'a home out of nowhere');
+  assert.ok(run(60, () => { up(); return !!villains.home; }), 'the sea brings another one');
+});
+
+test('blows never reach the Boto until the wind of a hero flying past takes his hat', () => {
+  const fight = duel('boto'), { hero, missions, villains, run, boss } = fight, near = (x: number) => hero.position.copy(boss.position).add(new Vector3(x, -1, 0));
+  boss.hurt(500);
+  assert.equal(boss.health, boss.full, 'he turns, and the blow goes by');
+  // Close but slow, or fast but far, the hat stays.
+  run(4, () => { missions.shield = 1; near(4); hero.velocity.set(0, 0, GUST - 5); });
+  assert.ok(!villains.hatless);
+  run(4, () => { missions.shield = 1; near(WHISK + 5); hero.velocity.set(0, 0, 75); });
+  assert.ok(!villains.hatless);
+  gust(fight);
+  const flaps = boss.feet.clone();
+  const { x, z } = boss.feet, floor = () => Math.max(city.groundHeight(x, z, boss.feet.y + 1), city.water?.(x, z) ?? -Infinity);
+  assert.ok(run(4, () => { missions.shield = 1; return boss.feet.y < floor() + 1; }), `he falls to the ground: ${boss.feet.toArray().map(Math.round)}, floor ${floor()}, dry ${city.groundHeight(x, z, boss.feet.y + 1)}`);
+  assert.ok(Math.hypot(boss.feet.x - flaps.x, boss.feet.z - flaps.z) < 0.1);
+  boss.hurt(10);
+  assert.equal(boss.health, boss.full - 10);
+  assert.match(missions.objective, /boto/);
+  assert.ok(run(12, () => { missions.shield = 1; return !villains.hatless; }), 'the hat comes back');
+  boss.hurt(10);
+  assert.equal(boss.health, boss.full - 10);
+  // He holds it with his hand for a while: no second gust right away.
+  run(2, () => { missions.shield = 1; near(4); hero.velocity.set(0, 0, 75); });
+  assert.ok(!villains.hatless);
+  hero.velocity.set(0, 0, 0);
+  gust(fight);
+});
+
+test('the Boto takes to the air again wherever he falls', () => {
+  for (let i = 0; i < 6; i++) {
+    const fight = duel('boto'), { missions, villains, run, boss } = fight;
+    run(3 + i, () => { missions.shield = 1; });
+    gust(fight);
+    assert.ok(run(12, () => { missions.shield = 1; return !villains.hatless; }));
+    const from = boss.position.clone();
+    assert.ok(run(12, () => { missions.shield = 1; return boss.position.distanceTo(from) > 6; }), `stuck at ${from.toArray().map(Math.round)}`);
+  }
+});
+
+test('the fire of the Boitatá swallows every blow, until a hero who keeps still fades from its sight', () => {
+  const fight = duel('boitata'), { hero, missions, villains, run, boss } = fight, up = () => { missions.shield = 1; };
+  boss.hurt(500);
+  assert.equal(boss.health, boss.full, 'wood for its fire');
+  // Whoever keeps moving is always in sight.
+  assert.ok(!run(15, () => { up(); hero.velocity.set(8, 0, 0); return villains.unlit; }));
+  hero.velocity.set(0, 0, 0);
+  assert.ok(!run(LOSE + SEEK - 0.2, () => { up(); return villains.unlit; }), 'too soon');
+  hush(fight);
+  boss.hurt(10);
+  assert.equal(boss.health, boss.full - 10);
+  missions.update(DT, false);
+  assert.match(missions.objective, /apagou/);
+  // A start does not give the hero away, a walk does.
+  run(0.3, () => { up(); hero.velocity.set(20, 0, 0); });
+  assert.ok(villains.unlit);
+  hero.velocity.set(0, 0, 0);
+  run(0.2, up);
+  assert.ok(run(1, () => { up(); hero.velocity.set(8, 0, 0); return !villains.unlit; }), 'it did not notice');
+  boss.hurt(10);
+  assert.equal(boss.health, boss.full - 10);
+  // It does not stay in the dark for ever either.
+  hush(fight);
+  assert.ok(run(12, () => { up(); return !villains.unlit; }));
+});
+
+test('no blow brings Jörmungandr down: only her own tail, three times, and never by chance', () => {
+  const fight = duel('jormungandr'), { hero, missions, villains, run, boss } = fight, up = () => { missions.shield = 1; };
+  boss.hurt(5000);
+  assert.equal(boss.health, boss.full);
+  // Whoever stands still by the tail is bitten, and she never catches herself.
+  run(25, () => { up(); hero.position.copy(villains.tail); });
+  assert.equal(villains.bites, 0);
+  for (let n = 1; n < BITES; n++) {
+    lure(fight);
+    assert.ok(Math.abs(villains.health! - (1 - n / BITES)) < 1e-9);
+    missions.update(DT, false);
+    assert.match(missions.objective, /círculo/);
+    assert.ok(run(15, () => { up(); return villains.act !== 'stun'; }), 'she lets go');
+  }
+  lure(fight);
+  missions.update(DT, false);
+  assert.ok(missions.beaten.has('jormungandr'));
+});
+
 test('no riddle or line at the start of a duel gives the weak spot away', () => {
   for (const name of VILLAINS) assert.doesNotMatch(KINDS[name].brief, /dano|acerte|atire|destrua|esquive|voe |mire/i, name);
 });
@@ -351,8 +488,12 @@ test('the shield of Barão Eclipse holds until the cores are gone, and comes bac
 
 test('beating a villain counts, clears the fight and moves the duel', () => {
   for (const kind of VILLAINS) {
-    const { hero, missions, villains, boss, combat, run, beacon } = duel(kind), before = beacon.position.clone();
+    const fight = duel(kind), { hero, missions, villains, boss, combat, run, beacon } = fight, before = beacon.position.clone();
     for (const c of villains.cores) c.hurt(CORE_HEALTH);
+    if (kind === 'boto') gust(fight);
+    if (kind === 'boitata') hush(fight);
+    if (kind === 'jormungandr') for (let i = 0; i < BITES; i++) lure(fight);
+    if (kind === 'tenaz') boss.hurt(SHELL * 2); // out of his shell
     for (let i = 0; i < 400 && missions.active; i++) {
       missions.shield = 1;
       const ring = villains.loops.find((l) => l.on && !l.done);
@@ -376,9 +517,12 @@ test('no villain falls to two of the strongest attacks, even on a weak spot and 
   const weak: Partial<Record<Villain, number>> = { ferrugem: WEAK_BACK, noel: DIZZY, thrym: CRACKED, thjazi: BURNT };
   setLevel('facil');
   try {
-    for (const kind of VILLAINS) {
-      const { missions, villains, boss } = duel(kind);
+    for (const kind of VILLAINS.filter((v) => v !== 'jormungandr')) { // no blow hurts her
+      const fight = duel(kind), { missions, villains, boss } = fight;
       for (const c of villains.cores) c.hurt(99);
+      if (kind === 'boto') gust(fight);
+      if (kind === 'boitata') hush(fight);
+      if (kind === 'tenaz') boss.hurt(SHELL * 2);
       const before = boss.health;
       boss.hurt(1);
       assert.equal(boss.health, before - 1, `${kind} takes plain damage here`);
