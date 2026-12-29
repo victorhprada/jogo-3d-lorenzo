@@ -49,6 +49,7 @@ const LOOKS: Record<Villain, { size: number; middle: number; radius: number; hea
   curupira: { size: 2.1, middle: 2.6, radius: 1.8, health: 400 },
   skrymir: { size: 2.9, middle: 3, radius: 2.5, health: 400 },
   hugi: { size: 2, middle: 2.6, radius: 1.8, health: 395 },
+  elli: { size: 2.1, middle: 2.6, radius: 2, health: 400 },
   velha: { size: 2.7, middle: 2.8, radius: 2.2, health: 400 },
   alviss: { size: 2.6, middle: 2.6, radius: 2.1, health: 400 },
   logi: { size: 2.5, middle: 2.6, radius: 2.1, health: 390 },
@@ -128,6 +129,9 @@ export const TREMOR = 11, THUD = 14, AWAKE = 8.5, DEEP = 9;
 export const FAST = 17, ABREAST = 0.7, SCREECH = 1.1, SPRAWLED = 11;
 /** The charge through the hero and how much it hurts; how far a stumble carries him, in seconds and m/s. */
 const BARGE = 0.55, SHOVE = 0.17, STUMBLE = 0.7, SKID = 22;
+/** Elli is old age: no blow moves her. Every now and then she opens her arms and comes for a hug, for EMBRACE seconds. Whoever is in the air, or still moving, is thrown (THROW); whoever waits for her, both feet on the ground, gets the hug, and she sits down for RESTING seconds and lets them practise on her belt. */
+export const EMBRACE = 3.2, RESTING = 10.5;
+const THROW = 0.2, REACH = 3.4, HURRY = 13;
 /** The Old Lady of the Iron Wood: her shawl of mail stops everything. When she lifts her needles she pulls all the iron there is, the armour of the hero too. Without his armour there is nothing to pull: what she had gathered flies back at her all at once, and she is dizzy, without the shawl. Estrondo cannot undress, but his axe, thrown while she pulls, arrives so fast that it does the same. Seconds of pulling and of being dizzy, how far (m) and how hard (m/s²) she pulls, how near (m) is in her lap and what that costs, seconds from the needles going up until the pull works. */
 export const SPUN = 13;
 const PULLING = 5.5, MAGNET = 55, TOW = 15, LAP = 5.5, HUG = 0.24, HUM = 0.5;
@@ -141,8 +145,8 @@ const COFFEES = 4, BESIDE = 4.5, MANNERS = 0.7, DESCENT = 1.3, SWOOP = 44, SWOOP
 const BITE_REACH = 27, GNAW = 43, GNAW_DAMAGE = 0.2, MAW_UP = [0.62, 1.55], MAW_DOWN = [1.21, 0.28], DIG = 2, RUNGS = 34;
 const DASH = 58, DASH_DAMAGE = 0.2, HELPERS = 3, OPEN_TIME = 11;
 
-/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, a lady who has company at last, somebody's grandmother, whoever sleeps under the bed, who keeps a promise, who never knew what comes after, who only had an appetite, who has understood everything at last, whose pot has a flower, who was, for once, second, who finally had a good night, who found his way home, who came to see who was not looking, who had company, who found every receipt, or who has just fallen asleep. */
-const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll', 'logi', 'alviss', 'velha', 'lobisomem', 'mula', 'iara', 'curupira', 'skrymir', 'hugi'];
+/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, a lady who has company at last, somebody's grandmother, whoever sleeps under the bed, who keeps a promise, who never knew what comes after, who only had an appetite, who has understood everything at last, whose pot has a flower, who enjoyed the match more than anybody, who was, for once, second, who finally had a good night, who found his way home, who came to see who was not looking, who had company, who found every receipt, or who has just fallen asleep. */
+const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll', 'logi', 'alviss', 'velha', 'lobisomem', 'mula', 'iara', 'curupira', 'skrymir', 'hugi', 'elli'];
 
 const rand = (n: number) => (Math.random() - 0.5) * 2 * n;
 const between = (a: number, b: number) => a + Math.random() * (b - a);
@@ -329,6 +333,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
   let frights = 0, lapse = 0, noticed = 0;
   const track = new THREE.Vector3(), course = new THREE.Vector3();
   let swell = 1, meals = 0, sunned = 0, note = 0, shade = 0, stayed = 0, hugged = 0;
+  let hugging = false, calm = 0;
   let abreast = 0, rush = 9, struck = false;
   const heading = new THREE.Vector3(0, 0, 1), flank = new THREE.Vector3();
   let lair = -1, toes = 0, asleep = 0;
@@ -424,6 +429,11 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       f.flash = 0;
       puff(f.position, 0x8fdcff, 3);
       if (hint <= 0) { say(['O golpe acertou o lugar onde ele estava. Ele já estava em outro.', '“Atrasado. Atrasado. Atrasado de novo.”', 'Ele se desviou antes de você pensar em atirar.'][tries++ % 3]); hint = 9; }
+      return;
+    }
+    if (who === 'elli' && act !== 'stun') {
+      f.flash = 0;
+      if (hint <= 0) { say(['“Isso foi um golpe, meu bem? Que mimo.”', 'Ela nem se mexeu. Ajeitou os óculos e sorriu.', '“Eu já tive a sua idade. Todo mundo que já teve me conhece.”'][tries++ % 3]); hint = 9; }
       return;
     }
     if (who === 'velha' && act !== 'stun') {
@@ -1851,6 +1861,53 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     }
   }
 
+  // --- Elli: the wrestler that everybody meets some day. ---
+  function champion(f: Figure, dt: number) {
+    calm = hero.velocity.length() < 2 ? calm + dt : 0;
+    if (act === 'stun') {
+      settle(f, dt);
+      face(f, dt, TURN * 0.5);
+      if (clock < length) return;
+      say('“Descansei. Vamos de novo, meu bem? Eu tenho todo o tempo do mundo.”');
+      go('strike', 0.5);
+      cool = pause(1, 1.6);
+      return;
+    }
+    if (act === 'dash') { // arms open
+      const flat = Math.hypot(chest.x - f.feet.x, chest.z - f.feet.z), up = hero.position.y - f.feet.y;
+      face(f, dt, TURN * 3);
+      settle(f, dt);
+      if (flat > REACH * 0.8) { f.feet.x += Math.sin(f.yaw) * HURRY * level.speed * dt; f.feet.z += Math.cos(f.yaw) * HURRY * level.speed * dt; city.collide(f.feet, 1.7, 4.6); }
+      if (flat < REACH && up < 11 && clock > 0.6) {
+        if (hero.state === 'ground' && calm > 0.25) {
+          say(['“Oh… você me esperou. Quase ninguém espera.” E ela se sentou para descansar um pouco.', '“Que abraço bom. Pode treinar no meu cinturão, meu bem. Eu fico aqui sentadinha.”'][frights++ % 2]);
+          hint = 6;
+          go('stun', RESTING);
+        } else {
+          strike(THROW);
+          to.subVectors(chest, f.feet).setY(0).normalize();
+          hero.velocity.addScaledVector(to, 20).y += 9;
+          say(['Ela pegou você no ar e jogou longe. Com carinho.', '“Correndo de mim, meu bem? Ninguém corre tanto.” E você foi parar do outro lado.'][bites++ % 2]);
+          hint = 5;
+          go('strike', 0.6);
+          cool = pause(1.2, 2);
+        }
+      } else if (clock >= length) { go('walk'); cool = pause(0.6, 1.2); }
+      return;
+    }
+    brawl(f, dt, (flat, up) => {
+      if (hugging) { hugging = false; go('dash', EMBRACE); }
+      else if (flat < 14 && up < 4) quake(f.feet); // the cane
+      else fan(f, 3, 0.12, 0.045, 2); // cushions
+    }, {
+      walk: WALK * 0.9, near: 9, wind: hugging ? 1.3 : 1.05, rest: [1.4, 2.2],
+      trick: (flat, up) => {
+        if (flat < 24 && up < 12 && round++ % 2) { hugging = true; if (hint <= 1) { say(['Ela abriu os braços e está vindo!', '“Venha cá, venha. Um abraço na vovó.”'][round % 4 < 2 ? 0 : 1]); hint = 4; } }
+        return false;
+      },
+    });
+  }
+
   // --- The Old Lady: everything made of iron comes to her lap. ---
   function backfire(f: Figure, text: string) {
     velocity.set(0, 0, 0);
@@ -2539,7 +2596,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     placeCores(dt);
   }
 
-  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady, matinta: whistler, papao: bogey, mapinguari: keeper, cuca: sleepless, skoll: runner, logi: glutton, alviss: scholar, velha: weaver, hugi: thought, skrymir: sleeper, curupira: guardian, iara: siren, mula: mare, lobisomem: clerk };
+  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady, matinta: whistler, papao: bogey, mapinguari: keeper, cuca: sleepless, skoll: runner, logi: glutton, alviss: scholar, velha: weaver, elli: champion, hugi: thought, skrymir: sleeper, curupira: guardian, iara: siren, mula: mare, lobisomem: clerk };
 
   function place(body: Body, feet: THREE.Vector3, yaw: number) {
     body.object.visible = true;
@@ -2568,6 +2625,8 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     get sunned() { return sunned / SUNSTROKE; },
     /** Logi: his barrels of water, and how big he is, times his size. */
     get ridden() { return ridden > 0; },
+    /** Elli: is she coming for a hug? */
+    get hugging() { return hugging || who === 'elli' && act === 'dash'; },
     /** Hugi: seconds side by side with the hero. */
     get beside() { return act === 'dash' ? abreast : 0; },
     /** The Curupira: which of his bushes he is in, -1 for none. */
@@ -2658,6 +2717,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       if (name === 'curupira') { lair = -1; sidle = -1; round = 1; frights = 0; steps.length = 0; }
       if (name === 'skrymir') { frights = 0; asleep = 5; }
       if (name === 'hugi') { abreast = frights = 0; rush = 9; round = 0; veer = 1; heading.set(0, 0, 1); }
+      if (name === 'elli') { frights = bites = 0; round = 0; hugging = false; }
       if (name === 'velha') hugged = frights = round = 0;
       if (name === 'alviss') sunned = note = shade = stayed = frights = 0;
       if (name === 'logi') { swell = 1; meals = frights = 0; barrels.forEach(pour); }
@@ -2725,6 +2785,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
           else if (falling.name === 'curupira') puff(spot.copy(falling.feet).setY(falling.feet.y + 2), 0x86c94a, 70);
           else if (falling.name === 'skrymir') puff(spot.copy(falling.feet).setY(falling.feet.y + 3), 0xdfe9ff, 60);
           else if (falling.name === 'hugi') puff(spot.copy(falling.feet).setY(falling.feet.y + 2), 0x8fdcff, 70);
+          else if (falling.name === 'elli') puff(spot.copy(falling.feet).setY(falling.feet.y + 2), 0xf2c4d8, 60);
           else if (falling.name === 'velha') puff(spot.copy(falling.feet).setY(falling.feet.y + 3), 0xffd23e, 60);
           else if (falling.name === 'alviss') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xf4e6c4, 50);
           else if (falling.name === 'logi') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xffb060, 50);

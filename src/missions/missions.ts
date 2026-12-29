@@ -45,6 +45,7 @@ export const KINDS = {
   curupira: { name: 'Curupira', brief: 'Siga os meus passos e nunca vai me achar', color: 0x9be04a, fight: true },
   skrymir: { name: 'Skrymir, o Dorminhoco', brief: 'Caiu uma folha? Duas? Ora, é só mexer a cama que eu acordo', color: 0x8fb4ff, fight: true },
   hugi: { name: 'Hugi, o Veloz', brief: 'Já cheguei. E você, já pensou em parar?', color: 0x3f8cff, fight: true },
+  elli: { name: 'Elli, a Vovó Campeã', brief: 'Ninguém me vence em pé. Os que me esperam chegar são os meus preferidos', color: 0xe58fc0, fight: true },
   velha: { name: 'Velha do Bosque de Ferro', brief: 'O que é de ferro vem para o meu colo. O que não é, eu nem enxergo', color: 0x9fb4c8, fight: true },
   alviss: { name: 'Alvíss, o Sabe-Tudo', brief: 'Sei o nome de tudo, em todas as línguas. Só não me pergunte que horas são', color: 0xb08aff, fight: true },
   logi: { name: 'Logi, o Fogo Comilão', brief: 'Como a carne, o osso e o prato. Só não aceito o que me servem no copo', color: 0xff6a14, fight: true },
@@ -87,6 +88,7 @@ const LINES: Record<Villain, [string, string]> = {
   curupira: ['Perdido, eu? Quem está perdido é você!', 'O Curupira parou, olhou para um lado, olhou para o outro e disse, bem baixinho: “Tá bom. Eu me perdi.”'],
   skrymir: ['Zzzz… hum… mais cinco minutinhos… zzzz…', 'Skrymir acordou, pediu desculpas pelo ronco, carimbou os ingressos e voltou a dormir. Agora, fora da pista.'],
   hugi: ['Já ganhei. Quer que eu espere você começar?', 'Hugi ficou de mãos nos joelhos, tentando lembrar como se respira. É a primeira vez que alguém chega antes dele em algum lugar: na linha de chegada, parado.'],
+  elli: ['Não tenha pressa, meu bem. Eu alcanço todo mundo.', 'Elli bateu palmas, tirou a medalha do próprio pescoço e pôs no seu. “Comigo todo mundo cai um dia. Você caiu com elegância.”'],
   velha: ['Leve tudo. Menos a lanterna. Por favor, menos a lanterna.', 'A Velha do Bosque de Ferro baixou as agulhas. No vaso vazio dela, alguma coisa verde se mexeu.'],
   alviss: ['Na verdade, tecnicamente, você está errado.', 'O Alvíss fechou o livro, coçou a barba e disse três palavras que nunca tinha dito: “eu não sei”.'],
   logi: ['Você vai terminar esse telhado?', 'Buuurp! O Logi pediu desculpas e devolveu os bancos da praça. Meio chamuscados.'],
@@ -627,6 +629,7 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
         : missions.active === 'curupira' ? (villains.act === 'stun' ? 'Ele caiu da moita, todo enroscado!' : villains.lair >= 0 ? 'Ele se escondeu! Ficaram só as pegadas.' : 'No aberto, ninguém acerta esse menino.')
         : missions.active === 'skrymir' ? (villains.act === 'stun' ? 'Ele acordou, sentado e zonzo!' : 'Ele luta dormindo, e nem sente os golpes.')
         : missions.active === 'hugi' ? (villains.act === 'stun' ? 'Ele tropeçou e ficou sem fôlego!' : 'Ele se desvia antes de o golpe sair.')
+        : missions.active === 'elli' ? (villains.act === 'stun' ? 'Ela se sentou para descansar!' : 'Nada tira a vovó do lugar.')
         : missions.active === 'velha' ? (villains.act === 'stun' ? 'Ela está tonta e sem o xale!' : villains.act === 'dash' ? 'Tudo o que é de ferro está indo para o colo dela…' : 'O xale dela apara tudo.')
         : missions.active === 'alviss' ? (villains.act === 'stun' ? 'Os pés dele viraram pedra!' : villains.sunned > 0.3 ? 'Ele está suando atrás do guarda-chuva…' : 'Ele tem resposta para tudo.')
         : missions.active === 'logi' ? (villains.act === 'stun' ? 'Virou uma brasinha com soluço!' : villains.swell > 1.3 ? 'Ele está cada vez maior!' : 'Ele ainda está com fome.')

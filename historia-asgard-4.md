@@ -62,6 +62,8 @@ Para junho de 2027: quatro capítulos, um por semana. Continua o final de Porto 
 - **Final do capítulo:** ela não perde. Dá a medalha dela ao herói: "Comigo todo mundo cai um dia. Você caiu com elegância."
 - **Gancho:** "Quer um conselho de velha? Desconfie do gato."
 
+**No jogo:** capítulo 3, para sair na terça, 15 de junho. Antes de vir, ela abre bem os braços. Quem espera parado e no chão ganha pouco mais de dez segundos para golpear.
+
 ## Capítulo 4: "O Rei que Trapaceava"
 
 **Vilão: Utgarda-Loki, o Rei de Utgard.** Enorme, de coroa torta e manto de cortina de teatro. Não é parente do nosso Loki, e os dois acham isso uma ofensa.

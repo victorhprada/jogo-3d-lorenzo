@@ -15,7 +15,7 @@ export const SEASON_LENGTH = 4;
 /** Not Nina: the question mark is the clue. */
 const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', LOBISOMEM = 'Lobisomem', IARA = 'Iara', CURUPIRA = 'Curupira', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', CUCA = 'A Cuca', RATATOSK = 'Ratatosk, de Asgard', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
 
-const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', ALVISS = 'Alvíss, o Sabe-Tudo', VELHA = 'Velha do Bosque de Ferro', SKRYMIR = 'Skrymir, o Dorminhoco', HUGI = 'Hugi, o Veloz', FILHA = 'A filha da Sól', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
+const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', ALVISS = 'Alvíss, o Sabe-Tudo', VELHA = 'Velha do Bosque de Ferro', SKRYMIR = 'Skrymir, o Dorminhoco', HUGI = 'Hugi, o Veloz', ELLI = 'Elli, a Vovó Campeã', FILHA = 'A filha da Sól', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
 
 // The whole season is planned in historia-asgard.md.
 const ASGARD: Season[] = [
@@ -407,6 +407,32 @@ const ASGARD: Season[] = [
             kind: 'hugi', goal: 'Vença a final com o Hugi',
             before: ['É A FINAL! Dos cem metros! E dos mil! E de ontem! O Hugi está no X azul do mapa. Já está em todos os lugares, mas ali também.', { who: HUGI, text: 'Você vai perguntar como se ganha de mim. Não se ganha. Próxima pergunta.' }, { who: LOKI, text: 'Conselho de técnico: se você não ganha dele correndo, então… não sei. Eu só tenho o apito.' }],
             after: [{ who: HUGI, text: 'Espera. Espera! Eu nunca… disse… “espera”… antes.' }, 'OURO PARA ASGARD! Ele está sem fôlego! O menino que não respira está sem fôlego!', { who: HUGI, text: 'Eu sou só uma ideia. E a ideia… não foi minha. Epa. Falei antes de pensar. Isso também é novo.' }, { who: HEIMDALL, text: 'Uma ideia. De quem?' }],
+          },
+        ],
+      },
+      {
+        name: 'A Avó Invencível', villain: 'elli',
+        about: 'Segunda prova: a luta. A campeã é uma senhora de óculos e bengala, que venceu todos os que já viveram, sem raiva de nenhum.',
+        steps: [
+          {
+            kind: 'delivery', goal: 'Leve as almofadas para a plateia',
+            before: ['Prova de luta! Lotação esgotada! Só que a campeã parou tudo, porque os bancos são duros e o público vai ficar com dor nas costas.', { who: ELLI, text: 'Levem umas almofadas para eles, meus queridos. Eu espero. Eu sempre espero.' }],
+            after: ['Todo mundo sentado e confortável! Placar: Asgard treze, almofadas quarenta!', { who: LOKI, text: 'Uma velhinha? A lutadora é uma VELHINHA? PRIIII! Esta já está no papo.' }, { who: LOGI, text: 'Loki. Eu queimo florestas. E daquela senhora eu tenho medo.' }],
+          },
+          {
+            kind: 'guard', goal: 'Proteja a escuta do Heimdall',
+            before: [{ who: HEIMDALL, text: 'O rei de Utgard cochicha durante as provas. Quero ouvir o que é. Preciso que ninguém chegue perto da antena, no feixe anil.' }],
+            after: [{ who: HEIMDALL, text: 'Ouvi. Ele disse: “Ainda bem que eles não perceberam.” E depois disse: “Miau.”' }, 'Miau?'],
+          },
+          {
+            kind: 'heavy', goal: 'Passe pelo segurança dos jogos',
+            before: ['Fui perguntar para a organização o que era aquele “miau”, e um Couraçado de crachá me expulsou! EU! A IMPRENSA! Ele está no feixe laranja!'],
+            after: ['A imprensa é livre! E o crachá dele dizia “pergunte ao rei”. O rei de quem ninguém viu a cara, reparou?', { who: ELLI, text: 'Já terminaram, meus queridos? Eu trouxe chá.' }],
+          },
+          {
+            kind: 'elli', goal: 'Lute com a Vovó Campeã',
+            before: ['Ela está no X rosa do mapa. Um metro e meio de altura! Cinturão de campeã! Nove mil lutas, nove mil vitórias!', { who: ELLI, text: 'Não fique nervoso, meu bem. Todo mundo luta comigo. A maioria sai correndo, e eu vou atrás, sem pressa.' }, { who: HEIMDALL, text: 'Herói, uma coisa. Eu ouço o coração de quem luta com ela. Os que se cansam são os que fogem.' }],
+            after: [{ who: ELLI, text: 'Ah, que luta gostosa! Fique com a medalha. Não porque você ganhou, viu? Porque você não teve pressa.' }, 'Placar: Asgard uma medalha, Utgard uma medalha, todo mundo um abraço! Eu estou chorando! É suor!', { who: LOKI, text: 'Ela me deu um cachecol. Tem o meu nome. Ela já tinha feito.' }, { who: ELLI, text: 'Quer um conselho de velha? Desconfie do gato.' }],
           },
         ],
       },
