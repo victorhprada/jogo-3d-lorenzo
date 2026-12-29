@@ -5,6 +5,11 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 82, day: '2027-09-07', area: 'aventura', title: 'O Saci sem Gorro: capítulo 1, Uma Perna Só', news: [
+    'Começa uma temporada nova em Porto Áureo. O Saci perdeu o gorro e não ri de mais nada. Procure pela cidade, entregue os gorros tortos da Dona Marola e alcance um ladrão de sapato.',
+    'Perna Cabeluda: uma perna enorme, de sapato de baile, que anda aos pulos e passa rasteira em quem estiver distraído.',
+    'Quem completar os quatro capítulos até 10 de outubro pega a insígnia “O Gorro Vermelho” na loja, de graça.',
+  ] },
   { pull: 81, day: '2027-08-24', area: 'aventura', title: 'O Mel das Palavras: capítulo 4, A Folha em Branco', news: [
     'O fim da temporada. Proteja a conversa da Iduna no rádio, alcance uma folha que fugiu com o vento e recolha cem anos de rascunhos.',
     'Bragi, o Poeta sem Ideia, com um manto de folhas em branco e uma harpa de uma corda só. Ele já ouviu de tudo.',
