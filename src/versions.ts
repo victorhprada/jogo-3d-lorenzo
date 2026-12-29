@@ -183,6 +183,10 @@ export const VERSIONS: Version[] = [
     'Um vilão novo, o Mestre Tenaz, o Eremita.',
     'Uma insígnia nova, a Olho do Mar, para quem terminar os quatro capítulos até 7 de fevereiro.',
   ] },
+  { pull: 84, day: '2026-12-29', area: 'visual', title: 'Falas e avisos de cara nova', news: [
+    'Durante o jogo, as falas da campanha, os avisos e o painel da missão aparecem em cartões de cantos redondos, mais fáceis de ler sobre a cidade.',
+    'Um ponto azul ao lado do nome mostra quem está falando.',
+  ] },
   { pull: 57, day: '2026-12-28', area: 'visual', title: 'Vilões de Porto Áureo mais caprichados', news: [
     'O Ferrugem mostra melhor o que é aço e o que é ferrugem, e a Vespeira tem a casca dourada e as asas cor de âmbar mais vivas.',
     'O Miragem ganhou uma faixa de losangos prateados na túnica, e a capa do Barão Eclipse, dois filetes de ouro.',
