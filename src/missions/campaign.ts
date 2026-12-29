@@ -15,7 +15,7 @@ export const SEASON_LENGTH = 4;
 /** Not Nina: the question mark is the clue. */
 const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', LOBISOMEM = 'Lobisomem', IARA = 'Iara', CURUPIRA = 'Curupira', CABRA = 'Cabra Cabriola', VAQUEIRO = 'Vaqueiro Misterioso', MAE = 'Mãe do Ouro', BOI = 'O Boi', FULO = 'Comadre Fulozinha', PISA = 'Pisadeira', ROMAO = 'Romãozinho', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', CUCA = 'A Cuca', RATATOSK = 'Ratatosk, de Asgard', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
 
-const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', ALVISS = 'Alvíss, o Sabe-Tudo', VELHA = 'Velha do Bosque de Ferro', SKRYMIR = 'Skrymir, o Dorminhoco', HUGI = 'Hugi, o Veloz', ELLI = 'Elli, a Vovó Campeã', UTGARDA = 'Utgarda-Loki', BRAGI = 'Bragi, o poeta', ANOES = 'Fjalar e Galar', BAUGI = 'Baugi, o Furador', GUNNLOD = 'Gunnlöð, a guardiã', FILHA = 'A filha da Sól', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
+const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', ALVISS = 'Alvíss, o Sabe-Tudo', VELHA = 'Velha do Bosque de Ferro', SKRYMIR = 'Skrymir, o Dorminhoco', HUGI = 'Hugi, o Veloz', ELLI = 'Elli, a Vovó Campeã', UTGARDA = 'Utgarda-Loki', BRAGI = 'Bragi, o poeta', ANOES = 'Fjalar e Galar', BAUGI = 'Baugi, o Furador', GUNNLOD = 'Gunnlöð, a guardiã', MAES = 'As nove mães do Heimdall', RAN = 'Rán, a dona da rede', FILHA = 'A filha da Sól', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
 
 // The whole season is planned in historia-asgard.md.
 const ASGARD: Season[] = [
@@ -569,6 +569,38 @@ const ASGARD: Season[] = [
             kind: 'bragi', goal: 'Conte uma nova para o Bragi',
             before: [{ who: BRAGI, text: 'Eu sei o nome de tudo, em todas as línguas. Sei todas as histórias que já contaram. E não tenho nenhuma.' }, { who: GUNNLOD, text: 'Ele está no X cor de papel. Não estou zangada. Eu também achava que ninguém ia responder.' }, 'Herói, não leve a mesma piada duas vezes! Ele conhece todas! Ele conhece até… até… rabanetes!'],
             after: [{ who: LOKI, text: 'Bragi, quero a sua pior poesia. A pior de todas. Agora, sem pensar.' }, { who: BRAGI, text: '“Ó Asgard do meu coração… que saudade me dá… macarrão.”' }, 'É A COISA MAIS LINDA QUE EU JÁ OUVI! Eu não estou chorando! É… é… é choro mesmo.', { who: IDUNA, text: 'O mel volta para os potes, e os potes ficam na praça, abertos. Cada um serve o seu.' }, { who: GUNNLOD, text: 'Eu cantei hoje, na mesma hora. E a cidade inteira respondeu.' }, { who: NINA, text: 'Recebemos o poema! O Porto inteiro está recitando o macarrão. …Herói? O Saci passou aqui agora. Andando. Devagar. Sem fazer uma piada. Ele perdeu o gorro.' }],
+          },
+        ],
+      },
+    ],
+  },
+  // Planned in historia-asgard-6.md.
+  {
+    name: 'A Vez do Vigia', until: '2027-11-07',
+    chapters: [
+      {
+        name: 'Cai na Rede', villain: 'ran',
+        about: 'Falta uma cor na ponte do arco-íris, e o Heimdall não sabe dizer desde quando. No mar, uma senhora muito elegante guarda tudo o que cai na água.',
+        steps: [
+          {
+            kind: 'tour', goal: 'Conte as cores da ponte',
+            before: [{ who: HEIMDALL, text: 'Laranja, amarelo, verde… Contei três vezes, e agora sete. Falta o vermelho. Olhe a ponte de todos os lados, pelos feixes brancos. Eu estou ótimo. Só me sentei um pouquinho.' }, 'O vigia SENTOU? Eu nunca vi esse homem sentado! Vou começar já uma lista de suspeitos!'],
+            after: ['De todos os lados a mesma coisa: no lugar do vermelho, um buraco escuro! A lista já tem duzentos nomes. O meu está riscado. Fui eu que risquei.', { who: HEIMDALL, text: 'Não vi ninguém passar. Eu, que vejo tudo. Deve ser cansaço. Quer dizer: deve ser neblina.' }],
+          },
+          {
+            kind: 'race', goal: 'Siga as nove ondas',
+            before: [{ who: MAES, text: '“Heimdall!” “Comeu?” “Dormiu?” “Levou casaco?” Somos nós, meu filho! As suas mães! Todas as nove!' }, { who: HEIMDALL, text: 'Mãe. Mães. Estou no rádio. Está todo mundo ouvindo.' }, 'NOVE mães! E são ondas do mar! Siga as ondas, herói, pelos anéis azuis. Elas sabem de uma coisa.'],
+            after: [{ who: MAES, text: '“Tudo o que cai no mar…” “…fica com a nossa mãe.” “Pergunte a ela!” “E você, herói, está magrinho.”' }, { who: HEIMDALL, text: 'A minha avó. Não. Por favor. Ela vai perguntar por que eu não telefono.' }],
+          },
+          {
+            kind: 'heavy', goal: 'Solte o Couraçado da rede',
+            before: ['Tem um Couraçado se debatendo no feixe laranja! Está todo enrolado em corda e não gostou nem um pouco!', { who: MAES, text: '“É a rede da mamãe.” “Ela pesca de tudo.” “Uma vez pescou uma ilha.”' }],
+            after: ['Soltou! E olhe a corda, herói: cada nó é perfeito, todos iguaizinhos! Tem até etiqueta: “Couraçado, um. Dono: não apareceu.”', { who: LOKI, text: 'Eu já pedi essa rede emprestada. Devolvi igualzinha. Quase.' }],
+          },
+          {
+            kind: 'ran', goal: 'Fale com a dona da rede',
+            before: [{ who: RAN, text: 'Vermelho? Meu bem, eu guardo o que cai. Entre na fila, atrás do guarda-chuva.' }, { who: HEIMDALL, text: 'Ela está no X cor de água do mapa. Seja educado. E não diga que fui eu que mandei.' }, 'Ela disse que NUNCA um peixe escapou! Se bem que, se tivesse escapado, ela não ia contar.'],
+            after: [{ who: RAN, text: 'Vermelho eu não pesquei. Mas vi um peito todo vermelho, lá embaixo, na porta da Hel. Grande. Peludo. Com cara de culpado.' }, { who: RAN, text: 'E o meu neto? Está aí? Já dormiu?' }, { who: HEIMDALL, text: 'Oi, vó. Eu… durmo depois.' }, 'Peludo e culpado! Vou anotar! …Heimdall? Por que você está anotando na mesa? O papel está do outro lado.'],
           },
         ],
       },

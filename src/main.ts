@@ -74,9 +74,13 @@ const outfit = createOutfit(scene, hero);
 outfit.wear(wallet.look);
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-/** The sun of Asgard has a piece missing from the start of its third season to the end. */
-const biteSun = () => { sky.uBite.value = ASGARD && campaign.season === 3 && !seasonsDone('asgard', campaign.done).includes(3) ? 1 : 0; };
-biteSun();
+/** What is missing in Asgard while a season lasts: a piece of the sun in the third, the red of the rainbow bridge in the sixth. */
+const loseThings = () => {
+  const during = (season: number) => ASGARD && campaign.season === season && !seasonsDone('asgard', campaign.done).includes(season);
+  sky.uBite.value = during(3) ? 1 : 0;
+  world.fadeRed?.(during(6));
+};
+loseThings();
 const nightfall = createNightfall($('nightfall'));
 $('night-skip').addEventListener('click', nightfall.stop);
 const fireworks = VIRADA ? createFireworks(scene, !still) : null, kites = PIPAS ? createKites(scene, world, still) : null;
@@ -419,7 +423,7 @@ function payCoins(dt: number) {
       if (guide === 'party') guide = campaign.step ? 'story' : 'near';
     }
     const step = campaign.win(kind);
-    if (step) biteSun();
+    if (step) loseThings();
     if (step) guide = 'story'; // also when the player had put the story aside
     if (step === 'chapter') {
       if (kind === 'cuca') nightfall.start(6); // she lets go of the last minute of the day

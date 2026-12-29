@@ -40,6 +40,8 @@ export interface World {
   update(dt: number, focus: Vector3): void;
   /** Call after update, with the camera as it will draw: what it cannot see is left out of the frame. Never called, all is drawn. */
   view?(camera: Camera): void;
+  /** Asgard: puts out the red of the rainbow bridge, or lights it again. */
+  fadeRed?(out: boolean): void;
   /** Has `view` leave out the copies of this mesh too. Call what it returns with how many copies were written, each time they change. */
   watch?(mesh: InstancedMesh): (count: number) => void;
   /** Graphics level: side of the sun's shadow map in pixels, 0 for none, and a factor on how far away small things are drawn. */

@@ -33,6 +33,8 @@ Aprovada para outubro de 2027: quatro capítulos, um por semana, às terças (5,
 - **Charada:** "Cada nó eu dei à mão. Tenho mil malhas perfeitas. Quase mil."
 - **Gancho:** "Vermelho? Não pesquei. Mas vi um peito todo vermelho, lá embaixo, na porta da Hel. E o meu neto, já dormiu?"
 
+**No jogo:** capítulo 1, para sair na terça, 5 de outubro. A chave dela é `ran`. A rede (`buildNet`, em `bodies/ran.ts`) é uma só, espelhada: o buraco cai em um de quatro lugares, sempre onde há espaço para voar. Enquanto a temporada está em andamento, a faixa vermelha da ponte fica apagada (`fadeRed`, em `city/scenery.ts`).
+
 ## Capítulo 2: "O Peito Vermelho"
 
 **Vilão: Garm, o cão da porta.** O maior cachorro do mundo: gordo, orelhudo, de pelo caramelo e com um molho de chaves no pescoço. Vigia a porta da Hel e late para tudo, inclusive para folhas. Está com o peito todo manchado de vermelho e com cara de culpado.

@@ -21,6 +21,7 @@ import { buildPots } from './bodies/gunnlod.ts';
 import { buildCoffee } from './bodies/matinta.ts';
 import { buildHoney } from './bodies/fulo.ts';
 import { buildTiles } from './bodies/pisa.ts';
+import { buildNet } from './bodies/ran.ts';
 import { buildWhirl } from './bodies/romao.ts';
 import { createSaci, type SaciAct } from './saci.ts';
 import { LINK as RUNG } from './bodies/nidhogg.ts';
@@ -71,6 +72,7 @@ const LOOKS: Record<Villain, { size: number; middle: number; radius: number; hea
   fulo: { size: 2.2, middle: 2.4, radius: 2.1, health: 400 },
   pisa: { size: 2.4, middle: 2.4, radius: 2.1, health: 400 },
   romao: { size: 2.2, middle: 2.6, radius: 2.1, health: 420 },
+  ran: { size: 2.4, middle: 2.9, radius: 2.3, health: 400 },
   velha: { size: 2.7, middle: 2.8, radius: 2.2, health: 400 },
   alviss: { size: 2.6, middle: 2.6, radius: 2.1, health: 400 },
   logi: { size: 2.5, middle: 2.6, radius: 2.1, health: 390 },
@@ -193,6 +195,9 @@ const SPRING = 0.75; // s, each jump
 /** Romãozinho in his whirlwind: nothing hits him in there, and he runs after whoever provokes him, for GALE_TIME seconds at GALE m/s. The Saci is there, hopping slowly, with a sieve: a whirlwind that passes within SIEVE metres of him stops, and the boy sits on the ground without his cap for CAPLESS seconds. The cap jumps back to his head, until the Saci has caught it CATCHES times: then it stays in his hand, and there is no more wind. */
 export const GALE_TIME = 9, SIEVE = 3.4, CAPLESS = 12, CATCHES = 3;
 const GALE = 14, BLOWN = 0.06, SACI_SIZE = 2.2, HOPPING = 3.4; // m/s; part of the shield; size; m/s
+/** Rán: her net stops every blow. Every now and then, and whenever somebody provokes her, she casts it: it opens like a wall and comes for the hero. One mesh is torn. Whoever is in the hole when the net goes by leaves her with an empty net, which she pulls so hard that she gets tangled in it, for KNOTTED seconds. How wide and tall it is, where the hole is (either side, above or below the middle) and how big (m). */
+export const KNOTTED = 9, NET = { wide: 28, tall: 15, x: 6.5, y: 2.5, gap: 3.3 };
+const UNFOLD = 1, NET_SPEED = 11, NET_REACH = 34, NETTED = 0.13; // seconds in which it opens; m/s; metres it goes; part of the shield
 /** The Old Lady of the Iron Wood: her shawl of mail stops everything. When she lifts her needles she pulls all the iron there is, the armour of the hero too. Without his armour there is nothing to pull: what she had gathered flies back at her all at once, and she is dizzy, without the shawl. Estrondo cannot undress, but his axe, thrown while she pulls, arrives so fast that it does the same. Seconds of pulling and of being dizzy, how far (m) and how hard (m/s²) she pulls, how near (m) is in her lap and what that costs, seconds from the needles going up until the pull works. */
 export const SPUN = 13;
 const PULLING = 5.5, MAGNET = 55, TOW = 15, LAP = 5.5, HUG = 0.24, HUM = 0.5;
@@ -206,8 +211,8 @@ const COFFEES = 4, BESIDE = 4.5, MANNERS = 0.7, DESCENT = 1.3, SWOOP = 44, SWOOP
 const BITE_REACH = 27, GNAW = 43, GNAW_DAMAGE = 0.2, MAW_UP = [0.62, 1.55], MAW_DOWN = [1.21, 0.28], DIG = 2, RUNGS = 34;
 const DASH = 58, DASH_DAMAGE = 0.2, HELPERS = 3, OPEN_TIME = 11;
 
-/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, a lady who has company at last, somebody's grandmother, whoever sleeps under the bed, who keeps a promise, who never knew what comes after, who only had an appetite, who has understood everything at last, whose pot has a flower, who is only naughty, who hates to look up, who only wants somebody to knock first, who never leaves the ground while somebody pokes her, who has not had an idea in a hundred years, who sings to three pots, who measures twice and gets it wrong both times, who finished each other, who dances, who is fond of gold, a man of few words, who is good at imitations, who learned to lose, who enjoyed the match more than anybody, who was, for once, second, who finally had a good night, who found his way home, who came to see who was not looking, who had company, who found every receipt, or who has just fallen asleep. */
-const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll', 'logi', 'alviss', 'velha', 'lobisomem', 'mula', 'iara', 'curupira', 'skrymir', 'hugi', 'elli', 'utgarda', 'cabra', 'vaqueiro', 'mae', 'boi', 'anoes', 'baugi', 'gunnlod', 'bragi', 'perna', 'fulo', 'pisa', 'romao'];
+/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, a lady who has company at last, somebody's grandmother, whoever sleeps under the bed, who keeps a promise, who never knew what comes after, who only had an appetite, who has understood everything at last, whose pot has a flower, whose grandson finally sleeps, who is only naughty, who hates to look up, who only wants somebody to knock first, who never leaves the ground while somebody pokes her, who has not had an idea in a hundred years, who sings to three pots, who measures twice and gets it wrong both times, who finished each other, who dances, who is fond of gold, a man of few words, who is good at imitations, who learned to lose, who enjoyed the match more than anybody, who was, for once, second, who finally had a good night, who found his way home, who came to see who was not looking, who had company, who found every receipt, or who has just fallen asleep. */
+const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll', 'logi', 'alviss', 'velha', 'lobisomem', 'mula', 'iara', 'curupira', 'skrymir', 'hugi', 'elli', 'utgarda', 'cabra', 'vaqueiro', 'mae', 'boi', 'anoes', 'baugi', 'gunnlod', 'bragi', 'perna', 'fulo', 'pisa', 'romao', 'ran'];
 
 const rand = (n: number) => (Math.random() - 0.5) * 2 * n;
 const between = (a: number, b: number) => a + Math.random() * (b - a);
@@ -280,6 +285,12 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
   const potOf = (size: number) => { const mesh = add(new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(jar!, clay)); mesh.scale.setScalar(size); mesh.castShadow = true; mesh.visible = false; return mesh; };
   const honeys = jar ? Array.from({ length: 5 }, () => ({ at: new THREE.Vector3(), full: false, mesh: potOf(1.35) })) : [], carried = jar ? potOf(0.5) : null;
   if (typeof document !== 'undefined' && carried) { const skin = createSkin('fulo'); for (const { mesh } of honeys) mesh.material = skin; carried.material = skin; }
+  // The net of Rán, and the rope in her hands.
+  const seine = roster.includes('ran') ? add(new THREE.Group()) : null, line = seine ? add(new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 1, 5, 1, true).rotateX(Math.PI / 2).translate(0, 0, 0.5), new THREE.MeshStandardMaterial({ color: 0xe6d3a0, roughness: 0.9 }))) : null;
+  if (seine) {
+    const { rope, floats, rim } = buildNet(NET.wide, NET.tall, NET.x, NET.y, NET.gap), stuff = (color: number, glow: number) => new THREE.MeshStandardMaterial({ color, roughness: 0.8, side: THREE.DoubleSide, emissive: color, emissiveIntensity: glow });
+    seine.add(new THREE.Mesh(rope, stuff(0xd9c48c, 0.18)), new THREE.Mesh(floats, stuff(0xff6426, 0.25)), new THREE.Mesh(rim, stuff(0xfffbe6, 1.1)));
+  }
   // The whirlwind of Romãozinho.
   const whirlwind = roster.includes('romao') ? add(new THREE.Mesh(mergeGeometries(buildWhirl())!, new THREE.MeshBasicMaterial({ color: 0xe6d3ac, transparent: true, opacity: 0.65, depthWrite: false }))) : null;
   if (whirlwind) whirlwind.visible = false;
@@ -423,6 +434,9 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
   let frights = 0, lapse = 0, noticed = 0;
   const track = new THREE.Vector3(), course = new THREE.Vector3();
   let swell = 1, meals = 0, sunned = 0, note = 0, shade = 0, stayed = 0, hugged = 0;
+  let dry = 0; // Rán: seconds before she can cast the net again
+  /** The net in the air: which way it goes, the height of its middle, how far it is from her, which side and which half the hole is on, and how far ahead of it the hero was. */
+  const netting = { yaw: 0, way: new THREE.Vector3(), height: 0, off: 0, sx: 1, sy: 1, before: -1 };
   let caught = 0, winded = 0, tamed = false, lost = false; // times the Saci has stopped the whirlwind, seconds before he can start it again, whether the cap is gone for good, and whether the last whirlwind missed the Saci
   /** The Saci: he only waits. */
   const saci = { feet: new THREE.Vector3(), yaw: 0, act: 'wait' as SaciAct, body: roster.includes('romao') ? createSaci(SACI_SIZE) : null };
@@ -690,6 +704,13 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       puff(f.position, 0xd9c7a4, 6);
       if (hint <= 0) { say(act === 'dash' ? ['O vento levou o golpe para o outro lado da rua. “Errou! Errou!”', '“Ninguém me pega! Ninguém me pega!”'][tries++ % 2] : ['“Provocou? Então CORRE!” Ele puxou o gorro e virou vento.', 'Ele se abaixou, riu e começou a rodar.'][frights++ % 2]); hint = 7; }
       if ((act === 'walk' || act === 'idle' || act === 'aim') && winded <= 0) twist();
+      return;
+    }
+    if (who === 'ran' && act !== 'stun') {
+      f.flash = 0;
+      puff(f.position, 0xbfeef0, 5);
+      if (hint <= 0) { say(['A rede fechou e abriu. O golpe caiu no mar. “Caiu no mar, é meu.”', '“Mil malhas, meu bem. Quase nenhuma solta.”', 'Ela pescou o golpe, olhou e guardou junto com os chinelos.'][tries++ % 3]); hint = 9; }
+      if ((act === 'walk' || act === 'idle') && dry <= 0) cast(f);
       return;
     }
     if (who === 'velha' && act !== 'stun') {
@@ -2936,6 +2957,84 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     brawl(f, dt, () => fan(f, 3, 0.15, 0.04, 1.5), { walk: WALK * 1.1, near: 13, rest: [1.8, 2.8], wind: 0.95, trick: () => { if (tamed || ++round % 3) return false; twist(); return true; } });
   }
 
+  // --- Rán: she keeps whatever falls into the sea. ---
+  /** Casts the net at the hero, with the hole where there is room to fly. Where there is none, she leaps to another place first. */
+  function cast(f: Figure) {
+    if (!sees(f)) return false;
+    const n = netting;
+    n.yaw = Math.atan2(chest.x - f.feet.x, chest.z - f.feet.z);
+    n.way.set(Math.sin(n.yaw), 0, Math.cos(n.yaw));
+    n.height = Math.max(f.feet.y + NET.tall / 2 - 0.6, chest.y - 1);
+    const flat = Math.hypot(chest.x - f.feet.x, chest.z - f.feet.z), first = Math.floor(Math.random() * 4);
+    for (let i = 0; i < 4; i++) {
+      const k = (first + i) % 4;
+      n.sx = k & 1 ? 1 : -1; n.sy = k & 2 ? 1 : -1;
+      hole(f, Math.max(flat, 8), spot);
+      if (combat.blocked(spot, 2) || spot.y - floor(spot.x, spot.z, spot.y) < NET.gap - 0.5) continue;
+      const d = to.subVectors(spot, f.position).length();
+      if (city.raycast(f.position, to.divideScalar(d), d)) continue;
+      n.off = 3;
+      n.before = -1;
+      velocity.set(0, 0, 0);
+      go('dash', UNFOLD + NET_REACH / (NET_SPEED * level.speed));
+      if (lies++ % 3 === 0) { say(['Ela jogou a rede, e a rede abriu maior que uma casa!', '“Quietinho, que eu nunca errei.”'][(lies >> 2) % 2]); hint = 6; }
+      return true;
+    }
+    if (!landing()) return false;
+    from.copy(f.feet);
+    go('leap', LEAP_TIME);
+    return true;
+  }
+  /** Where the hole is when the net is `off` metres from her. */
+  function hole(f: Figure, off: number, out: THREE.Vector3) {
+    const n = netting, x = n.sx * NET.x;
+    return out.set(f.feet.x + n.way.x * off + n.way.z * x, n.height + n.sy * NET.y, f.feet.z + n.way.z * off - n.way.x * x);
+  }
+  function angler(f: Figure, dt: number) {
+    dry -= dt;
+    if (act === 'stun') {
+      settle(f, dt);
+      if (Math.random() < dt * 9) combat.particles.emit(f.feet.x + rand(3), f.feet.y + 2 + rand(3), f.feet.z + rand(3), rand(1), 2, rand(1), 1.1, 0.4, 0xf2fbfa, 1);
+      if (clock < length) return;
+      say(['Ela saiu do meio dos nós, um por um. “Isso nunca aconteceu. Você não viu nada.”', '“Quem foi que fez um nó desses?” Foi ela.'][bites++ % 2]);
+      go('strike', 0.6);
+      cool = pause(1.2, 1.8);
+      dry = 2;
+      return;
+    }
+    if (act === 'dash') {
+      settle(f, dt);
+      const n = netting;
+      n.off = 3 + Math.max(0, clock - UNFOLD * 0.8) * NET_SPEED * level.speed;
+      const x = chest.x - f.feet.x, z = chest.z - f.feet.z, ahead = x * n.way.x + z * n.way.z - n.off;
+      if (n.before > 0 && ahead <= 0) {
+        const u = x * n.way.z - z * n.way.x, v = chest.y - n.height;
+        if (Math.hypot(u - n.sx * NET.x, v - n.sy * NET.y) < NET.gap + 0.2) {
+          dry = 2.5;
+          puff(spot.copy(f.feet).setY(f.feet.y + 3), 0xf2fbfa, 60);
+          say(['A rede voltou vazia, e ela puxou com toda a força. Ficou enrolada da cabeça aos pés!', '“Peguei! Pesado, este! …Sou eu.”', '“QUEM furou a minha rede?” Ninguém. Faz mil anos que ela está assim.'][round++ % 3]);
+          hint = 6;
+          go('stun', KNOTTED);
+          return;
+        }
+        if (Math.abs(u) < NET.wide / 2 && Math.abs(v) < NET.tall / 2) {
+          strike(NETTED);
+          hero.velocity.copy(n.way).multiplyScalar(-14);
+          puff(chest, 0xe6d3a0, 24);
+          if (hint <= 0) { say(['Você ficou preso! Ela puxou, olhou bem e soltou. “Pequeno. Volte quando crescer.”', '“Caiu na rede…” Ela sacudiu tudo, e você caiu junto com um guarda-chuva.', 'A corda segurou você. Mas um pedaço da rede passou sem encostar em nada.'][frights++ % 3]); hint = 8; }
+          go('strike', 0.6);
+          cool = pause(1.3, 2);
+          dry = 3;
+          return;
+        }
+      }
+      n.before = ahead;
+      if (clock >= length) { go('strike', 0.5); cool = pause(1.2, 1.9); dry = 3; if (hint <= 0) { say('A rede passou longe. Ela recolheu, contou as malhas e franziu a testa.'); hint = 9; } }
+      return;
+    }
+    brawl(f, dt, () => { fan(f, 4, 0.15, 0.045, 1.9); puff(f.position, 0xbfeef0, 8); }, { near: 15, rest: [1.2, 1.9], wind: 0.9, trick: () => { if (dry > 0 || ++meals % 2) return false; return cast(f); } });
+  }
+
   // --- The Old Lady: everything made of iron comes to her lap. ---
   function backfire(f: Figure, text: string) {
     velocity.set(0, 0, 0);
@@ -3626,7 +3725,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     placeCores(dt);
   }
 
-  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady, matinta: whistler, papao: bogey, mapinguari: keeper, cuca: sleepless, skoll: runner, logi: glutton, alviss: scholar, velha: weaver, romao: rascal, pisa: stamper, fulo: hostess, perna: hopper, bragi: poet, gunnlod: songstress, baugi: driller, anoes: siblings, boi: star, mae: gilded, vaqueiro: drover, cabra: mimic, utgarda: trickery, elli: champion, hugi: thought, skrymir: sleeper, curupira: guardian, iara: siren, mula: mare, lobisomem: clerk };
+  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady, matinta: whistler, papao: bogey, mapinguari: keeper, cuca: sleepless, skoll: runner, logi: glutton, alviss: scholar, velha: weaver, ran: angler, romao: rascal, pisa: stamper, fulo: hostess, perna: hopper, bragi: poet, gunnlod: songstress, baugi: driller, anoes: siblings, boi: star, mae: gilded, vaqueiro: drover, cabra: mimic, utgarda: trickery, elli: champion, hugi: thought, skrymir: sleeper, curupira: guardian, iara: siren, mula: mare, lobisomem: clerk };
 
   function place(body: Body, feet: THREE.Vector3, yaw: number) {
     body.object.visible = true;
@@ -3661,6 +3760,8 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     nuggets,
     /** The Vaqueiro: does his rope hold the hero? */
     get roped() { return noosed === 2; },
+    /** The net of Rán: where its hole will be (or, with -1, the same place on the other side), so many metres from her. */
+    net: { at: (off: number, side = 1) => { const n = netting; n.sx *= side; hole(boss, off, spot); n.sx *= side; return spot.clone(); } },
     /** Romãozinho: whether he has lost the cap for good, and the Saci who waits for him. */
     get tamed() { return tamed; },
     saci,
@@ -3808,6 +3909,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       if (name === 'fulo') { frights = tries = bites = lies = round = echoes = 0; gift = false; serve(boss.feet, honeys); }
       if (name === 'pisa') { frights = tries = bites = lies = round = climbs = miffed = perched = 0; tower = false; }
       if (name === 'romao') { frights = tries = bites = lies = round = caught = winded = 0; tamed = lost = false; call(boss); saci.yaw = boss.yaw; }
+      if (name === 'ran') { frights = tries = bites = lies = round = meals = 0; dry = 2; }
       if (name === 'velha') hugged = frights = round = 0;
       if (name === 'alviss') sunned = note = shade = stayed = frights = 0;
       if (name === 'logi') { swell = 1; meals = frights = 0; barrels.forEach(pour); }
@@ -3889,6 +3991,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
           else if (falling.name === 'fulo') puff(spot.copy(falling.feet).setY(falling.feet.y + 2), 0x7cc04a, 60);
           else if (falling.name === 'pisa') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xc4623a, 60);
           else if (falling.name === 'romao') for (let i = 0; i < 3; i++) puff(spot.copy(falling.feet).setY(falling.feet.y + 1 + i), [0xd8202c, 0x2f9a5c, 0xffd45e][i], 30);
+          else if (falling.name === 'ran') for (let i = 0; i < 3; i++) puff(spot.copy(falling.feet).setY(falling.feet.y + 1 + i * 1.5), [0xf2fbfa, 0x2f8fb0, 0xff6426][i], 30);
           else if (falling.name === 'velha') puff(spot.copy(falling.feet).setY(falling.feet.y + 3), 0xffd23e, 60);
           else if (falling.name === 'alviss') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xf4e6c4, 50);
           else if (falling.name === 'logi') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xffb060, 50);
@@ -4133,6 +4236,18 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
         rungs.instanceMatrix.needsUpdate = true;
       }
       bodies.matinta?.owl(who === 'matinta' && act !== 'stun');
+      if (seine && line) {
+        bodies.ran.show('teia', who === 'ran' && act === 'stun');
+        if (line.visible = seine.visible = who === 'ran' && act === 'dash') {
+          const n = netting, k = Math.min(1, clock / UNFOLD), open = 1 - (1 - k) ** 3, { x, y, z } = boss.feet;
+          seine.position.set(x + n.way.x * n.off, THREE.MathUtils.lerp(y + 3, n.height, open), z + n.way.z * n.off);
+          seine.rotation.set(0, n.yaw, 0);
+          seine.scale.set(n.sx * (0.08 + open * 0.92), n.sy * (0.08 + open * 0.92), 1 + Math.sin(clock * 9) * 0.12);
+          line.position.set(x + n.way.x * 1.2, y + 3.1, z + n.way.z * 1.2);
+          line.lookAt(seine.position);
+          line.scale.set(1, 1, line.position.distanceTo(seine.position));
+        }
+      }
       if (whirlwind && saci.body) {
         const after = falling.left > 0 && falling.name === 'romao';
         if (whirlwind.visible = who === 'romao' && act === 'dash') {

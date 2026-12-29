@@ -17,7 +17,7 @@ import { createMissions, KINDS } from './missions.ts';
 import { bodyParts, createBody, HAND_MADE, parentOf, rosterOf, TIDE, VILLAINS, walks } from './villain-body.ts';
 import type { Act, Part, Villain } from './villain-body.ts';
 import { SUN } from '../city/materials.ts';
-import { BITES, EMBER, BURNT, CORE_HEALTH, CRACKED, CRATE, ABREAST, AWAKE, CALM, CURIOUS, DEEP, EMBRACE, EXPOSED, DIZZY, FILING, GUST, LURKING, LOCK, PLEA, RESTING, SCREECH, SHY, SPRAWLED, TANGLED, TREMOR, WARNING, TWIGS, LOSE, ADRIFT, HEALS, NAPS, OAR, PERCHED, REFLECTIONS, REAL, RETURNED, SEEK, SHELL, SIP, SPLASH, SPUN, TRACK, TURNS, WEAK_BACK, WHISK, WOUND, FALLEN, JERK, ASTONISHED, BURNING, NUGGETS, PALM, COMPANY, FELLED, MERCY, NEARBY, HEAVE, SEEING_STARS, BAREHEADED, SPINNING, LISTENING, REPLY, SPEECHLESS, HOP, HOP_TIME, UPENDED, COMBED, OFFER, OVER, TEETER, GROUNDED, CAPLESS, CATCHES } from './villains.ts';
+import { BITES, EMBER, BURNT, CORE_HEALTH, CRACKED, CRATE, ABREAST, AWAKE, CALM, CURIOUS, DEEP, EMBRACE, EXPOSED, DIZZY, FILING, GUST, LURKING, LOCK, PLEA, RESTING, SCREECH, SHY, SPRAWLED, TANGLED, TREMOR, WARNING, TWIGS, LOSE, ADRIFT, HEALS, NAPS, OAR, PERCHED, REFLECTIONS, REAL, RETURNED, SEEK, SHELL, SIP, SPLASH, SPUN, TRACK, TURNS, WEAK_BACK, WHISK, WOUND, FALLEN, JERK, ASTONISHED, BURNING, NUGGETS, PALM, COMPANY, FELLED, MERCY, NEARBY, HEAVE, SEEING_STARS, BAREHEADED, SPINNING, LISTENING, REPLY, SPEECHLESS, HOP, HOP_TIME, UPENDED, COMBED, OFFER, OVER, TEETER, GROUNDED, CAPLESS, CATCHES, KNOTTED } from './villains.ts';
 import { setLevel } from '../difficulty.ts';
 import { BEAM_TIME, TICK } from '../hero/beam.ts';
 import { STYLE } from '../hero/storm.ts';
@@ -277,6 +277,18 @@ function sift({ hero, missions, villains, run, boss }: ReturnType<typeof duel>) 
   }), 'the Saci never caught him');
 }
 
+/** Waits for the net of Rán inside its hole. */
+function slip({ hero, missions, villains, run, boss }: ReturnType<typeof duel>) {
+  let frame = 0;
+  assert.ok(run(90, () => {
+    missions.shield = 1;
+    hero.velocity.set(0, 0, 0);
+    if (villains.act === 'dash') hero.position.copy(villains.net.at(14));
+    else { const side = Math.floor(frame++ / 400) * 2; hero.position.copy(boss.feet).add(new Vector3(Math.sin(side) * 14, 3, Math.cos(side) * 14)); } // another side when this one is walled
+    return villains.act === 'stun';
+  }), 'the net was never empty');
+}
+
 /** Stands without armour before the Old Lady of the Iron Wood when she pulls. */
 function undress({ hero, missions, villains, run }: ReturnType<typeof duel>) {
   assert.ok(run(60, () => { missions.shield = 1; hero.velocity.set(0, 0, 0); hero.suited = villains.act !== 'dash'; return villains.act === 'stun'; }), 'she never pulled');
@@ -498,7 +510,7 @@ test('the ice of Thrym only cracks after he hits the ground, and only from the f
 
 test('the villains of Asgard never leave it, and those of the tide never go there', () => {
   for (const name of TIDE) assert.ok(rosterOf(false, false).includes(name) && !rosterOf(true, true).includes(name));
-  for (const name of ['thrym', 'thjazi', 'loki', 'fenrir', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'skoll', 'logi', 'alviss', 'velha', 'bragi', 'gunnlod', 'baugi', 'anoes', 'utgarda', 'elli', 'hugi', 'skrymir'] as const) {
+  for (const name of ['thrym', 'thjazi', 'loki', 'fenrir', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'skoll', 'logi', 'alviss', 'velha', 'ran', 'bragi', 'gunnlod', 'baugi', 'anoes', 'utgarda', 'elli', 'hugi', 'skrymir'] as const) {
     assert.ok(rosterOf(true, true).includes(name));
     assert.ok(!rosterOf(true, false).includes(name));
   }
@@ -1122,6 +1134,27 @@ test('Romãozinho runs from everybody, and only the one who waits for him catche
   run(12, () => { safe(); assert.notEqual(villains.act, 'dash'); });
 });
 
+test('nothing gets past the net of Rán, except whoever goes through the hole in it', () => {
+  const fight = duel('ran'), { hero, missions, villains, run, boss } = fight, { full } = boss, safe = () => { missions.shield = 1; };
+  run(1, safe);
+  boss.hurt(10);
+  assert.equal(boss.health, full);
+  // In the way of the net, away from the hole.
+  assert.ok(run(40, () => { safe(); return villains.act === 'dash'; }), 'she never cast it');
+  let least = 1;
+  const { net } = villains;
+  hero.position.copy(net.at(14, -1));
+  run(6, () => { least = Math.min(least, missions.shield); hero.velocity.set(0, 0, 0); return villains.act !== 'dash'; });
+  assert.ok(least < 0.95, 'the net caught him');
+  assert.notEqual(villains.act, 'stun');
+  slip(fight);
+  boss.hurt(10);
+  assert.equal(boss.health, full - 10);
+  assert.ok(run(KNOTTED + 1, () => { safe(); return villains.act !== 'stun'; }));
+  boss.hurt(10);
+  assert.equal(boss.health, full - 10);
+});
+
 test('the shawl of the Old Lady keeps every blow until she pulls and there is no iron to pull', () => {
   const fight = duel('velha'), { hero, missions, villains, run, boss } = fight, { full } = boss;
   // In armour: she pulls the hero, and the blows are lost on her.
@@ -1578,6 +1611,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
     if (kind === 'hel') { sit(fight); missions.update(0, false); }
     if (kind === 'papao') meet(fight);
     if (kind === 'mapinguari') alarm(fight);
+    if (kind === 'ran' && villains.act !== 'stun') slip(fight);
     if (kind === 'romao' && villains.act !== 'stun' && !villains.tamed) sift(fight);
     if (kind === 'pisa' && villains.act !== 'stun') rise(fight);
     if (kind === 'fulo' && villains.act !== 'stun') offer(fight);
@@ -1613,6 +1647,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
       if (kind === 'papao') meet(fight);
       if (kind === 'mapinguari') alarm(fight);
+      if (kind === 'ran' && villains.act !== 'stun') slip(fight);
       if (kind === 'romao' && villains.act !== 'stun' && !villains.tamed) sift(fight);
       if (kind === 'pisa' && villains.act !== 'stun') rise(fight);
       if (kind === 'fulo' && villains.act !== 'stun') offer(fight);
@@ -1668,6 +1703,7 @@ test('no villain falls to two of the strongest attacks, even on a weak spot and 
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
       if (kind === 'papao') meet(fight);
       if (kind === 'mapinguari') alarm(fight);
+      if (kind === 'ran' && villains.act !== 'stun') slip(fight);
       if (kind === 'romao' && villains.act !== 'stun' && !villains.tamed) sift(fight);
       if (kind === 'pisa' && villains.act !== 'stun') rise(fight);
       if (kind === 'fulo' && villains.act !== 'stun') offer(fight);
