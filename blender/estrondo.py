@@ -15,18 +15,19 @@ from ferramentas import *
 # ---- Ajustes ------------------------------------------------------------------------------------------
 # cor (sRGB), rugosidade, metal, quanto a tinta gasta nas bordas (0 a 1)
 ACABAMENTOS = {
-    'azulado':  ('#39474c', 0.44, 0.42, 0.85),
-    'cobre':    ('#a8735a', 0.36, 0.80, 0.45),
-    'ferro':    ('#474b4f', 0.48, 0.60, 0.7),
+    'azulado':  ('#35464c', 0.40, 0.62, 0.88),
+    'cobre':    ('#93644d', 0.43, 0.79, 0.65),
+    'ferro':    ('#41484b', 0.43, 0.75, 0.82),
     'fio':      ('#b4bcc1', 0.26, 0.90, 0.0),
-    'couro':    ('#3a322c', 0.72, 0.03, 0.0),
-    'tecido':   ('#2c2d2f', 0.88, 0.00, 0.0),
-    'cota':     ('#53575a', 0.42, 0.70, 0.0),
-    'pelo':     ('#3b3b3c', 0.90, 0.00, 0.0),
+    'couro':    ('#2b2421', 0.77, 0.03, 0.0),
+    'tecido':   ('#25282a', 0.87, 0.00, 0.0),
+    'cota':     ('#41484a', 0.46, 0.73, 0.0),
+    'pelo':     ('#393738', 0.94, 0.00, 0.0),
     'escuro':   ('#0a0a0c', 0.90, 0.00, 0.0),
 }
-VIOLETA = (1.5, 0.45, 3.6)   # acima de 1 para brilhar no jogo
-TUFOS = 38                   # tufos de pelo por fileira na ombreira
+VIOLETA = (0.9, 0.22, 2.8)    # acima de 1 para brilhar no jogo
+DESGASTE = dict(riscos=12500, manchas=(0.28, 0.34, 0.14, 0.68), quina=0.42, grao=1.4, pelo=(0.35, 1.35, 1.3, 0.75))   # mais gasto que o padrão
+TUFOS = 29                   # tufos de pelo por fileira na ombreira
 SAIDA = os.path.join(AQUI, '..', 'public', 'modelos', 'estrondo.glb')
 JUNTAS_ESTRONDO = {k: v for k, v in JUNTAS.items() if k != 'painel'} | {
     'ombro': (JUNTAS['ombro'][0], 'dir'), 'ombro_esq': (JUNTAS['ombro'][0], 'esq'),
@@ -56,7 +57,9 @@ def tronco():
     # Losango partido pelo raio.
     m = dict(T=(0, 0.182, 0.386), D=(0.070, 0.180, 0.272), B=(0, 0.186, 0.150), E=(-0.070, 0.180, 0.272), t=(0, 0.200, 0.352), d=(0.046, 0.201, 0.272), b=(0, 0.200, 0.186), e=(-0.046, 0.201, 0.272))
     poli(j, 'cobre', m, ['TDdt', 'DBbd', 'BEeb', 'ETte', 'tdbe'], esp=0.03, bisel=0.003, angulo=8, rebaixos=[(0, 0.272, 0.012, 0.105, 0.003)])
-    raio(j, [(x, 0.2020, z) for x, z in ((0.004, 0.338), (-0.013, 0.306), (0.013, 0.290), (-0.011, 0.258), (0.011, 0.240), (-0.003, 0.200))], 0.0046)
+    raio(j, [(x, 0.2020, z) for x, z in ((0.004, 0.338), (-0.013, 0.306), (0.013, 0.290), (-0.011, 0.258), (0.011, 0.240), (-0.003, 0.200))], 0.0035)
+    # Runa discreta que continua o raio central na couraça.
+    raio(j, [(0, 0.182, 0.150), (-0.010, 0.176, 0.117), (0.008, 0.168, 0.092), (-0.003, 0.156, 0.060)], 0.0019)
     # Costas: placa com ponta, correias cruzadas, chapa da lombar.
     a = [88, 106, 124, 142, 160, 180, 200, 218, 236, 254, 272]; alto = [-0.115, -0.085, -0.030, 0.0, 0.004, 0.0, 0.004, 0.0, -0.030, -0.085, -0.115]; baixo = [0.05, 0.03, 0.012, 0.024, 0.034, 0.040, 0.034, 0.024, 0.012, 0.03, 0.05]
     b = orlada(j, volta(a, (0.425, 0.172, 0.122, 0, 0, alto), (0.365, 0.214, 0.146, 0, 0, [v * 0.55 for v in alto]), (0.290, 0.238, 0.164, 0, 0), (0.200, 0.232, 0.160, 0, 0), (0.120, 0.208, 0.142, 0, 0, [v * 0.5 for v in baixo]), (0.075, 0.196, 0.132, 0, 0, baixo)), 0.011, esp=0.014, angulo=60, frisos=[[(0, 5), (5, 5)], [(2.4, 0), (2.4, 10)]], parafusos=[(1.5, 0.6), (1.5, 9.4), (3.5, 0.6), (3.5, 9.4)])
@@ -164,16 +167,16 @@ def ombro_pele():
         a, f = rad(min(v, 92)), volta_(v, u); cx = math.sin(a) * math.cos(f) * 0.128
         return V(cx * (1.3 if cx < 0 and v < 0 else 1), math.sin(f) * 0.130, math.cos(a) * math.cos(f) * 0.136 - max(0, v - 92) / 90 * 0.19)
     N = lambda v, u: V(math.sin(rad(min(v, 92))) * math.cos(volta_(v, u)), math.sin(volta_(v, u)), math.cos(rad(min(v, 92))) * math.cos(volta_(v, u)))
-    vs, us = np.linspace(-66, 168, 10), np.linspace(1, -1, 12)
+    vs, us = np.linspace(-66, 158, 10), np.linspace(1, -1, 12)
     malha(j, 'pelo', [[S(v, u) for u in us] for v in vs], esp=0, eixo=centro(0, 0, -0.02), angulo=180, escala=0.4)
-    molde = None; fileiras = 25
+    molde = None; fileiras = 22
     for f in range(fileiras):
         for i in range(TUFOS):
-            v = -68 + f * 236 / (fileiras - 1) + rnd.uniform(-5, 5); u = -1.02 + 2.04 * (i + 0.5 * (f % 2) + rnd.uniform(-0.3, 0.3)) / TUFOS
-            p, n = S(v, u) - N(v, u) * 0.007, N(v, u); t = S(v + 6, u) - S(v, u); t /= np.linalg.norm(t); k = min(1, abs(n[1]) * 1.5) ** 2; t = t * (1 - k) + V(0, 0, -1) * k; t -= n * (t @ n); t /= np.linalg.norm(t); l = rnd.uniform(0.062, 0.108)
+            v = -68 + f * 222 / (fileiras - 1) + rnd.uniform(-5, 5); u = -1.02 + 2.04 * (i + 0.5 * (f % 2) + rnd.uniform(-0.3, 0.3)) / TUFOS
+            p, n = S(v, u) - N(v, u) * 0.007, N(v, u); t = S(v + 6, u) - S(v, u); t /= np.linalg.norm(t); k = min(1, abs(n[1]) * 1.5) ** 2; t = t * (1 - k) + V(0, 0, -1) * k; t -= n * (t @ n); t /= np.linalg.norm(t); l = rnd.uniform(0.044, 0.083)
             onda = 0.34 * math.sin(v * 0.055 + 2.3 * math.sin(u * 4.1)) + 0.16 * math.sin(v * 0.13 - u * 9)   # na frente e atrás (k) o pelo cai; as mechas penteiam para os lados em ondas
-            d = t + n * rnd.uniform(0.26, 0.66) + V(rnd.uniform(-0.12, 0.12), rnd.uniform(-0.2, 0.2) + onda, 0); d /= np.linalg.norm(d); cai = V(0, 0, -1)
-            s = cano(j, 'pelo', [p, p + d * l * 0.45, p + d * l * 0.8 + cai * l * 0.10, p + d * l + cai * l * 0.30], [0.0110, 0.0094, 0.0056, 0.0003], 3, suave=1, angulo=180)
+            d = t + n * rnd.uniform(0.32, 0.72) + V(rnd.uniform(-0.12, 0.12), rnd.uniform(-0.2, 0.2) + onda, 0); d /= np.linalg.norm(d); cai = V(0, 0, -1)
+            s = cano(j, 'pelo', [p, p + d * l * 0.38, p + d * l * 0.72 + cai * l * 0.16, p + d * l + cai * l * 0.42], [0.0130, 0.0120, 0.0074, 0.0010], 4, suave=1, angulo=180)
             if molde: s.molde = molde; s.uv = molde.uv
             else: molde = s; s.grad = (p, p + d * l + cai * l * 0.30)
 
@@ -302,4 +305,4 @@ def martelo():
 
 
 for montar in (tronco, elmo, quadril, ombro_placas, ombro_pele, antebraco, coxa, canela, bota, machado, martelo): montar()
-COLECAO = construir('Estrondo', ACABAMENTOS, SAIDA, 'estrondo_', (0.42, 0.12, 1.0), JUNTAS_ESTRONDO)
+COLECAO = construir('Estrondo', ACABAMENTOS, SAIDA, 'estrondo_', (0.42, 0.12, 1.0), JUNTAS_ESTRONDO, DESGASTE)
