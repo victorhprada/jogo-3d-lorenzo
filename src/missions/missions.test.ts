@@ -166,7 +166,11 @@ test('the messenger falls to the hero or escapes', () => {
 test('deliveries count only when landing on each roof', () => {
   for (let i = 0; i < 4; i++) {
     const { hero, missions, run, start } = setup();
-    if (i === 0) missions.beacons.find((b) => b.kind === 'delivery')!.position.set(80, 0, 1099); // the southern tip has few low roofs
+    if (i === 0) { // the southern tip has few low roofs; whoever waits there already makes room
+      const tip = new Vector3(80, 0, 1099);
+      for (const b of missions.beacons) if (b.position.distanceTo(tip) < 40) b.position.z -= 300;
+      missions.beacons.find((b) => b.kind === 'delivery')!.position.copy(tip);
+    }
     start('delivery');
     for (let k = 0; k < 5; k++) {
       run(0.05);
