@@ -19,6 +19,8 @@ export interface Foe extends Prey {
   visible: boolean;
   /** Shoots back, so missiles go for it first. */
   hostile?: boolean;
+  /** Missiles and the aim never lock on it: that would give it away. */
+  secret?: boolean;
 }
 
 export interface Hit { distance: number; point: Vector3; normal: Vector3; /** Set when something destructible was hit. */ target?: Target }
@@ -122,6 +124,8 @@ export interface Hero {
     readonly reload: Readonly<Record<BeamKind, number>> };
   /** Thunderstorm, for heroes that have it: charge 1 = full. */
   thunder?: { readonly charge: number; /** Why it cannot start now, while its button is held. */ readonly blocked: string };
+  /** True while the weapon of a hero who throws it is away from his hand. */
+  readonly hurled?: boolean;
   /** Missile launch points on the right and left shoulder. */
   pods: Object3D[];
   /** What the shop changes on him; nothing given means as he was made. */
