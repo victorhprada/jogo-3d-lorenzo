@@ -15,6 +15,7 @@ Textos do jogo, documentos, commits e scripts do Blender em português; código 
 - A temporada 2 de Porto Áureo está em `historia-porto-2.md`, um capítulo por semana. Vilões só do Porto, a partir dela, ficam em `TIDE`.
 - A temporada 3 de Porto Áureo, para março de 2027, está em `historia-porto-3.md`.
 - A temporada 3 de Asgard, para abril de 2027, está em `historia-asgard-3.md`.
+- As temporadas de maio (Porto, `historia-porto-4.md`), junho (Asgard, `historia-asgard-4.md`) e julho de 2027 (Porto, `historia-porto-5.md`) seguem o mesmo formato.
 - **Toda melhoria nova entra também na tela de release** (`release.html` e `src/release.ts`), na mesma entrega. Sem contagem de heróis, vilões ou itens.
 - **Não conte como vencer os vilões**, nem no jogo nem na release: o `brief` deles é uma charada, e as falas só dão pistas. A resposta fica nos comentários de `villains.ts`.
 - `release.html`: página de release. **Leia `design.md` antes de mudar o visual dela.** `src/release.ts` cuida do 3D, da campanha e da loja; `src/release-cards.ts`, dos cartões que reagem ao toque. Eles usam dados do jogo (mapa, falas, preços): não escreva números à mão.
