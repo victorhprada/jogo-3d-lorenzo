@@ -5,6 +5,11 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 88, day: '2027-10-12', area: 'aventura', title: 'A Vez do Vigia: capítulo 2, O Peito Vermelho', news: [
+    'Um capítulo para o Dia das Crianças: leve petiscos a quem ficou do lado de fora, alcance um pote de tinta fujão e tome conta do posto do Heimdall enquanto ele… pisca.',
+    'Garm, o Cão da Porta: o maior cachorro do mundo, caramelo, gordo e orelhudo. Está com o peito todo vermelho e cara de culpado.',
+    'As falas de abertura de alguns vilões apareciam com aspas a mais. Não aparecem mais.',
+  ] },
   { pull: 87, day: '2027-10-05', area: 'aventura', title: 'A Vez do Vigia: capítulo 1, Cai na Rede', news: [
     'Uma temporada nova em Asgard: falta uma cor na ponte do arco-íris, e o Heimdall, que vê tudo, não viu nada. Conte as cores da ponte, siga as nove ondas e solte o que a rede pescou.',
     'Rán, a Dona da Rede: elegante, organizada e avó. Guarda com etiqueta tudo o que cai no mar.',
