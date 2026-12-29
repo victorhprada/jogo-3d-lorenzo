@@ -5,6 +5,11 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 69, day: '2027-05-25', area: 'aventura', title: 'A Mata Veio Buscar: capítulo 4, As Pegadas ao Contrário', news: [
+    'A mata chegou ao centro da cidade, e há pegadas por toda parte. Quem as segue volta sempre ao mesmo lugar.',
+    'Um vilão novo, o Curupira, de cabelo de fogo e pés virados para trás. Ele não está perdido. Está passeando.',
+    'O fim da história da mata. Quem completar a temporada até 6 de junho pega a insígnia “A Pegada Certa” na loja, de graça.',
+  ] },
   { pull: 68, day: '2027-05-18', area: 'aventura', title: 'A Mata Veio Buscar: capítulo 3, Não Olhe para o Rio', news: [
     'Uma voz sobe do rio todo fim de tarde, e o porto inteiro para. A Dona Marola tem um palpite, e tampões de ouvido.',
     'Uma vilã nova, a Iara, de cabelo verde até a cauda, que anda pela cidade em cima de uma onda.',
