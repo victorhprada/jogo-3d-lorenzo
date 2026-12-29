@@ -116,7 +116,7 @@ const LINES: Record<Villain, [string, string]> = {
   fulo: ['“Quem entrou na minha mata sem pedir licença? E ainda de sapato!”', '“Briga boa. Volte quando quiser. Mas bata na porta.” E ela acenou, contente.'],
   pisa: ['TOC, TOC, TOC! “Quem é que anda pisando no MEU telhado?”', '“Está bem, está bem! Pise onde quiser. Mas de meia, que eu quero dormir.”'],
   romao: ['“O Saci já era! Agora o Saci sou EU!” O vento girou, rindo.', '“Vocês… sabem o meu nome?” Ele parou de rodar. E sorriu, com um dente a menos.'],
-  ran: ['“Caiu no mar, é meu. Âncora, guarda-chuva, herói… Eu guardo tudo.”', '“Está bem, está bem. Você passou por onde ninguém passa.” Ela dobrou a rede e arrumou o cabelo. “E o meu neto, já dormiu?”'],
+  ran: ['Caiu no mar, é meu. Âncora, guarda-chuva, herói… Eu guardo tudo.', '“Está bem, está bem. Você passou por onde ninguém passa.” Ela dobrou a rede e arrumou o cabelo. “E o meu neto, já dormiu?”'],
   velha: ['Leve tudo. Menos a lanterna. Por favor, menos a lanterna.', 'A Velha do Bosque de Ferro baixou as agulhas. No vaso vazio dela, alguma coisa verde se mexeu.'],
   alviss: ['Na verdade, tecnicamente, você está errado.', 'O Alvíss fechou o livro, coçou a barba e disse três palavras que nunca tinha dito: “eu não sei”.'],
   logi: ['Você vai terminar esse telhado?', 'Buuurp! O Logi pediu desculpas e devolveu os bancos da praça. Meio chamuscados.'],
