@@ -5,6 +5,11 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 63, day: '2027-04-13', area: 'aventura', title: 'Uma Mordida no Sol: capítulo 2, O Fogo que Come Tudo', news: [
+    'A pilha de lenha de Asgard levantou, pôs um guardanapo e saiu provando as chaminés, uma por uma.',
+    'Um vilão novo, o Logi, o Fogo Comilão: uma fogueira redonda e alegre, de garfo e colher na mão.',
+    'O Loki quer a revanche de um concurso de comida muito antigo. Ele até montou uma máquina para isso.',
+  ] },
   { pull: 62, day: '2027-04-06', area: 'aventura', title: 'Uma Mordida no Sol: capítulo 1, O Lobo que Alcançou', news: [
     'Começa a terceira temporada de Asgard, com um capítulo novo por semana. O sol nasceu atrasado, e com um pedaço faltando. Olhe para o céu e veja.',
     'Uma voz nova no rádio: a Sól, a motorista do sol, que nunca para e fala mais depressa que o Ratatosk.',
