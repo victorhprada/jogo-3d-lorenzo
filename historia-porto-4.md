@@ -82,6 +82,8 @@ Para maio de 2027: quatro capítulos, um por semana. Continua o final de Asgard:
 - **Final:** a Nina lê no rádio o caminho de casa, de trás para a frente, para os pés dele entenderem. O Lobisomem carimba o mapa, a Mula ilumina, a Iara canta no fim da estrada. A mata vai embora com ele e deixa uma árvore em cada rua, "para o caso de vocês se perderem". A lua, enfim, míngua.
 - **Última cena:** o Ratatosk, sem fôlego: "Chegou uma carta em Asgard, do tamanho de uma porta. É um convite para uns jogos. O Loki já aceitou por todo mundo. E apostou o trovão."
 
+**No jogo:** capítulo 4, para sair na terça, 25 de maio. São quatro moitas e um só palpite por vez. Se ninguém o acha em catorze segundos, ele se cansa e pula.
+
 **Insígnia da temporada:** "A Pegada Certa", para quem terminar até 6 de junho.
 
 ## O que vem das lendas e o que mudamos

@@ -14,6 +14,7 @@ import { BLADE, HELM, OARS } from './bodies/hrym.ts';
 import { buildBarrel } from './bodies/logi.ts';
 import { buildAlarm } from './bodies/cuca.ts';
 import { CASE } from './bodies/lobisomem.ts';
+import { buildBush, buildPrint } from './bodies/curupira.ts';
 import { BACK } from './bodies/mula.ts';
 import { buildCoffee } from './bodies/matinta.ts';
 import { LINK as RUNG } from './bodies/nidhogg.ts';
@@ -45,6 +46,7 @@ const LOOKS: Record<Villain, { size: number; middle: number; radius: number; hea
   lobisomem: { size: 2.4, middle: 2.6, radius: 2, health: 400 },
   mula: { size: 2.2, middle: 2.6, radius: 2.3, health: 400 },
   iara: { size: 2.4, middle: 2.6, radius: 1.8, health: 400 },
+  curupira: { size: 2.1, middle: 2.6, radius: 1.8, health: 400 },
   velha: { size: 2.7, middle: 2.8, radius: 2.2, health: 400 },
   alviss: { size: 2.6, middle: 2.6, radius: 2.1, health: 400 },
   logi: { size: 2.5, middle: 2.6, radius: 2.1, health: 390 },
@@ -115,6 +117,9 @@ const FORGETS = 0.3, BOLT = 24, HOOVES = 0.17;
 /** The Iara: her wave takes every blow. Then she sings, for SONG seconds: whoever looks at her loses shield, bit by bit; whoever keeps his back to her for SHY of them makes her so curious that she comes out of the water, for CURIOUS. How often the song bites, how much, and how straight at her counts as looking (cosine). */
 export const SONG = 6.5, SHY = 1.7, CURIOUS = 13;
 const VERSE = 0.65, CHARM = 0.03, LOOKING = 0.35;
+/** The Curupira: no blow finds him in the open. Every now and then he hides in one of BUSHES bushes and leaves footprints; his feet point backwards, so he is where they seem to come from. The right bush drops him, TANGLED for a while; the wrong one is full of thorns. How long he waits in there, what a bush takes, how big it is, how many footprints at most, the damage of a thorn, and how much of his health a good laugh gives him back. */
+export const BUSHES = 4, TANGLED = 10, LURKING = 14, TWIGS = 7;
+const BUSH = 3.1, PRINTS = 16, THORN = 0.07, GIGGLE = 0.1;
 /** The Old Lady of the Iron Wood: her shawl of mail stops everything. When she lifts her needles she pulls all the iron there is, the armour of the hero too. Without his armour there is nothing to pull: what she had gathered flies back at her all at once, and she is dizzy, without the shawl. Estrondo cannot undress, but his axe, thrown while she pulls, arrives so fast that it does the same. Seconds of pulling and of being dizzy, how far (m) and how hard (m/s²) she pulls, how near (m) is in her lap and what that costs, seconds from the needles going up until the pull works. */
 export const SPUN = 13;
 const PULLING = 5.5, MAGNET = 55, TOW = 15, LAP = 5.5, HUG = 0.24, HUM = 0.5;
@@ -128,8 +133,8 @@ const COFFEES = 4, BESIDE = 4.5, MANNERS = 0.7, DESCENT = 1.3, SWOOP = 44, SWOOP
 const BITE_REACH = 27, GNAW = 43, GNAW_DAMAGE = 0.2, MAW_UP = [0.62, 1.55], MAW_DOWN = [1.21, 0.28], DIG = 2, RUNGS = 34;
 const DASH = 58, DASH_DAMAGE = 0.2, HELPERS = 3, OPEN_TIME = 11;
 
-/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, a lady who has company at last, somebody's grandmother, whoever sleeps under the bed, who keeps a promise, who never knew what comes after, who only had an appetite, who has understood everything at last, whose pot has a flower, who came to see who was not looking, who had company, who found every receipt, or who has just fallen asleep. */
-const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll', 'logi', 'alviss', 'velha', 'lobisomem', 'mula', 'iara'];
+/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, a lady who has company at last, somebody's grandmother, whoever sleeps under the bed, who keeps a promise, who never knew what comes after, who only had an appetite, who has understood everything at last, whose pot has a flower, who found his way home, who came to see who was not looking, who had company, who found every receipt, or who has just fallen asleep. */
+const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll', 'logi', 'alviss', 'velha', 'lobisomem', 'mula', 'iara', 'curupira'];
 
 const rand = (n: number) => (Math.random() - 0.5) * 2 * n;
 const between = (a: number, b: number) => a + Math.random() * (b - a);
@@ -210,6 +215,11 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     return mesh;
   }) : [];
   if (barrelMeshes.length && typeof document !== 'undefined') { const skin = createSkin('logi'); for (const mesh of barrelMeshes) mesh.material = skin; }
+  // The bushes and the footprints of the Curupira. They stand on the origin of the mesh.
+  const wild = roster.includes('curupira') ? [buildBush(), buildPrint()].map((o) => bodyParts(o)[0].geometry) : [], leaves = new THREE.MeshStandardMaterial({ color: 0x3f8f35 });
+  const bushMeshes = wild.length ? Array.from({ length: BUSHES }, () => { const mesh = add(new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(wild[0], leaves)); mesh.castShadow = mesh.receiveShadow = true; return mesh; }) : [];
+  const prints = wild.length ? Array.from({ length: PRINTS }, () => add(new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(wild[1], leaves))) : [];
+  if (wild.length && typeof document !== 'undefined') { const skin = createSkin('curupira'); for (const mesh of [...bushMeshes, ...prints]) mesh.material = skin; }
   // The rings of the ribbon around Fenrir.
   const loopShape = new THREE.TorusGeometry(2.6, 0.13, 6, 32), loops = Array.from({ length: LOOPS }, () => ({ at: new THREE.Vector3(), on: false, done: false, mesh: add(new THREE.Mesh(loopShape, glow(0xff9df0, 3))) }));
   // Containers around the duel with Tenaz: the same ones he wears. They stand on the origin of the mesh.
@@ -311,6 +321,8 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
   let frights = 0, lapse = 0, noticed = 0;
   const track = new THREE.Vector3(), course = new THREE.Vector3();
   let swell = 1, meals = 0, sunned = 0, note = 0, shade = 0, stayed = 0, hugged = 0;
+  let lair = -1, toes = 0;
+  const steps: THREE.Vector3[] = [];
   let ignored = 0, verse = 0, curious = false;
   let ridden = 0;
   const back = new THREE.Vector3(), origin = new THREE.Vector3();
@@ -384,6 +396,12 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     if (who === 'iara' && act !== 'stun') {
       puff(f.position, 0x9fe4ff, 4);
       if (hint <= 0) { say(['O golpe caiu na onda e virou respingo.', '“Que pressa! Fique mais um pouco. Só mais uma música.”', 'A onda apara tudo. Os pescadores estão parados há horas, todos virados para o mesmo lado.'][tries++ % 3]); hint = 9; }
+      return;
+    }
+    if (who === 'curupira' && act !== 'stun') {
+      if (sidle <= -0.1 && act === 'walk') { sidle = SIDLE; veer = Math.random() < 0.5 ? 1 : -1; }
+      puff(f.position, 0x6fbf4a, 3);
+      if (hint <= 0) { say(['O golpe acertou uma folha. Ele já estava do outro lado!', '“Fiu-fiuuu! Aqui! Não, aqui! Não, ali!”', 'No aberto ninguém pega esse menino. E quando ele se esconde?'][tries++ % 3]); hint = 9; }
       return;
     }
     if (who === 'velha' && act !== 'stun') {
@@ -569,7 +587,41 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     for (let i = 0; i < 70; i++) combat.particles.emit(b.position.x, b.position.y, b.position.z, rand(9), 3 + Math.random() * 8, rand(9), 1.4 + Math.random(), 0.5, 0xfffaf0, 1);
     go('stun', FILING);
   });
-  combat.foes.push(bag, boss, ...reflections, ...cores, ...gifts, ...crates, ...oars, ...barrels);
+  /** The bushes of the Curupira: one guess for each time he hides. */
+  const bushes = bushMeshes.map((mesh, i) => Object.assign(figure((b, damage) => {
+    b.flash = 1;
+    puff(b.position, 0x6fbf4a, 5);
+    if ((b.health -= damage) > 0 || lair < 0) return;
+    puff(b.position, 0x6fbf4a, 50);
+    if (i === lair) {
+      appear(b);
+      hint = 5;
+      say(['CRAC! “Ei! Como você me achou?!” Ele caiu da moita de pernas para o ar!', '“Impossível! Ninguém lê as minhas pegadas direito!”'][frights++ % 2]);
+      go('stun', TANGLED);
+    } else {
+      fan(b, 5, 0.13, THORN, 1.6);
+      boss.health = Math.min(boss.full, boss.health + boss.full * GIGGLE);
+      say(['Espinho! Não era essa. Ele riu tanto que até descansou. “Hihi! Seguiu as pegadas, foi?”', 'Moita errada, e cheia de espinho! “Perdido, eu? Quem está perdido é você!”'][bites++ % 2]);
+      hint = 5;
+      pounce();
+    }
+  }), { mesh, hostile: false }));
+  /** Out of the bush, to be seen and hit again. */
+  function appear(b: Figure) {
+    boss.feet.copy(b.feet);
+    middle(boss);
+    boss.wait = 0;
+    boss.body!.object.visible = true;
+    lair = -1;
+    for (const o of bushes) if (o.wait <= 0) { if (o !== b) puff(o.position, 0x6fbf4a, 10); remove(o); }
+  }
+  /** Out of the bush, and straight at the hero. */
+  function pounce() {
+    if (lair < 0) return;
+    appear(bushes[lair]);
+    if (landing()) { from.copy(boss.feet); go('leap', LEAP_TIME); } else { go('walk'); cool = 0.6; }
+  }
+  combat.foes.push(bag, ...bushes, boss, ...reflections, ...cores, ...gifts, ...crates, ...oars, ...barrels);
 
   /** The act changes, and its clock starts again. */
   function go(next: Act, seconds = 1) { act = next; clock = 0; length = next === 'aim' || next === 'stun' ? seconds * level.opening : seconds; }
@@ -1458,6 +1510,13 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       else if (!trick(flat, up)) go('aim', wind);
     }
   }
+  /** Out of the way of a blow: `sidle` counts the seconds of it, `veer` is the side. */
+  function sidestep(f: Figure, dt: number) {
+    if ((sidle -= dt) <= 0) return;
+    f.feet.x += Math.cos(f.yaw) * veer * SIDLING * dt;
+    f.feet.z -= Math.sin(f.yaw) * veer * SIDLING * dt;
+    city.collide(f.feet, 1.7, 4.6);
+  }
   /** A place in the space of the model (2 m), out in the world. */
   const onBody = (f: Figure, [x, y, z]: readonly number[], out: THREE.Vector3) => {
     const s = LOOKS[form].size * bulk(), a = Math.sin(f.yaw), b = Math.cos(f.yaw);
@@ -1476,7 +1535,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       cool = pause(1, 1.6);
     } else {
       bag.health = Math.min(LOCK * level.health, bag.health + MEND * dt);
-      if ((sidle -= dt) > 0) { spot.copy(f.feet); f.feet.x += Math.cos(f.yaw) * veer * SIDLING * dt; f.feet.z -= Math.sin(f.yaw) * veer * SIDLING * dt; city.collide(f.feet, 1.7, 4.6); }
+      sidestep(f, dt);
       if (act === 'dash') {
         settle(f, dt);
         f.feet.addScaledVector(velocity, dt);
@@ -1597,6 +1656,66 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
         go('dash', SONG);
         return true;
       } });
+    }
+  }
+
+  // --- The Curupira: hide-and-seek, with a trail that only an expert reads. ---
+  /** Plants the bushes and walks into one of them, leaving footprints. False when there is no room. */
+  function scurry(f: Figure, near: number) {
+    const cx = f.feet.x + (chest.x - f.feet.x) * near, cz = f.feet.z + (chest.z - f.feet.z) * near, spin = Math.random() * 6.3, found: Figure[] = [];
+    bushes.forEach((b, i) => {
+      for (let tries = 0; tries < 30; tries++) {
+        const a = spin + (i + between(-0.25, 0.25)) * (Math.PI * 2 / BUSHES), d = between(8, 13 + tries * 0.3), x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d;
+        if (!contains(INNER, x, z)) continue;
+        const y = city.groundHeight(x, z, f.feet.y + 1.2);
+        if (y < (city.water?.(x, z) ?? -Infinity) || Math.abs(y - f.feet.y) > 2.5 || combat.blocked(spot.set(x, y + 2, z), 1.6)) continue;
+        b.feet.set(x, y, z);
+        b.position.set(x, y + BUSH * 0.45, z);
+        Object.assign(b, { health: TWIGS * level.health, radius: BUSH * 0.55, yaw: Math.random() * 6.3, flash: 0 });
+        found.push(b);
+        return;
+      }
+    });
+    if (found.length < 3) return false;
+    // From the bush he is in to another one, over open ground.
+    for (let tries = 0; tries < 12; tries++) {
+      const here = found[Math.floor(Math.random() * found.length)], there = found[Math.floor(Math.random() * found.length)], far = here.feet.distanceTo(there.feet);
+      if (here === there || far < 9 || far > 30) continue;
+      to.subVectors(there.feet, here.feet).setY(0).normalize();
+      if (city.raycast(spot.copy(here.feet).setY(here.feet.y + 1), to, far)) continue;
+      toes = Math.atan2(to.x, to.z);
+      steps.length = 0;
+      const gap = Math.max(2, (far - 4) / PRINTS);
+      for (let d = 2.4, n = 0; d < far - 1.8 && n < PRINTS; d += gap, n++) {
+        const x = here.feet.x + to.x * d + to.z * (n % 2 ? 0.55 : -0.55), z = here.feet.z + to.z * d - to.x * (n % 2 ? 0.55 : -0.55);
+        steps.push(new THREE.Vector3(x, city.groundHeight(x, z, here.feet.y + 1.2) + 0.03, z));
+      }
+      for (const b of found) b.wait = 0;
+      puff(f.position, 0x6fbf4a, 40);
+      remove(f);
+      lair = bushes.findIndex((b) => b === here);
+      f.feet.copy(here.feet);
+      say(['Fiuuu! Ele sumiu no meio das moitas! Ficaram só as pegadas.', '“Um, dois, três, escondi!” Olha as pegadas dele ali no chão.'][tries % 2]);
+      hint = 6;
+      go('dash', LURKING);
+      return true;
+    }
+    return false;
+  }
+  function guardian(f: Figure, dt: number) {
+    if (lair >= 0) {
+      if (Math.random() < dt * 5) { const b = bushes[Math.floor(Math.random() * BUSHES)]; if (b.wait <= 0) { b.flash = Math.max(b.flash, 0.5); puff(b.position, 0x6fbf4a, 1); } } // they all rustle
+      if (clock >= length) { say('“Cansei de esperar!” Ele pulou da moita, rindo.'); pounce(); }
+    } else if (act === 'stun') {
+      settle(f, dt);
+      if (clock < length) return;
+      say('Ele se soltou dos galhos. “Foi sorte! De novo, de novo!”');
+      go('strike', 0.5);
+      cool = pause(0.8, 1.4);
+      round = 2; // straight back into hiding: he wants to win the next one
+    } else {
+      sidestep(f, dt);
+      brawl(f, dt, (flat, up) => { if (flat < 12 && up < 4) quake(f.feet); else fan(f, 3, 0.1, 0.065, 1.5); }, { walk: WALK * 1.6, near: 10, turn: TURN * 1.5, wind: 0.75, rest: [0.9, 1.5], trick: (flat) => { if (flat > 40 || ++round < 3) return false; if (!scurry(f, 0.5) && !scurry(f, 0) && !scurry(f, 1)) return false; round = 0; return true; } });
     }
   }
 
@@ -2288,7 +2407,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     placeCores(dt);
   }
 
-  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady, matinta: whistler, papao: bogey, mapinguari: keeper, cuca: sleepless, skoll: runner, logi: glutton, alviss: scholar, velha: weaver, iara: siren, mula: mare, lobisomem: clerk };
+  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady, matinta: whistler, papao: bogey, mapinguari: keeper, cuca: sleepless, skoll: runner, logi: glutton, alviss: scholar, velha: weaver, curupira: guardian, iara: siren, mula: mare, lobisomem: clerk };
 
   function place(body: Body, feet: THREE.Vector3, yaw: number) {
     body.object.visible = true;
@@ -2316,7 +2435,9 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     /** Alvíss: how much sun his back has had, 0 to 1. */
     get sunned() { return sunned / SUNSTROKE; },
     /** Logi: his barrels of water, and how big he is, times his size. */
-    get ridden() { return ridden > 0; }, bag, barrels, get swell() { return swell; },
+    get ridden() { return ridden > 0; },
+    /** The Curupira: which of his bushes he is in, -1 for none. */
+    get lair() { return lair; }, bushes, get tracks() { return { steps, yaw: toes }; }, bag, barrels, get swell() { return swell; },
     /** Sköll: the middle of the ring he runs. */
     get track() { return track; },
     /** The Cuca: how many times she has yawned. */
@@ -2400,6 +2521,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       if (name === 'lobisomem') { frights = 0; sidle = -1; Object.assign(bag, { wait: 0, health: LOCK * level.health, radius: 1.25, flash: 0 }); }
       if (name === 'mula') ridden = frights = round = 0;
       if (name === 'iara') { round = 3; frights = ignored = 0; curious = false; }
+      if (name === 'curupira') { lair = -1; sidle = -1; round = 1; frights = 0; steps.length = 0; }
       if (name === 'velha') hugged = frights = round = 0;
       if (name === 'alviss') sunned = note = shade = stayed = frights = 0;
       if (name === 'logi') { swell = 1; meals = frights = 0; barrels.forEach(pour); }
@@ -2440,8 +2562,9 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
         if (!GENTLE.includes(who)) combat.burst(boss.position, 1);
         for (const g of reflections) if (g.wait <= 0) puff(g.position, 0x6ff5ee);
       }
-      for (const f of [boss, ...reflections, ...cores, ...gifts, ...crates, ...oars, ...barrels, bag]) remove(f);
+      for (const f of [boss, ...reflections, ...cores, ...gifts, ...crates, ...oars, ...barrels, bag, ...bushes]) remove(f);
       wave.live = false;
+      lair = -1;
       who = null;
     },
     /** Every frame, after update: villains wait at their beacons unless a mission runs. */
@@ -2463,6 +2586,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
           else if (falling.name === 'lobisomem') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xfffaf0, 60);
           else if (falling.name === 'mula') puff(spot.copy(falling.feet).setY(falling.feet.y + 4), 0xffb03a, 60);
           else if (falling.name === 'iara') puff(spot.copy(falling.feet).setY(falling.feet.y + 2), 0x9fe4ff, 70);
+          else if (falling.name === 'curupira') puff(spot.copy(falling.feet).setY(falling.feet.y + 2), 0x86c94a, 70);
           else if (falling.name === 'velha') puff(spot.copy(falling.feet).setY(falling.feet.y + 3), 0xffd23e, 60);
           else if (falling.name === 'alviss') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xf4e6c4, 50);
           else if (falling.name === 'logi') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xffb060, 50);
@@ -2492,6 +2616,14 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
         c.mesh.scale.setScalar(2.3 * (1 + c.flash * 0.08));
         if (Math.random() < dt * 3) combat.particles.emit(c.feet.x + rand(0.5), c.feet.y + 2, c.feet.z + rand(0.5), rand(0.8), 2.4, rand(0.8), 0.8, 0.3, 0x9fe4ff, 1); // it slops over
       }
+      for (const b of bushes) {
+        b.flash = Math.max(0, b.flash - 4 * dt);
+        if (!(b.mesh.visible = b.wait <= 0)) continue;
+        b.mesh.position.copy(b.feet);
+        b.mesh.rotation.set(Math.sin(clock * 23) * 0.09 * b.flash, b.yaw, Math.sin(clock * 3 + b.yaw) * 0.03);
+        b.mesh.scale.setScalar(BUSH * Math.min(1, 0.2 + clock * 3));
+      }
+      for (const [i, mesh] of prints.entries()) if (mesh.visible = lair >= 0 && i < steps.length) { mesh.position.copy(steps[i]); mesh.rotation.y = toes; mesh.scale.set(i % 2 ? 2.1 : -2.1, 1.5, 2.1); }
       beads[0].visible = who === 'boitata';
       if (beads[1].visible = who === 'boitata' && !dark) beads[0].material = scales[0]; else beads[0].material = scales[1];
       if (who === 'boitata') {

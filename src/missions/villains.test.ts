@@ -17,7 +17,7 @@ import { createMissions, KINDS } from './missions.ts';
 import { bodyParts, createBody, HAND_MADE, parentOf, rosterOf, TIDE, VILLAINS, walks } from './villain-body.ts';
 import type { Act, Part, Villain } from './villain-body.ts';
 import { SUN } from '../city/materials.ts';
-import { BITES, EMBER, BURNT, CORE_HEALTH, CRACKED, CRATE, CALM, CURIOUS, DIZZY, FILING, GUST, LOCK, SHY, LOSE, ADRIFT, HEALS, NAPS, OAR, PERCHED, REFLECTIONS, REAL, RETURNED, SEEK, SHELL, SIP, SPLASH, SPUN, TRACK, TURNS, WEAK_BACK, WHISK, WOUND } from './villains.ts';
+import { BITES, EMBER, BURNT, CORE_HEALTH, CRACKED, CRATE, CALM, CURIOUS, DIZZY, FILING, GUST, LURKING, LOCK, SHY, TANGLED, TWIGS, LOSE, ADRIFT, HEALS, NAPS, OAR, PERCHED, REFLECTIONS, REAL, RETURNED, SEEK, SHELL, SIP, SPLASH, SPUN, TRACK, TURNS, WEAK_BACK, WHISK, WOUND } from './villains.ts';
 import { setLevel } from '../difficulty.ts';
 import { BEAM_TIME, TICK } from '../hero/beam.ts';
 import { STYLE } from '../hero/storm.ts';
@@ -133,6 +133,11 @@ function mount(fight: ReturnType<typeof duel>) {
 /** Keeps his back to the Iara until she comes to see why. */
 function ignore({ hero, missions, villains, run, boss, view }: ReturnType<typeof duel>) {
   assert.ok(run(60, () => { missions.shield = 1; view.subVectors(hero.position, boss.position).setY(0).normalize(); return villains.act === 'stun'; }), 'she never came');
+}
+
+/** Finds the Curupira in his bush. */
+function seek({ missions, villains, run }: ReturnType<typeof duel>) {
+  assert.ok(run(60, () => { missions.shield = 1; if (villains.lair >= 0) villains.bushes[villains.lair].hurt(TWIGS * 2); return villains.act === 'stun'; }), 'he was never found');
 }
 
 /** Stands without armour before the Old Lady of the Iron Wood when she pulls. */
@@ -541,6 +546,37 @@ test('the Iara sings for whoever looks, and comes out of the water for whoever d
   assert.ok(run(CURIOUS + 1, () => { missions.shield = 1; return villains.act !== 'stun'; }));
   boss.hurt(10);
   assert.equal(boss.health, full - 10);
+});
+
+test('the Curupira is where his footprints seem to come from', () => {
+  const { missions, villains, run, boss } = duel('curupira'), { full } = boss, safe = () => { missions.shield = 1; };
+  run(4, () => { safe(); boss.hurt(1); });
+  assert.equal(boss.health, full);
+  const hides = () => assert.ok(run(60, () => { safe(); return villains.lair >= 0; }), 'he never hid');
+  // The bush the toes point to is full of thorns.
+  for (let i = 0; i < 6; i++) {
+    hides();
+    const { bushes, lair, tracks } = villains, here = bushes[lair].position.clone(), up = bushes.filter((b) => b.wait <= 0);
+    assert.ok(up.length >= 3 && tracks.steps.length >= 3 && boss.wait > 0);
+    const ahead = (b: { position: Vector3 }) => { const d = b.position.clone().sub(tracks.steps[0]).setY(0).normalize(); return d.x * Math.sin(tracks.yaw) + d.z * Math.cos(tracks.yaw); };
+    assert.ok(ahead(bushes[lair]) < -0.8, 'the toes point to him');
+    const bait = up.reduce((a, b) => (ahead(a) > ahead(b) ? a : b));
+    assert.ok(ahead(bait) > 0.8);
+    bait.hurt(TWIGS * 2);
+    assert.ok(villains.lair < 0 && villains.act !== 'stun' && boss.wait <= 0 && boss.position.distanceTo(here) < 6);
+    run(1, safe);
+  }
+  assert.equal(boss.health, full);
+  hides();
+  villains.bushes[villains.lair].hurt(TWIGS * 2);
+  assert.equal(villains.act, 'stun');
+  boss.hurt(10);
+  assert.equal(boss.health, full - 10);
+  assert.ok(run(TANGLED + 1, () => { safe(); return villains.act !== 'stun'; }));
+  // Nobody finds him: he gets bored.
+  hides();
+  assert.ok(run(LURKING + 1, () => { safe(); return villains.lair < 0; }));
+  assert.ok(boss.wait <= 0 && villains.act !== 'stun');
 });
 
 test('the shawl of the Old Lady keeps every blow until she pulls and there is no iron to pull', () => {
@@ -998,6 +1034,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
     if (kind === 'hel') { sit(fight); missions.update(0, false); }
     if (kind === 'papao') meet(fight);
     if (kind === 'mapinguari') alarm(fight);
+    if (kind === 'curupira' && villains.act !== 'stun') seek(fight);
     if (kind === 'iara' && villains.act !== 'stun') ignore(fight);
     if (kind === 'mula' && villains.act !== 'stun') mount(fight);
     if (kind === 'lobisomem' && villains.act !== 'stun') spill(fight);
@@ -1016,6 +1053,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
       if (kind === 'papao') meet(fight);
       if (kind === 'mapinguari') alarm(fight);
+      if (kind === 'curupira' && villains.act !== 'stun') seek(fight);
       if (kind === 'iara' && villains.act !== 'stun') ignore(fight);
       if (kind === 'mula' && villains.act !== 'stun') mount(fight);
       if (kind === 'lobisomem' && villains.act !== 'stun') spill(fight);
@@ -1054,6 +1092,7 @@ test('no villain falls to two of the strongest attacks, even on a weak spot and 
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
       if (kind === 'papao') meet(fight);
       if (kind === 'mapinguari') alarm(fight);
+      if (kind === 'curupira' && villains.act !== 'stun') seek(fight);
       if (kind === 'iara' && villains.act !== 'stun') ignore(fight);
       if (kind === 'mula' && villains.act !== 'stun') mount(fight);
       if (kind === 'lobisomem' && villains.act !== 'stun') spill(fight);

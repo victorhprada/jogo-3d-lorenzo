@@ -13,7 +13,7 @@ export interface Season { name: string; until: string; chapters: Chapter[] }
 export const SEASON_LENGTH = 4;
 
 /** Not Nina: the question mark is the clue. */
-const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', LOBISOMEM = 'Lobisomem', IARA = 'Iara', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', CUCA = 'A Cuca', RATATOSK = 'Ratatosk, de Asgard', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
+const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', LOBISOMEM = 'Lobisomem', IARA = 'Iara', CURUPIRA = 'Curupira', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', CUCA = 'A Cuca', RATATOSK = 'Ratatosk, de Asgard', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
 
 const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', ALVISS = 'Alvíss, o Sabe-Tudo', VELHA = 'Velha do Bosque de Ferro', FILHA = 'A filha da Sól', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
 
@@ -780,6 +780,32 @@ const PORTO: Season[] = [
             kind: 'iara', goal: 'Encare a Iara',
             before: ['Ela está no X verde-água do mapa. Eu fui dar uma espiada pela câmera e acordei quarenta minutos depois. Eu nem gosto dessa música!', { who: MAROLA, text: 'Os barcos só saem de lá quando ela deixar. E lembre do meu avô, criatura.' }],
             after: [{ who: IARA, text: 'Você foi a primeira pessoa em cem anos que me fez uma pergunta. Todos os outros só suspiram.' }, 'E por que tanta cantoria?', { who: IARA, text: 'Porque a mata esvaziou. Todos saíram para procurar o menino. Eu fiquei, para o caso de ele voltar. E cantei alto, para ele achar o caminho.' }, 'Que menino?', { who: IARA, text: 'O de cabelo de fogo. Aquele que nunca se perde. É por isso que ninguém sabe o que fazer.' }],
+          },
+        ],
+      },
+      {
+        name: 'As Pegadas ao Contrário', villain: 'curupira',
+        about: 'A mata chegou ao centro da cidade. Há pegadas por toda parte, e nenhuma faz sentido: quem as segue volta sempre ao mesmo lugar.',
+        steps: [
+          {
+            kind: 'tour', goal: 'Siga as pegadas pela ilha',
+            before: ['Herói, a mata chegou ao centro! Tem samambaia no semáforo. E tem pegada de criança por toda parte.', 'Segui uma por meia hora e cheguei… aqui, na minha própria porta. Voe pelos feixes brancos e veja se de cima elas fazem sentido.'],
+            after: ['E aí? Também não? Todas dão voltas. É o rastro de alguém que andou, andou e não chegou.', { who: SACI, text: 'Hum. Hihi. Então. Sabe quando eu disse que ninguém estava procurando ninguém? Eu menti um pouquinho.' }],
+          },
+          {
+            kind: 'race', goal: 'Corra atrás do assobio',
+            before: ['Alguém está assobiando nas copas das árvores! O vento abriu um caminho no feixe azul-claro. Vá depressa, antes que o assobio suma!'],
+            after: ['Quase! Eu vi um cabelo de fogo virando a esquina!', { who: SACI, text: 'É o Curupira! Meu primo. O dono da mata. Ele veio me visitar, eu disse “pode vir que é fácil”, e não era fácil. E ele não admite que se perdeu, nem morto!' }, 'Saci. A mata INTEIRA está aqui por causa disso?', { who: SACI, text: 'Desta vez fui eu. Um pouquinho.' }],
+          },
+          {
+            kind: 'guard', goal: 'Proteja o caminho de casa',
+            before: ['Já sei! Vou ler no rádio o caminho da mata, rua por rua, até ele chegar em casa. Fique no feixe anil e cuide da antena!', { who: LOBISOMEM, text: 'Trouxe o mapa. Com carimbo, três vias e firma reconhecida.' }],
+            after: ['Li tudo! E ele… foi para o lado contrário. Exatamente o contrário!', { who: MAROLA, text: 'Mas é claro, minha filha! Olhe os pés do menino.' }, 'Os pés… AH! Preciso ler de trás para a frente! Mas ele não para de correr para me ouvir.'],
+          },
+          {
+            kind: 'curupira', goal: 'Encontre o Curupira',
+            before: [{ who: CURUPIRA, text: 'Fiu-fiuuu! Eu não estou perdido! Estou… passeando! Há um mês!' }, 'Ele está no X verde-limão do mapa, no meio das moitas. Só precisa parar quieto um minutinho, herói.', { who: MAROLA, text: 'O menino é bom de se esconder. Mas tem mania de deixar rastro. Pense bem antes de cutucar uma moita, que algumas espinham.' }],
+            after: [{ who: CURUPIRA, text: 'Tá bom. Eu me perdi. Mas foi SÓ desta vez! E a culpa é do Saci!' }, '“Casa em chegue, árvore grande na, rio do depois…” Pronto! Li ao contrário, e ele entendeu tudo!', { who: LOBISOMEM, text: 'Carimbado. A Mula vai na frente, iluminando. Peço que ninguém corra dela.' }, { who: IARA, text: 'E eu canto no fim da estrada. Desta vez, podem olhar.' }, 'Olha lá… a mata está indo embora com ele! Deixou uma árvore em cada rua, com um bilhete: “para o caso de vocês se perderem”.', 'E a lua! Finalmente está minguando! Boa noite, Porto Áureo. De verdade.', { who: 'Ratatosk', text: 'Ufa! Achei! Chegou uma carta em Asgard, do tamanho de uma porta! É um convite para uns jogos. O Loki já aceitou por todo mundo. E apostou o trovão.' }],
           },
         ],
       },
