@@ -5,6 +5,10 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 72, day: '2027-06-15', area: 'aventura', title: 'Os Jogos de Utgard: capítulo 3, A Avó Invencível', news: [
+    'A segunda prova é a luta. A campeã tem óculos, bengala e um cinturão maior do que ela.',
+    'Uma vilã nova, a Elli, que nunca perdeu e nunca teve raiva de ninguém.',
+  ] },
   { pull: 71, day: '2027-06-08', area: 'aventura', title: 'Os Jogos de Utgard: capítulo 2, Mais Rápido que a Ideia', news: [
     'A primeira prova é a corrida, e um rapazinho já está bocejando na linha de chegada.',
     'Um vilão novo, o Hugi, feito de luz azul, com asas no tênis. Ele sai do lugar antes de o golpe sair da sua mão.',
