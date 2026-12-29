@@ -31,6 +31,14 @@ export const KINDS = {
   thjazi: { name: 'Thjazi, a Águia Gigante', brief: 'O céu inteiro é meu, mas nunca faço ninho perto da lareira', color: 0x9a86ff, fight: true },
   loki: { name: 'Loki, o Homem de Mil Caras', brief: 'Roubo a cara dos outros, e o ponto fraco vem junto', color: 0x35d07a, fight: true },
   fenrir: { name: 'Fenrir, o Lobo Gigante', brief: 'Ferro nenhum me prende. Já um laço de fita, quando perco o fôlego…', color: 0xffc9f4, fight: true },
+  tenaz: { name: 'Mestre Tenaz, o Eremita', brief: 'Minha casa vai comigo. O problema é o dia da mudança', color: 0x3d8bff, fight: true },
+  boto: { name: 'O Boto', brief: 'Danço com qualquer vento, menos o que mexe com a minha elegância', color: 0xff6fb5, fight: true },
+  boitata: { name: 'Boitatá, a Cobra de Fogo', brief: 'Enxergo tudo o que corre. O resto, para mim, é escuridão', color: 0xb8ff4a, fight: true },
+  nidhogg: { name: 'Nidhogg, o Dragão Roedor', brief: 'Mordo antes de pensar. Pensar, só quando não consigo mais abrir a boca', color: 0xff8f3a, fight: true },
+  hrungnir: { name: 'Hrungnir, o Gigante de Pedra', brief: 'Meu escudo para qualquer golpe. Só preciso saber de onde ele vem', color: 0xe6d3a3, fight: true },
+  hel: { name: 'Hel, a Senhora do Mundo de Baixo', brief: 'Metade de mim sente tudo. A outra agradece a visita', color: 0x2fd0b0, fight: true },
+  hrym: { name: 'Hrym, o Capitão do Naglfar', brief: 'Cortam, e eu cresço. Só perco a paciência quando ando em círculos', color: 0xb87a45, fight: true },
+  jormungandr: { name: 'Jörmungandr, a Serpente do Mundo', brief: 'Dei a volta no mundo inteiro e só encontrei a mim mesma', color: 0xa45cff, fight: true },
 } as const;
 export type Kind = keyof typeof KINDS;
 /** The mission of an event, on the island only while it lasts. */
@@ -53,6 +61,14 @@ const LINES: Record<Villain, [string, string]> = {
   thjazi: ['Tudo o que voa em Asgard é meu!', 'O Thjazi caiu do céu! Iduna e as maçãs estão a salvo.'],
   loki: ['Eu nunca minto. Só mudo de cara.', 'As máscaras do Loki acabaram!'],
   fenrir: ['Auuuuu!', 'A fita segurou! E o Fenrir… virou filhote?'],
+  tenaz: ['Alugado! Este porto está alugado!', 'O Mestre Tenaz se rendeu! Agora ele só quer um cantinho para morar.'],
+  boitata: ['Fogo contra fogo. Ninguém passa.', 'O Boitatá baixou a cabeça. Ele não era o inimigo.'],
+  nidhogg: ['Quem foi que me chamou de minhoca?', 'O Nidhogg largou a raiz! Ele só queria um pedido de desculpas.'],
+  hrungnir: ['Pedra não chora!', 'O Hrungnir sentou no escudo e… está chorando?'],
+  hel: ['Fique. Todo mundo sempre vai embora.', 'A Hel se sentou… e alguém pulou no colo dela!'],
+  hrym: ['Todos a bordo! Não é pergunta.', 'O Naglfar encalhou, e o capitão cruzou os braços!'],
+  jormungandr: ['Onde está o meu irmão?', 'O círculo se fechou! A serpente dormiu em volta da ilha.'],
+  boto: ['Tire o pé do chão, meu bem, e não toque no chapéu.', 'Fim do baile! O Boto devolveu a lâmpada do farol.'],
   eclipse: ['O sol desta cidade se apaga hoje!', 'O Barão Eclipse foi derrotado! O sol volta a brilhar.'],
 };
 
@@ -351,7 +367,8 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
       if (noel && i < NOEL_TRIES) { const a = rand(Math.PI), d = between(NOEL_NEAR, NOEL_FAR); x = hero.position.x + Math.cos(a) * d; z = hero.position.z + Math.sin(a) * d; }
       const p = flat(x, z, 0);
       if (!p || Math.hypot(hero.position.x - p.x, hero.position.z - p.z) < 100) continue;
-      if (isVillain(b.kind) && combat.blocked(spot.copy(p).setY(p.y + 4.5), 4.5)) continue; // villains are tall and wide
+      const berth = b.kind === 'hrym' ? 8 : 4.5; // villains are tall and wide, and one of them is a ship
+      if (isVillain(b.kind) && combat.blocked(spot.copy(p).setY(p.y + 4.5), berth)) continue;
       if (isVillain(b.kind) && (p.y > 1 || city.nearRoad?.(p.x, p.z, OFF_ROAD))) continue; // on the ground, away from the cars
       if (isVillain(b.kind) && (city.crownGap?.(p.x, p.z) ?? Infinity) < CLEAR) continue; // no leaves may hide them
       found++;
@@ -465,7 +482,7 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
     else (shots.material as THREE.MeshBasicMaterial).color.setRGB(5, 0.7, 3);
     if (isVillain(b.kind)) {
       villains.begin(b.kind, b.position);
-      say(`“${LINES[b.kind][0]}” ${KINDS[b.kind].brief}${/[.…]$/.test(KINDS[b.kind].brief) ? '' : '.'}`, 9);
+      say(`“${b.kind === 'jormungandr' && hero.thunder ? 'Você outra vez? ' : ''}${LINES[b.kind][0]}” ${KINDS[b.kind].brief}${/[.…]$/.test(KINDS[b.kind].brief) ? '' : '.'}`, 9);
     } else say(KINDS[b.kind].brief);
   }
   function end(won: boolean, text: string) {
@@ -571,6 +588,15 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
       missions.objective = missions.active === 'eclipse' ? (left ? `O escudo dele está ligado${left < 3 ? ', mas enfraqueceu!' : '.'}` : 'O escudo caiu!')
         : missions.active === 'loki' ? (villains.form === 'loki' ? 'É o Loki de verdade!' : `Aquele é mesmo o ${KINDS[villains.form].name.split(',')[0]}?`)
         : missions.active === 'fenrir' && villains.loops.some((l) => l.on) ? `Ele está sem fôlego! Fita: ${villains.loops.filter((l) => l.done).length} de ${villains.loops.length}`
+        : missions.active === 'tenaz' && !villains.home ? 'Ele está sem casa!'
+        : missions.active === 'jormungandr' && villains.act === 'stun' ? 'O círculo se fechou!'
+        : missions.active === 'hel' && villains.act === 'leap' ? 'Ela está mudando de lado!'
+        : missions.active === 'hrym' && villains.act === 'stun' ? 'O capitão ficou tonto!'
+        : missions.active === 'hrungnir' && villains.act === 'stun' ? 'O coração dele está à mostra!'
+        : missions.active === 'nidhogg' && villains.act === 'stun' ? 'Os dentes dele estão presos!'
+        : missions.active === 'nidhogg' && villains.act === 'leap' ? 'Ele sumiu! O chão está tremendo…'
+        : villains.unlit && villains.act !== 'aim' ? 'O fogo dele apagou.'
+        : villains.hatless ? "Um boto fora d'água!"
         : villains.burning ? 'As asas dele pegaram fogo!'
         : villains.act === 'stun' && missions.active === 'thrym' ? 'O gelo do peito dele rachou!'
         : villains.act === 'stun' ? 'Está tonto!' : villains.act === 'aim' && missions.active !== 'miragem' ? 'Cuidado, vai atacar!' : `Derrote o vilão.${helpers}`;
