@@ -194,7 +194,7 @@ function pay() {
   const most = Math.max(...kinds.map((kind) => missionPay(kind, false, 'dificil')));
   let kind: Kind = kinds[0], level: LevelName = 'medio';
   const list = $('missions');
-  list.innerHTML = kinds.map((k) => `<li><button type="button" data-kind="${k}"><span><b>${KINDS[k].name}</b><small>${KINDS[k].brief}.</small></span><em></em><i></i></button></li>`).join('');
+  list.innerHTML = kinds.map((k) => `<li><button type="button" data-kind="${k}"><span><b>${KINDS[k].name}</b><small>${KINDS[k].brief}${/[.…?!]$/.test(KINDS[k].brief) ? "" : "."}</small></span><em></em><i></i></button></li>`).join('');
   const rows = [...list.querySelectorAll<HTMLElement>('button')];
   const dots = $('pay-dots'); // one for each coin
   dots.innerHTML = Array.from({ length: most }, (_, i) => `<i style="--n: ${i}"></i>`).join('');
