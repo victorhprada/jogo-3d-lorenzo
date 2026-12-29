@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { join } from '../combat/ships.ts';
 import { ASGARD } from '../city/layout.ts';
+import { buildLobisomem } from './bodies/lobisomem.ts';
 import { buildVelha } from './bodies/velha.ts';
 import { buildAlviss } from './bodies/alviss.ts';
 import { buildBoitata } from './bodies/boitata.ts';
@@ -25,16 +26,16 @@ import { buildThjazi } from './bodies/thjazi.ts';
 import { buildThrym } from './bodies/thrym.ts';
 import { createCold, skinOf } from './skin.ts';
 
-export const VILLAINS = ['ferrugem', 'vespeira', 'miragem', 'eclipse', 'noel', 'thrym', 'thjazi', 'loki', 'fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll', 'logi', 'alviss', 'velha'] as const;
+export const VILLAINS = ['ferrugem', 'vespeira', 'miragem', 'eclipse', 'noel', 'thrym', 'thjazi', 'loki', 'fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll', 'logi', 'alviss', 'velha', 'lobisomem'] as const;
 export type Villain = (typeof VILLAINS)[number];
 /** Villains who never leave Asgard. */
 const NORSE: readonly Villain[] = ['thrym', 'thjazi', 'loki', 'fenrir', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'skoll', 'logi', 'alviss', 'velha'];
 /** Those who came in with the tide of Porto Áureo or later, and stay there. */
-export const TIDE: readonly Villain[] = ['tenaz', 'boto', 'boitata', 'jormungandr', 'matinta', 'papao', 'mapinguari', 'cuca'];
+export const TIDE: readonly Villain[] = ['tenaz', 'boto', 'boitata', 'jormungandr', 'matinta', 'papao', 'mapinguari', 'cuca', 'lobisomem'];
 /** Who is on the island: Noel only comes for the Christmas special. */
 export const rosterOf = (natal: boolean, asgard = ASGARD): Villain[] => VILLAINS.filter((v) => (natal || v !== 'noel') && !(asgard ? TIDE : NORSE).includes(v));
 /** Those that go on foot; the others hover. */
-export const walks = (name: Villain | null) => name === 'ferrugem' || name === 'noel' || name === 'thrym' || name === 'fenrir' || name === 'tenaz' || name === 'hrungnir' || name === 'papao' || name === 'mapinguari' || name === 'skoll' || name === 'logi' || name === 'alviss' || name === 'velha';
+export const walks = (name: Villain | null) => name === 'ferrugem' || name === 'noel' || name === 'thrym' || name === 'fenrir' || name === 'tenaz' || name === 'hrungnir' || name === 'papao' || name === 'mapinguari' || name === 'skoll' || name === 'logi' || name === 'alviss' || name === 'velha' || name === 'lobisomem';
 /** What the body is doing. */
 export type Act = 'idle' | 'walk' | 'fly' | 'aim' | 'strike' | 'dash' | 'leap' | 'stun' | 'down';
 
@@ -46,7 +47,7 @@ const PARENT: Record<string, string> = {
   cadeira: 'quadril', escudo: 'quadril', remo1: 'quadril', remo2: 'quadril', remo3: 'quadril', chapeu: 'cabeca', boto: 'quadril', rabo: 'boto',
   rolo: 'quadril', fogueira: 'rolo', gomo: 'quadril', labareda: 'quadril', chama: 'tronco', juba: 'cabeca',
   crista: 'tronco', palpebra: 'cabeca', recife: 'rolo', navio: 'rolo', leque: 'rolo',
-  sono: 'cabeca', pilha: 'tronco', xale: 'tronco', trancas: 'cabeca', vaso: 'quadril', flor: 'quadril', tampa: 'tronco', goela: 'tronco', ponteiro: 'tronco', saia: 'quadril', coruja: 'quadril', mascara: 'coruja', voo: 'coruja', pluma: 'voo',
+  sono: 'cabeca', pilha: 'tronco', maleta: 'tronco', xale: 'tronco', trancas: 'cabeca', vaso: 'quadril', flor: 'quadril', tampa: 'tronco', goela: 'tronco', ponteiro: 'tronco', saia: 'quadril', coruja: 'quadril', mascara: 'coruja', voo: 'coruja', pluma: 'voo',
 };
 export function parentOf(part: string) {
   const [name, side] = part.split('-'), parent = PARENT[name];
@@ -73,7 +74,7 @@ export function bodyParts(model: THREE.Object3D, skins?: Parameters<typeof skinO
 }
 
 /** Villains made in code, without a file to download. */
-export const HAND_MADE: Partial<Record<Villain, () => THREE.Object3D>> = { thrym: buildThrym, thjazi: buildThjazi, loki: buildLoki, fenrir: buildFenrir, skoll: buildSkoll, logi: buildLogi, alviss: buildAlviss, velha: buildVelha, tenaz: buildTenaz, boto: buildBoto, boitata: buildBoitata, jormungandr: buildJormungandr, nidhogg: buildNidhogg, hrungnir: buildHrungnir, hrym: buildHrym, hel: buildHel, matinta: buildMatinta, papao: buildPapao, mapinguari: buildMapinguari, cuca: buildCuca };
+export const HAND_MADE: Partial<Record<Villain, () => THREE.Object3D>> = { thrym: buildThrym, thjazi: buildThjazi, loki: buildLoki, fenrir: buildFenrir, skoll: buildSkoll, logi: buildLogi, alviss: buildAlviss, lobisomem: buildLobisomem, velha: buildVelha, tenaz: buildTenaz, boto: buildBoto, boitata: buildBoitata, jormungandr: buildJormungandr, nidhogg: buildNidhogg, hrungnir: buildHrungnir, hrym: buildHrym, hel: buildHel, matinta: buildMatinta, papao: buildPapao, mapinguari: buildMapinguari, cuca: buildCuca };
 let making = Promise.resolve();
 /** One at a time, with room for a frame between them. */
 const make = (build: () => THREE.Object3D) => { const made = making.then(() => new Promise<Part[]>((done, fail) => setTimeout(() => { try { done(bodyParts(build())); } catch (error) { fail(error); } }))); making = made.then(() => {}, () => {}); return made; };
@@ -732,6 +733,27 @@ export function createBody(name: Villain, size: number, material: THREE.Material
         else if (act === 'dash') { set('quadril', 0.3); set('cabeca', -0.3); both('braco', 0.4, 0, 0.5); }
         else if (act === 'stun') { set('tronco', 0.14 - hic * 0.3, Math.sin(time * 34) * 0.03); set('cabeca', 0.16 - hic * 0.45, 0); both('braco', -0.75 - hic * 0.4, 0, -0.12 + hic * 0.4); both('antebraco', -0.8, 0, -0.35); both('coxa', 0, 0, -0.04); rate = 16; } // cold, wet, and with the hiccups
         else if (act === 'down') { set('tronco', -0.06 + breath * 0.02 - hic * 0.2); set('cabeca', 0.08 - hic * 0.3, sway * 0.2); both('coxa', -1.4, 0, 0.22); both('canela', 0.1); both('braco', -0.55, 0, 0.05); both('antebraco', -0.35); }
+      }
+
+      if (name === 'lobisomem') { // a gentleman above the belt, a wolf below it
+        const s = Math.sin(stride * 1.5), sniff = Math.sin(time * 11), bag = joints.get('maleta');
+        if (bag) bag.visible = act !== 'stun';
+        const carry = (lift = 0) => { set('braco-e', -0.05 + lift, 0, 0.62); set('antebraco-e', -0.1, 0, 0.12); set('maleta', lift * 0.5); };
+        set('quadril', 0); set('tronco', 0.12 + breath * 0.02, sway * 0.04); set('cabeca', -0.06 + breath * 0.02, sway * 0.22); set('cauda', sway * 0.08, sway * 0.2); both('coxa', -0.05); both('canela', 0.08);
+        drop = 0.02; carry(); set('braco-d', -0.1, 0, 0.08); set('antebraco-d', -0.45);
+        if (act === 'idle') { set('braco-d', -0.75, 0, -0.25); set('antebraco-d', -1.35, 0, -0.35); } // straightens his tie
+        else if (act === 'walk') { drop = 0.16; set('tronco', 0.32, s * 0.08); set('cabeca', -0.28, 0); set('coxa-e', -s * 0.75); set('coxa-d', s * 0.75); set('canela-e', 0.15 + Math.max(0, -s) * 0.9); set('canela-d', 0.15 + Math.max(0, s) * 0.9); set('braco-d', s * 0.7, 0, 0.1); }
+        else if (act === 'aim') { set('tronco', -0.12); set('cabeca', -0.75, 0, sniff * 0.02); set('braco-d', -0.9, 0, 0.5); set('antebraco-d', -1.0); } // at the moon
+        else if (act === 'dash') { set('quadril', 0.35); set('tronco', 0.45); set('cabeca', -0.7); carry(0.4); set('braco-d', -2.1, 0, 0.1); set('antebraco-d', -0.2); set('coxa-e', 0.7); set('coxa-d', -0.9); set('canela-e', 0.4); set('canela-d', 0.6); rate = 18; }
+        else if (act === 'strike') { set('tronco', 0.3); set('cabeca', -0.2); set('braco-d', -0.6, 0, -0.35); set('antebraco-d', -0.2); rate = 18; }
+        else if (act === 'leap') { set('tronco', 0.35); carry(0.5); set('braco-d', -1.7, 0, 0.5); both('coxa', -0.9); both('canela', 1.3); }
+        else if (act === 'stun' || act === 'down') { // on his knees, among the receipts
+          drop = 0.75;
+          const pick = Math.sin(time * 5), busy = act === 'stun';
+          set('tronco', busy ? 0.75 : 0.25); set('cabeca', busy ? 0.1 + Math.abs(pick) * 0.1 : -0.1, busy ? pick * 0.35 : 0); both('coxa', -1.35, 0, 0.12); both('canela', 2.0); set('cauda', 0.4, sway * 0.4);
+          if (busy) { set('braco-e', -1.0 + pick * 0.45, 0, 0.1); set('braco-d', -1.0 - pick * 0.45, 0, 0.1); set('antebraco-e', -0.25 - Math.max(0, -pick) * 0.9); set('antebraco-d', -0.25 - Math.max(0, pick) * 0.9); rate = 14; }
+          else { set('braco-d', -0.75, 0, -0.25); set('antebraco-d', -1.35, 0, -0.35); }
+        }
       }
 
       if (name === 'velha') { // knits while she walks, and while she fights

@@ -17,7 +17,7 @@ import { createMissions, KINDS } from './missions.ts';
 import { bodyParts, createBody, HAND_MADE, parentOf, rosterOf, TIDE, VILLAINS, walks } from './villain-body.ts';
 import type { Act, Part, Villain } from './villain-body.ts';
 import { SUN } from '../city/materials.ts';
-import { BITES, EMBER, BURNT, CORE_HEALTH, CRACKED, CRATE, DIZZY, GUST, LOSE, ADRIFT, HEALS, NAPS, OAR, PERCHED, REFLECTIONS, REAL, RETURNED, SEEK, SHELL, SIP, SPLASH, SPUN, TRACK, TURNS, WEAK_BACK, WHISK, WOUND } from './villains.ts';
+import { BITES, EMBER, BURNT, CORE_HEALTH, CRACKED, CRATE, DIZZY, FILING, GUST, LOCK, LOSE, ADRIFT, HEALS, NAPS, OAR, PERCHED, REFLECTIONS, REAL, RETURNED, SEEK, SHELL, SIP, SPLASH, SPUN, TRACK, TURNS, WEAK_BACK, WHISK, WOUND } from './villains.ts';
 import { setLevel } from '../difficulty.ts';
 import { BEAM_TIME, TICK } from '../hero/beam.ts';
 import { STYLE } from '../hero/storm.ts';
@@ -115,6 +115,11 @@ function treat({ hero, missions, villains, run }: ReturnType<typeof duel>, state
   const sat = run(5, () => { missions.shield = 1; return villains.act === 'stun'; });
   hero.state = before;
   return sat;
+}
+
+/** Hits the briefcase of the Lobisomem until it opens. */
+function spill({ missions, villains, run }: ReturnType<typeof duel>) {
+  assert.ok(run(20, () => { missions.shield = 1; villains.bag.hurt(LOCK); return villains.act === 'stun'; }), 'the briefcase never opened');
 }
 
 /** Stands without armour before the Old Lady of the Iron Wood when she pulls. */
@@ -468,6 +473,23 @@ test('the belly of the Mapinguari only opens on the hour, pulls the hero in and 
   assert.ok(run(9, () => { missions.shield = 1; return villains.act !== 'stun'; }));
   assert.ok(villains.hour < 0.1);
   assert.equal(hit(), 0);
+});
+
+test('the Lobisomem sidesteps every blow until his briefcase bursts, and then he is too busy', () => {
+  const { missions, villains, run, boss, hero } = duel('lobisomem'), { full } = boss, { bag } = villains;
+  run(10, () => { missions.shield = 1; boss.hurt(1); });
+  assert.equal(boss.health, full);
+  // A scratch now and then is not enough: he mends it.
+  for (let i = 0; i < 14; i++) { bag.hurt(1); run(1.5, () => { missions.shield = 1; }); }
+  assert.notEqual(villains.act, 'stun');
+  assert.ok(bag.position.distanceTo(boss.position) > 1.8, 'the case hides behind him');
+  spill({ missions, villains, run, boss, hero } as ReturnType<typeof duel>);
+  boss.hurt(10);
+  assert.equal(boss.health, full - 10);
+  assert.ok(run(FILING + 1, () => { missions.shield = 1; return villains.act !== 'stun'; }));
+  assert.ok(bag.wait <= 0, 'he forgot his briefcase');
+  boss.hurt(10);
+  assert.equal(boss.health, full - 10);
 });
 
 test('the shawl of the Old Lady keeps every blow until she pulls and there is no iron to pull', () => {
@@ -925,6 +947,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
     if (kind === 'hel') { sit(fight); missions.update(0, false); }
     if (kind === 'papao') meet(fight);
     if (kind === 'mapinguari') alarm(fight);
+    if (kind === 'lobisomem' && villains.act !== 'stun') spill(fight);
     if (kind === 'velha' && villains.act !== 'stun') undress(fight);
     if (kind === 'alviss' && villains.act !== 'stun') sunstroke(fight);
     if (kind === 'logi' && villains.act !== 'stun') soak(fight);
@@ -940,6 +963,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
       if (kind === 'papao') meet(fight);
       if (kind === 'mapinguari') alarm(fight);
+      if (kind === 'lobisomem' && villains.act !== 'stun') spill(fight);
       if (kind === 'velha' && villains.act !== 'stun') undress(fight);
       if (kind === 'alviss' && villains.act !== 'stun') sunstroke(fight);
       if (kind === 'logi' && villains.act !== 'stun') soak(fight);
@@ -975,6 +999,7 @@ test('no villain falls to two of the strongest attacks, even on a weak spot and 
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
       if (kind === 'papao') meet(fight);
       if (kind === 'mapinguari') alarm(fight);
+      if (kind === 'lobisomem' && villains.act !== 'stun') spill(fight);
       if (kind === 'velha' && villains.act !== 'stun') undress(fight);
       if (kind === 'alviss' && villains.act !== 'stun') sunstroke(fight);
       if (kind === 'logi' && villains.act !== 'stun') soak(fight);

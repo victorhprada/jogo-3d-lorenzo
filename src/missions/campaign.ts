@@ -13,7 +13,7 @@ export interface Season { name: string; until: string; chapters: Chapter[] }
 export const SEASON_LENGTH = 4;
 
 /** Not Nina: the question mark is the clue. */
-const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', CUCA = 'A Cuca', RATATOSK = 'Ratatosk, de Asgard', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
+const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', LOBISOMEM = 'Lobisomem', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', CUCA = 'A Cuca', RATATOSK = 'Ratatosk, de Asgard', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
 
 const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', ALVISS = 'Alvíss, o Sabe-Tudo', VELHA = 'Velha do Bosque de Ferro', FILHA = 'A filha da Sól', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
 
@@ -696,6 +696,38 @@ const PORTO: Season[] = [
             kind: 'cuca', goal: 'Encontre a Cuca',
             before: [{ who: CUCA, text: 'Silêncio… por favor. É só uma noite. Uma. Eu ponho todos vocês para dormir há séculos.' }, 'Ela está lá em cima, na cama, no X lilás do mapa. Eu não sei como se luta com alguém que só quer dormir, herói.', { who: MAROLA, text: 'Do mesmo jeito que se cuida de neném, ora.' }],
             after: ['Bom dia, herói! São seis e pouco da manhã. De AMANHÃ! O pão assou, o sinal tocou, e a Matinta já está na porta da padaria. Eu dormi nove horas.', { who: SACI, text: 'Eu dei nó no cadarço de todo mundo enquanto vocês dormiam. Desta vez fui eu, e com muito orgulho.' }, { who: RATATOSK, text: 'Krrr… alô, Porto? Bom dia! Quer dizer, mais ou menos. O sol chegou aqui em Asgard atrasado. E com uma MORDIDA!' }, 'Uma mordida? No SOL?'],
+          },
+        ],
+      },
+    ],
+  },
+  // Planned in historia-porto-4.md.
+  {
+    name: 'A Mata Veio Buscar', until: '2027-06-06',
+    chapters: [
+      {
+        name: 'O Lobo de Gravata', villain: 'lobisomem',
+        about: 'A lua cheia não vai embora, e toda noite a mata engole mais uma rua. Um lobo enorme uiva em cima da prefeitura. De gravata.',
+        steps: [
+          {
+            kind: 'tour', goal: 'Confira o mapa da cidade',
+            before: ['Herói, a lua cheia está aí há uma semana, de dia e de noite, e tem um lobo uivando no porto! E o meu mapa ficou errado de novo!', 'Ontem a Rua das Gaivotas era uma rua. Hoje é uma goiabeira. Voe pelos feixes brancos e me diga o que ainda está no lugar.'],
+            after: ['Três ruas viraram mato em uma noite! E ninguém plantou nada.', { who: MAROLA, text: 'Aqui em casa nasceu um pé de jabuticaba no meio da sala, minha filha. Não reclamei. Já estou no segundo balde.' }],
+          },
+          {
+            kind: 'delivery', goal: 'Leve o café da manhã pelos telhados',
+            before: ['Os cipós fecharam as portas do bairro inteiro! Ninguém consegue sair para comprar pão.', 'O padeiro deixou tudo no feixe amarelo. Vá pelos telhados, que lá o mato ainda não chegou!'],
+            after: ['Todo mundo alimentado! Agora, me explique uma coisa: as árvores nasceram em fila. Como se estivessem procurando alguém, casa por casa.', { who: SACI, text: 'Hihihi! Procurando? Quem falou em procurar? Eu não falei nada. Olha, um passarinho!' }],
+          },
+          {
+            kind: 'chase', goal: 'Alcance a pasta fujona',
+            before: ['Roubaram uma pasta da prefeitura! Está no feixe verde, com um mensageiro. E… ouviu isso? AUUUU. Alguém vem correndo logo atrás.'],
+            after: ['Recuperamos! São só declarações de imposto. Quem corre atrás disso?', { who: LOBISOMEM, text: 'Auuu… boa noite. Essa pasta é do meu escritório. Agradeço se não amassar. Eu mordo quando fico nervoso, e estou nervosíssimo.' }],
+          },
+          {
+            kind: 'lobisomem', goal: 'Encare o Lobisomem',
+            before: ['Ele está no X cor de areia do mapa, herói. Fecha a boca a cada uivo e pede desculpa. É o lobisomem mais educado que eu já vi.', { who: SACI, text: 'Esse aí? É o contador da mata! Cuidado, que ele morde. Mas aperta a sua mão depois.' }],
+            after: [{ who: LOBISOMEM, text: 'Peço mil desculpas. A lua costuma durar uma noite. Com uma semana inteira de lua, a gente perde a compostura.' }, 'E quem está segurando a lua lá em cima?', { who: LOBISOMEM, text: 'A mata. Ela precisa de luz para procurar. Não me disseram o quê, e eu, por discrição, não perguntei.' }, { who: LOBISOMEM, text: 'E, se não for incômodo: ouvi cascos ontem, soltando faísca. A dona dos cascos não tinha cabeça. Literalmente.' }],
           },
         ],
       },

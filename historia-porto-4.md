@@ -28,6 +28,8 @@ Para maio de 2027: quatro capítulos, um por semana. Continua o final de Asgard:
 - **Fala dele:** "Auuu… com licença. Auuuuu!"
 - **Gancho:** ele ouviu, lá do mato, cascos que soltam faísca. "E, se não for incômodo: a dona dos cascos não tinha cabeça."
 
+**No jogo:** capítulo 1, para sair na terça, 4 de maio. A maleta fica na mão esquerda dele e aguenta alguns tiros seguidos; se o herói para, ele a conserta. Juntar os papéis leva uns nove segundos.
+
 ## Capítulo 2: "Fogo no Pescoço"
 
 **Vilã: a Mula sem Cabeça.** Uma mula marrom com uma fogueira no lugar da cabeça e um freio de ferro que ninguém consegue tirar. Galopa assustada, sem ver por onde anda.
