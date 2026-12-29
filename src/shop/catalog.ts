@@ -55,10 +55,25 @@ export const CATALOG = {
     ['M46 34H54L72 94H60L56 80H44L40 94H28ZM14 92H86V99H14Z', 0xf6ead4],
     ['M50 18C56 18 60 22 60 28 60 34 56 38 50 38 44 38 40 34 40 28 40 22 44 18 50 18Z', 0xff4a2f],
   ] },
+  'insignia-asgard-2': { shelf: 'badge', name: 'A Cadeira da Hel', price: 0, about: 'Para quem desceu até o fim da raiz e aceitou o convite que ninguém mais leu.', world: 'asgard', season: 2, enamel: 0x1f3a4a, art: [
+    ['M28 6 38 15 50 2 62 15 72 6V56H81V66H74V97H64V66H36V97H26V66H19V56H28Z', 0xbfe6ea],
+    ['M35 23H65V53H35Z', 0x16242c],
+    ['M50 25 54 34 63 36 56 42 58 51 50 46 42 51 44 42 37 36 46 34Z', 0xffc23a],
+  ] },
   'insignia-asgard-1': { shelf: 'badge', name: 'O Lobo Acordou', price: 0, about: 'Para quem seguiu a corrente partida até o fim e fez um amigo de quatro patas.', world: 'asgard', season: 1, enamel: 0x4b2a78, art: [
     ['M50 28 63 24 82 2 88 34 97 58 80 68 71 84 58 97 42 97 29 84 20 68 3 58 12 34 18 2 37 24Z', 0x6f7686],
     ['M50 42 61 60 64 78 55 91 45 91 36 78 39 60ZM22 14 32 28 21 36ZM78 14 68 28 79 36Z', 0xe8ecef],
     ['M41 74H59L50 85ZM20 46 41 53 31 59ZM80 46 59 53 69 59Z', 0xffc23a],
+  ] },
+  'insignia-porto-2': { shelf: 'badge', name: 'Olho do Mar', price: 0, about: 'Para quem ouviu os causos da Dona Marola e não teve medo de olhar para baixo.', world: 'porto', season: 2, enamel: 0x0e4a5c, art: [
+    ['M6 40C12 24 26 16 36 22 42 26 38 34 32 32 38 42 46 40 50 34 56 22 68 16 78 22 84 26 80 34 74 32 80 42 90 42 94 38V48H6Z', 0xbfe9f2],
+    ['M14 70C32 50 68 50 86 70 68 90 32 90 14 70Z', 0xffc23a],
+    ['M50 55C57 62 57 78 50 85 43 78 43 62 50 55Z', 0x10242c],
+  ] },
+  'insignia-porto-3': { shelf: 'badge', name: 'O Último Minuto', price: 0, about: 'Para quem acompanhou o dia mais comprido de Porto Áureo até o último minuto.', world: 'porto', season: 3, enamel: 0xb0481f, art: [
+    ['M52.4 11.6 62.7 2.7 67.2 15.5ZM71.3 17.9 84.6 15.4 82.1 28.7ZM84.5 32.8 97.3 37.3 88.4 47.6ZM88.4 52.4 97.3 62.7 84.5 67.2ZM82.1 71.3 84.6 84.6 71.3 82.1ZM67.2 84.5 62.7 97.3 52.4 88.4ZM47.6 88.4 37.3 97.3 32.8 84.5ZM28.7 82.1 15.4 84.6 17.9 71.3ZM15.5 67.2 2.7 62.7 11.6 52.4ZM11.6 47.6 2.7 37.3 15.5 32.8ZM17.9 28.7 15.4 15.4 28.7 17.9ZM32.8 15.5 37.3 2.7 47.6 11.6Z', 0xffc23a],
+    ['M50.0 13.0 57.2 13.7 64.2 15.8 70.6 19.2 76.2 23.8 80.8 29.4 84.2 35.8 86.3 42.8 87.0 50.0 86.3 57.2 84.2 64.2 80.8 70.6 76.2 76.2 70.6 80.8 64.2 84.2 57.2 86.3 50.0 87.0 42.8 86.3 35.8 84.2 29.4 80.8 23.8 76.2 19.2 70.6 15.8 64.2 13.7 57.2 13.0 50.0 13.7 42.8 15.8 35.8 19.2 29.4 23.8 23.8 29.4 19.2 35.8 15.8 42.8 13.7Z', 0xfff1d6],
+    ['M47.6 23.1 47.5 17.1 52.5 17.1 52.4 23.1ZM62.4 26.0 65.3 20.8 67.6 22.1 64.5 27.2ZM72.8 35.5 77.9 32.4 79.2 34.7 74.0 37.6ZM76.9 47.6 82.9 47.5 82.9 52.5 76.9 52.4ZM74.0 62.4 79.2 65.3 77.9 67.6 72.8 64.5ZM64.5 72.8 67.6 77.9 65.3 79.2 62.4 74.0ZM52.4 76.9 52.5 82.9 47.5 82.9 47.6 76.9ZM37.6 74.0 34.7 79.2 32.4 77.9 35.5 72.8ZM27.2 64.5 22.1 67.6 20.8 65.3 26.0 62.4ZM23.1 52.4 17.1 52.5 17.1 47.5 23.1 47.6ZM26.0 37.6 20.8 34.7 22.1 32.4 27.2 35.5ZM35.5 27.2 32.4 22.1 34.7 20.8 37.6 26.0ZM52.1 45.7 54.2 64.2 51.9 66.9 49.1 64.8 47.0 46.3ZM53.5 52.6 26.9 46.9 23.6 44.4 27.7 43.4 54.3 49.1Z', 0x3a1c4a],
   ] },
   'insignia-virada-2027': { shelf: 'badge', name: 'Virada 2027', price: 0, about: 'Para quem acendeu o céu na noite em que 2027 chegou.', enamel: 0x1b1450,
     party: { name: 'Festa da Virada', from: '2026-12-31', until: '2027-01-01', how: 'Vença a missão Fogos da Virada em 31 de dezembro ou 1 de janeiro.', code: 'VIRADA-2027' }, art: [
