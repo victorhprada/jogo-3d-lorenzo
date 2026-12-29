@@ -13,7 +13,7 @@ export interface Season { name: string; until: string; chapters: Chapter[] }
 export const SEASON_LENGTH = 4;
 
 /** Not Nina: the question mark is the clue. */
-const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', LOBISOMEM = 'Lobisomem', IARA = 'Iara', CURUPIRA = 'Curupira', CABRA = 'Cabra Cabriola', VAQUEIRO = 'Vaqueiro Misterioso', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', CUCA = 'A Cuca', RATATOSK = 'Ratatosk, de Asgard', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
+const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', LOBISOMEM = 'Lobisomem', IARA = 'Iara', CURUPIRA = 'Curupira', CABRA = 'Cabra Cabriola', VAQUEIRO = 'Vaqueiro Misterioso', MAE = 'Mãe do Ouro', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', CUCA = 'A Cuca', RATATOSK = 'Ratatosk, de Asgard', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
 
 const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', ALVISS = 'Alvíss, o Sabe-Tudo', VELHA = 'Velha do Bosque de Ferro', SKRYMIR = 'Skrymir, o Dorminhoco', HUGI = 'Hugi, o Veloz', ELLI = 'Elli, a Vovó Campeã', UTGARDA = 'Utgarda-Loki', FILHA = 'A filha da Sól', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
 
@@ -974,6 +974,32 @@ const PORTO: Season[] = [
             kind: 'vaqueiro', goal: 'Encare o Vaqueiro Misterioso',
             before: [{ who: VAQUEIRO, text: 'Saia do caminho, moço. Eu nunca perdi um laço, e hoje não é dia de começar.' }, 'Ele está no X cor de couro, no mapa. Cuidado com a corda dele, herói!'],
             after: [{ who: VAQUEIRO, text: 'Caí do cavalo. Fazia… nunca. Está bem. Eu só queria proteger o bicho.' }, 'Proteger? De quê?', { who: VAQUEIRO, text: 'Tem ouro no chifre dele. E ouro, moça, chama a dona.' }, { who: CABRA, text: 'Não é verdade! Não tem ouro nenhum! Bééé! …Quer dizer: tem, e ela já está vindo.' }],
+          },
+        ],
+      },
+      {
+        name: 'A Dona do Ouro', villain: 'mae',
+        about: 'Uma bola de fogo passeia pelos telhados toda noite, e tudo o que brilha na cidade está sumindo. Ela vem atrás do chifre do Boi.',
+        steps: [
+          {
+            kind: 'delivery', goal: 'Esconda os enfeites da festa',
+            before: ['Sumiram as tampas de panela, os sinos e o troféu do Vaqueiro! Tudo o que brilha! Esconda os enfeites da festa antes que ela veja. Estão no feixe amarelo.', { who: LOBISOMEM, text: 'E esconda o relógio da prefeitura, por favor. Eu já o cobri com a minha gravata.' }],
+            after: ['Tudo escondido debaixo da rede de pesca. Ninguém procura ouro em cheiro de sardinha!', { who: MAROLA, text: 'Quem procura é a Mãe do Ouro, filha. Ela aponta onde tem tesouro. Aí todo mundo corre, e nunca acaba bem.' }],
+          },
+          {
+            kind: 'heavy', goal: 'Derrube o Couraçado dourado',
+            before: ['Herói, tem um Couraçado DOURADO no feixe laranja! Ela deve ter gostado dele. Continua sendo um Couraçado. Só que agora ofusca.'],
+            after: ['Por baixo do ouro era ferrugem.', { who: CABRA, text: 'O que brilha é sempre ouro! Pode confiar! Bééé.' }],
+          },
+          {
+            kind: 'race', goal: 'Siga a bola de fogo',
+            before: [{ who: VAQUEIRO, text: 'Olhe lá. Bola de fogo, no meio do céu. Onde ela parar, tem coisa enterrada.' }, 'Ela está indo depressa! Siga os anéis azuis, herói!'],
+            after: ['Ela parou em cima do terreiro da festa! E… acenou para você?'],
+          },
+          {
+            kind: 'mae', goal: 'Fale com a dona do ouro',
+            before: [{ who: MAE, text: 'Boa noite. Só vim buscar o que é meu. Tudo o que brilha é meu. É uma regra antiga, eu que fiz.' }, 'Ela está no X dourado-claro do mapa. Dona Marola mandou um recado: “lembre do que eu ensinei sobre doce de estranho”. Não sei o que ela quis dizer.'],
+            after: [{ who: MAE, text: 'Setecentos anos, e você é a primeira pessoa que me disse “não, obrigado”. Fiquei sem saber onde pôr as mãos.' }, 'E o chifre do Boi?', { who: MAE, text: 'O chifre dele é de lata, pintado. Ele me contou, chorando. Está no terreiro, sozinho, ensaiando o fim.' }, 'Ensaiando… o fim?', { who: MAROLA, text: 'O fim do auto, filha. A parte em que o Boi cai. Eu faço essa cena há quarenta anos. Nunca perguntei para ele.' }],
           },
         ],
       },

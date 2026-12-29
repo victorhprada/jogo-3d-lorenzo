@@ -17,7 +17,7 @@ import { createMissions, KINDS } from './missions.ts';
 import { bodyParts, createBody, HAND_MADE, parentOf, rosterOf, TIDE, VILLAINS, walks } from './villain-body.ts';
 import type { Act, Part, Villain } from './villain-body.ts';
 import { SUN } from '../city/materials.ts';
-import { BITES, EMBER, BURNT, CORE_HEALTH, CRACKED, CRATE, ABREAST, AWAKE, CALM, CURIOUS, DEEP, EMBRACE, EXPOSED, DIZZY, FILING, GUST, LURKING, LOCK, PLEA, RESTING, SCREECH, SHY, SPRAWLED, TANGLED, TREMOR, WARNING, TWIGS, LOSE, ADRIFT, HEALS, NAPS, OAR, PERCHED, REFLECTIONS, REAL, RETURNED, SEEK, SHELL, SIP, SPLASH, SPUN, TRACK, TURNS, WEAK_BACK, WHISK, WOUND, FALLEN, JERK } from './villains.ts';
+import { BITES, EMBER, BURNT, CORE_HEALTH, CRACKED, CRATE, ABREAST, AWAKE, CALM, CURIOUS, DEEP, EMBRACE, EXPOSED, DIZZY, FILING, GUST, LURKING, LOCK, PLEA, RESTING, SCREECH, SHY, SPRAWLED, TANGLED, TREMOR, WARNING, TWIGS, LOSE, ADRIFT, HEALS, NAPS, OAR, PERCHED, REFLECTIONS, REAL, RETURNED, SEEK, SHELL, SIP, SPLASH, SPUN, TRACK, TURNS, WEAK_BACK, WHISK, WOUND, FALLEN, JERK, ASTONISHED, BURNING, NUGGETS, PALM } from './villains.ts';
 import { setLevel } from '../difficulty.ts';
 import { BEAM_TIME, TICK } from '../hero/beam.ts';
 import { STYLE } from '../hero/storm.ts';
@@ -184,6 +184,13 @@ function unseat({ hero, missions, villains, run, boss }: ReturnType<typeof duel>
   }), 'he never fell');
   hero.velocity.set(0, 0, 0);
   hero.position.copy(boss.feet).add(away.set(0, 2, 10));
+}
+
+/** Says no, thank you, to the Mãe do Ouro. */
+function decline({ hero, missions, villains, run, boss }: ReturnType<typeof duel>) {
+  const spot = hero.position.clone();
+  assert.ok(run(60, () => { missions.shield = 1; hero.velocity.set(0, 0, 0); hero.position.copy(spot); if (villains.act === 'dash') hero.position.y += 40; else if (spot.distanceTo(boss.position) > 30) spot.copy(boss.feet).add(new Vector3(0, 2, 12)); return villains.act === 'stun'; }), 'she never came down');
+  hero.position.copy(boss.feet).add(new Vector3(0, 2, 10));
 }
 
 /** Stands without armour before the Old Lady of the Iron Wood when she pulls. */
@@ -785,6 +792,31 @@ test('a rope has two ends, and the Vaqueiro holds one of them', () => {
   assert.ok(run(FALLEN + 1, () => { safe(); return villains.act !== 'stun'; }));
 });
 
+test('nobody ever refused the gold of the Mãe do Ouro', () => {
+  const { hero, missions, villains, run, boss } = duel('mae'), { full } = boss, safe = () => { missions.shield = 1; };
+  const until = (act: string) => assert.ok(run(60, () => { safe(); hero.velocity.set(0, 0, 0); return villains.act === act; }), act);
+  boss.hurt(10);
+  assert.equal(boss.health, full);
+  // Whoever stands still ends up with gold on them: it comes by itself.
+  until('dash');
+  assert.equal(villains.nuggets.filter((n) => n.on).length, NUGGETS);
+  assert.ok(villains.nuggets.every((n) => n.at.distanceTo(hero.position) > PALM));
+  assert.ok(run(BURNING + 1, () => { safe(); return villains.act !== 'dash'; }));
+  assert.notEqual(villains.act, 'stun');
+  assert.ok(villains.nuggets.every((n) => !n.on));
+  // One is already too many: she grows stronger, and does not come down.
+  const wound = () => { until('dash'); refuse(); boss.hurt(100); assert.equal(boss.health, full - 100); run(ASTONISHED + 1, () => { safe(); return villains.act !== 'stun'; }); };
+  const refuse = () => { const spot = hero.position.clone(); assert.ok(run(BURNING + 1, () => { safe(); hero.velocity.set(0, 0, 0); hero.position.copy(spot).y += 40; return villains.act !== 'dash'; })); hero.position.copy(spot); assert.equal(villains.act, 'stun'); };
+  wound();
+  until('dash');
+  hero.position.copy(villains.nuggets[0].at);
+  run(0.05, safe);
+  assert.ok(boss.health > full - 100);
+  const spot = hero.position.clone();
+  assert.ok(run(BURNING + 1, () => { safe(); hero.position.copy(spot).y += 40; return villains.act !== 'dash'; }));
+  assert.notEqual(villains.act, 'stun');
+});
+
 test('the shawl of the Old Lady keeps every blow until she pulls and there is no iron to pull', () => {
   const fight = duel('velha'), { hero, missions, villains, run, boss } = fight, { full } = boss;
   // In armour: she pulls the hero, and the blows are lost on her.
@@ -1240,6 +1272,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
     if (kind === 'hel') { sit(fight); missions.update(0, false); }
     if (kind === 'papao') meet(fight);
     if (kind === 'mapinguari') alarm(fight);
+    if (kind === 'mae' && villains.act !== 'stun') decline(fight);
     if (kind === 'vaqueiro' && villains.act !== 'stun') unseat(fight);
     if (kind === 'cabra' && villains.act !== 'stun') disobey(fight);
     if (kind === 'utgarda' && villains.act !== 'stun') shoo(fight);
@@ -1265,6 +1298,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
       if (kind === 'papao') meet(fight);
       if (kind === 'mapinguari') alarm(fight);
+      if (kind === 'mae' && villains.act !== 'stun') decline(fight);
       if (kind === 'vaqueiro' && villains.act !== 'stun') unseat(fight);
       if (kind === 'cabra' && villains.act !== 'stun') disobey(fight);
       if (kind === 'utgarda' && villains.act !== 'stun') shoo(fight);
@@ -1310,6 +1344,7 @@ test('no villain falls to two of the strongest attacks, even on a weak spot and 
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
       if (kind === 'papao') meet(fight);
       if (kind === 'mapinguari') alarm(fight);
+      if (kind === 'mae' && villains.act !== 'stun') decline(fight);
       if (kind === 'vaqueiro' && villains.act !== 'stun') unseat(fight);
       if (kind === 'cabra' && villains.act !== 'stun') disobey(fight);
       if (kind === 'utgarda' && villains.act !== 'stun') shoo(fight);

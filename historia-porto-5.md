@@ -61,6 +61,8 @@ Para julho de 2027: quatro capítulos, um por semana. Continua o final de Asgard
 - **Charada:** "Sirva-se. Todos se servem. Um dia alguém ainda me surpreende."
 - **Gancho:** "O chifre dele é de lata, pintado. Ele me contou, chorando. Está no terreiro, sozinho, ensaiando o fim."
 
+**No jogo:** capítulo 3, para sair na terça, 20 de julho. As pepitas aparecem em volta do herói e vão atrás dele, devagar, por cinco segundos: ficar parado também é pegar. Cada uma dá um pouco de força a ela. Quem não encosta em nenhuma ganha catorze segundos.
+
 ## Capítulo 4: "O Fim da Festa"
 
 **Vilão: o Boi.** Veludo preto, bordado de estrelas, fitas de todas as cores e chifres de lata. Dança enquanto luta.
