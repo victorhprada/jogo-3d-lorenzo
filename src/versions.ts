@@ -5,6 +5,11 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 57, day: '2026-12-28', area: 'visual', title: 'Vilões de Porto Áureo mais caprichados', news: [
+    'O Ferrugem mostra melhor o que é aço e o que é ferrugem, e a Vespeira tem a casca dourada e as asas cor de âmbar mais vivas.',
+    'O Miragem ganhou uma faixa de losangos prateados na túnica, e a capa do Barão Eclipse, dois filetes de ouro.',
+    'A roupa do Noel Malandro parece mais de veludo, com as botas de couro e a corrente de latão mais gastas.',
+  ] },
   { pull: 56, day: '2026-12-28', area: 'visual', title: 'Vilões de Asgard mais caprichados', news: [
     'O Loki ganhou cabelo mais cheio e um casaco bordado em losangos de cobre.',
     'O Thrym está com a barba mais volumosa e o gelo em camadas, e a águia Thjazi tem penas mais largas, com brilho azulado.',

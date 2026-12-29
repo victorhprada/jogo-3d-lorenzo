@@ -32,10 +32,11 @@ if (wool || satin) {
     paint *= mix(1., .68 + weave * .55, close);
     height += weave * .0005 * close;
     rough = .82 + (grain - .5) * .15;
-    // A repeated lozenge border on the robe, like silver thread on an illusionist's costume.
-    float hem = abs(p.y + .48);
-    float diamond = abs(fract(atan(p.x, p.z + .001) * 3.) - .5) + abs(fract(p.y * 18.) - .5);
-    float ribbon = (1. - smoothstep(.024, .045, hem)) * (1. - smoothstep(.035, .10, abs(diamond - .45)));
+    // One row of lozenges between two rails, in silver thread, like the trim of a stage costume.
+    float band = (p.y + .48) / .07, turn = fract(atan(p.x, p.z + .001) * 4.) - .5;
+    float lozenge = 1. - smoothstep(.05, .1, abs(abs(turn) + abs(band) - .42));
+    float rail = 1. - smoothstep(.06, .12, abs(abs(band) - .68));
+    float ribbon = max(lozenge * step(abs(band), .5), rail);
     paint = mix(paint * vec3(.98, .89, 1.16), vec3(.40, .43, .60) * shade, ribbon * .82);
     metal = mix(metal, .65, ribbon);
     rough = mix(rough, .40, ribbon);

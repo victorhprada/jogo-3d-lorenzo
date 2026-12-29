@@ -13,8 +13,9 @@ if (is(k_casaco)) {
   height = (nap - .5) * .00045;
 } else if (is(k_pelo) || is(k_pompom) || is(k_barba)) {
   float locks = noise(vec3(p.x * 80., p.y * 13., p.z * 80.));
-  paint *= mix(.72, 1.15, locks) * mix(.91, 1.06, grain);
-  paint = mix(paint, vec3(.72, .65, .53) * shade, (1. - smoothstep(.3, .64, broad)) * .22);
+  paint *= mix(.82, 1.1, locks) * mix(.94, 1.05, grain);
+  // Barely off-white in the hollows: Noel's fur stays clean.
+  paint = mix(paint, vec3(.72, .65, .53) * shade, (1. - smoothstep(.3, .64, broad)) * .08);
   rough = .93;
   height = (locks - .5) * .0025;
 } else if (is(k_ouro) || is(k_ouro_velho)) {
@@ -28,9 +29,10 @@ if (is(k_casaco)) {
   paint = mix(paint, vec3(.14, .085, .048) * shade, edge * smoothstep(.52, .72, mid) * .2);
   rough = mix(.49, .85, broad);
   height = (grain - .5) * .0008;
-} else {
+} else if (is(k_costura)) {
   paint *= mix(.88, 1.12, mid);
   rough = .8;
 }
+// The face, the glasses, the scarf and the presents are not listed: they stay as the model painted them.
 `,
 };
