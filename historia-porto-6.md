@@ -42,9 +42,11 @@ Para setembro de 2027: quatro capítulos, um por semana. Continua o final de Asg
 | Enxame | Ferrões entraram na mata sem pedir licença. |
 | Comadre Fulozinha | "Ninguém mais pede licença." |
 
-- **Como vencer:** o cabelo dela segura todos os golpes. Há potinhos de mel pelos telhados. Pegue um e leve até o tronco ao lado dela, sem atirar no caminho: quem atira derruba o pote. Presente entregue, licença pedida, ela prende o cabelo e aceita uma luta de igual para igual.
+- **Como vencer:** o cabelo dela segura todos os golpes. Há potinhos de mel pelos telhados. Pegue um e leve até ela, sem acertá-la no caminho: quem bate quebra o pote. Presente entregue, licença pedida, ela prende o cabelo e aceita uma luta de igual para igual.
 - **Charada:** "Entraram sem bater na porta. Em casa alheia, primeiro vem o agrado."
 - **Gancho:** "O nó é meu. Dei no gorro para ele não cair. Quem o usava era um menino, e não era o Saci." O Saci muda de assunto.
+
+**No jogo:** capítulo 2, para sair na terça, 14 de setembro. A chave dela é `fulo`. O pote passa a acompanhar o herói quando ele chega perto, voando ou a pé, e ela fica mais calma enquanto o sente chegar. A mentira do Saci: o farol, aonde ele não vai há um mês.
 
 ## Capítulo 3: "Em Cima do Telhado"
 

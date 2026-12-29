@@ -13,7 +13,7 @@ export interface Season { name: string; until: string; chapters: Chapter[] }
 export const SEASON_LENGTH = 4;
 
 /** Not Nina: the question mark is the clue. */
-const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', LOBISOMEM = 'Lobisomem', IARA = 'Iara', CURUPIRA = 'Curupira', CABRA = 'Cabra Cabriola', VAQUEIRO = 'Vaqueiro Misterioso', MAE = 'Mãe do Ouro', BOI = 'O Boi', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', CUCA = 'A Cuca', RATATOSK = 'Ratatosk, de Asgard', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
+const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', LOBISOMEM = 'Lobisomem', IARA = 'Iara', CURUPIRA = 'Curupira', CABRA = 'Cabra Cabriola', VAQUEIRO = 'Vaqueiro Misterioso', MAE = 'Mãe do Ouro', BOI = 'O Boi', FULO = 'Comadre Fulozinha', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', CUCA = 'A Cuca', RATATOSK = 'Ratatosk, de Asgard', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
 
 const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', ALVISS = 'Alvíss, o Sabe-Tudo', VELHA = 'Velha do Bosque de Ferro', SKRYMIR = 'Skrymir, o Dorminhoco', HUGI = 'Hugi, o Veloz', ELLI = 'Elli, a Vovó Campeã', UTGARDA = 'Utgarda-Loki', BRAGI = 'Bragi, o poeta', ANOES = 'Fjalar e Galar', BAUGI = 'Baugi, o Furador', GUNNLOD = 'Gunnlöð, a guardiã', FILHA = 'A filha da Sól', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
 
@@ -1168,6 +1168,32 @@ const PORTO: Season[] = [
             kind: 'perna', goal: 'Dance com a Perna Cabeluda',
             before: ['É uma PERNA, herói! Sozinha! Pulando! Está no X roxo do mapa, e a cidade inteira olha para ela, olha para o Saci e olha para ela de novo.', { who: SACI, text: 'Não é minha! Que falta de respeito! A minha é MUITO mais elegante!' }],
             after: ['Ela só queria um par para dançar. O salão abriu a porta, e agora o par dela é o cabide. Ele é ótimo. Ah! Olhe o cadarço dela: tem um fio de lã vermelha preso.', { who: CURUPIRA, text: 'E um nó. Conheço esse nó. Ninguém desfaz. Eu iria atrás de quem o deu, mas vocês sabem como eu sou com direções.' }, { who: SACI, text: 'Lã vermelha tem em todo lugar. Vamos procurar no farol. Bem longe daqui.' }],
+          },
+        ],
+      },
+      {
+        name: 'O Nó que Ninguém Desfaz', villain: 'fulo',
+        about: 'Todos os fios do Porto viraram uma trança só: varal, luz, corda de barco. O nó do fio vermelho é igualzinho. E a dona dele não gosta de visita sem aviso.',
+        steps: [
+          {
+            kind: 'race', goal: 'Siga a ponta da trança',
+            before: ['Herói, alguém TRANÇOU a cidade! Os fios de luz, os varais, as cordas dos barcos… é tudo uma trança só! Siga a ponta, pelos anéis azuis.', { who: MAROLA, text: 'Meu barco está amarrado no poste, o poste no varal, e o varal no gato do vizinho!' }],
+            after: ['A ponta vai dar na mata. E adivinhe: é o mesmo nó do fio vermelho.', { who: SACI, text: 'Coincidência. Eu disse farol. Alguém já olhou no farol?' }, 'Olhei, Saci. O faroleiro disse que você não aparece lá há um mês.'],
+          },
+          {
+            kind: 'guard', goal: 'Proteja a conversa dos vizinhos',
+            before: [{ who: CURUPIRA, text: 'Deixe comigo! Ela é minha vizinha. Vou chamá-la pelo rádio, com muita educação. COMADRE! Ô, COMADRE!' }, 'Não deixe ninguém interromper, herói. A antena fica no feixe anil.', { who: FULO, text: 'Curupira? Você ainda está perdido?' }],
+            after: [{ who: CURUPIRA, text: 'Eu NÃO estou perdido! Estou na cidade porque quero! Faz quatro meses!' }, { who: FULO, text: 'Passou gente por aqui. Voando, fazendo barulho, sem um “com licença”. Eu tranço quando fico nervosa.' }],
+          },
+          {
+            kind: 'swarm', goal: 'Tire os Ferrões da mata',
+            before: ['Ferrões, no feixe rosa! Estão entrando na mata aos montes, e NENHUM pediu licença!', { who: FULO, text: 'Um deles pisou num ninho. Pi-sou. Num. Ni-nho.' }],
+            after: ['Limpou tudo! E o ninho está inteiro: o passarinho até cantou no rádio.', { who: CURUPIRA, text: 'Ela agradece. Quer dizer, ela não disse nada. Mas parou de trançar o poste.' }],
+          },
+          {
+            kind: 'fulo', goal: 'Visite a Comadre Fulozinha',
+            before: [{ who: FULO, text: 'Ninguém mais pede licença. Ninguém mais traz nada. No tempo da sua avó, vinham com as mãos ocupadas.' }, { who: MAROLA, text: 'É verdade. Minha avó nunca entrou naquela mata de mãos vazias. O que era mesmo que ela levava?' }, 'Ela está no X verde do mapa, herói. Comporte-se.'],
+            after: [{ who: FULO, text: 'O nó é meu, sim. Dei no gorro para ele não cair. Ficava grande na cabeça do menino.' }, 'Que menino? O Saci?', { who: FULO, text: 'O Saci? Não, filha. O Saci eu conheço desde pequeno. Era outro. Descalço, risonho e muito sozinho.' }, { who: SACI, text: 'Olhem, um passarinho!' }, 'Saci… essa você já usou.'],
           },
         ],
       },
