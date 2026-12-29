@@ -731,6 +731,32 @@ const PORTO: Season[] = [
           },
         ],
       },
+      {
+        name: 'Fogo no Pescoço', villain: 'mula',
+        about: 'Uma fogueira galopa pelo Porto toda noite e deixa o asfalto marcado de ferradura. Quem viu de perto jura que faltava alguma coisa. A cabeça.',
+        steps: [
+          {
+            kind: 'race', goal: 'Siga o rastro de faíscas',
+            before: ['Herói, tem marca de ferradura pegando fogo na avenida inteira! E o rastro vai direto para o mercado, que é todo de madeira.', 'Siga pelos anéis azuis antes que as faíscas cheguem lá!'],
+            after: ['Chegou a tempo! O mercado está inteiro, só o milho virou pipoca.', { who: MAROLA, text: 'Cuidado com essa aí, minha filha. É a Mula sem Cabeça. No meu tempo a gente deitava no chão e escondia as unhas. Nunca soube por quê.' }],
+          },
+          {
+            kind: 'swarm', goal: 'Apague a festa dos drones',
+            before: ['Os drones Ferrão viram o fogo e acharam que era festa! Estão todos voando em volta, no feixe rosa, e soprando brasa para o lado das casas.'],
+            after: ['Festa encerrada! Eu nunca tinha visto um drone de chapeuzinho.', { who: SACI, text: 'O chapeuzinho fui eu que… quer dizer, que coisa estranha! Quem será que fez isso?' }],
+          },
+          {
+            kind: 'guard', goal: 'Proteja a antena da Nina',
+            before: ['Tive uma ideia. Vou tocar uma música bem calma na antena, para ver se ela sossega. Fique no feixe anil e não deixe ninguém derrubar!'],
+            after: ['Ela parou para ouvir! Ficou dez segundos quietinha do lado da antena. Aí alguém gritou, todo mundo correu, e ela se assustou e correu também.', { who: LOBISOMEM, text: 'Conheço a sensação. Eu uivo “boa noite”, e o quarteirão esvazia.' }],
+          },
+          {
+            kind: 'mula', goal: 'Encare a Mula sem Cabeça',
+            before: ['Ela está no X laranja do mapa. O freio de ferro está preso nela, e dá para ouvir daqui como incomoda. Ninguém nunca chegou perto para tirar.', { who: SACI, text: 'Eu falo a língua dela! Ela disse: “cadê todo mundo?”. Disse isso umas quarenta vezes, coitada.' }],
+            after: ['Ela… ela está balançando o rabo? Herói, ela está balançando o rabo!', { who: SACI, text: 'Ela disse que hoje foi o melhor passeio da vida dela. E que o seu cabelo tem cheiro de poste. É elogio.' }, 'Ela está mostrando o caminho por onde veio. É a beira do rio. Espera, tem alguém cantando lá?', { who: MAROLA, text: 'Cantando no rio? Ai, meu São Pedro. Tampe os ouvidos, criatura.' }],
+          },
+        ],
+      },
     ],
   },
 ];

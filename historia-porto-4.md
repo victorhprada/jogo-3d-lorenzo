@@ -46,6 +46,8 @@ Para maio de 2027: quatro capítulos, um por semana. Continua o final de Asgard:
 - **Fala dela:** só relincho. O Saci traduz: "Ela disse: cadê todo mundo?"
 - **Gancho:** sem o freio, ela mostra o caminho por onde veio: a beira do rio, onde alguém canta.
 
+**No jogo:** capítulo 2, para sair na terça, 11 de maio. O herói que chega ao lombo é levado junto com ela; dois segundos e meio bastam. O fogo baixa por uns nove segundos, e os golpes acertam o freio.
+
 ## Capítulo 3: "Não Olhe para o Rio"
 
 **Vilã: a Iara.** Metade moça, metade peixe, cabelo verde até a cauda e um espelho de casco. Canta tão bem que os barcos do porto estão parados, todos virados para ela.

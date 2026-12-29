@@ -14,6 +14,7 @@ import { BLADE, HELM, OARS } from './bodies/hrym.ts';
 import { buildBarrel } from './bodies/logi.ts';
 import { buildAlarm } from './bodies/cuca.ts';
 import { CASE } from './bodies/lobisomem.ts';
+import { BACK } from './bodies/mula.ts';
 import { buildCoffee } from './bodies/matinta.ts';
 import { LINK as RUNG } from './bodies/nidhogg.ts';
 import { BOX, PLACE, TILT } from './bodies/tenaz.ts';
@@ -42,6 +43,7 @@ const LOOKS: Record<Villain, { size: number; middle: number; radius: number; hea
   hrym: { size: 3.6, middle: 2.6, radius: 2.4, health: 480 },
   cuca: { size: 2.7, middle: 2.6, radius: 2.3, health: 300 },
   lobisomem: { size: 2.4, middle: 2.6, radius: 2, health: 400 },
+  mula: { size: 2.2, middle: 2.6, radius: 2.3, health: 400 },
   velha: { size: 2.7, middle: 2.8, radius: 2.2, health: 400 },
   alviss: { size: 2.6, middle: 2.6, radius: 2.1, health: 400 },
   logi: { size: 2.5, middle: 2.6, radius: 2.1, health: 390 },
@@ -106,6 +108,9 @@ const AHEAD = 17, IN_THE_WAY = 0.72, LEVEL = 7, GALLOP = 19, FASTER = 1.2, BRAKE
 /** The Lobisomem: he sidesteps every blow, but he carries his briefcase in his left hand. When it bursts open he drops everything to pick up the receipts, one by one, in order. What the case takes, how much of it he mends in a second, how long the filing takes; his lunge: speed (m/s) and damage; seconds and speed of a sidestep. */
 export const FILING = 9, LOCK = 7;
 const MEND = 1, POUNCE = 27, SWIPE = 0.16, SIDLE = 0.22, SIDLING = 17;
+/** The Mula sem Cabeça: blows only feed her fire. She runs because everybody runs from her; whoever stays on her back for RIDE seconds calms her down, for CALM. How fast she forgets a rider who jumped off, her gallop (m/s), and what being run over costs. */
+export const RIDE = 2.4, CALM = 9;
+const FORGETS = 0.3, BOLT = 24, HOOVES = 0.17;
 /** The Old Lady of the Iron Wood: her shawl of mail stops everything. When she lifts her needles she pulls all the iron there is, the armour of the hero too. Without his armour there is nothing to pull: what she had gathered flies back at her all at once, and she is dizzy, without the shawl. Estrondo cannot undress, but his axe, thrown while she pulls, arrives so fast that it does the same. Seconds of pulling and of being dizzy, how far (m) and how hard (m/s²) she pulls, how near (m) is in her lap and what that costs, seconds from the needles going up until the pull works. */
 export const SPUN = 13;
 const PULLING = 5.5, MAGNET = 55, TOW = 15, LAP = 5.5, HUG = 0.24, HUM = 0.5;
@@ -119,8 +124,8 @@ const COFFEES = 4, BESIDE = 4.5, MANNERS = 0.7, DESCENT = 1.3, SWOOP = 44, SWOOP
 const BITE_REACH = 27, GNAW = 43, GNAW_DAMAGE = 0.2, MAW_UP = [0.62, 1.55], MAW_DOWN = [1.21, 0.28], DIG = 2, RUNGS = 34;
 const DASH = 58, DASH_DAMAGE = 0.2, HELPERS = 3, OPEN_TIME = 11;
 
-/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, a lady who has company at last, somebody's grandmother, whoever sleeps under the bed, who keeps a promise, who never knew what comes after, who only had an appetite, who has understood everything at last, whose pot has a flower, who found every receipt, or who has just fallen asleep. */
-const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll', 'logi', 'alviss', 'velha', 'lobisomem'];
+/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, a lady who has company at last, somebody's grandmother, whoever sleeps under the bed, who keeps a promise, who never knew what comes after, who only had an appetite, who has understood everything at last, whose pot has a flower, who had company, who found every receipt, or who has just fallen asleep. */
+const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll', 'logi', 'alviss', 'velha', 'lobisomem', 'mula'];
 
 const rand = (n: number) => (Math.random() - 0.5) * 2 * n;
 const between = (a: number, b: number) => a + Math.random() * (b - a);
@@ -302,6 +307,8 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
   let frights = 0, lapse = 0, noticed = 0;
   const track = new THREE.Vector3(), course = new THREE.Vector3();
   let swell = 1, meals = 0, sunned = 0, note = 0, shade = 0, stayed = 0, hugged = 0;
+  let ridden = 0;
+  const back = new THREE.Vector3(), origin = new THREE.Vector3();
   let sidle = 0;
   let naps = 0, quiet = 0, din = 0, rude = 0, drowsy = 0, grace = 0;
   let hour = 0, bitten = 0;
@@ -361,6 +368,12 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       if (sidle <= -0.12 && act === 'walk') { sidle = SIDLE; veer = Math.random() < 0.5 ? 1 : -1; }
       puff(f.position, 0x8a7566, 2);
       if (hint <= 0) { say(['“Com licença!” Ele deu um passo para o lado, e o golpe passou.', 'Desviou de novo! E sem amassar um papel. O que será que ele leva ali?', '“Cuidado, cuidado! Isto aqui está em ordem alfabética!”'][tries++ % 3]); hint = 9; }
+      return;
+    }
+    if (who === 'mula' && act !== 'stun') {
+      f.flash = 0.6;
+      puff(f.position, 0xff8a2a, 5);
+      if (hint <= 0) { say(['O golpe só atiçou a fogueira! Ela relinchou e correu mais.', 'Hiiinhóóó! O Saci traduz: “ela disse: cadê todo mundo?”', 'Fogo não tem medo de golpe. Aliás, por que será que ela corre tanto?'][tries++ % 3]); hint = 9; }
       return;
     }
     if (who === 'velha' && act !== 'stun') {
@@ -1472,6 +1485,64 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     onBody(f, CASE, bag.position);
   }
 
+  // --- The Mula sem Cabeça: a fire that runs around looking for company. ---
+  /** Whether the hero is on her back: she carries him along, so all he has to do is stay. */
+  const astride = (f: Figure) => {
+    onBody(f, BACK, back);
+    const dx = hero.position.x - back.x, dz = hero.position.z - back.z, a = Math.sin(f.yaw), b = Math.cos(f.yaw), up = hero.position.y - back.y;
+    return Math.abs(dx * a + dz * b) < 3.2 && Math.abs(dx * b - dz * a) < 1.9 && up > -1 && up < 2.8;
+  };
+  function mare(f: Figure, dt: number) {
+    const on = act !== 'leap' && astride(f);
+    const x = f.feet.x, y = f.feet.y, z = f.feet.z;
+    if (act === 'stun') {
+      settle(f, dt);
+      if (clock >= length) {
+        ridden = 0;
+        combat.burst(onBody(f, [0, 1.8, 0.95], spot), 0.9);
+        say('Alguma coisa estalou, ela se assustou, e a fogueira subiu de novo!');
+        go('strike', 0.5);
+        cool = pause(0.9, 1.5);
+      }
+    } else if (on) { // panic: who is that up there?
+      if (!ridden) say(['Epa! Ela disparou! Mas não derrubou ninguém…', 'Ela sentiu alguém segurando as rédeas. O fogo tremeu.'][round++ % 2]);
+      if (act !== 'dash' || length < 90) go('dash', 99);
+      if (!contains(INNER, f.feet.x, f.feet.z)) face(f, dt, 3, origin);
+      else f.yaw += (Math.sin(clock * 2.1) * 0.9 + (stuck > 0 ? 3 : 0)) * dt;
+      settle(f, dt);
+      f.feet.x += Math.sin(f.yaw) * 9 * dt;
+      f.feet.z += Math.cos(f.yaw) * 9 * dt;
+      city.collide(f.feet, 1.7, 4.6);
+      stuck = Math.hypot(f.feet.x - x, f.feet.z - z) < 4 * dt ? 0.4 : Math.max(0, stuck - dt);
+      if ((ridden += dt) >= RIDE) {
+        stuck = 0;
+        puff(onBody(f, [0, 1.8, 0.95], spot), 0xcfcfd6, 40);
+        say(['Ela parou. A fogueira virou uma chaminha, e o freio de ferro ficou à mostra!', 'Ela suspirou, e saiu fumaça. O freio está logo ali!'][frights++ % 2]);
+        go('stun', CALM);
+      }
+    } else {
+      ridden = Math.max(0, ridden - FORGETS * dt);
+      if (act === 'dash') {
+        if (length > 90) { velocity.set(Math.sin(f.yaw), 0, Math.cos(f.yaw)).multiplyScalar(9); length = clock + 0.4; } // he jumped off
+        settle(f, dt);
+        f.feet.addScaledVector(velocity, dt);
+        city.collide(f.feet, 1.7, 4.6);
+        middle(f);
+        if (!cool && Math.hypot(chest.x - f.feet.x, chest.z - f.feet.z) < 3 && Math.abs(chest.y - f.position.y) < 2.6) { cool = 1; strike(HOOVES); }
+        if (clock >= length) { velocity.set(0, 0, 0); go('strike', 0.4); cool = pause(1.2, 2); }
+      } else brawl(f, dt, (flat, up) => {
+        if (flat < 30 && up < 7) {
+          velocity.set(Math.sin(f.yaw), 0, Math.cos(f.yaw)).multiplyScalar(BOLT * level.speed);
+          cool = 0; // here: whether she has trampled already
+          go('dash', Math.min(1.5, (flat + 8) / (BOLT * level.speed)));
+        } else fan(f, 5, 0.12, 0.05, 2);
+      }, { walk: WALK * 1.4, near: 8, turn: TURN * 1.2, rest: [1.4, 2.2] });
+    }
+    if (Math.random() < dt * (act === 'stun' ? 4 : 30)) { onBody(f, [rand(0.1), 1.95, 0.85], spot); combat.particles.emit(spot.x, spot.y, spot.z, rand(1), 3 + Math.random() * 3, rand(1), 0.7, act === 'stun' ? 0.4 : 0.9, act === 'stun' ? 0xb8b8c0 : 0xff8a2a, act === 'stun' ? 0.6 : 2.5); }
+    if (act === 'dash' && Math.random() < dt * 30) combat.particles.emit(f.feet.x + rand(1), f.feet.y + 0.2, f.feet.z + rand(1), rand(2), 2, rand(2), 0.8, 0.8, 0xff6a1a, 2.5);
+    if (on) { hero.position.x += f.feet.x - x; hero.position.y += f.feet.y - y; hero.position.z += f.feet.z - z; }
+  }
+
   // --- The Old Lady: everything made of iron comes to her lap. ---
   function backfire(f: Figure, text: string) {
     velocity.set(0, 0, 0);
@@ -2160,7 +2231,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     placeCores(dt);
   }
 
-  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady, matinta: whistler, papao: bogey, mapinguari: keeper, cuca: sleepless, skoll: runner, logi: glutton, alviss: scholar, velha: weaver, lobisomem: clerk };
+  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady, matinta: whistler, papao: bogey, mapinguari: keeper, cuca: sleepless, skoll: runner, logi: glutton, alviss: scholar, velha: weaver, mula: mare, lobisomem: clerk };
 
   function place(body: Body, feet: THREE.Vector3, yaw: number) {
     body.object.visible = true;
@@ -2188,7 +2259,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     /** Alvíss: how much sun his back has had, 0 to 1. */
     get sunned() { return sunned / SUNSTROKE; },
     /** Logi: his barrels of water, and how big he is, times his size. */
-    bag, barrels, get swell() { return swell; },
+    get ridden() { return ridden > 0; }, bag, barrels, get swell() { return swell; },
     /** Sköll: the middle of the ring he runs. */
     get track() { return track; },
     /** The Cuca: how many times she has yawned. */
@@ -2270,6 +2341,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       if (name === 'miragem') shuffle();
       if (name === 'cuca') wind(CORES);
       if (name === 'lobisomem') { frights = 0; sidle = -1; Object.assign(bag, { wait: 0, health: LOCK * level.health, radius: 1.25, flash: 0 }); }
+      if (name === 'mula') ridden = frights = round = 0;
       if (name === 'velha') hugged = frights = round = 0;
       if (name === 'alviss') sunned = note = shade = stayed = frights = 0;
       if (name === 'logi') { swell = 1; meals = frights = 0; barrels.forEach(pour); }
@@ -2331,6 +2403,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
           else if (falling.name === 'hel') puff(spot.copy(falling.feet).setY(falling.feet.y + 1.5), 0xcfeffa, 60);
           else if (falling.name === 'hrym') for (let i = 0; i < 6; i++) puff(spot.copy(falling.feet).add(to.set(rand(5), 1 + rand(1), rand(5))), 0xcfe6f0, 14);
           else if (falling.name === 'lobisomem') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xfffaf0, 60);
+          else if (falling.name === 'mula') puff(spot.copy(falling.feet).setY(falling.feet.y + 4), 0xffb03a, 60);
           else if (falling.name === 'velha') puff(spot.copy(falling.feet).setY(falling.feet.y + 3), 0xffd23e, 60);
           else if (falling.name === 'alviss') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xf4e6c4, 50);
           else if (falling.name === 'logi') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xffb060, 50);

@@ -17,7 +17,7 @@ import { createMissions, KINDS } from './missions.ts';
 import { bodyParts, createBody, HAND_MADE, parentOf, rosterOf, TIDE, VILLAINS, walks } from './villain-body.ts';
 import type { Act, Part, Villain } from './villain-body.ts';
 import { SUN } from '../city/materials.ts';
-import { BITES, EMBER, BURNT, CORE_HEALTH, CRACKED, CRATE, DIZZY, FILING, GUST, LOCK, LOSE, ADRIFT, HEALS, NAPS, OAR, PERCHED, REFLECTIONS, REAL, RETURNED, SEEK, SHELL, SIP, SPLASH, SPUN, TRACK, TURNS, WEAK_BACK, WHISK, WOUND } from './villains.ts';
+import { BITES, EMBER, BURNT, CORE_HEALTH, CRACKED, CRATE, CALM, DIZZY, FILING, GUST, LOCK, LOSE, ADRIFT, HEALS, NAPS, OAR, PERCHED, REFLECTIONS, REAL, RETURNED, SEEK, SHELL, SIP, SPLASH, SPUN, TRACK, TURNS, WEAK_BACK, WHISK, WOUND } from './villains.ts';
 import { setLevel } from '../difficulty.ts';
 import { BEAM_TIME, TICK } from '../hero/beam.ts';
 import { STYLE } from '../hero/storm.ts';
@@ -120,6 +120,13 @@ function treat({ hero, missions, villains, run }: ReturnType<typeof duel>, state
 /** Hits the briefcase of the Lobisomem until it opens. */
 function spill({ missions, villains, run }: ReturnType<typeof duel>) {
   assert.ok(run(20, () => { missions.shield = 1; villains.bag.hurt(LOCK); return villains.act === 'stun'; }), 'the briefcase never opened');
+}
+
+/** Puts the hero on the back of the Mula sem Cabeça. */
+function perch({ hero, boss }: ReturnType<typeof duel>) { hero.position.copy(boss.feet).y += 3.1; hero.velocity.set(0, 0, 0); }
+function mount(fight: ReturnType<typeof duel>) {
+  assert.ok(fight.run(20, () => { fight.missions.shield = 1; perch(fight); return fight.villains.act === 'stun'; }), 'she never calmed down');
+  fight.hero.position.addScaledVector(new Vector3(Math.sin(fight.boss.yaw), 0, Math.cos(fight.boss.yaw)), 9);
 }
 
 /** Stands without armour before the Old Lady of the Iron Wood when she pulls. */
@@ -488,6 +495,27 @@ test('the Lobisomem sidesteps every blow until his briefcase bursts, and then he
   assert.equal(boss.health, full - 10);
   assert.ok(run(FILING + 1, () => { missions.shield = 1; return villains.act !== 'stun'; }));
   assert.ok(bag.wait <= 0, 'he forgot his briefcase');
+  boss.hurt(10);
+  assert.equal(boss.health, full - 10);
+});
+
+test('blows only feed the fire of the Mula sem Cabeça: she wants company on her back', () => {
+  const fight = duel('mula'), { hero, missions, villains, run, boss } = fight, { full } = boss;
+  run(12, () => { missions.shield = 1; boss.hurt(1); });
+  assert.equal(boss.health, full);
+  assert.notEqual(villains.act, 'stun');
+  // Passing over her now and then is not company.
+  for (let i = 0; i < 6; i++) { run(0.4, () => { missions.shield = 1; perch(fight); }); run(2, () => { missions.shield = 1; hero.position.set(boss.feet.x + 14, boss.feet.y + 6, boss.feet.z); }); }
+  assert.notEqual(villains.act, 'stun');
+  // Once up there she carries him along; he does nothing else.
+  const from = boss.feet.clone();
+  let put = false, far = 0;
+  assert.ok(run(20, () => { missions.shield = 1; if (villains.act === 'walk' && !put) { perch(fight); put = true; } far = Math.max(far, from.distanceTo(boss.feet)); return villains.act === 'stun'; }), 'she threw him off');
+  assert.ok(far > 8, 'she stood still with somebody on her back');
+  boss.hurt(10);
+  assert.equal(boss.health, full - 10);
+  hero.position.x += 20;
+  assert.ok(run(CALM + 1, () => { missions.shield = 1; return villains.act !== 'stun'; }));
   boss.hurt(10);
   assert.equal(boss.health, full - 10);
 });
@@ -947,6 +975,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
     if (kind === 'hel') { sit(fight); missions.update(0, false); }
     if (kind === 'papao') meet(fight);
     if (kind === 'mapinguari') alarm(fight);
+    if (kind === 'mula' && villains.act !== 'stun') mount(fight);
     if (kind === 'lobisomem' && villains.act !== 'stun') spill(fight);
     if (kind === 'velha' && villains.act !== 'stun') undress(fight);
     if (kind === 'alviss' && villains.act !== 'stun') sunstroke(fight);
@@ -963,6 +992,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
       if (kind === 'papao') meet(fight);
       if (kind === 'mapinguari') alarm(fight);
+      if (kind === 'mula' && villains.act !== 'stun') mount(fight);
       if (kind === 'lobisomem' && villains.act !== 'stun') spill(fight);
       if (kind === 'velha' && villains.act !== 'stun') undress(fight);
       if (kind === 'alviss' && villains.act !== 'stun') sunstroke(fight);
@@ -999,6 +1029,7 @@ test('no villain falls to two of the strongest attacks, even on a weak spot and 
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
       if (kind === 'papao') meet(fight);
       if (kind === 'mapinguari') alarm(fight);
+      if (kind === 'mula' && villains.act !== 'stun') mount(fight);
       if (kind === 'lobisomem' && villains.act !== 'stun') spill(fight);
       if (kind === 'velha' && villains.act !== 'stun') undress(fight);
       if (kind === 'alviss' && villains.act !== 'stun') sunstroke(fight);

@@ -40,6 +40,7 @@ export const KINDS = {
   hrym: { name: 'Hrym, o Capitão do Naglfar', brief: 'Cortam, e eu cresço. Só perco a paciência quando ando em círculos', color: 0xb87a45, fight: true },
   cuca: { name: 'Cuca, a que Não Consegue Dormir', brief: 'Já fiz dormir o mundo inteiro. Comigo ninguém conseguiu, com esse barulho todo', color: 0xb59cf0, fight: true },
   lobisomem: { name: 'Lobisomem', brief: 'Perco a cabeça uma vez por mês. O que eu não posso perder são os recibos', color: 0xd8b06a, fight: true },
+  mula: { name: 'Mula sem Cabeça', brief: 'Todo mundo foge da minha frente. Ninguém nunca me fez companhia', color: 0xff7a1a, fight: true },
   velha: { name: 'Velha do Bosque de Ferro', brief: 'O que é de ferro vem para o meu colo. O que não é, eu nem enxergo', color: 0x9fb4c8, fight: true },
   alviss: { name: 'Alvíss, o Sabe-Tudo', brief: 'Sei o nome de tudo, em todas as línguas. Só não me pergunte que horas são', color: 0xb08aff, fight: true },
   logi: { name: 'Logi, o Fogo Comilão', brief: 'Como a carne, o osso e o prato. Só não aceito o que me servem no copo', color: 0xff6a14, fight: true },
@@ -77,6 +78,7 @@ const LINES: Record<Villain, [string, string]> = {
   hel: ['Fique. Todo mundo sempre vai embora.', 'A Hel se sentou… e alguém pulou no colo dela!'],
   cuca: ['Silêncio… por favor. É só uma noite.', 'Shhh… A Cuca dormiu.'],
   lobisomem: ['Auuu… com licença. Auuuuu!', 'O Lobisomem ajeitou a gravata, pediu desculpas pela mordida e entregou um cartão de visita.'],
+  mula: ['Hiiiiinhóóó! (O Saci traduz: “ela disse boa noite”.)', 'O freio de ferro caiu no chão. A Mula sem Cabeça balançou o rabo, e a fogueira ficou do tamanho de uma vela de aniversário.'],
   velha: ['Leve tudo. Menos a lanterna. Por favor, menos a lanterna.', 'A Velha do Bosque de Ferro baixou as agulhas. No vaso vazio dela, alguma coisa verde se mexeu.'],
   alviss: ['Na verdade, tecnicamente, você está errado.', 'O Alvíss fechou o livro, coçou a barba e disse três palavras que nunca tinha dito: “eu não sei”.'],
   logi: ['Você vai terminar esse telhado?', 'Buuurp! O Logi pediu desculpas e devolveu os bancos da praça. Meio chamuscados.'],
@@ -612,6 +614,7 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
         : missions.active === 'cuca' && villains.act === 'leap' ? 'Uaaaaah…'
         : missions.active === 'cuca' && !left ? 'Ela está cochilando… Shhh.'
         : missions.active === 'lobisomem' ? (villains.act === 'stun' ? 'Ele largou tudo para juntar os papéis!' : 'Ele se desvia de tudo, com muita educação.')
+        : missions.active === 'mula' ? (villains.act === 'stun' ? 'Ela parou, e o freio está à mostra!' : villains.ridden ? 'Ela sentiu alguém ali. Segure firme!' : 'Os golpes só atiçam o fogo dela.')
         : missions.active === 'velha' ? (villains.act === 'stun' ? 'Ela está tonta e sem o xale!' : villains.act === 'dash' ? 'Tudo o que é de ferro está indo para o colo dela…' : 'O xale dela apara tudo.')
         : missions.active === 'alviss' ? (villains.act === 'stun' ? 'Os pés dele viraram pedra!' : villains.sunned > 0.3 ? 'Ele está suando atrás do guarda-chuva…' : 'Ele tem resposta para tudo.')
         : missions.active === 'logi' ? (villains.act === 'stun' ? 'Virou uma brasinha com soluço!' : villains.swell > 1.3 ? 'Ele está cada vez maior!' : 'Ele ainda está com fome.')
