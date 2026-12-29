@@ -5,6 +5,11 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 83, day: '2027-09-14', area: 'aventura', title: 'O Saci sem Gorro: capítulo 2, O Nó que Ninguém Desfaz', news: [
+    'Todos os fios do Porto viraram uma trança só. Siga a ponta, proteja uma conversa de vizinhos e tire da mata quem entrou sem licença.',
+    'Comadre Fulozinha: a dona da mata, com o cabelo até o chão, que se mexe sozinho e segura qualquer golpe.',
+    'O Curupira volta, e jura que não está perdido.',
+  ] },
   { pull: 82, day: '2027-09-07', area: 'aventura', title: 'O Saci sem Gorro: capítulo 1, Uma Perna Só', news: [
     'Começa uma temporada nova em Porto Áureo. O Saci perdeu o gorro e não ri de mais nada. Procure pela cidade, entregue os gorros tortos da Dona Marola e alcance um ladrão de sapato.',
     'Perna Cabeluda: uma perna enorme, de sapato de baile, que anda aos pulos e passa rasteira em quem estiver distraído.',
