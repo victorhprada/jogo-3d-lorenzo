@@ -47,6 +47,7 @@ export const KINDS = {
   hugi: { name: 'Hugi, o Veloz', brief: 'Já cheguei. E você, já pensou em parar?', color: 0x3f8cff, fight: true },
   elli: { name: 'Elli, a Vovó Campeã', brief: 'Ninguém me vence em pé. Os que me esperam chegar são os meus preferidos', color: 0xe58fc0, fight: true },
   utgarda: { name: 'Utgarda-Loki', brief: 'Olhe bem para mim. Não, não ali. Para MIM', color: 0xe0324a, fight: true },
+  cabra: { name: 'Cabra Cabriola', brief: 'Abra a porta, sou eu. Pode confiar: eu nunca digo a verdade', color: 0xffb21a, fight: true },
   velha: { name: 'Velha do Bosque de Ferro', brief: 'O que é de ferro vem para o meu colo. O que não é, eu nem enxergo', color: 0x9fb4c8, fight: true },
   alviss: { name: 'Alvíss, o Sabe-Tudo', brief: 'Sei o nome de tudo, em todas as línguas. Só não me pergunte que horas são', color: 0xb08aff, fight: true },
   logi: { name: 'Logi, o Fogo Comilão', brief: 'Como a carne, o osso e o prato. Só não aceito o que me servem no copo', color: 0xff6a14, fight: true },
@@ -91,6 +92,7 @@ const LINES: Record<Villain, [string, string]> = {
   hugi: ['Já ganhei. Quer que eu espere você começar?', 'Hugi ficou de mãos nos joelhos, tentando lembrar como se respira. É a primeira vez que alguém chega antes dele em algum lugar: na linha de chegada, parado.'],
   elli: ['Não tenha pressa, meu bem. Eu alcanço todo mundo.', 'Elli bateu palmas, tirou a medalha do próprio pescoço e pôs no seu. “Comigo todo mundo cai um dia. Você caiu com elegância.”'],
   utgarda: ['Bem-vindo à última prova! As regras mudaram enquanto você lia esta frase.', 'O rei tirou a coroa torta e fez uma reverência. “Eu perdi. Nossa. Então é assim? Nem dói tanto.”'],
+  cabra: ['Toc, toc, toc! Quem bate? É a Nina! Bééé… quer dizer, é a Nina!', 'A Cabra cuspiu uma bandeirinha, quase inteira. “Bééé. Está bem. Desta vez a voz é minha mesmo.”'],
   velha: ['Leve tudo. Menos a lanterna. Por favor, menos a lanterna.', 'A Velha do Bosque de Ferro baixou as agulhas. No vaso vazio dela, alguma coisa verde se mexeu.'],
   alviss: ['Na verdade, tecnicamente, você está errado.', 'O Alvíss fechou o livro, coçou a barba e disse três palavras que nunca tinha dito: “eu não sei”.'],
   logi: ['Você vai terminar esse telhado?', 'Buuurp! O Logi pediu desculpas e devolveu os bancos da praça. Meio chamuscados.'],
@@ -633,6 +635,7 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
         : missions.active === 'hugi' ? (villains.act === 'stun' ? 'Ele tropeçou e ficou sem fôlego!' : 'Ele se desvia antes de o golpe sair.')
         : missions.active === 'elli' ? (villains.act === 'stun' ? 'Ela se sentou para descansar!' : 'Nada tira a vovó do lugar.')
         : missions.active === 'utgarda' ? (villains.act === 'stun' ? 'A cortina caiu! Ele é pequenininho!' : 'Os golpes atravessam o rei.')
+        : missions.active === 'cabra' ? (villains.act === 'stun' ? 'A voz está pedindo para você não atacar…' : villains.act === 'dash' ? 'A voz está mandando você atacar!' : 'Que voz é essa no rádio?')
         : missions.active === 'velha' ? (villains.act === 'stun' ? 'Ela está tonta e sem o xale!' : villains.act === 'dash' ? 'Tudo o que é de ferro está indo para o colo dela…' : 'O xale dela apara tudo.')
         : missions.active === 'alviss' ? (villains.act === 'stun' ? 'Os pés dele viraram pedra!' : villains.sunned > 0.3 ? 'Ele está suando atrás do guarda-chuva…' : 'Ele tem resposta para tudo.')
         : missions.active === 'logi' ? (villains.act === 'stun' ? 'Virou uma brasinha com soluço!' : villains.swell > 1.3 ? 'Ele está cada vez maior!' : 'Ele ainda está com fome.')

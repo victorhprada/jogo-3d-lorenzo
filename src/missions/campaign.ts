@@ -13,7 +13,7 @@ export interface Season { name: string; until: string; chapters: Chapter[] }
 export const SEASON_LENGTH = 4;
 
 /** Not Nina: the question mark is the clue. */
-const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', LOBISOMEM = 'Lobisomem', IARA = 'Iara', CURUPIRA = 'Curupira', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', CUCA = 'A Cuca', RATATOSK = 'Ratatosk, de Asgard', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
+const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', LOBISOMEM = 'Lobisomem', IARA = 'Iara', CURUPIRA = 'Curupira', CABRA = 'Cabra Cabriola', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', CUCA = 'A Cuca', RATATOSK = 'Ratatosk, de Asgard', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
 
 const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', ALVISS = 'Alvíss, o Sabe-Tudo', VELHA = 'Velha do Bosque de Ferro', SKRYMIR = 'Skrymir, o Dorminhoco', HUGI = 'Hugi, o Veloz', ELLI = 'Elli, a Vovó Campeã', UTGARDA = 'Utgarda-Loki', FILHA = 'A filha da Sól', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
 
@@ -916,6 +916,38 @@ const PORTO: Season[] = [
             kind: 'curupira', goal: 'Encontre o Curupira',
             before: [{ who: CURUPIRA, text: 'Fiu-fiuuu! Eu não estou perdido! Estou… passeando! Há um mês!' }, 'Ele está no X verde-limão do mapa, no meio das moitas. Só precisa parar quieto um minutinho, herói.', { who: MAROLA, text: 'O menino é bom de se esconder. Mas tem mania de deixar rastro. Pense bem antes de cutucar uma moita, que algumas espinham.' }],
             after: [{ who: CURUPIRA, text: 'Tá bom. Eu me perdi. Mas foi SÓ desta vez! E a culpa é do Saci!' }, '“Casa em chegue, árvore grande na, rio do depois…” Pronto! Li ao contrário, e ele entendeu tudo!', { who: LOBISOMEM, text: 'Carimbado. A Mula vai na frente, iluminando. Peço que ninguém corra dela.' }, { who: IARA, text: 'E eu canto no fim da estrada. Desta vez, podem olhar.' }, 'Olha lá… a mata está indo embora com ele! Deixou uma árvore em cada rua, com um bilhete: “para o caso de vocês se perderem”.', 'E a lua! Finalmente está minguando! Boa noite, Porto Áureo. De verdade.', { who: 'Ratatosk', text: 'Ufa! Achei! Chegou uma carta em Asgard, do tamanho de uma porta! É um convite para uns jogos. O Loki já aceitou por todo mundo. E apostou o trovão.' }],
+          },
+        ],
+      },
+    ],
+  },
+  // Planned in historia-porto-5.md.
+  {
+    name: 'O Boi que Não Queria Cair', until: '2027-08-08',
+    chapters: [
+      {
+        name: 'Quem Bate?', villain: 'cabra',
+        about: 'A maior festa do ano está pronta: fogueira, milho, bandeirinha. Só falta o Boi, que sumiu. E tem alguém no rádio com a voz de todo mundo.',
+        steps: [
+          {
+            kind: 'tour', goal: 'Procure o Boi pela cidade',
+            before: ['Herói, a festa do Boi é no fim do mês, e está tudo pronto! O som, a fogueira, as bandeirinhas. Só falta… o Boi. Ele não está no terreiro.', { who: MAROLA, text: 'Veludo preto, bordado de estrela, fita até o chão. Não é bicho que se perca, meu filho! Olhe do alto, pelos feixes brancos.' }],
+            after: ['E aí? O padeiro viu o Boi na praça. A florista viu no cais. Os dois na mesma hora.', { who: SACI, text: 'Eu vi também! Atrás de você! Hihi, brincadeira. Desta vez não fui eu. Juro pelo gorro.' }],
+          },
+          {
+            kind: 'delivery', goal: 'Reponha as bandeirinhas',
+            before: ['Alguém MASTIGOU as bandeirinhas! Metade da rua! Tem até marca de dente. Leve estas novas, está tudo no feixe amarelo.', { who: LOBISOMEM, text: 'Sou o tesoureiro da festa. Peço recibo de cada bandeirinha. E declaro que o dente não é meu.' }],
+            after: ['Ficou linda a rua! E olha que engraçado: a dona Zilda disse que EU bati na porta dela pedindo papel colorido. Eu nem saí daqui.'],
+          },
+          {
+            kind: 'swarm', goal: 'Desfaça a confusão no rádio',
+            before: [{ who: FAKE, text: 'Herói! Aqui é a Nina! Bé— quer dizer, oi! Não tem drone nenhum no feixe rosa. Pode ir dormir.' }, 'EI! Quem está falando? A Nina sou EU! Tem drone, sim, um monte! Vá para o feixe rosa!'],
+            after: ['Ela mandou os drones para o lado errado, com a MINHA voz! E imitou até a minha risada!', { who: MAROLA, text: 'Voz dos outros, dente em papel… Minha avó não abria a porta de noite por causa dela. É a Cabra Cabriola!' }],
+          },
+          {
+            kind: 'cabra', goal: 'Descubra quem bate',
+            before: ['Ela entrou na nossa frequência, herói! Daqui em diante, se a voz no rádio disser qualquer coisa… pense duas vezes. Ela está no X amarelo-escuro do mapa.', { who: CABRA, text: 'Mentira! Eu sou a Nina, e a Nina é a cabra. Bééé. Confie em mim!' }],
+            after: [{ who: CABRA, text: 'Ninguém nunca desobedece tão bem. Que falta de educação. Adorei. Quer dizer: detestei.' }, 'Devolva a minha voz! E as bandeirinhas! E o Boi!', { who: CABRA, text: 'O Boi? Passou por aqui. Correndo. Com um vaqueiro atrás. Desta vez a voz é minha mesmo.' }, { who: MAROLA, text: 'Um vaqueiro? De chapéu na cara? Ai, meu filho. Então é sério.' }],
           },
         ],
       },

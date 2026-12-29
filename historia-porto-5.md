@@ -27,6 +27,8 @@ Para julho de 2027: quatro capítulos, um por semana. Continua o final de Asgard
 - **Charada:** "Abra a porta, sou eu. Pode confiar: eu nunca digo a verdade."
 - **Gancho:** "O Boi? Passou por aqui. Com um vaqueiro atrás. Desta vez a voz é minha mesmo."
 
+**No jogo:** capítulo 1, para sair na terça, 6 de julho. A ordem falsa dura quatro segundos. Quem segura o fogo até o fim ganha onze segundos de guarda baixa; quem ataca leva o golpe de volta e perde a vez.
+
 ## Capítulo 2: "O Laço do Vaqueiro"
 
 **Vilão: o Vaqueiro Misterioso.** Gibão de couro, chapéu que esconde o rosto e um cavalo que parece velho e não é. Ganha todas as vaquejadas e some antes do prêmio.

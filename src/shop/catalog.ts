@@ -55,6 +55,11 @@ export const CATALOG = {
     ['M46 34H54L72 94H60L56 80H44L40 94H28ZM14 92H86V99H14Z', 0xf6ead4],
     ['M50 18C56 18 60 22 60 28 60 34 56 38 50 38 44 38 40 34 40 28 40 22 44 18 50 18Z', 0xff4a2f],
   ] },
+  'insignia-porto-5': { shelf: 'badge', name: 'O Boi de Fitas', price: 0, about: 'Para quem foi até o fim da festa e descobriu que um final também se inventa.', world: 'porto', season: 5, enamel: 0xb5303c, art: [
+    ['M14 50 22 50 26 98 18 90 10 98ZM30 58 39 58 42 100 35 93 28 100ZM61 58 70 58 72 100 65 93 58 100ZM78 50 86 50 90 98 82 90 74 98ZM22 56 30 56 34 94 26 88 19 94ZM70 56 78 56 81 94 74 88 66 94ZM30 30C18 30 8 22 6 6 16 14 24 18 36 20ZM70 30C82 30 92 22 94 6 84 14 76 18 64 20Z', 0xffc83c],
+    ['M32 20C38 15 62 15 68 20L86 28 72 38C71 52 66 66 60 76 56 81 44 81 40 76 34 66 29 52 28 38L14 28Z', 0x15131c],
+    ['M50 20 53.5 29 63 29.5 55.5 35.5 58 45 50 39.5 42 45 44.5 35.5 37 29.5 46.5 29ZM40 46H46V52H40ZM54 46H60V52H54ZM43 68H57V74H43Z', 0xffe9a8],
+  ] },
   'insignia-asgard-4': { shelf: 'badge', name: 'A Luva do Gigante', price: 0, about: 'Para quem jogou os Jogos de Utgard até o fim e descobriu que dá para perder bem.', world: 'asgard', season: 4, enamel: 0x24406a, art: [
     ['M50 1 58 15 73 8 74 24 91 24 86 39 100 48 87 57 93 72 77 75 74 91 60 85 50 98 40 85 26 91 23 75 7 72 13 57 0 48 14 39 9 24 26 24 27 8 42 15Z', 0x8fc4ff],
     ['M36 74V46C36 28 42 18 52 18 62 18 68 28 68 42V74ZM34 60C24 58 18 50 20 44 22 38 29 39 32 45L36 52Z', 0xc8403a],

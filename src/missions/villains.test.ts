@@ -17,7 +17,7 @@ import { createMissions, KINDS } from './missions.ts';
 import { bodyParts, createBody, HAND_MADE, parentOf, rosterOf, TIDE, VILLAINS, walks } from './villain-body.ts';
 import type { Act, Part, Villain } from './villain-body.ts';
 import { SUN } from '../city/materials.ts';
-import { BITES, EMBER, BURNT, CORE_HEALTH, CRACKED, CRATE, ABREAST, AWAKE, CALM, CURIOUS, DEEP, EMBRACE, EXPOSED, DIZZY, FILING, GUST, LURKING, LOCK, RESTING, SCREECH, SHY, SPRAWLED, TANGLED, TREMOR, TWIGS, LOSE, ADRIFT, HEALS, NAPS, OAR, PERCHED, REFLECTIONS, REAL, RETURNED, SEEK, SHELL, SIP, SPLASH, SPUN, TRACK, TURNS, WEAK_BACK, WHISK, WOUND } from './villains.ts';
+import { BITES, EMBER, BURNT, CORE_HEALTH, CRACKED, CRATE, ABREAST, AWAKE, CALM, CURIOUS, DEEP, EMBRACE, EXPOSED, DIZZY, FILING, GUST, LURKING, LOCK, PLEA, RESTING, SCREECH, SHY, SPRAWLED, TANGLED, TREMOR, WARNING, TWIGS, LOSE, ADRIFT, HEALS, NAPS, OAR, PERCHED, REFLECTIONS, REAL, RETURNED, SEEK, SHELL, SIP, SPLASH, SPUN, TRACK, TURNS, WEAK_BACK, WHISK, WOUND } from './villains.ts';
 import { setLevel } from '../difficulty.ts';
 import { BEAM_TIME, TICK } from '../hero/beam.ts';
 import { STYLE } from '../hero/storm.ts';
@@ -167,6 +167,11 @@ function shoo({ missions, villains, run }: ReturnType<typeof duel>) {
   assert.ok(run(30, () => { missions.shield = 1; return villains.cat.wait <= 0; }), 'no cat');
   villains.cat.hurt(1);
   assert.equal(villains.act, 'stun');
+}
+
+/** Does not do what the Cabra says. */
+function disobey({ missions, villains, run }: ReturnType<typeof duel>) {
+  assert.ok(run(60, () => { missions.shield = 1; return villains.act === 'stun'; }), 'she never changed the story');
 }
 
 /** Stands without armour before the Old Lady of the Iron Wood when she pulls. */
@@ -708,6 +713,33 @@ test('Utgarda-Loki is the one who watches', () => {
   assert.equal(boss.health, full - 10);
 });
 
+test('the Cabra Cabriola always says the opposite', () => {
+  const { missions, villains, run, boss } = duel('cabra'), { full } = boss, safe = () => { missions.shield = 1; };
+  const until = (act: string) => assert.ok(run(40, () => { safe(); return villains.act === act; }), act);
+  boss.hurt(1);
+  assert.equal(boss.health, full);
+  // Who obeys "attack now!" gets the blow back, and never sees her guard down.
+  for (let i = 0; i < 3; i++) {
+    until('dash');
+    run(WARNING / 2, safe);
+    boss.hurt(1); // a shot that was already on its way
+    assert.equal(villains.act, 'dash');
+    run(WARNING, safe);
+    boss.hurt(1);
+    assert.equal(villains.act, 'strike');
+    assert.ok(missions.shield < 1);
+    assert.ok(!run(1, () => { safe(); return villains.act === 'stun'; }));
+  }
+  assert.equal(boss.health, full);
+  until('dash');
+  until('stun');
+  boss.hurt(10);
+  assert.equal(boss.health, full - 10);
+  assert.ok(run(PLEA + 1, () => { safe(); return villains.act !== 'stun'; }));
+  boss.hurt(10);
+  assert.equal(boss.health, full - 10);
+});
+
 test('the shawl of the Old Lady keeps every blow until she pulls and there is no iron to pull', () => {
   const fight = duel('velha'), { hero, missions, villains, run, boss } = fight, { full } = boss;
   // In armour: she pulls the hero, and the blows are lost on her.
@@ -1163,6 +1195,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
     if (kind === 'hel') { sit(fight); missions.update(0, false); }
     if (kind === 'papao') meet(fight);
     if (kind === 'mapinguari') alarm(fight);
+    if (kind === 'cabra' && villains.act !== 'stun') disobey(fight);
     if (kind === 'utgarda' && villains.act !== 'stun') shoo(fight);
     if (kind === 'elli' && villains.act !== 'stun') hug(fight);
     if (kind === 'hugi' && villains.act !== 'stun') outrun(fight);
@@ -1186,6 +1219,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
       if (kind === 'papao') meet(fight);
       if (kind === 'mapinguari') alarm(fight);
+      if (kind === 'cabra' && villains.act !== 'stun') disobey(fight);
       if (kind === 'utgarda' && villains.act !== 'stun') shoo(fight);
       if (kind === 'elli' && villains.act !== 'stun') hug(fight);
       if (kind === 'hugi' && villains.act !== 'stun') outrun(fight);
@@ -1229,6 +1263,7 @@ test('no villain falls to two of the strongest attacks, even on a weak spot and 
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
       if (kind === 'papao') meet(fight);
       if (kind === 'mapinguari') alarm(fight);
+      if (kind === 'cabra' && villains.act !== 'stun') disobey(fight);
       if (kind === 'utgarda' && villains.act !== 'stun') shoo(fight);
       if (kind === 'elli' && villains.act !== 'stun') hug(fight);
       if (kind === 'hugi' && villains.act !== 'stun') outrun(fight);

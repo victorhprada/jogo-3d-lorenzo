@@ -52,6 +52,7 @@ const LOOKS: Record<Villain, { size: number; middle: number; radius: number; hea
   hugi: { size: 2, middle: 2.6, radius: 1.8, health: 395 },
   elli: { size: 2.1, middle: 2.6, radius: 2, health: 400 },
   utgarda: { size: 2.7, middle: 2.9, radius: 2.3, health: 440 },
+  cabra: { size: 2.3, middle: 2.7, radius: 2, health: 395 },
   velha: { size: 2.7, middle: 2.8, radius: 2.2, health: 400 },
   alviss: { size: 2.6, middle: 2.6, radius: 2.1, health: 400 },
   logi: { size: 2.5, middle: 2.6, radius: 2.1, health: 390 },
@@ -137,6 +138,9 @@ const THROW = 0.2, REACH = 3.4, HURRY = 13;
 /** Utgarda-Loki: the giant king is a stage set, and every blow goes through him. The king is the grey cat who watches the fight, never far away. Hit the cat, and the curtain falls: there he is, SHRUNK, for EXPOSED seconds. How big the cat is (m). */
 export const EXPOSED = 10;
 const SHRUNK = 0.62, CAT = 1.9;
+/** The Cabra Cabriola speaks with other people's voices, and every order is a lie. "Attack now!" (ORDER seconds): her forehead is a wall, the blow comes back (REBUTT) and she goes on. Whoever holds fire the whole time makes her change the story to "Do not attack!": then she has her guard down for PLEA seconds. WARNING is the time to let go of the trigger. */
+export const ORDER = 4, PLEA = 11, WARNING = 1.1;
+const REBUTT = 0.09;
 /** The Old Lady of the Iron Wood: her shawl of mail stops everything. When she lifts her needles she pulls all the iron there is, the armour of the hero too. Without his armour there is nothing to pull: what she had gathered flies back at her all at once, and she is dizzy, without the shawl. Estrondo cannot undress, but his axe, thrown while she pulls, arrives so fast that it does the same. Seconds of pulling and of being dizzy, how far (m) and how hard (m/s²) she pulls, how near (m) is in her lap and what that costs, seconds from the needles going up until the pull works. */
 export const SPUN = 13;
 const PULLING = 5.5, MAGNET = 55, TOW = 15, LAP = 5.5, HUG = 0.24, HUM = 0.5;
@@ -150,8 +154,8 @@ const COFFEES = 4, BESIDE = 4.5, MANNERS = 0.7, DESCENT = 1.3, SWOOP = 44, SWOOP
 const BITE_REACH = 27, GNAW = 43, GNAW_DAMAGE = 0.2, MAW_UP = [0.62, 1.55], MAW_DOWN = [1.21, 0.28], DIG = 2, RUNGS = 34;
 const DASH = 58, DASH_DAMAGE = 0.2, HELPERS = 3, OPEN_TIME = 11;
 
-/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, a lady who has company at last, somebody's grandmother, whoever sleeps under the bed, who keeps a promise, who never knew what comes after, who only had an appetite, who has understood everything at last, whose pot has a flower, who learned to lose, who enjoyed the match more than anybody, who was, for once, second, who finally had a good night, who found his way home, who came to see who was not looking, who had company, who found every receipt, or who has just fallen asleep. */
-const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll', 'logi', 'alviss', 'velha', 'lobisomem', 'mula', 'iara', 'curupira', 'skrymir', 'hugi', 'elli', 'utgarda'];
+/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, a lady who has company at last, somebody's grandmother, whoever sleeps under the bed, who keeps a promise, who never knew what comes after, who only had an appetite, who has understood everything at last, whose pot has a flower, who is good at imitations, who learned to lose, who enjoyed the match more than anybody, who was, for once, second, who finally had a good night, who found his way home, who came to see who was not looking, who had company, who found every receipt, or who has just fallen asleep. */
+const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll', 'logi', 'alviss', 'velha', 'lobisomem', 'mula', 'iara', 'curupira', 'skrymir', 'hugi', 'elli', 'utgarda', 'cabra'];
 
 const rand = (n: number) => (Math.random() - 0.5) * 2 * n;
 const between = (a: number, b: number) => a + Math.random() * (b - a);
@@ -341,6 +345,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
   let frights = 0, lapse = 0, noticed = 0;
   const track = new THREE.Vector3(), course = new THREE.Vector3();
   let swell = 1, meals = 0, sunned = 0, note = 0, shade = 0, stayed = 0, hugged = 0;
+  let lies = 0;
   let rested = 0;
   let hugging = false, calm = 0;
   let abreast = 0, rush = 9, struck = false;
@@ -449,6 +454,19 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       f.flash = 0;
       puff(f.position, 0xa3172c, 5);
       if (hint <= 0) { say(['O golpe atravessou o rei como se ele fosse de papel. Um gato bocejou.', '“Errou! E pela regra nova, isso vale menos dois pontos.”', 'Atrás do rei, dava para ver um pedaço de madeira pintada. Que rei é esse?'][tries++ % 3]); hint = 9; }
+      return;
+    }
+    if (who === 'cabra' && act !== 'stun') {
+      f.flash = 0;
+      if (act === 'dash' && clock > WARNING) {
+        combat.burst(f.position, 0.6);
+        strike(REBUTT);
+        fan(f, 3, 0.12, 0.05, 1.4);
+        say(['TOC! O golpe bateu na testa dela e voltou! “Béééé-ligência, meu filho!”', 'A testa dela é uma parede! “Obedeceu direitinho! Que gracinha!”'][frights++ % 2]);
+        hint = 5;
+        go('strike', 0.5);
+        cool = pause(1, 1.6);
+      } else if (act !== 'dash' && hint <= 0) { say(['O golpe bateu nos chifres e saiu voando.', '“Bééé! Quem bate? Ninguém? Então bate de novo!”', 'Ela mastigou o golpe, com uma bandeirinha junto.'][tries++ % 3]); hint = 9; }
       return;
     }
     if (who === 'velha' && act !== 'stun') {
@@ -1987,6 +2005,40 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     });
   }
 
+  // --- The Cabra Cabriola: whatever the voice says, it is not who it says it is. ---
+  function mimic(f: Figure, dt: number) {
+    if (act === 'dash') { // "attack now!"
+      settle(f, dt);
+      face(f, dt, TURN * 2);
+      if (clock < length) return;
+      say(['A voz da Dona Marola: “NÃO ataque, meu filho! Pelo amor das sardinhas, não ataque!”', 'A voz da Nina: “Espere! NÃO ataque! Ela é boazinha! Abaixe os braços!”', 'A voz do Saci: “Epa! NÃO ataca, não! Sou eu, disfarçado de cabra!”'][bites++ % 3]);
+      hint = 6;
+      go('stun', PLEA);
+      return;
+    }
+    if (act === 'stun') {
+      settle(f, dt);
+      face(f, dt, TURN);
+      if (clock < length) return;
+      say('“Bééé! Eu disse para NÃO atacar! Ninguém mais respeita uma voz de autoridade!”');
+      quake(f.feet);
+      go('strike', 0.5);
+      cool = pause(1, 1.6);
+      return;
+    }
+    brawl(f, dt, (flat, up) => { if (flat < 13 && up < 5) quake(f.feet); else fan(f, 4, 0.1, 0.055, 1.5); }, {
+      walk: WALK * 1.25, near: 11, rest: [1, 1.7],
+      trick: (flat) => {
+        if (flat > 36 || ++round < 2) return false;
+        round = 0;
+        say(['A voz da Nina: “Agora, herói! ATAQUE! Com tudo o que você tem!”', 'A voz do Lobisomem: “ATAQUE agora, por gentileza! Com urgência! Em três vias!”', 'A voz da Dona Marola: “ATAQUE, meu filho! É agora ou nunca!”'][lies++ % 3]);
+        hint = 5;
+        go('dash', ORDER);
+        return true;
+      },
+    });
+  }
+
   // --- The Old Lady: everything made of iron comes to her lap. ---
   function backfire(f: Figure, text: string) {
     velocity.set(0, 0, 0);
@@ -2675,7 +2727,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     placeCores(dt);
   }
 
-  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady, matinta: whistler, papao: bogey, mapinguari: keeper, cuca: sleepless, skoll: runner, logi: glutton, alviss: scholar, velha: weaver, utgarda: trickery, elli: champion, hugi: thought, skrymir: sleeper, curupira: guardian, iara: siren, mula: mare, lobisomem: clerk };
+  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady, matinta: whistler, papao: bogey, mapinguari: keeper, cuca: sleepless, skoll: runner, logi: glutton, alviss: scholar, velha: weaver, cabra: mimic, utgarda: trickery, elli: champion, hugi: thought, skrymir: sleeper, curupira: guardian, iara: siren, mula: mare, lobisomem: clerk };
 
   function place(body: Body, feet: THREE.Vector3, yaw: number) {
     body.object.visible = true;
@@ -2800,6 +2852,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       if (name === 'hugi') { abreast = frights = 0; rush = 9; round = 0; veer = 1; heading.set(0, 0, 1); }
       if (name === 'elli') { frights = bites = 0; round = 0; hugging = false; }
       if (name === 'utgarda') { swell = 1; round = frights = 0; rested = 1.2; }
+      if (name === 'cabra') { frights = bites = lies = 0; round = 1; }
       if (name === 'velha') hugged = frights = round = 0;
       if (name === 'alviss') sunned = note = shade = stayed = frights = 0;
       if (name === 'logi') { swell = 1; meals = frights = 0; barrels.forEach(pour); }
@@ -2869,6 +2922,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
           else if (falling.name === 'hugi') puff(spot.copy(falling.feet).setY(falling.feet.y + 2), 0x8fdcff, 70);
           else if (falling.name === 'elli') puff(spot.copy(falling.feet).setY(falling.feet.y + 2), 0xf2c4d8, 60);
           else if (falling.name === 'utgarda') puff(spot.copy(falling.feet).setY(falling.feet.y + 2), 0xa3172c, 80);
+          else if (falling.name === 'cabra') puff(spot.copy(falling.feet).setY(falling.feet.y + 2), 0xffcc33, 70);
           else if (falling.name === 'velha') puff(spot.copy(falling.feet).setY(falling.feet.y + 3), 0xffd23e, 60);
           else if (falling.name === 'alviss') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xf4e6c4, 50);
           else if (falling.name === 'logi') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xffb060, 50);
