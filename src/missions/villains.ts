@@ -63,6 +63,7 @@ const LOOKS: Record<Villain, { size: number; middle: number; radius: number; hea
   baugi: { size: 2.5, middle: 2.95, radius: 2.6, health: 395 },
   gunnlod: { size: 2.4, middle: 2.9, radius: 2.3, health: 395 },
   bragi: { size: 2.4, middle: 2.95, radius: 2.4, health: 395 },
+  perna: { size: 2.3, middle: 2.6, radius: 2.2, health: 395 },
   velha: { size: 2.7, middle: 2.8, radius: 2.2, health: 400 },
   alviss: { size: 2.6, middle: 2.6, radius: 2.1, health: 400 },
   logi: { size: 2.5, middle: 2.6, radius: 2.1, health: 390 },
@@ -175,6 +176,8 @@ const PERCH = [[0, 7.7, 0.6], [4.9, 4.3, 1.4], [-5, 1.7, 1.8]] as const, POT_NAM
 /** Bragi knows every blow by heart, and gives back the ones he has just heard. SURPRISES different ones in a row, with no other in between, and the harp slips from his hand: he listens for SPEECHLESS seconds. One he has heard since the first breaks the row, and so do FORGET seconds without a new one. */
 export const SURPRISES = 3, SPEECHLESS = 12;
 const FORGET = 16, SAME_BLOW = 0.8;
+/** With her foot on the ground, the Perna Cabeluda kicks back whatever comes. But hopping is all she can do: when nobody has poked her for POKED seconds she goes for a big one, HOP metres up in HOP_TIME seconds, and at the top of it (HANGING, share of the hop on each side of the middle) she has nothing to stand on. One blow there, and she lands upside down: UPENDED seconds. */
+export const POKED = 1.1, HOP = 13, HOP_TIME = 2.5, HANGING = 0.28, UPENDED = 13;
 /** The Old Lady of the Iron Wood: her shawl of mail stops everything. When she lifts her needles she pulls all the iron there is, the armour of the hero too. Without his armour there is nothing to pull: what she had gathered flies back at her all at once, and she is dizzy, without the shawl. Estrondo cannot undress, but his axe, thrown while she pulls, arrives so fast that it does the same. Seconds of pulling and of being dizzy, how far (m) and how hard (m/s²) she pulls, how near (m) is in her lap and what that costs, seconds from the needles going up until the pull works. */
 export const SPUN = 13;
 const PULLING = 5.5, MAGNET = 55, TOW = 15, LAP = 5.5, HUG = 0.24, HUM = 0.5;
@@ -188,8 +191,8 @@ const COFFEES = 4, BESIDE = 4.5, MANNERS = 0.7, DESCENT = 1.3, SWOOP = 44, SWOOP
 const BITE_REACH = 27, GNAW = 43, GNAW_DAMAGE = 0.2, MAW_UP = [0.62, 1.55], MAW_DOWN = [1.21, 0.28], DIG = 2, RUNGS = 34;
 const DASH = 58, DASH_DAMAGE = 0.2, HELPERS = 3, OPEN_TIME = 11;
 
-/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, a lady who has company at last, somebody's grandmother, whoever sleeps under the bed, who keeps a promise, who never knew what comes after, who only had an appetite, who has understood everything at last, whose pot has a flower, who has not had an idea in a hundred years, who sings to three pots, who measures twice and gets it wrong both times, who finished each other, who dances, who is fond of gold, a man of few words, who is good at imitations, who learned to lose, who enjoyed the match more than anybody, who was, for once, second, who finally had a good night, who found his way home, who came to see who was not looking, who had company, who found every receipt, or who has just fallen asleep. */
-const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll', 'logi', 'alviss', 'velha', 'lobisomem', 'mula', 'iara', 'curupira', 'skrymir', 'hugi', 'elli', 'utgarda', 'cabra', 'vaqueiro', 'mae', 'boi', 'anoes', 'baugi', 'gunnlod', 'bragi'];
+/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, a lady who has company at last, somebody's grandmother, whoever sleeps under the bed, who keeps a promise, who never knew what comes after, who only had an appetite, who has understood everything at last, whose pot has a flower, who never leaves the ground while somebody pokes her, who has not had an idea in a hundred years, who sings to three pots, who measures twice and gets it wrong both times, who finished each other, who dances, who is fond of gold, a man of few words, who is good at imitations, who learned to lose, who enjoyed the match more than anybody, who was, for once, second, who finally had a good night, who found his way home, who came to see who was not looking, who had company, who found every receipt, or who has just fallen asleep. */
+const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll', 'logi', 'alviss', 'velha', 'lobisomem', 'mula', 'iara', 'curupira', 'skrymir', 'hugi', 'elli', 'utgarda', 'cabra', 'vaqueiro', 'mae', 'boi', 'anoes', 'baugi', 'gunnlod', 'bragi', 'perna'];
 
 const rand = (n: number) => (Math.random() - 0.5) * 2 * n;
 const between = (a: number, b: number) => a + Math.random() * (b - a);
@@ -394,6 +397,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
   let frights = 0, lapse = 0, noticed = 0;
   const track = new THREE.Vector3(), course = new THREE.Vector3();
   let swell = 1, meals = 0, sunned = 0, note = 0, shade = 0, stayed = 0, hugged = 0;
+  let poked = 9, rooted = false; // the Perna Cabeluda: how long ago a blow came, and whether she was ready for one when she left the ground
   let heard: Weapon[] = [], novelty = 0, echoes = 0; // the different blows Bragi has heard in a row, how long ago the last new one was, and when he can give one back
   let tune: number[] = [], answered = 0, sung = -1, reply = 0; // the song of Gunnlöð, how much of it has been given back, the note she is on and how long she still waits
   let threads = 0, drift = 1, bearing = 0; // how far the drill of Baugi is unscrewed, which way he spins and where the hero was
@@ -606,6 +610,23 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       hint = 5;
       velocity.set(0, 0, 0);
       go('stun', SPEECHLESS);
+      return;
+    }
+    if (who === 'perna' && act !== 'stun') {
+      f.flash = 0;
+      if (aloft()) {
+        puff(f.position, 0xf0bd48, 30);
+        combat.burst(f.position, 0.5);
+        say(['FIIIU… POF! Ela procurou o chão com o pé, e o chão não estava lá!', 'Rodou, rodou e caiu de sola para cima! O sapato ainda está lustrado.', 'POF! De ponta-cabeça! Ela balança o pé, muito ofendida.'][bites++ % 3]);
+        hint = 5;
+        velocity.set(0, 0, 0);
+        go('stun', UPENDED);
+        return;
+      }
+      poked = 0;
+      puff(f.position, 0xf4ead8, 4);
+      if (hint <= 0) { say((act === 'dash' || act === 'leap' ? ['TOC! Ela já tinha armado o chute antes de sair do chão.', 'POU! Chute no ar! Cedo demais, ou tarde demais.'] : ['TOC! Ela firmou o pé e devolveu com um chute.', 'POU! De bico! Com o pé no chão, ninguém é mais firme do que ela.', 'Ela bateu o pé três vezes. Parece que está esperando você parar de cutucar.'])[tries++ % (act === 'dash' || act === 'leap' ? 2 : 3)]); hint = 9; }
+      if (echoes <= 0 && sees(f)) { echoes = 1.6; fan(f, 1, 0, 0.045, 1.6); }
       return;
     }
     if (who === 'velha' && act !== 'stun') {
@@ -2632,6 +2653,41 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     brawl(f, dt, (flat, up) => { if (flat < 9 && up < 5) quake(f.feet); else fan(f, round++ % 2 ? 5 : 3, 0.12, 0.045, 1.8); }, { walk: WALK, near: 14, rest: [1.4, 2.2] });
   }
 
+  // --- The Perna Cabeluda: one foot, and very proud of it. ---
+  /** Near the top of a hop she did not have to hurry. */
+  const aloft = () => who === 'perna' && (act === 'dash' || act === 'leap') && !rooted && Math.abs(clock / length - 0.5) < HANGING;
+  function hopper(f: Figure, dt: number) {
+    poked += dt;
+    echoes -= dt;
+    if (act === 'stun') {
+      settle(f, dt);
+      if (clock < length) return;
+      say('HOP! Ela se virou num pulo, ajeitou o cadarço e bateu o pé.');
+      go('strike', 0.6);
+      poked = 0;
+      cool = pause(1, 1.6);
+      return;
+    }
+    if (act === 'dash') {
+      const t = Math.min(1, clock / length);
+      f.feet.copy(from).y += HOP * (1 - (2 * t - 1) ** 2);
+      face(f, dt, 3);
+      if (t >= 1) { quake(f.feet); go('strike', 0.5); cool = pause(1.2, 1.9); }
+      return;
+    }
+    if (act !== 'leap') rooted = poked < POKED;
+    brawl(f, dt, (flat, up) => { if (flat < 10 && up < 5) quake(f.feet); else fan(f, 3, 0.12, 0.045, 1.6); }, {
+      walk: WALK, near: 11, rest: [1.1, 1.8],
+      trick: () => {
+        if (rooted || ++round % 3 === 0) return false;
+        if (hint <= 0) { say(['Ela dobrou o joelho… e subiu!', 'HOP! Lá vai ela, toda exibida!'][lies++ % 2]); hint = 6; }
+        from.copy(f.feet);
+        go('dash', HOP_TIME);
+        return true;
+      },
+    });
+  }
+
   // --- The Old Lady: everything made of iron comes to her lap. ---
   function backfire(f: Figure, text: string) {
     velocity.set(0, 0, 0);
@@ -2876,7 +2932,9 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     // A hiccup of sunlight, for whoever is behind or beside him: he does not know that there is an ahead.
     // It rains on heroes far below his track, wherever they hide.
     const low = f.position.y - chest.y > LEVEL * 1.5;
-    if ((low || (dx * x + dz * z) / Math.max(1, flat) < 0.35 && flat < 36) && sees(f)) { f.flash = 0.7; fan(f, low ? 5 : 3 + Math.min(2, frights), low ? 0.05 : 0.14, 0.07, 1.6); }
+    if (!low && ((dx * x + dz * z) / Math.max(1, flat) >= 0.35 || flat >= 36)) return;
+    if (!sees(f)) cool = 0.3; // a wall on the way: he tries again soon
+    else { f.flash = 0.7; fan(f, low ? 5 : 3 + Math.min(2, frights), low ? 0.05 : 0.14, 0.07, 1.6); }
   }
   function gallop(f: Figure, dt: number) {
     const k = 1 - Math.exp(-1.6 * dt);
@@ -3320,7 +3378,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     placeCores(dt);
   }
 
-  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady, matinta: whistler, papao: bogey, mapinguari: keeper, cuca: sleepless, skoll: runner, logi: glutton, alviss: scholar, velha: weaver, bragi: poet, gunnlod: songstress, baugi: driller, anoes: siblings, boi: star, mae: gilded, vaqueiro: drover, cabra: mimic, utgarda: trickery, elli: champion, hugi: thought, skrymir: sleeper, curupira: guardian, iara: siren, mula: mare, lobisomem: clerk };
+  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady, matinta: whistler, papao: bogey, mapinguari: keeper, cuca: sleepless, skoll: runner, logi: glutton, alviss: scholar, velha: weaver, perna: hopper, bragi: poet, gunnlod: songstress, baugi: driller, anoes: siblings, boi: star, mae: gilded, vaqueiro: drover, cabra: mimic, utgarda: trickery, elli: champion, hugi: thought, skrymir: sleeper, curupira: guardian, iara: siren, mula: mare, lobisomem: clerk };
 
   function place(body: Body, feet: THREE.Vector3, yaw: number) {
     body.object.visible = true;
@@ -3355,6 +3413,8 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     nuggets,
     /** The Vaqueiro: does his rope hold the hero? */
     get roped() { return noosed === 2; },
+    /** The Perna Cabeluda: with nothing under her foot. */
+    get aloft() { return aloft(); },
     /** Bragi: the different blows he has heard in a row. */
     get heard() { return heard; },
     /** Gunnlöð: her pots, the song, whether she waits for it, how much of it came back and the pot she is singing. */
@@ -3488,6 +3548,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
         roost(boss, 0, 1);
       }
       if (name === 'bragi') { frights = bites = lies = round = echoes = 0; heard = []; novelty = 9; }
+      if (name === 'perna') { tries = bites = lies = round = echoes = 0; poked = 9; rooted = false; }
       if (name === 'velha') hugged = frights = round = 0;
       if (name === 'alviss') sunned = note = shade = stayed = frights = 0;
       if (name === 'logi') { swell = 1; meals = frights = 0; barrels.forEach(pour); }
@@ -3565,6 +3626,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
           else if (falling.name === 'baugi') puff(spot.copy(falling.feet).setY(falling.feet.y + 2), 0xf2b90f, 60);
           else if (falling.name === 'gunnlod') puff(spot.copy(falling.feet).setY(falling.feet.y + 2), 0xffcf6a, 70);
           else if (falling.name === 'bragi') for (let i = 0; i < 3; i++) puff(spot.copy(falling.feet).setY(falling.feet.y + 1 + i * 1.6), i ? 0xf5ecd4 : 0xffd45e, 30);
+          else if (falling.name === 'perna') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xf0bd48, 60);
           else if (falling.name === 'velha') puff(spot.copy(falling.feet).setY(falling.feet.y + 3), 0xffd23e, 60);
           else if (falling.name === 'alviss') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xf4e6c4, 50);
           else if (falling.name === 'logi') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xffb060, 50);
@@ -3719,6 +3781,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
         place(f.body, f.feet, f.yaw + (1 - (1 - twirl) ** 2) * Math.PI * 2);
         f.body.object.scale.setScalar(LOOKS[form].size * (1 + f.flash * 0.05 + (who === 'fenrir' ? bound * 0.1 : 0)) * bulk());
         f.body.pose(f === boss ? act : f.reload < 0.6 ? 'aim' : f.reload > 1.7 ? 'strike' : 'fly', dt, clock / length, act === 'walk' ? pace : velocity.length());
+        if (f === boss && who === 'perna' && act === 'walk') f.body.object.position.y += f.body.skip * 0.9; // one foot can only hop
       }
       if (sheets.length) {
         const after = falling.left > 0 && falling.name === 'bragi', t = performance.now() / 1000;

@@ -17,7 +17,7 @@ import { createMissions, KINDS } from './missions.ts';
 import { bodyParts, createBody, HAND_MADE, parentOf, rosterOf, TIDE, VILLAINS, walks } from './villain-body.ts';
 import type { Act, Part, Villain } from './villain-body.ts';
 import { SUN } from '../city/materials.ts';
-import { BITES, EMBER, BURNT, CORE_HEALTH, CRACKED, CRATE, ABREAST, AWAKE, CALM, CURIOUS, DEEP, EMBRACE, EXPOSED, DIZZY, FILING, GUST, LURKING, LOCK, PLEA, RESTING, SCREECH, SHY, SPRAWLED, TANGLED, TREMOR, WARNING, TWIGS, LOSE, ADRIFT, HEALS, NAPS, OAR, PERCHED, REFLECTIONS, REAL, RETURNED, SEEK, SHELL, SIP, SPLASH, SPUN, TRACK, TURNS, WEAK_BACK, WHISK, WOUND, FALLEN, JERK, ASTONISHED, BURNING, NUGGETS, PALM, COMPANY, FELLED, MERCY, NEARBY, HEAVE, SEEING_STARS, BAREHEADED, SPINNING, LISTENING, REPLY, SPEECHLESS } from './villains.ts';
+import { BITES, EMBER, BURNT, CORE_HEALTH, CRACKED, CRATE, ABREAST, AWAKE, CALM, CURIOUS, DEEP, EMBRACE, EXPOSED, DIZZY, FILING, GUST, LURKING, LOCK, PLEA, RESTING, SCREECH, SHY, SPRAWLED, TANGLED, TREMOR, WARNING, TWIGS, LOSE, ADRIFT, HEALS, NAPS, OAR, PERCHED, REFLECTIONS, REAL, RETURNED, SEEK, SHELL, SIP, SPLASH, SPUN, TRACK, TURNS, WEAK_BACK, WHISK, WOUND, FALLEN, JERK, ASTONISHED, BURNING, NUGGETS, PALM, COMPANY, FELLED, MERCY, NEARBY, HEAVE, SEEING_STARS, BAREHEADED, SPINNING, LISTENING, REPLY, SPEECHLESS, HOP, HOP_TIME, UPENDED } from './villains.ts';
 import { setLevel } from '../difficulty.ts';
 import { BEAM_TIME, TICK } from '../hero/beam.ts';
 import { STYLE } from '../hero/storm.ts';
@@ -237,6 +237,11 @@ const FORGET_AFTER = 18;
 function surprise({ missions, villains, run, boss }: ReturnType<typeof duel>) {
   for (const by of ['axe', 'throw', 'thunder'] as const) { boss.hurt(1, by); run(0.5, () => { missions.shield = 1; }); }
   assert.equal(villains.act, 'stun', 'he had heard them all');
+}
+
+/** Leaves the Perna Cabeluda alone until she is at the top of a hop. */
+function upend({ missions, villains, run, boss }: ReturnType<typeof duel>) {
+  assert.ok(run(60, () => { missions.shield = 1; if (villains.aloft) boss.hurt(1); return villains.act === 'stun'; }), 'she never hopped');
 }
 
 /** Stands without armour before the Old Lady of the Iron Wood when she pulls. */
@@ -994,6 +999,29 @@ test('every weapon of both heroes says what it is', () => {
   for (const blow of blows) assert.match(blow, /, /, `hurt(${blow}) does not say its weapon`);
 });
 
+test('the Perna Cabeluda kicks everything back, and only falls from the top of a hop', () => {
+  const fight = duel('perna'), { missions, villains, run, boss } = fight, { full } = boss, safe = () => { missions.shield = 1; };
+  // Poked all the time, she never leaves the ground for long.
+  let hops = 0;
+  run(20, () => { safe(); boss.hurt(1); if (villains.act === 'dash' || villains.aloft) hops++; });
+  assert.equal(hops, 0);
+  assert.equal(boss.health, full);
+  // On the way up it is too early.
+  assert.ok(run(30, () => { safe(); return villains.act === 'dash'; }), 'she never hopped');
+  boss.hurt(1);
+  assert.notEqual(villains.act, 'stun');
+  assert.ok(run(HOP_TIME, () => { safe(); return villains.aloft; }));
+  assert.ok(boss.feet.y > HOP * 0.6);
+  boss.hurt(1);
+  assert.equal(villains.act, 'stun');
+  boss.hurt(10);
+  assert.equal(boss.health, full - 10);
+  assert.ok(run(UPENDED + 1, () => { safe(); return villains.act !== 'stun'; }));
+  boss.hurt(10);
+  assert.equal(boss.health, full - 10);
+  upend(fight);
+});
+
 test('the shawl of the Old Lady keeps every blow until she pulls and there is no iron to pull', () => {
   const fight = duel('velha'), { hero, missions, villains, run, boss } = fight, { full } = boss;
   // In armour: she pulls the hero, and the blows are lost on her.
@@ -1450,6 +1478,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
     if (kind === 'hel') { sit(fight); missions.update(0, false); }
     if (kind === 'papao') meet(fight);
     if (kind === 'mapinguari') alarm(fight);
+    if (kind === 'perna' && villains.act !== 'stun') upend(fight);
     if (kind === 'bragi' && villains.act !== 'stun') surprise(fight);
     if (kind === 'gunnlod' && villains.act !== 'stun') answer(fight);
     if (kind === 'baugi' && villains.act !== 'stun') unscrew(fight);
@@ -1481,6 +1510,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
       if (kind === 'papao') meet(fight);
       if (kind === 'mapinguari') alarm(fight);
+      if (kind === 'perna' && villains.act !== 'stun') upend(fight);
       if (kind === 'bragi' && villains.act !== 'stun') surprise(fight);
       if (kind === 'gunnlod' && villains.act !== 'stun') answer(fight);
       if (kind === 'baugi' && villains.act !== 'stun') unscrew(fight);
@@ -1532,6 +1562,7 @@ test('no villain falls to two of the strongest attacks, even on a weak spot and 
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
       if (kind === 'papao') meet(fight);
       if (kind === 'mapinguari') alarm(fight);
+      if (kind === 'perna' && villains.act !== 'stun') upend(fight);
       if (kind === 'bragi' && villains.act !== 'stun') surprise(fight);
       if (kind === 'gunnlod' && villains.act !== 'stun') answer(fight);
       if (kind === 'baugi' && villains.act !== 'stun') unscrew(fight);

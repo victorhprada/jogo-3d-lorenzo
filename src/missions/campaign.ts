@@ -1141,6 +1141,38 @@ const PORTO: Season[] = [
       },
     ],
   },
+  // Planned in historia-porto-6.md.
+  {
+    name: 'O Saci sem Gorro', until: '2027-10-10',
+    chapters: [
+      {
+        name: 'Uma Perna Só', villain: 'perna',
+        about: 'O Saci perdeu o gorro e anda pela cidade devagar, sem rir de nada. Enquanto isso, uma perna enorme, de sapato de baile, passa rasteira em todo mundo.',
+        steps: [
+          {
+            kind: 'tour', goal: 'Procure o gorro do Saci',
+            before: ['Herói, o Saci está aqui na torre. Sentado. Quieto. Eu ofereci pandeiro, café, um cadarço para dar nó… nada. Ele perdeu o gorro.', { who: SACI, text: 'Foi no cais. Ou na praça. Um vento forte levou. Procure pelos feixes brancos. E não precisa ter pressa.' }],
+            after: ['Nada no cais, nada na praça. Que estranho: aqui na torre eu anoto o vento de hora em hora, e ontem não ventou.', { who: SACI, text: 'Vento de Saci não aparece em caderno.' }],
+          },
+          {
+            kind: 'delivery', goal: 'Entregue os gorros da Dona Marola',
+            before: [{ who: MAROLA, text: 'Coitadinho! Passei a noite tricotando gorro novo para ele, e já fiz para a vizinhança toda. Está tudo no feixe amarelo, meu filho!' }, 'Um deles tem três pontas. Outro tem manga.'],
+            after: [{ who: SACI, text: 'Agradeço muito. Este aqui é… uma meia?' }, { who: MAROLA, text: 'É o melhor de todos!' }, 'Ele não riu, herói. Nem da meia. Agora eu estou preocupada de verdade.'],
+          },
+          {
+            kind: 'chase', goal: 'Alcance o ladrão de sapato',
+            before: ['Sumiu um sapato da vitrine do salão de baile! Só um pé! O mensageiro está no feixe verde.', { who: SACI, text: 'Só um pé? Não olhe para mim. Eu ando descalço.' }],
+            after: ['Peguei o sapato! É número… oitenta e quatro? Quem calça oitenta e quatro?', { who: MAROLA, text: 'Um pé só, desse tamanho, e que gosta de baile… Uma prima minha, do Recife, viu uma dessas. Correu três quarteirões!' }],
+          },
+          {
+            kind: 'perna', goal: 'Dance com a Perna Cabeluda',
+            before: ['É uma PERNA, herói! Sozinha! Pulando! Está no X roxo do mapa, e a cidade inteira olha para ela, olha para o Saci e olha para ela de novo.', { who: SACI, text: 'Não é minha! Que falta de respeito! A minha é MUITO mais elegante!' }],
+            after: ['Ela só queria um par para dançar. O salão abriu a porta, e agora o par dela é o cabide. Ele é ótimo. Ah! Olhe o cadarço dela: tem um fio de lã vermelha preso.', { who: CURUPIRA, text: 'E um nó. Conheço esse nó. Ninguém desfaz. Eu iria atrás de quem o deu, mas vocês sabem como eu sou com direções.' }, { who: SACI, text: 'Lã vermelha tem em todo lugar. Vamos procurar no farol. Bem longe daqui.' }],
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 /** The browser remembers how many steps were won in each world, counted from its first chapter: add new ones only at the end. */

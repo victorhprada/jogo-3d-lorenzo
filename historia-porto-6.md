@@ -29,6 +29,8 @@ Para setembro de 2027: quatro capítulos, um por semana. Continua o final de Asg
 - **Charada (escrita na sola do sapato):** "Quem tem o pé no chão não cai."
 - **Gancho:** presa no cadarço dela há uma linha de lã vermelha, com um nó que ninguém consegue desfazer.
 
+**No jogo:** capítulo 1, para sair na terça, 7 de setembro. A chave dela é `perna`. Ela só dá o pulo alto quando ninguém a acerta por pouco mais de um segundo: quem atira sem parar nunca a vê sair do chão. A mentira do Saci: foi o vento que levou o gorro. A Nina anota que não ventou.
+
 ## Capítulo 2: "O Nó que Ninguém Desfaz"
 
 **Vilã: a Comadre Fulozinha.** Dona da mata, de cabelos pretos que chegam ao chão e se mexem sozinhos. Trança crina de cavalo, varal, fio de luz e corda de barco. A Mula sem Cabeça foi ao salão dela e saiu encantada, embora seja difícil explicar o penteado.
