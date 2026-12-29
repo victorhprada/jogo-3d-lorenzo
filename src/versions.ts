@@ -5,6 +5,11 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 73, day: '2027-06-22', area: 'aventura', title: 'Os Jogos de Utgard: capítulo 4, O Rei que Trapaceava', news: [
+    'A final é no castelo do rei, que muda de lugar cada vez que se pisca. As regras também.',
+    'Um vilão novo, o Utgarda-Loki, de coroa torta e cortina de teatro. Seus golpes o atravessam.',
+    'O fim dos jogos, e a volta do trovão. Quem completar a temporada até 4 de julho pega a insígnia “A Luva do Gigante” na loja, de graça.',
+  ] },
   { pull: 72, day: '2027-06-15', area: 'aventura', title: 'Os Jogos de Utgard: capítulo 3, A Avó Invencível', news: [
     'A segunda prova é a luta. A campeã tem óculos, bengala e um cinturão maior do que ela.',
     'Uma vilã nova, a Elli, que nunca perdeu e nunca teve raiva de ninguém.',
