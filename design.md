@@ -133,7 +133,7 @@ Cartão novo: uma função em `src/release-cards.ts`, chamada em `startCards`.
 As falas da campanha (`#story`), o painel da missão (`#mission`) e os avisos (`#notice`), no `index.html`.
 
 - São cartões como os daqui: mesma letra, peso normal, cantos de 24 px, área funda de 16 px para a fala.
-- Sempre os do tema escuro, um pouco transparentes: precisam ser lidos sobre o céu claro e sobre a noite da festa.
+- Sempre os do tema escuro, como vidro fumê: o herói e a cidade continuam aparecendo atrás, e o desfoque leve mantém a letra legível sobre o céu claro e sobre a noite da festa.
 - O ponto azul ao lado do nome diz quem está falando agora. As barras do vilão e do escudo mantêm as cores do jogo.
 - No celular ficam menores, para não cobrir a mira nem os botões.
 

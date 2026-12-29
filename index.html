@@ -35,9 +35,9 @@
   #pad-log { right: 20px; top: 44px; z-index: 1; max-width: min(460px, 60vw); padding: 12px; background: #16143ae6; font-size: 13px; white-space: pre-wrap; }
   #fps { right: 20px; top: 16px; font-size: 13px; }
   #reticle { left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: var(--ivory); box-shadow: 0 0 0 1px #16143a99; }
-  /* The texts over the game are cards like those of the release page (design.md), always the dark ones: they must read over a bright sky and a night party alike. */
-  #mission, #story, #notice:not(:empty) { --soft: #a5abb0; --well: #282b2e; padding: 14px 18px; border-radius: 24px; background: #191b1de0; -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3);
-    box-shadow: inset 0 1px 0 #ffffff0f, 0 12px 32px -12px #000; color: #f3f4f5; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 400; line-height: 1.4; text-shadow: none; }
+  /* The texts over the game are cards like those of the release page (design.md), always the dark ones, and see-through as smoked glass: the hero and the city stay in sight behind them, and the blur keeps the letters readable over a bright sky and a night party alike. */
+  #mission, #story, #notice:not(:empty) { --soft: #d3d7da; --well: #ffffff1a; padding: 14px 18px; border-radius: 24px; background: #191b1d73; -webkit-backdrop-filter: blur(6px) saturate(1.2); backdrop-filter: blur(6px) saturate(1.2);
+    box-shadow: inset 0 0 0 1px #ffffff1f, 0 12px 32px -16px #000; color: #fff; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 400; line-height: 1.4; text-shadow: 0 1px 3px #101112b3; }
   #mission, #story { left: 50%; top: 24px; width: min(340px, 80vw); transform: translateX(-50%); }
   #story { width: min(460px, 80vw); }
   #story-title, #story-speaker, #mission .row, #quit-hint { color: var(--soft); font-size: 14px; }
@@ -45,7 +45,7 @@
   #story-talk { margin: 12px -6px -2px; padding: 10px 14px; border-radius: 16px; background: var(--well); }
   /* The blue dot: somebody is talking now. */
   #story-speaker { display: flex; align-items: center; gap: 8px; font-weight: 400; }
-  #story-speaker::before { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #6d8aff; content: ""; }
+  #story-speaker::before { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #8ea4ff; content: ""; }
   #objective:not(:empty) { margin-top: 2px; }
   #mission .row { margin: 10px 0 6px; }
   #mission .bar { height: 8px; border-radius: 4px; overflow: hidden; background: var(--well); }
@@ -203,21 +203,21 @@
   body.touch #arms .row { margin: 0 0 2px; }
   body.touch #arms > :nth-child(n+4) { display: none; }
   body.touch #fps { right: var(--right); top: 10px; font-size: 11px; }
-  body.touch #mission, body.touch #story { top: 10px; width: min(300px, 38vw); padding: 10px 14px; border-radius: 20px; font-size: 14px; }
+  body.touch #mission, body.touch #story { top: 10px; width: min(300px, 38vw); padding: 8px 12px; border-radius: 18px; font-size: 14px; line-height: 1.3; }
   body.touch #mission .row { margin: 6px 0 3px; }
   body.touch #mission .bar { height: 6px; }
   body.touch #quit-hint { margin-top: 6px; }
-  body.touch #story-talk { margin: 8px -4px -2px; padding: 8px 10px; border-radius: 12px; }
+  body.touch #story-talk { margin: 6px -4px -2px; padding: 6px 10px; border-radius: 12px; }
   body.touch #mission-name, body.touch #story-goal { font-size: 16px; }
-    body.touch #notice { bottom: calc(var(--bottom) + 56px); max-width: min(420px, 42vw); padding: 10px 14px; border-radius: 20px; font-size: 14px; }
+    body.touch #notice { bottom: calc(var(--bottom) + 56px); max-width: min(420px, 42vw); padding: 8px 14px; border-radius: 18px; font-size: 14px; line-height: 1.3; }
   body.touch #menu { gap: 14px; padding: 24px max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left)); }
   @media (max-height: 480px) { h1 { font-size: 60px; } #menu .actions > * { padding: 12px 18px; font-size: 16px; } #tutorial h2 { height: 76px; } .turn { padding: 8px 28px 14px; } }
   @media (max-width: 560px) { #menu .actions > * { padding: 12px 20px; font-size: 16px; } #tutorial section > :not(h2) { margin: 14px 16px; } #tutorial table { width: calc(100% - 32px); font-size: 14px; } #tutorial td { padding-right: 8px; } #tutorial td:not(:last-child) { white-space: normal; } .turn { padding: 12px 16px 16px; } .turn button { padding: 12px 16px; font-size: 16px; } }
   @media (orientation: portrait) {
     body.touch #tools { left: var(--left); bottom: calc(var(--bottom) + 262px); transform: none; }
-    body.touch #mission { top: 190px; width: 80vw; }
-    body.touch #story { top: 268px; width: 80vw; }
-    body.touch #notice { bottom: calc(var(--bottom) + 320px); max-width: 86vw; }
+    body.touch #mission { top: 190px; width: min(72vw, 320px); }
+    body.touch #story { top: 268px; width: min(72vw, 320px); }
+    body.touch #notice { bottom: calc(var(--bottom) + 320px); max-width: min(72vw, 320px); }
   }
 </style>
 </head>
