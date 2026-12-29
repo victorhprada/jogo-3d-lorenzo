@@ -5,6 +5,12 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 62, day: '2027-04-06', area: 'aventura', title: 'Uma Mordida no Sol: capítulo 1, O Lobo que Alcançou', news: [
+    'Começa a terceira temporada de Asgard, com um capítulo novo por semana. O sol nasceu atrasado, e com um pedaço faltando. Olhe para o céu e veja.',
+    'Uma voz nova no rádio: a Sól, a motorista do sol, que nunca para e fala mais depressa que o Ratatosk.',
+    'Um vilão novo, o Sköll, um lobo que passou a vida correndo atrás do sol e agora está com soluço e a barriga acesa.',
+    'Uma insígnia nova, A Flor de Ferro, para quem terminar os quatro capítulos até 9 de maio.',
+  ] },
   { pull: 61, day: '2027-03-23', area: 'aventura', title: 'O Dia que Não Acabava: capítulo 4, Nana, Cuca', news: [
     'O final da temporada: a cidade inteira ensaia uma cantiga de ninar pelo rádio, inclusive a Dona Marola.',
     'Uma vilã nova, a Cuca, a que Não Consegue Dormir: uma senhora de touca, numa cama que flutua numa nuvem.',
