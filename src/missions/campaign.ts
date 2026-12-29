@@ -15,7 +15,7 @@ export const SEASON_LENGTH = 4;
 /** Not Nina: the question mark is the clue. */
 const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', LOBISOMEM = 'Lobisomem', IARA = 'Iara', CURUPIRA = 'Curupira', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', CUCA = 'A Cuca', RATATOSK = 'Ratatosk, de Asgard', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
 
-const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', ALVISS = 'Alvíss, o Sabe-Tudo', VELHA = 'Velha do Bosque de Ferro', SKRYMIR = 'Skrymir, o Dorminhoco', FILHA = 'A filha da Sól', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
+const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', ALVISS = 'Alvíss, o Sabe-Tudo', VELHA = 'Velha do Bosque de Ferro', SKRYMIR = 'Skrymir, o Dorminhoco', HUGI = 'Hugi, o Veloz', FILHA = 'A filha da Sól', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
 
 // The whole season is planned in historia-asgard.md.
 const ASGARD: Season[] = [
@@ -381,6 +381,32 @@ const ASGARD: Season[] = [
             kind: 'skrymir', goal: 'Acorde o porteiro dos jogos',
             before: ['Sem o porteiro acordado, ninguém carimba os ingressos, e os jogos não começam! Ele está no X azul-claro do mapa.', { who: LOKI, text: 'Já gritei, já apitei, já bati três vezes na testa dele. Ele disse “caiu uma folha” e me cobriu com um cobertor.' }, { who: SKRYMIR, text: 'Zzz… quem foi que… zzz… deixou a cama bamba… zzz…' }],
             after: [{ who: SKRYMIR, text: 'Bom dia! Dormi como uma pedra. As três folhas que caíram ontem fizeram um ventinho bom.' }, 'ACORDOU! Os ingressos estão carimbados! Que comecem os jogos! Placar: Asgard sete, Utgard terça-feira!', { who: SKRYMIR, text: 'Vou dar um conselho, porque você foi gentil. Cuidado com o rapazinho da corrida. Ele chega antes de sair.' }],
+          },
+        ],
+      },
+      {
+        name: 'Mais Rápido que a Ideia', villain: 'hugi',
+        about: 'Primeira prova: a corrida. Um rapazinho de tênis com asas acaba as frases dos outros e já está na linha de chegada, bocejando.',
+        steps: [
+          {
+            kind: 'chase', goal: 'Recupere o bastão do revezamento',
+            before: ['Começa a prova de revezamento! E começa mal! O bastão fugiu com um mensageiro! Ele está no feixe verde!', { who: LOKI, text: 'PRIIII! Falta! É falta? Heimdall, isso é falta?' }, { who: HEIMDALL, text: 'É furto.' }],
+            after: ['Bastão recuperado! Placar: Asgard nove, Utgard… quem é aquele menino que já está no pódio?', { who: HUGI, text: 'Oi. Tchau. Parabéns pelo segundo lugar de amanhã.' }],
+          },
+          {
+            kind: 'race', goal: 'Corra a classificatória',
+            before: ['Classificatória! Os anéis azuis já estão no ar. O recorde da pista é do Hugi. O tempo dele é… zero. ZERO?!', { who: HUGI, text: 'Eu ia fazer menos, mas o relógio não deixa.' }],
+            after: ['Classificado! Que tempo! O Hugi assistiu da linha de chegada. E da largada. Ao mesmo tempo!', { who: LOGI, text: 'Comigo foi igual. Eu comi tudo, até o osso, e o juiz de Utgard disse que o placar já estava pronto. Pronto ANTES!' }],
+          },
+          {
+            kind: 'swarm', goal: 'Tire a torcida da pista',
+            before: ['Invasão de campo! A torcida de Utgard entrou na pista, no feixe rosa. São uns drones de cachecol. Tire todos dali!'],
+            after: ['Pista limpa! Asgard doze, torcida zero!', { who: HEIMDALL, text: 'Uma coisa me incomoda. Ouço tudo o que respira. Aquele menino não respira.' }],
+          },
+          {
+            kind: 'hugi', goal: 'Vença a final com o Hugi',
+            before: ['É A FINAL! Dos cem metros! E dos mil! E de ontem! O Hugi está no X azul do mapa. Já está em todos os lugares, mas ali também.', { who: HUGI, text: 'Você vai perguntar como se ganha de mim. Não se ganha. Próxima pergunta.' }, { who: LOKI, text: 'Conselho de técnico: se você não ganha dele correndo, então… não sei. Eu só tenho o apito.' }],
+            after: [{ who: HUGI, text: 'Espera. Espera! Eu nunca… disse… “espera”… antes.' }, 'OURO PARA ASGARD! Ele está sem fôlego! O menino que não respira está sem fôlego!', { who: HUGI, text: 'Eu sou só uma ideia. E a ideia… não foi minha. Epa. Falei antes de pensar. Isso também é novo.' }, { who: HEIMDALL, text: 'Uma ideia. De quem?' }],
           },
         ],
       },

@@ -44,6 +44,8 @@ Para junho de 2027: quatro capítulos, um por semana. Continua o final de Porto 
 - **Charada:** "Já cheguei. E você, já pensou em parar?"
 - **Gancho:** sem fôlego, ele deixa escapar o que é: "Eu sou só uma ideia. A ideia não foi minha."
 
+**No jogo:** capítulo 2, para sair na terça, 8 de junho. Ele só acompanha quem passa de dezessete metros por segundo, e a freada tem de ser de uma vez: quem vai diminuindo aos poucos não o engana.
+
 ## Capítulo 3: "A Avó Invencível"
 
 **Vilã: Elli, a Vovó Campeã.** Bengala, cinturão de campeã e um metro e meio que ninguém move. Venceu todos os que já viveram, sem raiva de nenhum.
