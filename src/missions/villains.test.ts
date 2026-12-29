@@ -17,7 +17,7 @@ import { createMissions, KINDS } from './missions.ts';
 import { bodyParts, createBody, HAND_MADE, parentOf, rosterOf, TIDE, VILLAINS, walks } from './villain-body.ts';
 import type { Act, Part, Villain } from './villain-body.ts';
 import { SUN } from '../city/materials.ts';
-import { BITES, EMBER, BURNT, CORE_HEALTH, CRACKED, CRATE, ABREAST, AWAKE, CALM, CURIOUS, DEEP, EMBRACE, EXPOSED, DIZZY, FILING, GUST, LURKING, LOCK, PLEA, RESTING, SCREECH, SHY, SPRAWLED, TANGLED, TREMOR, WARNING, TWIGS, LOSE, ADRIFT, HEALS, NAPS, OAR, PERCHED, REFLECTIONS, REAL, RETURNED, SEEK, SHELL, SIP, SPLASH, SPUN, TRACK, TURNS, WEAK_BACK, WHISK, WOUND, FALLEN, JERK, ASTONISHED, BURNING, NUGGETS, PALM, COMPANY, FELLED, MERCY, NEARBY, HEAVE, SEEING_STARS, BAREHEADED, SPINNING, LISTENING, REPLY, SPEECHLESS, HOP, HOP_TIME, UPENDED, COMBED, OFFER, OVER, TEETER, GROUNDED, CAPLESS, CATCHES, KNOTTED, BELLY } from './villains.ts';
+import { BITES, EMBER, BURNT, CORE_HEALTH, CRACKED, CRATE, ABREAST, AWAKE, CALM, CURIOUS, DEEP, EMBRACE, EXPOSED, DIZZY, FILING, GUST, LURKING, LOCK, PLEA, RESTING, SCREECH, SHY, SPRAWLED, TANGLED, TREMOR, WARNING, TWIGS, LOSE, ADRIFT, HEALS, NAPS, OAR, PERCHED, REFLECTIONS, REAL, RETURNED, SEEK, SHELL, SIP, SPLASH, SPUN, TRACK, TURNS, WEAK_BACK, WHISK, WOUND, FALLEN, JERK, ASTONISHED, BURNING, NUGGETS, PALM, COMPANY, FELLED, MERCY, NEARBY, HEAVE, SEEING_STARS, BAREHEADED, SPINNING, LISTENING, REPLY, SPEECHLESS, HOP, HOP_TIME, UPENDED, COMBED, OFFER, OVER, TEETER, GROUNDED, CAPLESS, CATCHES, KNOTTED, BELLY, DAYBREAK } from './villains.ts';
 import { setLevel } from '../difficulty.ts';
 import { BEAM_TIME, TICK } from '../hero/beam.ts';
 import { STYLE } from '../hero/storm.ts';
@@ -294,6 +294,17 @@ function play({ missions, villains, run }: ReturnType<typeof duel>) {
   assert.ok(run(60, () => { missions.shield = 1; if (villains.act !== 'dash') villains.toy!.hurt(5); return villains.act === 'stun'; }), 'he never lay down');
 }
 
+/** Goes round the lanterns of Nótt until all three burn. */
+function light({ hero, missions, villains, run }: ReturnType<typeof duel>) {
+  assert.ok(run(60, () => {
+    missions.shield = 1;
+    hero.velocity.set(0, 0, 0);
+    const next = villains.lamps.find((l) => l.lit <= 0);
+    if (next) hero.position.copy(next.at).y += 1;
+    return villains.act === 'stun';
+  }), 'the mantle never opened');
+}
+
 /** Stands without armour before the Old Lady of the Iron Wood when she pulls. */
 function undress({ hero, missions, villains, run }: ReturnType<typeof duel>) {
   assert.ok(run(60, () => { missions.shield = 1; hero.velocity.set(0, 0, 0); hero.suited = villains.act !== 'dash'; return villains.act === 'stun'; }), 'she never pulled');
@@ -515,7 +526,7 @@ test('the ice of Thrym only cracks after he hits the ground, and only from the f
 
 test('the villains of Asgard never leave it, and those of the tide never go there', () => {
   for (const name of TIDE) assert.ok(rosterOf(false, false).includes(name) && !rosterOf(true, true).includes(name));
-  for (const name of ['thrym', 'thjazi', 'loki', 'fenrir', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'skoll', 'logi', 'alviss', 'velha', 'garm', 'ran', 'bragi', 'gunnlod', 'baugi', 'anoes', 'utgarda', 'elli', 'hugi', 'skrymir'] as const) {
+  for (const name of ['thrym', 'thjazi', 'loki', 'fenrir', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'skoll', 'logi', 'alviss', 'velha', 'nott', 'garm', 'ran', 'bragi', 'gunnlod', 'baugi', 'anoes', 'utgarda', 'elli', 'hugi', 'skrymir'] as const) {
     assert.ok(rosterOf(true, true).includes(name));
     assert.ok(!rosterOf(true, false).includes(name));
   }
@@ -1179,6 +1190,27 @@ test('Garm swats everything away until somebody throws his ball', () => {
   play(fight);
 });
 
+test('the mantle of Nótt opens only when the three lanterns burn together', () => {
+  const fight = duel('nott'), { hero, missions, villains, run, boss } = fight, { full } = boss, safe = () => { missions.shield = 1; };
+  run(1, safe);
+  boss.hurt(10);
+  assert.equal(boss.health, full);
+  // One alone does not last.
+  const { lamps } = villains;
+  assert.equal(lamps.length, 3);
+  const away = new Vector3().copy(boss.feet).setY(boss.feet.y + 14);
+  assert.ok(run(10, () => { safe(); hero.velocity.set(0, 0, 0); hero.position.copy(lamps[0].at).y += 1; return lamps[0].lit > 0; }));
+  assert.ok(run(25, () => { safe(); hero.velocity.set(0, 0, 0); hero.position.copy(away); return lamps[0].lit <= 0; }), 'she puts it out');
+  boss.hurt(10);
+  assert.equal(boss.health, full);
+  light(fight);
+  boss.hurt(10);
+  assert.equal(boss.health, full - 10);
+  assert.ok(run(DAYBREAK + 1, () => { safe(); return villains.act !== 'stun'; }));
+  boss.hurt(10);
+  assert.equal(boss.health, full - 10);
+});
+
 test('the shawl of the Old Lady keeps every blow until she pulls and there is no iron to pull', () => {
   const fight = duel('velha'), { hero, missions, villains, run, boss } = fight, { full } = boss;
   // In armour: she pulls the hero, and the blows are lost on her.
@@ -1635,6 +1667,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
     if (kind === 'hel') { sit(fight); missions.update(0, false); }
     if (kind === 'papao') meet(fight);
     if (kind === 'mapinguari') alarm(fight);
+    if (kind === 'nott' && villains.act !== 'stun') light(fight);
     if (kind === 'garm' && villains.act !== 'stun') play(fight);
     if (kind === 'ran' && villains.act !== 'stun') slip(fight);
     if (kind === 'romao' && villains.act !== 'stun' && !villains.tamed) sift(fight);
@@ -1672,6 +1705,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
       if (kind === 'papao') meet(fight);
       if (kind === 'mapinguari') alarm(fight);
+      if (kind === 'nott' && villains.act !== 'stun') light(fight);
       if (kind === 'garm' && villains.act !== 'stun') play(fight);
       if (kind === 'ran' && villains.act !== 'stun') slip(fight);
       if (kind === 'romao' && villains.act !== 'stun' && !villains.tamed) sift(fight);
@@ -1729,6 +1763,7 @@ test('no villain falls to two of the strongest attacks, even on a weak spot and 
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
       if (kind === 'papao') meet(fight);
       if (kind === 'mapinguari') alarm(fight);
+      if (kind === 'nott' && villains.act !== 'stun') light(fight);
       if (kind === 'garm' && villains.act !== 'stun') play(fight);
       if (kind === 'ran' && villains.act !== 'stun') slip(fight);
       if (kind === 'romao' && villains.act !== 'stun' && !villains.tamed) sift(fight);

@@ -15,7 +15,7 @@ export const SEASON_LENGTH = 4;
 /** Not Nina: the question mark is the clue. */
 const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', LOBISOMEM = 'Lobisomem', IARA = 'Iara', CURUPIRA = 'Curupira', CABRA = 'Cabra Cabriola', VAQUEIRO = 'Vaqueiro Misterioso', MAE = 'Mãe do Ouro', BOI = 'O Boi', FULO = 'Comadre Fulozinha', PISA = 'Pisadeira', ROMAO = 'Romãozinho', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', CUCA = 'A Cuca', RATATOSK = 'Ratatosk, de Asgard', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
 
-const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', ALVISS = 'Alvíss, o Sabe-Tudo', VELHA = 'Velha do Bosque de Ferro', SKRYMIR = 'Skrymir, o Dorminhoco', HUGI = 'Hugi, o Veloz', ELLI = 'Elli, a Vovó Campeã', UTGARDA = 'Utgarda-Loki', BRAGI = 'Bragi, o poeta', ANOES = 'Fjalar e Galar', BAUGI = 'Baugi, o Furador', GUNNLOD = 'Gunnlöð, a guardiã', MAES = 'As nove mães do Heimdall', RAN = 'Rán, a dona da rede', GARM = 'Garm, o cão da porta', FILHA = 'A filha da Sól', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
+const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', ALVISS = 'Alvíss, o Sabe-Tudo', VELHA = 'Velha do Bosque de Ferro', SKRYMIR = 'Skrymir, o Dorminhoco', HUGI = 'Hugi, o Veloz', ELLI = 'Elli, a Vovó Campeã', UTGARDA = 'Utgarda-Loki', BRAGI = 'Bragi, o poeta', ANOES = 'Fjalar e Galar', BAUGI = 'Baugi, o Furador', GUNNLOD = 'Gunnlöð, a guardiã', MAES = 'As nove mães do Heimdall', RAN = 'Rán, a dona da rede', GARM = 'Garm, o cão da porta', NOTT = 'Nótt, a senhora de preto', FILHA = 'A filha da Sól', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
 
 // The whole season is planned in historia-asgard.md.
 const ASGARD: Season[] = [
@@ -627,6 +627,32 @@ const ASGARD: Season[] = [
             kind: 'garm', goal: 'Passe pelo cão da porta',
             before: [{ who: GARM, text: 'AU.' }, { who: HEL_LADY, text: 'Ele está no X cor de caramelo. É um bom cachorro. Só leva a porta a sério demais. Nunca aprendi do que ele gosta.' }],
             after: [{ who: HEL_LADY, text: 'Isso no peito dele… é geleia de morango. Eu sabia que o pote não tinha se aberto sozinho.' }, { who: GARM, text: 'Au. Au-au. Auuu. Au.' }, { who: HEL_LADY, text: 'Ele não dorme, mas repara. Diz que toda noite uma senhora de preto atravessa a ponte e para ao lado do Heimdall. E pergunta: ele, já dormiu?' }, 'Uma senhora de PRETO! Que some no ESCURO! Heimdall, você viu? …Heimdall? Ele está falando com um poste.'],
+          },
+        ],
+      },
+      {
+        name: 'A Senhora de Preto', villain: 'nott',
+        about: 'Toda noite, uma senhora de manto escuro atravessa a ponte e para ao lado do Heimdall. Cor que some, some no escuro. O Ratatosk já escreveu o nome dela na lista. Três vezes.',
+        steps: [
+          {
+            kind: 'tour', goal: 'Acenda os faróis da ilha',
+            before: ['A noite chegou CEDO! E não quer ir embora! Acenda os faróis, herói, pelos feixes brancos! Não é medo. É que eu enxergo melhor com luz. E abraçado em alguém.', { who: HEIMDALL, text: 'É ela. Vem toda noite e me faz sempre a mesma pergunta. Eu digo “amanhã”. Já faz… muitos amanhãs.' }],
+            after: ['Acesos! Todos! …Apagou um. APAGOU UM! Quem é que apaga farol?!', { who: IDUNA, text: 'Quem quer que os outros descansem, talvez.' }],
+          },
+          {
+            kind: 'swarm', goal: 'Espante os ferrões do escuro',
+            before: [{ who: HEIMDALL, text: 'Zumbido, no feixe rosa. Antes eu contava as asas de longe. Agora… dez? Trinta? Uma mosca?' }, 'São Ferrões! Só voam no escuro, os covardes! Eu também sou um pouco covarde, mas de dia!'],
+            after: ['Fugiram! E a noite nem se mexeu. Ficou parada, olhando. Parece que… achou graça?', { who: LOKI, text: 'Uma senhora elegante, que some sem fazer barulho e leva a culpa de tudo. Gostei dela.' }],
+          },
+          {
+            kind: 'race', goal: 'Siga o rastro de orvalho',
+            before: ['Tem gotinhas na grama, em fila! É o cavalo dela, o Hrímfaxi! Ele baba orvalho! Siga pelos anéis azuis, antes que o sol seque!', { who: BRAGI, text: 'O orvalho é a baba de um cavalo. Mil anos de poesia, e ninguém teve coragem de rimar isso.' }],
+            after: ['O rastro para no posto do Heimdall. TODA noite. E tem uma marca na grama, do lado dele, de alguém que fica ali parado, esperando.', { who: HEIMDALL, text: 'Ela só me faz companhia. Eu devia ter contado antes. Deve ser cansaço.' }],
+          },
+          {
+            kind: 'nott', goal: 'Pergunte à senhora de preto',
+            before: [{ who: NOTT, text: 'Boa noite. Já vi essa cara antes: a de quem perdeu uma coisa e resolveu culpar o escuro.' }, 'Ela está no X lilás! É linda! Quer dizer: SUSPEITA! Lindamente suspeita!'],
+            after: [{ who: NOTT, text: 'O vermelho não é meu. O vermelho é fogo, meu bem. Quem cuida do fogo mora na outra ponta. Também nunca dorme. E também me diz sempre: amanhã.' }, { who: NOTT, text: 'Heimdall. Eu trouxe um sono para você. Está dobrado há mil anos, mas é bom. Hoje?' }, 'Heimdall? Responda! Heimdall?! Alguém o PEGOU! Ele… ah. Ele está roncando.', { who: MAES, text: '“Shhh.” “SHHH.” “Ninguém fala.” “O menino dormiu.”' }],
           },
         ],
       },

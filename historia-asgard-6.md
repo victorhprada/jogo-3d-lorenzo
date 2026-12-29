@@ -71,6 +71,8 @@ O capítulo sai no Dia das Crianças, 12 de outubro. É o mais brincalhão dos q
 - **Final do capítulo:** ela não leva cores, só as cobre, e devolve todas de manhã. Para na ponte toda noite para oferecer um sono ao Heimdall. "Ele sempre me diz a mesma coisa: amanhã."
 - **Gancho:** "O vermelho é fogo, meu bem. Quem cuida do fogo mora na outra ponta. Também nunca dorme. E também me diz: amanhã." No rádio, o Heimdall não responde. Está roncando.
 
+**No jogo:** para sair na terça, 19 de outubro. A chave é `nott`. O lampião aceso tem uma chama grande e um halo, e o apagado não tem chama nenhuma: dá para distinguir sem depender da cor. Se a luta anda, os lampiões vão atrás. O cavalo fica por perto, pastando, e levanta a cabeça quando o manto se abre.
+
 ## Capítulo 4: "A Outra Ponta"
 
 **Vilão: Surt, o vigia do fogo.** Gigante de carvão, de ombros caídos, com uma espada enorme e apagada no colo. Guarda a fronteira do mundo do fogo desde antes de existirem os dias. Não quer briga. Só não sabe sair do posto.

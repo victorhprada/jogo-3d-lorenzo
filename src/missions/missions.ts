@@ -61,6 +61,7 @@ export const KINDS = {
   romao: { name: 'Romãozinho', brief: 'Correndo, ninguém me pega. Só me pega quem não tem pressa', color: 0xd8202c, fight: true },
   ran: { name: 'Rán, a Dona da Rede', brief: 'Cada nó eu dei à mão. Tenho mil malhas perfeitas. Quase mil', color: 0x2fc4c9, fight: true },
   garm: { name: 'Garm, o Cão da Porta', brief: 'Nunca saio da porta. Só por uma coisa. E ninguém nunca joga', color: 0xe08a2e, fight: true },
+  nott: { name: 'Nótt, a Senhora de Preto', brief: 'Acenda uma luz, e eu me mudo para o lado. Sempre sobra um canto para mim', color: 0x8a7bff, fight: true },
   velha: { name: 'Velha do Bosque de Ferro', brief: 'O que é de ferro vem para o meu colo. O que não é, eu nem enxergo', color: 0x9fb4c8, fight: true },
   alviss: { name: 'Alvíss, o Sabe-Tudo', brief: 'Sei o nome de tudo, em todas as línguas. Só não me pergunte que horas são', color: 0xb08aff, fight: true },
   logi: { name: 'Logi, o Fogo Comilão', brief: 'Como a carne, o osso e o prato. Só não aceito o que me servem no copo', color: 0xff6a14, fight: true },
@@ -119,6 +120,7 @@ const LINES: Record<Villain, [string, string]> = {
   romao: ['“O Saci já era! Agora o Saci sou EU!” O vento girou, rindo.', '“Vocês… sabem o meu nome?” Ele parou de rodar. E sorriu, com um dente a menos.'],
   ran: ['Caiu no mar, é meu. Âncora, guarda-chuva, herói… Eu guardo tudo.', '“Está bem, está bem. Você passou por onde ninguém passa.” Ela dobrou a rede e arrumou o cabelo. “E o meu neto, já dormiu?”'],
   garm: ['AU.', '“Au!” Ele lambeu você da cabeça aos pés e deixou a porta aberta. A mancha no peito tem cheiro de morango.'],
+  nott: ['No escuro, todos se acham corajosos.', '“Eu não levo cor nenhuma, meu bem. Só cubro. De manhã, devolvo todas.” Ela alisou a crina do cavalo. “E ele, já dormiu?”'],
   velha: ['Leve tudo. Menos a lanterna. Por favor, menos a lanterna.', 'A Velha do Bosque de Ferro baixou as agulhas. No vaso vazio dela, alguma coisa verde se mexeu.'],
   alviss: ['Na verdade, tecnicamente, você está errado.', 'O Alvíss fechou o livro, coçou a barba e disse três palavras que nunca tinha dito: “eu não sei”.'],
   logi: ['Você vai terminar esse telhado?', 'Buuurp! O Logi pediu desculpas e devolveu os bancos da praça. Meio chamuscados.'],
@@ -676,6 +678,7 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
         : missions.active === 'romao' ? (villains.tamed ? 'Acabou o vento: o gorro está com o Saci!' : villains.act === 'stun' ? 'Ele caiu sentado, sem o gorro!' : villains.act === 'dash' ? 'Dentro do vento, nada o atinge.' : 'O Saci veio, devagar, com uma peneira.')
         : missions.active === 'ran' ? (villains.act === 'stun' ? 'Ela se enrolou na própria rede!' : villains.act === 'dash' ? 'A rede se abriu no ar e vem vindo!' : 'A rede dela não deixa passar nada.')
         : missions.active === 'garm' ? (villains.act === 'stun' ? 'Barriga para cima! Ninguém está na porta!' : villains.act === 'dash' ? 'Ele esqueceu a porta e saiu correndo!' : 'Ele não sai da porta e rebate tudo com a pata.')
+        : missions.active === 'nott' ? (villains.act === 'stun' ? 'Não sobrou sombra! O manto está aberto!' : 'O manto dela engole tudo o que chega perto.')
         : missions.active === 'velha' ? (villains.act === 'stun' ? 'Ela está tonta e sem o xale!' : villains.act === 'dash' ? 'Tudo o que é de ferro está indo para o colo dela…' : 'O xale dela apara tudo.')
         : missions.active === 'alviss' ? (villains.act === 'stun' ? 'Os pés dele viraram pedra!' : villains.sunned > 0.3 ? 'Ele está suando atrás do guarda-chuva…' : 'Ele tem resposta para tudo.')
         : missions.active === 'logi' ? (villains.act === 'stun' ? 'Virou uma brasinha com soluço!' : villains.swell > 1.3 ? 'Ele está cada vez maior!' : 'Ele ainda está com fome.')
