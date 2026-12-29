@@ -5,6 +5,12 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 61, day: '2027-03-23', area: 'aventura', title: 'O Dia que Não Acabava: capítulo 4, Nana, Cuca', news: [
+    'O final da temporada: a cidade inteira ensaia uma cantiga de ninar pelo rádio, inclusive a Dona Marola.',
+    'Uma vilã nova, a Cuca, a que Não Consegue Dormir: uma senhora de touca, numa cama que flutua numa nuvem.',
+    'Uma cena especial no fim. Depois de um mês inteiro de tarde, chega a hora que o Porto estava esperando.',
+    'Com os quatro capítulos completos, a insígnia O Último Minuto já pode ser sua, até 4 de abril.',
+  ] },
   { pull: 60, day: '2027-03-16', area: 'aventura', title: 'O Dia que Não Acabava: capítulo 3, A Barriga que Fazia Tique-Taque', news: [
     'Todos os relógios do Porto sumiram, e o tique-taque deles está andando pela ilha.',
     'Um vilão novo, o Mapinguari, o Guardador de Horas: um olho só, a boca na barriga e uma bromélia no ombro.',
