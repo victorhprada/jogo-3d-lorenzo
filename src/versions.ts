@@ -5,6 +5,12 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 99, day: '2027-12-28', area: 'aventura', title: 'Treze Batidas na Porta: capítulo 4, O Fundo do Saco', news: [
+    'A mãe dos treze desceu a montanha, com o saco nas costas e uma lista que não acaba mais. Todo mundo está nela.',
+    'Grýla, a Dona da Lista: chifres com guizos, óculos na ponta do nariz e um saco onde cabe tudo.',
+    'Olhe para o céu de Asgard: tem uma estrela em cima de Valhalla, e ela cresce a cada capítulo. Do que é feita? De perto dá para ver.',
+    'Quem completar os quatro capítulos até 9 de janeiro pega A Estrela de Colheres na loja, de graça.',
+  ] },
   { pull: 98, day: '2027-12-21', area: 'aventura', title: 'Treze Batidas na Porta: capítulo 3, A Noite Mais Comprida', news: [
     'É a noite mais comprida do ano, e Asgard inteira resolveu tricotar. Com pressa.',
     'O Gato do Natal: preto, macio, do tamanho de uma casa e com neve no focinho. Ele não está caçando. Está reparando no seu casaco.',
