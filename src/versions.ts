@@ -5,6 +5,11 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 98, day: '2027-12-21', area: 'aventura', title: 'Treze Batidas na Porta: capítulo 3, A Noite Mais Comprida', news: [
+    'É a noite mais comprida do ano, e Asgard inteira resolveu tricotar. Com pressa.',
+    'O Gato do Natal: preto, macio, do tamanho de uma casa e com neve no focinho. Ele não está caçando. Está reparando no seu casaco.',
+    'Tem meia nova para entregar, uma fogueira para guardar e um fio de lã que dá a volta na cidade.',
+  ] },
   { pull: 97, day: '2027-12-14', area: 'aventura', title: 'Treze Batidas na Porta: capítulo 2, O Pai no Sofá', news: [
     'O mapa a lápis leva a uma montanha, e a montanha leva a um sofá. Nele mora o pai dos treze irmãos.',
     'Leppalúði, o Pai no Sofá: trezentos invernos sem se levantar, um saco de batatas e pantufas de coelho. E o sofá tem esquis.',
