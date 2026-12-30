@@ -69,6 +69,8 @@ Os barcos do porto amanhecem de cabeça para baixo, em fila, muito bem arrumados
 - **Charada:** "Sempre tenho uma saída. E ninguém nunca foi me esperar na porta."
 - **Gancho:** entalada, ela ri até chorar. "Vocês ainda não perceberam? Vocês entraram, jantaram e limparam os pés na MINHA MÃE." Todas as luzes do navio piscam. De duas em duas.
 
+**No jogo:** para sair na terça, 16 de novembro. A chave é `caninana`. Além de descer com força, vale estar em pé na tampa quando ela sai. As escotilhas andam com a luta: se o herói vai para longe, elas aparecem perto dela de novo.
+
 ## Capítulo 4: "Subam a Bordo"
 
 O navio apita e solta as cordas. Se ninguém embarcar, vai embora, com todas as histórias dentro. A Dona Marola, com a voz bem pequena, conta pelo rádio o que viu quando tinha sete anos. Ninguém ri.

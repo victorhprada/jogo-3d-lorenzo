@@ -13,7 +13,7 @@ export interface Season { name: string; until: string; chapters: Chapter[] }
 export const SEASON_LENGTH = 4;
 
 /** Not Nina: the question mark is the clue. */
-const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', LOBISOMEM = 'Lobisomem', IARA = 'Iara', CURUPIRA = 'Curupira', CABRA = 'Cabra Cabriola', VAQUEIRO = 'Vaqueiro Misterioso', MAE = 'Mãe do Ouro', BOI = 'O Boi', FULO = 'Comadre Fulozinha', PISA = 'Pisadeira', ROMAO = 'Romãozinho', ALAMOA = 'Alamoa, a moça de luz', BARBA = 'Barba Ruiva, em alguma idade', HONORATO = 'Honorato, uma voz da noite', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', CUCA = 'A Cuca', RATATOSK = 'Ratatosk, de Asgard', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
+const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', LOBISOMEM = 'Lobisomem', IARA = 'Iara', CURUPIRA = 'Curupira', CABRA = 'Cabra Cabriola', VAQUEIRO = 'Vaqueiro Misterioso', MAE = 'Mãe do Ouro', BOI = 'O Boi', FULO = 'Comadre Fulozinha', PISA = 'Pisadeira', ROMAO = 'Romãozinho', ALAMOA = 'Alamoa, a moça de luz', BARBA = 'Barba Ruiva, em alguma idade', HONORATO = 'Honorato, uma voz da noite', CANINANA = 'Maria Caninana, a irmã divertida', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', CUCA = 'A Cuca', RATATOSK = 'Ratatosk, de Asgard', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
 
 const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', ALVISS = 'Alvíss, o Sabe-Tudo', VELHA = 'Velha do Bosque de Ferro', SKRYMIR = 'Skrymir, o Dorminhoco', HUGI = 'Hugi, o Veloz', ELLI = 'Elli, a Vovó Campeã', UTGARDA = 'Utgarda-Loki', BRAGI = 'Bragi, o poeta', ANOES = 'Fjalar e Galar', BAUGI = 'Baugi, o Furador', GUNNLOD = 'Gunnlöð, a guardiã', MAES = 'As nove mães do Heimdall', RAN = 'Rán, a dona da rede', GARM = 'Garm, o cão da porta', NOTT = 'Nótt, a senhora de preto', SURT = 'Surt, o vigia do fogo', FILHA = 'A filha da Sól', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
 
@@ -1422,6 +1422,32 @@ const PORTO: Season[] = [
             kind: 'barba', goal: 'Aceite um abraço',
             before: [{ who: BARBA, text: 'Vem cá! Ninguém mais me abraça! Só um abraço! Um! …Está bem, dois.' }, 'Está no X cor de fogo, dentro da poça. Hoje de manhã ele tinha cinco anos. Cuidado: eu acho que ele não sabe a força que tem.'],
             after: [{ who: BARBA, text: 'Eu conheço essa letra! A menina do cais. Ela tinha sete anos e perguntava TUDO. Eu tinha… bom, depende da hora.' }, { who: MAROLA, text: 'Essa letra é minha. Eu tinha sete anos. Achei que ninguém fosse guardar isso.' }, 'Dona Marola? Alô? …Ela desligou o rádio.'],
+          },
+        ],
+      },
+      {
+        name: 'Quem Virou o Barco?', villain: 'caninana',
+        about: 'Os barcos do porto amanheceram de cabeça para baixo, em fila, muito bem arrumados. No rádio, o moço educado suspira: “É a minha irmã.” Ela só queria que alguém olhasse. Para ela, de preferência.',
+        steps: [
+          {
+            kind: 'tour', goal: 'Desvire os barcos',
+            before: ['Os barcos amanheceram de cabeça para baixo! Em fila! Por ordem de tamanho! Passe pelos feixes brancos e desvire um por um.', { who: HONORATO, text: 'Boa noite. Peço desculpas. É a minha irmã. Ela não faz por mal. Quer dizer… um pouco.' }],
+            after: ['Pronto, todos em pé. Espere. O primeiro já virou de novo. E tem alguém rindo.', { who: SACI, text: 'Virar tudo ao contrário e sair rindo? Nina, essa menina tem TALENTO.' }],
+          },
+          {
+            kind: 'swarm', goal: 'Defenda o navio',
+            before: ['Os Ferrões estão atacando o navio! No feixe rosa! E o navio… o navio se ENCOLHEU. Navio não se encolhe!'],
+            after: ['Vou anotar. Item um: casco morno. Item dois: mudou de lugar sem a âncora. Item três: se encolheu. Item três, de novo: SE ENCOLHEU.', { who: HONORATO, text: 'Ela se assusta com barulho. O navio, digo. Obrigado por cuidar dela.' }],
+          },
+          {
+            kind: 'delivery', goal: 'Leve as desculpas',
+            before: [{ who: HONORATO, text: 'Escrevi um pedido de desculpas para cada dono de barco, com flores. Pode levar, no feixe amarelo? Eu mesmo iria, mas de dia eu… fico um pouco comprido.' }],
+            after: [{ who: CANINANA, text: 'Flores? FLORES, Honorato? Eu passo a noite inteira virando barco e você manda FLORES?' }, { who: HONORATO, text: 'Boa noite, Maria.' }],
+          },
+          {
+            kind: 'caninana', goal: 'Encontre a irmã divertida',
+            before: [{ who: CANINANA, text: 'Ele é o bonzinho. Eu sou a divertida. Quer ver como se vira um herói?' }, 'Está no X amarelo! Ela tirou as escotilhas do navio e pôs no meio da rua. Quem é que anda por aí com as próprias portas?'],
+            after: [{ who: CANINANA, text: 'Sabe por que eu estou brava? Vocês entraram, jantaram e limparam os pés. Na MINHA MÃE.' }, 'Eu… o quê? Quem? ONDE é que eu limpei os pés?', { who: MAROLA, text: 'Nina, minha filha. Sente-se. Está na hora de eu contar um causo. O único que eu nunca contei.' }],
           },
         ],
       },

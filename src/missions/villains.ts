@@ -25,6 +25,7 @@ import { buildNet } from './bodies/ran.ts';
 import { buildPost } from './bodies/surt.ts';
 import { buildMirror } from './bodies/alamoa.ts';
 import { buildPuddle } from './bodies/barba.ts';
+import { buildHatch } from './bodies/caninana.ts';
 import { buildLantern, buildSteed } from './bodies/nott.ts';
 import { buildToy } from './bodies/garm.ts';
 import { buildWhirl } from './bodies/romao.ts';
@@ -83,6 +84,7 @@ const LOOKS: Record<Villain, { size: number; middle: number; radius: number; hea
   surt: { size: 2.5, middle: 2.8, radius: 2.6, health: 420 },
   alamoa: { size: 2.2, middle: 2.8, radius: 2.2, health: 400 },
   barba: { size: 2.4, middle: 2.8, radius: 2.6, health: 410 },
+  caninana: { size: 2.4, middle: 2.9, radius: 2.3, health: 420 },
   velha: { size: 2.7, middle: 2.8, radius: 2.2, health: 400 },
   alviss: { size: 2.6, middle: 2.6, radius: 2.1, health: 400 },
   logi: { size: 2.5, middle: 2.6, radius: 2.1, health: 390 },
@@ -223,6 +225,10 @@ const MIRROR = { half: 1.7, tall: 5.4 }, LAMP_AT = [-0.3, 1.86, 0.5], DAZZLE = 0
 /** Barba Ruiva: inside his puddle the water makes him anew at every blow. But he goes after whoever leaves, arms open, to a hug. Out of the water and in peace he is dry after DRYING seconds: his beard puffs up like a pompom and he has no strength left for PUFFED seconds. A blow before that sends him running back to the puddle. */
 export const DRYING = 5, PUFFED = 10;
 const PUDDLE = 5.5, FAREWELL = 34; // radius of the puddle, and how far he goes after somebody (m)
+/** Maria Caninana: a snake is never where the blow lands. She has four hatches, goes down one and comes up another, UNDERNEATH seconds later. The water bubbles at the one she has chosen for the last BUBBLES of them. Whoever lands on that lid with force, or is standing on it when she comes, stops her halfway: stuck for WEDGED seconds. */
+export const UNDERNEATH = 4, BUBBLES = 2.6, WEDGED = 11;
+export const HATCH = 1.9; // radius of a hatch (m)
+const HATCHES = 4, ON_LID = 3.8, SUNK = 9; // hatches; how close to the middle a hard landing shuts the lid (m); how deep she goes (m)
 /** The Old Lady of the Iron Wood: her shawl of mail stops everything. When she lifts her needles she pulls all the iron there is, the armour of the hero too. Without his armour there is nothing to pull: what she had gathered flies back at her all at once, and she is dizzy, without the shawl. Estrondo cannot undress, but his axe, thrown while she pulls, arrives so fast that it does the same. Seconds of pulling and of being dizzy, how far (m) and how hard (m/s²) she pulls, how near (m) is in her lap and what that costs, seconds from the needles going up until the pull works. */
 export const SPUN = 13;
 const PULLING = 5.5, MAGNET = 55, TOW = 15, LAP = 5.5, HUG = 0.24, HUM = 0.5;
@@ -236,8 +242,8 @@ const COFFEES = 4, BESIDE = 4.5, MANNERS = 0.7, DESCENT = 1.3, SWOOP = 44, SWOOP
 const BITE_REACH = 27, GNAW = 43, GNAW_DAMAGE = 0.2, MAW_UP = [0.62, 1.55], MAW_DOWN = [1.21, 0.28], DIG = 2, RUNGS = 34;
 const DASH = 58, DASH_DAMAGE = 0.2, HELPERS = 3, OPEN_TIME = 11;
 
-/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, a lady who has company at last, somebody's grandmother, whoever sleeps under the bed, who keeps a promise, who never knew what comes after, who only had an appetite, who has understood everything at last, whose pot has a flower, who only wanted a hug, who only wanted to be looked at, who only needed somebody to stand in for him, who only covers the colours and gives them back every morning, who only wanted somebody to throw the ball, whose grandson finally sleeps, who is only naughty, who hates to look up, who only wants somebody to knock first, who never leaves the ground while somebody pokes her, who has not had an idea in a hundred years, who sings to three pots, who measures twice and gets it wrong both times, who finished each other, who dances, who is fond of gold, a man of few words, who is good at imitations, who learned to lose, who enjoyed the match more than anybody, who was, for once, second, who finally had a good night, who found his way home, who came to see who was not looking, who had company, who found every receipt, or who has just fallen asleep. */
-const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll', 'logi', 'alviss', 'velha', 'lobisomem', 'mula', 'iara', 'curupira', 'skrymir', 'hugi', 'elli', 'utgarda', 'cabra', 'vaqueiro', 'mae', 'boi', 'anoes', 'baugi', 'gunnlod', 'bragi', 'perna', 'fulo', 'pisa', 'romao', 'ran', 'garm', 'nott', 'surt', 'alamoa', 'barba'];
+/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, a lady who has company at last, somebody's grandmother, whoever sleeps under the bed, who keeps a promise, who never knew what comes after, who only had an appetite, who has understood everything at last, whose pot has a flower, who always had a way out, who only wanted a hug, who only wanted to be looked at, who only needed somebody to stand in for him, who only covers the colours and gives them back every morning, who only wanted somebody to throw the ball, whose grandson finally sleeps, who is only naughty, who hates to look up, who only wants somebody to knock first, who never leaves the ground while somebody pokes her, who has not had an idea in a hundred years, who sings to three pots, who measures twice and gets it wrong both times, who finished each other, who dances, who is fond of gold, a man of few words, who is good at imitations, who learned to lose, who enjoyed the match more than anybody, who was, for once, second, who finally had a good night, who found his way home, who came to see who was not looking, who had company, who found every receipt, or who has just fallen asleep. */
+const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll', 'logi', 'alviss', 'velha', 'lobisomem', 'mula', 'iara', 'curupira', 'skrymir', 'hugi', 'elli', 'utgarda', 'cabra', 'vaqueiro', 'mae', 'boi', 'anoes', 'baugi', 'gunnlod', 'bragi', 'perna', 'fulo', 'pisa', 'romao', 'ran', 'garm', 'nott', 'surt', 'alamoa', 'barba', 'caninana'];
 
 const rand = (n: number) => (Math.random() - 0.5) * 2 * n;
 const between = (a: number, b: number) => a + Math.random() * (b - a);
@@ -310,6 +316,17 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
   const potOf = (size: number) => { const mesh = add(new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(jar!, clay)); mesh.scale.setScalar(size); mesh.castShadow = true; mesh.visible = false; return mesh; };
   const honeys = jar ? Array.from({ length: 5 }, () => ({ at: new THREE.Vector3(), full: false, mesh: potOf(1.35) })) : [], carried = jar ? potOf(0.5) : null;
   if (typeof document !== 'undefined' && carried) { const skin = createSkin('fulo'); for (const { mesh } of honeys) mesh.material = skin; carried.material = skin; }
+  // The hatches of Maria Caninana.
+  const doors = roster.includes('caninana') ? (() => {
+    const { rim, hole, lid } = buildHatch(HATCH), brass = new THREE.MeshStandardMaterial({ color: 0xd9a441, roughness: 0.3, metalness: 0.8 }), paint = new THREE.MeshStandardMaterial({ color: 0xf0ece0, roughness: 0.45, metalness: 0.2 });
+    return [0, 1, 2, 3].map(() => {
+      const group = add(new THREE.Group()), cover = new THREE.Mesh(lid, paint), edge = new THREE.Mesh(rim, brass);
+      cover.castShadow = edge.castShadow = true;
+      group.add(edge, new THREE.Mesh(hole, new THREE.MeshBasicMaterial({ color: 0x0a1c26 })), cover);
+      group.visible = false;
+      return { group, cover };
+    });
+  })() : null;
   // The puddle of Barba Ruiva.
   const pond = roster.includes('barba') ? (() => {
     const { water, ground, ripple } = buildPuddle(PUDDLE), group = add(new THREE.Group()), flat = (color: number, opacity: number) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false });
@@ -524,6 +541,9 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
   let frights = 0, lapse = 0, noticed = 0;
   const track = new THREE.Vector3(), course = new THREE.Vector3();
   let swell = 1, meals = 0, sunned = 0, note = 0, shade = 0, stayed = 0, hugged = 0;
+  /** The hatches of Maria Caninana, and how much each lid shakes; the one she is coming out of, whether she is jumping into one, and how long before she can again. */
+  const hatches = Array.from({ length: HATCHES }, () => ({ at: new THREE.Vector3(), shake: 0 }));
+  let out = hatches[0], sinking = false, ashore = 0;
   /** The puddle of Barba Ruiva, how wet he is (1 to 0) and how old: a boy, a man, an old man. */
   const puddle = new THREE.Vector3();
   let wet = 1, age = 1, ripples = 0;
@@ -857,6 +877,14 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       say(['“Ai! Era para ser um ABRAÇO!” E ele correu de volta para a poça.', '“Vocês nunca esperam eu chegar!” Ele voltou correndo para a água.', 'O golpe o assustou, e ele disparou para a poça.'][frights++ % 3]);
       hint = 5;
       go('dash', 9);
+      return;
+    }
+    if (who === 'caninana' && act !== 'stun') {
+      f.flash = 0;
+      if (act === 'dash' || act === 'leap') return;
+      puff(f.position, 0xffc81f, 5);
+      if (hint <= 0) { say(['Ela dobrou a cintura para trás, e o golpe passou. “Olé!”', '“Errou! Cobra não tem lado, sabia?”', '“Quase! Minha mãe erra menos. E ela é um NA…” Ela tapou a boca. “Nada.”'][tries++ % 3]); hint = 9; }
+      if ((act === 'walk' || act === 'idle') && ashore <= 0) duck(f);
       return;
     }
     if (who === 'velha' && act !== 'stun') {
@@ -3568,6 +3596,87 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     else cool = 0.5;
   }
 
+  // --- Maria Caninana: in by one hatch, out by another. ---
+  /** Opens the hatches around a place. */
+  function fitHatches(f: Figure) {
+    const turn = Math.random() * 6.3, base = f.feet.clone(), others = hatches.map((h) => h.at);
+    for (const at of others) at.set(1e4, 0, 1e4);
+    hatches.forEach((h, i) => { h.shake = 0; roomFor(f, base, turn + (i * Math.PI * 2) / HATCHES, [9, 11, 7, 13, 15], h.at, others); });
+  }
+  const lidOf = (h: (typeof hatches)[number]) => Math.hypot(hero.position.x - h.at.x, hero.position.z - h.at.z);
+  /** Into the nearest hatch. */
+  function duck(f: Figure) {
+    const h = hatches.reduce((a, b) => (a.at.distanceTo(f.feet) < b.at.distanceTo(f.feet) ? a : b));
+    from.copy(f.feet);
+    aimed.copy(h.at);
+    velocity.set(0, 0, 0);
+    sinking = true;
+    out = hatches.filter((x) => x !== h)[Math.floor(Math.random() * (HATCHES - 1))];
+    go('leap', 0.6);
+  }
+  function wedge(f: Figure) {
+    f.feet.copy(out.at);
+    f.radius = LOOKS.caninana.radius;
+    out.shake = 0;
+    puff(spot.copy(out.at).setY(out.at.y + 1), 0xbff2ff, 40);
+    say(['TOC! A tampa bateu na cabeça dela. “Ei! Quem é que fica parado numa PORTA?”', 'POC! Metade saiu, metade não. “Me empurra! Não, me puxa! Não, ESPERA!”', 'CLANC! Entalada! “Isso não vale! Ninguém nunca me esperou aqui!”'][round++ % 3]);
+    hint = 6;
+    go('stun', WEDGED);
+  }
+  function hatcher(f: Figure, dt: number) {
+    ashore -= dt;
+    if (act === 'stun') {
+      f.feet.y = out.at.y - LOOKS.caninana.size * 0.8;
+      face(f, dt, 3);
+      if (Math.random() < dt * 7) combat.particles.emit(f.feet.x + rand(1.6), out.at.y + 0.6, f.feet.z + rand(1.6), rand(1), 2.4, rand(1), 0.8, 0.3, 0xbff2ff, 0.3);
+      if (clock < length) return;
+      f.feet.copy(out.at);
+      say(['PLOP! Ela se soltou. “Eu ia sair AGORA mesmo.”', 'PLOP! “Não conte para o Honorato. Ele vai rir com educação.”'][bites++ % 2]);
+      quake(f.feet);
+      go('strike', 0.6);
+      cool = pause(1, 1.6);
+      ashore = 1.5;
+      return;
+    }
+    if (act === 'dash') { // below the street
+      f.feet.copy(out.at);
+      const left = length - clock, h = out;
+      if (left > BUBBLES) return;
+      if (h.shake === 0 && hint <= 4) { say(['A água está borbulhando numa das tampas…', 'Glub, glub. De qual delas vem esse barulho?', 'Uma tampa começou a tremer.'][lies++ % 3]); hint = 4; }
+      h.shake = 1 - left / BUBBLES + 0.05;
+      if (Math.random() < dt * 40) combat.particles.emit(h.at.x + rand(HATCH), h.at.y + 0.4, h.at.z + rand(HATCH), rand(0.5), 2.5 + rand(1.5), rand(0.5), 0.7, 0.35, 0xbff2ff, 0.4);
+      if (hero.landed > THUD && lidOf(h) < ON_LID && Math.abs(hero.position.y - h.at.y) < 2) { wedge(f); return; }
+      if (left > 0) return;
+      if (lidOf(h) < HATCH + 0.7 && hero.position.y < h.at.y + 1.6 && hero.position.y > h.at.y - 1) { wedge(f); return; }
+      h.shake = 0;
+      f.feet.copy(h.at);
+      f.radius = LOOKS.caninana.radius;
+      f.yaw = Math.atan2(chest.x - h.at.x, chest.z - h.at.z);
+      puff(spot.copy(h.at).setY(h.at.y + 1.5), 0xbff2ff, 50);
+      quake(f.feet);
+      if (hint <= 4) { say(['“Surpresa!” Ela saiu por outra tampa, molhando tudo.', '“Achou que era aquela? Eu também!”', '“Tcharam! Sempre tem outra saída!”'][frights++ % 3]); hint = 7; }
+      go('strike', 0.6);
+      cool = pause(1, 1.5);
+      ashore = 1.4;
+      return;
+    }
+    if (act === 'leap' && sinking) {
+      arc(f);
+      if (clock < length) return;
+      sinking = false;
+      puff(spot.copy(f.feet).setY(f.feet.y + 0.8), 0xbff2ff, 30);
+      f.radius = 0;
+      go('dash', UNDERNEATH);
+      return;
+    }
+    if (act === 'walk' && Math.min(...hatches.map((h) => Math.hypot(h.at.x - chest.x, h.at.z - chest.z))) > 40) { fitHatches(f); for (const h of hatches) puff(h.at, 0xbff2ff, 14); if (hint <= 0) { say('As escotilhas vieram junto. O chão da rua não gostou nada disso.'); hint = 9; } }
+    brawl(f, dt, (flat, up) => { if (flat < 9 && up < 5) quake(f.feet); else fan(f, 5, 0.17, 0.045, 1.6); puff(f.position, 0xbff2ff, 8); }, { near: 9, rest: [1.1, 1.8], wind: 0.8, trick: () => {
+      if (++meals % 2) return false;
+      duck(f);
+      return true;
+    } });
+  }
+
   // --- The Old Lady: everything made of iron comes to her lap. ---
   function backfire(f: Figure, text: string) {
     velocity.set(0, 0, 0);
@@ -4258,7 +4367,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     placeCores(dt);
   }
 
-  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady, matinta: whistler, papao: bogey, mapinguari: keeper, cuca: sleepless, skoll: runner, logi: glutton, alviss: scholar, velha: weaver, barba: hugger, alamoa: limelight, surt: watchman, nott: night, garm: mutt, ran: angler, romao: rascal, pisa: stamper, fulo: hostess, perna: hopper, bragi: poet, gunnlod: songstress, baugi: driller, anoes: siblings, boi: star, mae: gilded, vaqueiro: drover, cabra: mimic, utgarda: trickery, elli: champion, hugi: thought, skrymir: sleeper, curupira: guardian, iara: siren, mula: mare, lobisomem: clerk };
+  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady, matinta: whistler, papao: bogey, mapinguari: keeper, cuca: sleepless, skoll: runner, logi: glutton, alviss: scholar, velha: weaver, caninana: hatcher, barba: hugger, alamoa: limelight, surt: watchman, nott: night, garm: mutt, ran: angler, romao: rascal, pisa: stamper, fulo: hostess, perna: hopper, bragi: poet, gunnlod: songstress, baugi: driller, anoes: siblings, boi: star, mae: gilded, vaqueiro: drover, cabra: mimic, utgarda: trickery, elli: champion, hugi: thought, skrymir: sleeper, curupira: guardian, iara: siren, mula: mare, lobisomem: clerk };
 
   function place(body: Body, feet: THREE.Vector3, yaw: number) {
     body.object.visible = true;
@@ -4293,6 +4402,8 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     nuggets,
     /** The Vaqueiro: does his rope hold the hero? */
     get roped() { return noosed === 2; },
+    /** The hatches of Maria Caninana. */
+    hatches,
     /** The puddle of Barba Ruiva, and how wet he is. */
     get puddle() { return { at: puddle, wet }; },
     /** The mirrors of the Alamoa, and her light. */
@@ -4458,6 +4569,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       if (name === 'surt') { frights = tries = bites = lies = round = duty = astray = 0; for (const c of cinders) c.t = 0; setPost(boss); }
       if (name === 'alamoa') { frights = tries = bites = lies = round = meals = 0; furnishBall(boss); }
       if (name === 'barba') { frights = tries = bites = lies = round = meals = 0; age = 1; flood(boss); }
+      if (name === 'caninana') { frights = tries = bites = lies = round = meals = ashore = 0; sinking = false; fitHatches(boss); }
       if (name === 'velha') hugged = frights = round = 0;
       if (name === 'alviss') sunned = note = shade = stayed = frights = 0;
       if (name === 'logi') { swell = 1; meals = frights = 0; barrels.forEach(pour); }
@@ -4545,6 +4657,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
           else if (falling.name === 'surt') for (let i = 0; i < 3; i++) puff(spot.copy(falling.feet).setY(falling.feet.y + 1 + i * 1.6), [0xff3b30, 0xffb45a, 0xff7a1a][i], 36);
           else if (falling.name === 'alamoa') for (let i = 0; i < 3; i++) puff(spot.copy(falling.feet).setY(falling.feet.y + 1 + i * 1.6), [0xfff3c0, 0xff8c78, 0xffffff][i], 32);
           else if (falling.name === 'barba') for (let i = 0; i < 3; i++) puff(spot.copy(falling.feet).setY(falling.feet.y + 1 + i * 1.6), [0x9fe8ff, 0xff7a3a, 0xffffff][i], 34);
+          else if (falling.name === 'caninana') for (let i = 0; i < 3; i++) puff(spot.copy(falling.feet).setY(falling.feet.y + 1 + i * 1.6), [0xffc81f, 0xe8413a, 0xbff2ff][i], 34);
           else if (falling.name === 'velha') puff(spot.copy(falling.feet).setY(falling.feet.y + 3), 0xffd23e, 60);
           else if (falling.name === 'alviss') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xf4e6c4, 50);
           else if (falling.name === 'logi') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xffb060, 50);
@@ -4795,6 +4908,14 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
         if (far > 0.001 && far < 3 && ballIs !== 'mouth') toy.mesh.rotateOnWorldAxis(to.set(spot.z, 0, -spot.x).divideScalar(far), far / TOY); // it rolls
         toy.mesh.position.copy(toy.position);
       }
+      if (who === 'caninana' && act === 'dash') bodies.caninana.object.position.y -= SUNK; // below the street
+      doors?.forEach(({ group, cover }, i) => {
+        if (!(group.visible = who === 'caninana')) return;
+        const h = hatches[i], open = h === out && act === 'stun', k = h.shake;
+        group.position.copy(h.at);
+        cover.position.set(open ? HATCH * 1.5 : 0, open ? 0.5 : k * (0.12 + Math.abs(Math.sin(clock * 23)) * 0.22), 0);
+        cover.rotation.set(Math.sin(clock * 31) * 0.09 * k, 0, open ? -1.1 : Math.cos(clock * 27) * 0.09 * k);
+      });
       if (pond && (pond.group.visible = who === 'barba')) {
         pond.group.position.copy(puddle);
         ripples = (ripples + dt * 0.4) % 1;
