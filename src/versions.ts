@@ -5,6 +5,11 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 94, day: '2027-11-16', area: 'aventura', title: 'O Navio sem Ninguém: capítulo 3, Quem Virou o Barco?', news: [
+    'Os barcos amanheceram de cabeça para baixo, em fila e por ordem de tamanho. Desvire todos, defenda o navio e leve um pedido de desculpas a cada dono.',
+    'Maria Caninana, a Irmã Divertida: moça até a cintura, cobra dali para baixo, de tranças e com um quepe que não é dela. Ela tem uma porta para cada ocasião.',
+    'A Nina anotou três coisas estranhas sobre o navio. E a Dona Marola resolveu, enfim, contar um causo que nunca contou.',
+  ] },
   { pull: 93, day: '2027-11-09', area: 'aventura', title: 'O Navio sem Ninguém: capítulo 2, Três Idades', news: [
     'O navio amanheceu do outro lado da ilha, e a âncora ficou onde estava. Vá lá conferir. Na rua, apareceu uma poça que não seca.',
     'Barba Ruiva, o das Três Idades: menino de manhã, homem ao meio-dia, velho de noite. Enorme em todas elas, sempre pingando, e louco por um abraço.',
