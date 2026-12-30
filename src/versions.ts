@@ -5,6 +5,11 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 95, day: '2027-11-23', area: 'aventura', title: 'O Navio sem Ninguém: capítulo 4, Subam a Bordo', news: [
+    'A Dona Marola conta, ao vivo, o causo que guardou por sessenta anos. Proteja a antena, entregue as passagens e alcance o navio antes que ele desapareça.',
+    'Cobra Grande, a Anfitriã: um navio branco todo aceso que, visto de perto, tem escamas, olhos dourados e muito bons modos. O casco dela aguenta tudo.',
+    'É o fim da temporada: quem completar os quatro capítulos até 5 de dezembro pega a insígnia A Passagem na loja, de graça. E, em Asgard, alguém está batendo de porta em porta.',
+  ] },
   { pull: 94, day: '2027-11-16', area: 'aventura', title: 'O Navio sem Ninguém: capítulo 3, Quem Virou o Barco?', news: [
     'Os barcos amanheceram de cabeça para baixo, em fila e por ordem de tamanho. Desvire todos, defenda o navio e leve um pedido de desculpas a cada dono.',
     'Maria Caninana, a Irmã Divertida: moça até a cintura, cobra dali para baixo, de tranças e com um quepe que não é dela. Ela tem uma porta para cada ocasião.',
