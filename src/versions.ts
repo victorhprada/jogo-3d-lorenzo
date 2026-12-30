@@ -5,6 +5,11 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 97, day: '2027-12-14', area: 'aventura', title: 'Treze Batidas na Porta: capítulo 2, O Pai no Sofá', news: [
+    'O mapa a lápis leva a uma montanha, e a montanha leva a um sofá. Nele mora o pai dos treze irmãos.',
+    'Leppalúði, o Pai no Sofá: trezentos invernos sem se levantar, um saco de batatas e pantufas de coelho. E o sofá tem esquis.',
+    'Tem batata no sapato de todo mundo, um trenó que é uma sopeira e colheres que voltam mais brilhantes do que sumiram.',
+  ] },
   { pull: 96, day: '2027-12-07', area: 'aventura', title: 'Treze Batidas na Porta: capítulo 1, Um Homem Muito Comum', news: [
     'Sumiram todas as colheres de Asgard. O Ratatosk tomou sopa de garfo e abriu uma investigação, com caderno e lupa.',
     'Senhor Treze, um Homem Muito Comum: altíssimo, de casaco até o chão e bigode torto. Os narizes entre os botões não são da sua conta.',
