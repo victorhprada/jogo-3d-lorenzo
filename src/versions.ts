@@ -5,6 +5,11 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 93, day: '2027-11-09', area: 'aventura', title: 'O Navio sem Ninguém: capítulo 2, Três Idades', news: [
+    'O navio amanheceu do outro lado da ilha, e a âncora ficou onde estava. Vá lá conferir. Na rua, apareceu uma poça que não seca.',
+    'Barba Ruiva, o das Três Idades: menino de manhã, homem ao meio-dia, velho de noite. Enorme em todas elas, sempre pingando, e louco por um abraço.',
+    'A lista de passageiros do navio está em branco. Quase: alguém escreveu nela a lápis, com letra de criança.',
+  ] },
   { pull: 92, day: '2027-11-02', area: 'aventura', title: 'O Navio sem Ninguém: capítulo 1, Todo Aceso', news: [
     'Uma temporada nova em Porto Áureo: um navio todo aceso encostou no cais. Mesa posta, sopa quente, música tocando e ninguém dentro. Ele está mesmo lá, do lado oeste: dá para pousar nele.',
     'Alamoa, a Moça de Luz: ela ilumina a cidade inteira, apresenta o próprio espetáculo e pede silêncio na plateia.',
