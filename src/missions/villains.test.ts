@@ -17,7 +17,7 @@ import { createMissions, KINDS } from './missions.ts';
 import { bodyParts, createBody, HAND_MADE, parentOf, rosterOf, TIDE, VILLAINS, walks } from './villain-body.ts';
 import type { Act, Part, Villain } from './villain-body.ts';
 import { SUN } from '../city/materials.ts';
-import { BITES, EMBER, BURNT, CORE_HEALTH, CRACKED, CRATE, ABREAST, AWAKE, CALM, CURIOUS, DEEP, EMBRACE, EXPOSED, DIZZY, FILING, GUST, LURKING, LOCK, PLEA, RESTING, SCREECH, SHY, SPRAWLED, TANGLED, TREMOR, WARNING, TWIGS, LOSE, ADRIFT, HEALS, NAPS, OAR, PERCHED, REFLECTIONS, REAL, RETURNED, SEEK, SHELL, SIP, SPLASH, SPUN, TRACK, TURNS, WEAK_BACK, WHISK, WOUND, FALLEN, JERK, ASTONISHED, BURNING, NUGGETS, PALM, COMPANY, FELLED, MERCY, NEARBY, HEAVE, SEEING_STARS, BAREHEADED, SPINNING, LISTENING, REPLY, SPEECHLESS, HOP, HOP_TIME, UPENDED, COMBED, OFFER, OVER, TEETER, GROUNDED, CAPLESS, CATCHES, KNOTTED, BELLY, DAYBREAK, WATCH, SEATED_DOWN, VANITY, LIMELIGHT } from './villains.ts';
+import { BITES, EMBER, BURNT, CORE_HEALTH, CRACKED, CRATE, ABREAST, AWAKE, CALM, CURIOUS, DEEP, EMBRACE, EXPOSED, DIZZY, FILING, GUST, LURKING, LOCK, PLEA, RESTING, SCREECH, SHY, SPRAWLED, TANGLED, TREMOR, WARNING, TWIGS, LOSE, ADRIFT, HEALS, NAPS, OAR, PERCHED, REFLECTIONS, REAL, RETURNED, SEEK, SHELL, SIP, SPLASH, SPUN, TRACK, TURNS, WEAK_BACK, WHISK, WOUND, FALLEN, JERK, ASTONISHED, BURNING, NUGGETS, PALM, COMPANY, FELLED, MERCY, NEARBY, HEAVE, SEEING_STARS, BAREHEADED, SPINNING, LISTENING, REPLY, SPEECHLESS, HOP, HOP_TIME, UPENDED, COMBED, OFFER, OVER, TEETER, GROUNDED, CAPLESS, CATCHES, KNOTTED, BELLY, DAYBREAK, WATCH, SEATED_DOWN, VANITY, LIMELIGHT, PUFFED } from './villains.ts';
 import { setLevel } from '../difficulty.ts';
 import { BEAM_TIME, TICK } from '../hero/beam.ts';
 import { STYLE } from '../hero/storm.ts';
@@ -319,6 +319,19 @@ function reflect({ hero, missions, villains, run, boss }: ReturnType<typeof duel
     hero.position.copy(at).addScaledVector(new Vector3().subVectors(at, boss.feet).setY(0).normalize(), 2);
     return villains.act === 'stun';
   }), 'she never saw herself');
+}
+
+/** Walks away from Barba Ruiva, without a blow, until his beard is dry. */
+function dry({ hero, missions, villains, run, boss }: ReturnType<typeof duel>) {
+  const d = new Vector3();
+  assert.ok(run(90, () => {
+    missions.shield = 1;
+    hero.velocity.set(0, 0, 0);
+    d.subVectors(boss.feet, villains.puddle.at).setY(0);
+    if (d.length() < 0.5) d.set(0, 0, 1);
+    hero.position.copy(boss.feet).addScaledVector(d.normalize(), 7);
+    return villains.act === 'stun';
+  }), 'he never dried');
 }
 
 /** Stands without armour before the Old Lady of the Iron Wood when she pulls. */
@@ -1268,6 +1281,25 @@ test('the Alamoa is light, until one of her mirrors shows her to herself', () =>
   assert.equal(boss.health, full - 10);
 });
 
+test('Barba Ruiva is only as strong as his beard is wet', () => {
+  const fight = duel('barba'), { hero, missions, villains, run, boss } = fight, { full } = boss, safe = () => { missions.shield = 1; };
+  run(0.5, safe);
+  boss.hurt(10);
+  assert.equal(boss.health, full, 'the water heals him');
+  // A blow halfway sends him back.
+  const away = () => { const { at } = villains.puddle, d = new Vector3().subVectors(boss.feet, at).setY(0); if (d.length() < 0.5) d.set(0, 0, 1); hero.velocity.set(0, 0, 0); hero.position.copy(boss.feet).addScaledVector(d.normalize(), 7); safe(); };
+  assert.ok(run(30, () => { away(); return villains.puddle.wet < 0.6; }));
+  boss.hurt(10);
+  assert.equal(boss.health, full);
+  assert.equal(villains.act, 'dash');
+  assert.ok(run(12, () => { safe(); return villains.puddle.wet === 1; }));
+  dry(fight);
+  boss.hurt(10);
+  assert.equal(boss.health, full - 10);
+  assert.ok(run(PUFFED + 1, () => { safe(); return villains.act !== 'stun'; }));
+  assert.ok(run(12, () => { safe(); return villains.puddle.wet === 1; }), 'and he runs back');
+});
+
 test('the shawl of the Old Lady keeps every blow until she pulls and there is no iron to pull', () => {
   const fight = duel('velha'), { hero, missions, villains, run, boss } = fight, { full } = boss;
   // In armour: she pulls the hero, and the blows are lost on her.
@@ -1724,6 +1756,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
     if (kind === 'hel') { sit(fight); missions.update(0, false); }
     if (kind === 'papao') meet(fight);
     if (kind === 'mapinguari') alarm(fight);
+    if (kind === 'barba' && villains.act !== 'stun') dry(fight);
     if (kind === 'alamoa' && villains.act !== 'stun') reflect(fight);
     if (kind === 'surt' && villains.act !== 'stun') relieve(fight);
     if (kind === 'nott' && villains.act !== 'stun') light(fight);
@@ -1764,6 +1797,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
       if (kind === 'papao') meet(fight);
       if (kind === 'mapinguari') alarm(fight);
+      if (kind === 'barba' && villains.act !== 'stun') dry(fight);
       if (kind === 'alamoa' && villains.act !== 'stun') reflect(fight);
       if (kind === 'surt' && villains.act !== 'stun') relieve(fight);
       if (kind === 'nott' && villains.act !== 'stun') light(fight);
@@ -1824,6 +1858,7 @@ test('no villain falls to two of the strongest attacks, even on a weak spot and 
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
       if (kind === 'papao') meet(fight);
       if (kind === 'mapinguari') alarm(fight);
+      if (kind === 'barba' && villains.act !== 'stun') dry(fight);
       if (kind === 'alamoa' && villains.act !== 'stun') reflect(fight);
       if (kind === 'surt' && villains.act !== 'stun') relieve(fight);
       if (kind === 'nott' && villains.act !== 'stun') light(fight);

@@ -13,7 +13,7 @@ export interface Season { name: string; until: string; chapters: Chapter[] }
 export const SEASON_LENGTH = 4;
 
 /** Not Nina: the question mark is the clue. */
-const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', LOBISOMEM = 'Lobisomem', IARA = 'Iara', CURUPIRA = 'Curupira', CABRA = 'Cabra Cabriola', VAQUEIRO = 'Vaqueiro Misterioso', MAE = 'Mãe do Ouro', BOI = 'O Boi', FULO = 'Comadre Fulozinha', PISA = 'Pisadeira', ROMAO = 'Romãozinho', ALAMOA = 'Alamoa, a moça de luz', HONORATO = 'Honorato, uma voz da noite', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', CUCA = 'A Cuca', RATATOSK = 'Ratatosk, de Asgard', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
+const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', LOBISOMEM = 'Lobisomem', IARA = 'Iara', CURUPIRA = 'Curupira', CABRA = 'Cabra Cabriola', VAQUEIRO = 'Vaqueiro Misterioso', MAE = 'Mãe do Ouro', BOI = 'O Boi', FULO = 'Comadre Fulozinha', PISA = 'Pisadeira', ROMAO = 'Romãozinho', ALAMOA = 'Alamoa, a moça de luz', BARBA = 'Barba Ruiva, em alguma idade', HONORATO = 'Honorato, uma voz da noite', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', CUCA = 'A Cuca', RATATOSK = 'Ratatosk, de Asgard', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
 
 const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', ALVISS = 'Alvíss, o Sabe-Tudo', VELHA = 'Velha do Bosque de Ferro', SKRYMIR = 'Skrymir, o Dorminhoco', HUGI = 'Hugi, o Veloz', ELLI = 'Elli, a Vovó Campeã', UTGARDA = 'Utgarda-Loki', BRAGI = 'Bragi, o poeta', ANOES = 'Fjalar e Galar', BAUGI = 'Baugi, o Furador', GUNNLOD = 'Gunnlöð, a guardiã', MAES = 'As nove mães do Heimdall', RAN = 'Rán, a dona da rede', GARM = 'Garm, o cão da porta', NOTT = 'Nótt, a senhora de preto', SURT = 'Surt, o vigia do fogo', FILHA = 'A filha da Sól', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
 
@@ -1396,6 +1396,32 @@ const PORTO: Season[] = [
             kind: 'alamoa', goal: 'Apague o espetáculo',
             before: [{ who: ALAMOA, text: 'Respeitável público! Olhem para cá! Todos! Não, você aí atrás também!' }, 'É ela a luz! Está no X cor de coral. Trouxe a própria plateia… são espelhos? Ela arrumou os espelhos do salão do navio e nem olhou para eles.'],
             after: [{ who: ALAMOA, text: 'Vim de navio, claro. Primeira classe. O capitão? Que capitão? Querida, naquele navio só tem passageiro.' }, { who: SACI, text: 'Nina, achei o casaco do moço. Está dobrado no cais. É bem comprido. E é de… escama.' }, { who: MAROLA, text: 'Deixem o casaco aí. Ele busca de manhã. Quer dizer… eu acho. Sei lá. Boa noite.' }],
+          },
+        ],
+      },
+      {
+        name: 'Três Idades', villain: 'barba',
+        about: 'O navio amanheceu do outro lado da ilha, com a âncora no fundo, no mesmo lugar de antes. E na rua apareceu uma poça que não seca. De manhã brinca nela um menino; de noite, um velho. É a mesma pessoa.',
+        steps: [
+          {
+            kind: 'delivery', goal: 'Entregue toalhas secas',
+            before: ['O navio mudou de lugar! Está do lado leste. Só que a âncora ficou no lado oeste, no fundo, onde estava. Quem é que sai andando e esquece a âncora? Ah, e leve toalhas para os telhados, no feixe amarelo. Metade da cidade foi… abraçada.', { who: MAROLA, text: 'Lado leste? Ela sempre gostou de ver o sol nascer. O navio. Eu disse “ele”. O navio.' }],
+            after: [{ who: SACI, text: 'Um homem enorme me abraçou, Nina. Eu tenho UMA perna. Quase caí na poça com ele.' }, 'A senhora disse “ela”, Dona Marola.'],
+          },
+          {
+            kind: 'heavy', goal: 'Defenda a poça',
+            before: ['Tem um Couraçado bebendo a poça de canudinho! No feixe laranja! E a poça está… rosnando?'],
+            after: ['A poça voltou a encher sozinha. Eu queria ter uma explicação para isso. Anotei: “poça”.'],
+          },
+          {
+            kind: 'chase', goal: 'Recupere a lista de passageiros',
+            before: ['Um mensageiro fugiu com a lista de passageiros do navio, no feixe verde! Se ninguém embarcou, por que existe uma lista?'],
+            after: ['Está em branco! Não, espere. Tem uns nomes rabiscados a lápis. Letra de criança. “Eu.” “Minha boneca.” “O capitão, que sou eu.”', { who: MAROLA, text: '(chiado no rádio)' }, 'Dona Marola? A senhora ficou quieta. A senhora NUNCA fica quieta.'],
+          },
+          {
+            kind: 'barba', goal: 'Aceite um abraço',
+            before: [{ who: BARBA, text: 'Vem cá! Ninguém mais me abraça! Só um abraço! Um! …Está bem, dois.' }, 'Está no X cor de fogo, dentro da poça. Hoje de manhã ele tinha cinco anos. Cuidado: eu acho que ele não sabe a força que tem.'],
+            after: [{ who: BARBA, text: 'Eu conheço essa letra! A menina do cais. Ela tinha sete anos e perguntava TUDO. Eu tinha… bom, depende da hora.' }, { who: MAROLA, text: 'Essa letra é minha. Eu tinha sete anos. Achei que ninguém fosse guardar isso.' }, 'Dona Marola? Alô? …Ela desligou o rádio.'],
           },
         ],
       },

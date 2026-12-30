@@ -24,6 +24,7 @@ import { buildTiles } from './bodies/pisa.ts';
 import { buildNet } from './bodies/ran.ts';
 import { buildPost } from './bodies/surt.ts';
 import { buildMirror } from './bodies/alamoa.ts';
+import { buildPuddle } from './bodies/barba.ts';
 import { buildLantern, buildSteed } from './bodies/nott.ts';
 import { buildToy } from './bodies/garm.ts';
 import { buildWhirl } from './bodies/romao.ts';
@@ -81,6 +82,7 @@ const LOOKS: Record<Villain, { size: number; middle: number; radius: number; hea
   nott: { size: 2.2, middle: 2.8, radius: 2.3, health: 400 },
   surt: { size: 2.5, middle: 2.8, radius: 2.6, health: 420 },
   alamoa: { size: 2.2, middle: 2.8, radius: 2.2, health: 400 },
+  barba: { size: 2.4, middle: 2.8, radius: 2.6, health: 410 },
   velha: { size: 2.7, middle: 2.8, radius: 2.2, health: 400 },
   alviss: { size: 2.6, middle: 2.6, radius: 2.1, health: 400 },
   logi: { size: 2.5, middle: 2.6, radius: 2.1, health: 390 },
@@ -218,6 +220,9 @@ const POST = 3.3, SPARK_FALL = 1.15, SPARK_WIDE = 1.5; // radius of the circle (
 /** The Alamoa is made of light, and every blow goes through her. Every now and then she turns her lamp on the hero and follows them with it, for LIMELIGHT seconds, as one follows an actor on a stage. Three mirrors of the ship stand around her. Whoever keeps one of them between the two sends the light back: after GLANCE seconds of it she sees herself for the first time, and stops to do her hair, solid as anybody, for VANITY seconds. */
 export const VANITY = 10, LIMELIGHT = 5.5, GLANCE = 0.45;
 const MIRROR = { half: 1.7, tall: 5.4 }, LAMP_AT = [-0.3, 1.86, 0.5], DAZZLE = 0.035; // size of a mirror (m), the lamp in her hand in the space of the model, and what each half second in the light costs
+/** Barba Ruiva: inside his puddle the water makes him anew at every blow. But he goes after whoever leaves, arms open, to a hug. Out of the water and in peace he is dry after DRYING seconds: his beard puffs up like a pompom and he has no strength left for PUFFED seconds. A blow before that sends him running back to the puddle. */
+export const DRYING = 5, PUFFED = 10;
+const PUDDLE = 5.5, FAREWELL = 34; // radius of the puddle, and how far he goes after somebody (m)
 /** The Old Lady of the Iron Wood: her shawl of mail stops everything. When she lifts her needles she pulls all the iron there is, the armour of the hero too. Without his armour there is nothing to pull: what she had gathered flies back at her all at once, and she is dizzy, without the shawl. Estrondo cannot undress, but his axe, thrown while she pulls, arrives so fast that it does the same. Seconds of pulling and of being dizzy, how far (m) and how hard (m/s²) she pulls, how near (m) is in her lap and what that costs, seconds from the needles going up until the pull works. */
 export const SPUN = 13;
 const PULLING = 5.5, MAGNET = 55, TOW = 15, LAP = 5.5, HUG = 0.24, HUM = 0.5;
@@ -231,8 +236,8 @@ const COFFEES = 4, BESIDE = 4.5, MANNERS = 0.7, DESCENT = 1.3, SWOOP = 44, SWOOP
 const BITE_REACH = 27, GNAW = 43, GNAW_DAMAGE = 0.2, MAW_UP = [0.62, 1.55], MAW_DOWN = [1.21, 0.28], DIG = 2, RUNGS = 34;
 const DASH = 58, DASH_DAMAGE = 0.2, HELPERS = 3, OPEN_TIME = 11;
 
-/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, a lady who has company at last, somebody's grandmother, whoever sleeps under the bed, who keeps a promise, who never knew what comes after, who only had an appetite, who has understood everything at last, whose pot has a flower, who only wanted to be looked at, who only needed somebody to stand in for him, who only covers the colours and gives them back every morning, who only wanted somebody to throw the ball, whose grandson finally sleeps, who is only naughty, who hates to look up, who only wants somebody to knock first, who never leaves the ground while somebody pokes her, who has not had an idea in a hundred years, who sings to three pots, who measures twice and gets it wrong both times, who finished each other, who dances, who is fond of gold, a man of few words, who is good at imitations, who learned to lose, who enjoyed the match more than anybody, who was, for once, second, who finally had a good night, who found his way home, who came to see who was not looking, who had company, who found every receipt, or who has just fallen asleep. */
-const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll', 'logi', 'alviss', 'velha', 'lobisomem', 'mula', 'iara', 'curupira', 'skrymir', 'hugi', 'elli', 'utgarda', 'cabra', 'vaqueiro', 'mae', 'boi', 'anoes', 'baugi', 'gunnlod', 'bragi', 'perna', 'fulo', 'pisa', 'romao', 'ran', 'garm', 'nott', 'surt', 'alamoa'];
+/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, a lady who has company at last, somebody's grandmother, whoever sleeps under the bed, who keeps a promise, who never knew what comes after, who only had an appetite, who has understood everything at last, whose pot has a flower, who only wanted a hug, who only wanted to be looked at, who only needed somebody to stand in for him, who only covers the colours and gives them back every morning, who only wanted somebody to throw the ball, whose grandson finally sleeps, who is only naughty, who hates to look up, who only wants somebody to knock first, who never leaves the ground while somebody pokes her, who has not had an idea in a hundred years, who sings to three pots, who measures twice and gets it wrong both times, who finished each other, who dances, who is fond of gold, a man of few words, who is good at imitations, who learned to lose, who enjoyed the match more than anybody, who was, for once, second, who finally had a good night, who found his way home, who came to see who was not looking, who had company, who found every receipt, or who has just fallen asleep. */
+const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll', 'logi', 'alviss', 'velha', 'lobisomem', 'mula', 'iara', 'curupira', 'skrymir', 'hugi', 'elli', 'utgarda', 'cabra', 'vaqueiro', 'mae', 'boi', 'anoes', 'baugi', 'gunnlod', 'bragi', 'perna', 'fulo', 'pisa', 'romao', 'ran', 'garm', 'nott', 'surt', 'alamoa', 'barba'];
 
 const rand = (n: number) => (Math.random() - 0.5) * 2 * n;
 const between = (a: number, b: number) => a + Math.random() * (b - a);
@@ -305,6 +310,14 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
   const potOf = (size: number) => { const mesh = add(new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(jar!, clay)); mesh.scale.setScalar(size); mesh.castShadow = true; mesh.visible = false; return mesh; };
   const honeys = jar ? Array.from({ length: 5 }, () => ({ at: new THREE.Vector3(), full: false, mesh: potOf(1.35) })) : [], carried = jar ? potOf(0.5) : null;
   if (typeof document !== 'undefined' && carried) { const skin = createSkin('fulo'); for (const { mesh } of honeys) mesh.material = skin; carried.material = skin; }
+  // The puddle of Barba Ruiva.
+  const pond = roster.includes('barba') ? (() => {
+    const { water, ground, ripple } = buildPuddle(PUDDLE), group = add(new THREE.Group()), flat = (color: number, opacity: number) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false });
+    const rings = [0, 1, 2].map(() => new THREE.Mesh(ripple, flat(0xe4fbff, 0.8)));
+    group.add(new THREE.Mesh(ground, flat(0x10181c, 0.45)), new THREE.Mesh(water, new THREE.MeshStandardMaterial({ color: 0x2f9db8, roughness: 0.04, metalness: 0.35, transparent: true, opacity: 0.9, emissive: 0x1f7f9c, emissiveIntensity: 0.35 })), ...rings);
+    group.visible = false;
+    return { group, rings };
+  })() : null;
   // The mirrors of the Alamoa, and her light: the one she sends and the one that comes back.
   const ballroom = roster.includes('alamoa') ? (() => {
     const { frame, glass, back } = buildMirror(MIRROR.half, MIRROR.tall), gilt = new THREE.MeshStandardMaterial({ color: 0xe0ac48, roughness: 0.32, metalness: 0.75 }), wood = new THREE.MeshStandardMaterial({ color: 0x6b4630, roughness: 0.8 });
@@ -511,6 +524,9 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
   let frights = 0, lapse = 0, noticed = 0;
   const track = new THREE.Vector3(), course = new THREE.Vector3();
   let swell = 1, meals = 0, sunned = 0, note = 0, shade = 0, stayed = 0, hugged = 0;
+  /** The puddle of Barba Ruiva, how wet he is (1 to 0) and how old: a boy, a man, an old man. */
+  const puddle = new THREE.Vector3();
+  let wet = 1, age = 1, ripples = 0;
   /** The mirrors of the Alamoa, and how long the light has been on each; the one she is looking at. */
   const mirrors = Array.from({ length: 3 }, () => ({ at: new THREE.Vector3(), lit: 0 }));
   let seen = mirrors[0], scald = 0; // and how long the hero has been in the light
@@ -828,6 +844,19 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       f.flash = 0;
       puff(f.position, 0xfff3c0, 5);
       if (hint <= 0) { say(['O golpe passou direto, como se passa por um raio de sol. “Aplausos, por favor!”', 'Não dá para acertar a luz. “Mais para a direita! Essa é a minha melhor pose!”', '“Silêncio na plateia.” O golpe atravessou e saiu do outro lado.'][tries++ % 3]); hint = 9; }
+      return;
+    }
+    if (who === 'barba' && act !== 'stun') {
+      f.flash = 0;
+      puff(f.position, 0x9fe8ff, 7);
+      if (act === 'dash') return;
+      if (inWater(f)) {
+        if (hint <= 0) { say(['O golpe fez um furo na água, e a água fechou. “Refresca, isso!”', 'Splash! Ele voltou novinho. “De novo! De novo!”', 'A poça subiu pela perna dele e consertou tudo.'][tries++ % 3]); hint = 9; }
+        return;
+      }
+      say(['“Ai! Era para ser um ABRAÇO!” E ele correu de volta para a poça.', '“Vocês nunca esperam eu chegar!” Ele voltou correndo para a água.', 'O golpe o assustou, e ele disparou para a poça.'][frights++ % 3]);
+      hint = 5;
+      go('dash', 9);
       return;
     }
     if (who === 'velha' && act !== 'stun') {
@@ -3464,6 +3493,81 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     } });
   }
 
+  // --- Barba Ruiva: a new man every day, as long as he is in the water. ---
+  const inWater = (f: Figure) => Math.hypot(f.feet.x - puddle.x, f.feet.z - puddle.z) < PUDDLE;
+  /** Puts the puddle under him, with a new age. */
+  function flood(f: Figure) { puddle.copy(f.feet); wet = 1; puff(spot.copy(f.feet).setY(f.feet.y + 0.6), 0x9fe8ff, 30); }
+  /** Drips on the ground: less and less while he dries. */
+  function drip(f: Figure, dt: number) { if (Math.random() < dt * 26 * wet) combat.particles.emit(f.feet.x + rand(1.1), f.feet.y + 1.5 + Math.random() * 2, f.feet.z + rand(1.1), 0, -2.5, 0, 0.5, 0.22, 0x9fe8ff, 0.2); }
+  function hugger(f: Figure, dt: number) {
+    const flat = Math.hypot(chest.x - f.feet.x, chest.z - f.feet.z), up = hero.position.y - f.feet.y;
+    if (act === 'stun') {
+      settle(f, dt);
+      face(f, dt, 1.5);
+      if (Math.random() < dt * 5) combat.particles.emit(f.feet.x + rand(1.2), f.feet.y + 3.4, f.feet.z + rand(1.2), rand(1), 0.8, rand(1), 1.4, 0.25, 0xff7a3a, 0);
+      if (clock < length) return;
+      say(['“Água! Água! Que sede!” Ele saiu correndo, segurando o pompom com as duas mãos.', 'Ele tapou a barba, vermelho de vergonha. “Não olha! Não olha!” E correu.'][bites++ % 2]);
+      go('dash', 9);
+      return;
+    }
+    drip(f, dt);
+    if (act === 'leap') {
+      arc(f);
+      face(f, dt, 5);
+      if (clock < length) return;
+      if (!inWater(f)) quake(f.feet);
+      go('strike', 0.5);
+      cool = pause(1, 1.6);
+      return;
+    }
+    if (inWater(f)) {
+      const was = wet;
+      wet = Math.min(1, wet + dt * 1.6);
+      if (act === 'dash' && Math.hypot(f.feet.x - puddle.x, f.feet.z - puddle.z) < 2) { // home, and somebody else already
+        wet = 1;
+        age = (age + 1) % 3;
+        puff(f.position, 0x9fe8ff, 40);
+        if (was < 0.9 && hint <= 4) { say(['TCHIBUM! Saiu da poça um menino. Do mesmo tamanho. “Vamos brincar?”', 'TCHIBUM! Saiu da poça um homem feito, torcendo a barba. “Onde é que eu parei?”', 'TCHIBUM! Saiu da poça um velhinho enorme. “No meu tempo, as pessoas se abraçavam.”'][age]); hint = 6; }
+        go('strike', 0.6);
+        cool = pause(1, 1.6);
+        return;
+      }
+    } else if (act !== 'dash' && (wet = Math.max(0, wet - dt / DRYING)) === 0) {
+      say(['POF! A barba secou e estufou inteira. Ele tentou se esconder atrás dela.', 'POF! Virou um pompom. “Não ri. Por favor, não ri.” O sapo está rindo.', 'POF! Sem água, sem força. Ele se sentiu… fofo.'][round++ % 3]);
+      hint = 6;
+      velocity.set(0, 0, 0);
+      puff(f.position, 0xff7a3a, 30);
+      go('stun', PUFFED);
+      return;
+    }
+    if (act === 'dash') {
+      stride(f, dt, 13 * level.speed, 0, 7, puddle);
+      act = 'dash';
+      if (stuck > 0.5 || clock > length) { from.copy(f.feet); aimed.copy(puddle); stuck = 0; age = (age + 1) % 3; go('leap', LEAP_TIME); }
+      return;
+    }
+    if (act === 'aim') {
+      face(f, dt, 4);
+      settle(f, dt);
+      if (clock < length) return;
+      if (f.position.distanceTo(chest) < 6.2) { strike(0.09); puff(chest, 0x9fe8ff, 26); say(['Um abraço! Você ficou encharcado. “Mais um! Mais um!”', 'Que abraço apertado! Tem peixe na sua armadura.', '“Isso! Assim! Ninguém mais me abraça!”'][lies++ % 3]); hint = 6; }
+      else fan(f, 3, 0.16, 0.045, 1.8);
+      go('strike', 0.5);
+      return;
+    }
+    if (act === 'strike') { settle(f, dt); if (clock >= length) { go('walk'); cool = pause(1.6, 2.4); } return; }
+    if (Math.hypot(chest.x - puddle.x, chest.z - puddle.z) > 75 && landing()) { from.copy(f.feet); go('leap', LEAP_TIME); puddle.copy(aimed); wet = 1; if (hint <= 0) { say('A poça foi atrás. Poça não anda. Essa anda.'); hint = 9; } return; }
+    const after = flat < FAREWELL && up < 16;
+    if (!after && inWater(f)) face(f, dt, 2); else stride(f, dt, (after ? 6.5 : 9) * level.speed, after ? 3.6 : 0.5, 4, after ? undefined : puddle);
+    if (after && !inWater(f) && hint <= 0) { say(['Ele vem atrás de você, de braços abertos. “Só um abraço! Um!”', '“Espera! Eu vou junto!” Ele deixou uma trilha de pingos pela rua.', 'Está pingando cada vez menos. E nem reparou.'][meals++ % 3]); hint = 8; }
+    if (stuck > 0.8 && after && landing()) { from.copy(f.feet); stuck = 0; go('leap', LEAP_TIME); return; }
+    if ((cool -= dt) > 0) return;
+    if (!sees(f)) cool = 0.5;
+    else if (flat < 5.5 && up < 5) go('aim', 0.75);
+    else if (flat < 44 && up < 22) go('aim', 0.9);
+    else cool = 0.5;
+  }
+
   // --- The Old Lady: everything made of iron comes to her lap. ---
   function backfire(f: Figure, text: string) {
     velocity.set(0, 0, 0);
@@ -4154,7 +4258,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     placeCores(dt);
   }
 
-  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady, matinta: whistler, papao: bogey, mapinguari: keeper, cuca: sleepless, skoll: runner, logi: glutton, alviss: scholar, velha: weaver, alamoa: limelight, surt: watchman, nott: night, garm: mutt, ran: angler, romao: rascal, pisa: stamper, fulo: hostess, perna: hopper, bragi: poet, gunnlod: songstress, baugi: driller, anoes: siblings, boi: star, mae: gilded, vaqueiro: drover, cabra: mimic, utgarda: trickery, elli: champion, hugi: thought, skrymir: sleeper, curupira: guardian, iara: siren, mula: mare, lobisomem: clerk };
+  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady, matinta: whistler, papao: bogey, mapinguari: keeper, cuca: sleepless, skoll: runner, logi: glutton, alviss: scholar, velha: weaver, barba: hugger, alamoa: limelight, surt: watchman, nott: night, garm: mutt, ran: angler, romao: rascal, pisa: stamper, fulo: hostess, perna: hopper, bragi: poet, gunnlod: songstress, baugi: driller, anoes: siblings, boi: star, mae: gilded, vaqueiro: drover, cabra: mimic, utgarda: trickery, elli: champion, hugi: thought, skrymir: sleeper, curupira: guardian, iara: siren, mula: mare, lobisomem: clerk };
 
   function place(body: Body, feet: THREE.Vector3, yaw: number) {
     body.object.visible = true;
@@ -4189,6 +4293,8 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     nuggets,
     /** The Vaqueiro: does his rope hold the hero? */
     get roped() { return noosed === 2; },
+    /** The puddle of Barba Ruiva, and how wet he is. */
+    get puddle() { return { at: puddle, wet }; },
     /** The mirrors of the Alamoa, and her light. */
     mirrors, beam,
     /** The post of Surt: where it is, how long the hero has stood there, and the embers coming down. */
@@ -4351,6 +4457,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       if (name === 'nott') { frights = tries = bites = lies = round = sparks = 0; plant(boss); }
       if (name === 'surt') { frights = tries = bites = lies = round = duty = astray = 0; for (const c of cinders) c.t = 0; setPost(boss); }
       if (name === 'alamoa') { frights = tries = bites = lies = round = meals = 0; furnishBall(boss); }
+      if (name === 'barba') { frights = tries = bites = lies = round = meals = 0; age = 1; flood(boss); }
       if (name === 'velha') hugged = frights = round = 0;
       if (name === 'alviss') sunned = note = shade = stayed = frights = 0;
       if (name === 'logi') { swell = 1; meals = frights = 0; barrels.forEach(pour); }
@@ -4437,6 +4544,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
           else if (falling.name === 'nott') for (let i = 0; i < 3; i++) puff(spot.copy(falling.feet).setY(falling.feet.y + 1 + i * 1.6), [0xffc35e, 0xf08aa6, 0x9a7be0][i], 34);
           else if (falling.name === 'surt') for (let i = 0; i < 3; i++) puff(spot.copy(falling.feet).setY(falling.feet.y + 1 + i * 1.6), [0xff3b30, 0xffb45a, 0xff7a1a][i], 36);
           else if (falling.name === 'alamoa') for (let i = 0; i < 3; i++) puff(spot.copy(falling.feet).setY(falling.feet.y + 1 + i * 1.6), [0xfff3c0, 0xff8c78, 0xffffff][i], 32);
+          else if (falling.name === 'barba') for (let i = 0; i < 3; i++) puff(spot.copy(falling.feet).setY(falling.feet.y + 1 + i * 1.6), [0x9fe8ff, 0xff7a3a, 0xffffff][i], 34);
           else if (falling.name === 'velha') puff(spot.copy(falling.feet).setY(falling.feet.y + 3), 0xffd23e, 60);
           else if (falling.name === 'alviss') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xf4e6c4, 50);
           else if (falling.name === 'logi') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xffb060, 50);
@@ -4686,6 +4794,15 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
         const far = spot.length();
         if (far > 0.001 && far < 3 && ballIs !== 'mouth') toy.mesh.rotateOnWorldAxis(to.set(spot.z, 0, -spot.x).divideScalar(far), far / TOY); // it rolls
         toy.mesh.position.copy(toy.position);
+      }
+      if (pond && (pond.group.visible = who === 'barba')) {
+        pond.group.position.copy(puddle);
+        ripples = (ripples + dt * 0.4) % 1;
+        pond.rings.forEach((ring, i) => { const t = (ripples + i / 3) % 1; ring.scale.setScalar(0.3 + t * PUDDLE * 0.9); ring.material.opacity = 0.7 * (1 - t); });
+        const fluffy = act === 'stun';
+        bodies.barba.show('pompom', fluffy);
+        bodies.barba.show('barba', !fluffy && age === 1);
+        bodies.barba.show('barbab', !fluffy && age === 2);
       }
       if (ballroom) {
         const { stands, wide, core, echo, halo } = ballroom, on = who === 'alamoa';

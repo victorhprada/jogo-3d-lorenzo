@@ -50,6 +50,8 @@ O navio está do outro lado da baía, com a âncora no mesmo lugar de antes. Na 
 - **Charada:** "Na água eu nasço de novo todo dia. Longe dela, nem quero saber."
 - **Gancho:** a letra na lista é da Dona Marola, de quando ela tinha sete anos. "Achei que ninguém fosse guardar isso." E desliga o rádio.
 
+**No jogo:** para sair na terça, 9 de novembro. A chave é `barba`. Ele seca em cinco segundos fora da poça e desiste de seguir quem se afasta demais. A cada mergulho, sai com outra idade: o menino não tem barba, a do homem é vermelha e a do velho é branca. Se o herói vai para muito longe, a poça vai atrás.
+
 ## Capítulo 3: "Quem Virou o Barco?"
 
 Os barcos do porto amanhecem de cabeça para baixo, em fila, muito bem arrumados. O Honorato, no rádio, suspira: "É a minha irmã."
