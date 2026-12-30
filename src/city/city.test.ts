@@ -6,6 +6,7 @@ import { BRIDGE, createLayout, CURB, LAKE, random, SEA_BED, SEA_LEVEL } from './
 import { RING, YGGDRASIL } from './asgard.ts';
 import { createScenery } from './scenery.ts';
 import { createPhysics, LIMITS } from './physics.ts';
+import { BERTHS, buildSteamer } from './steamer.ts';
 import { area, contains, bounds, intersect, planes, rect } from './polygon.ts';
 import { LAKE_DEPTH, LAKE_LEVEL, waterLevel } from './water.ts';
 
@@ -388,4 +389,18 @@ test('a lower graphics level draws less of the city and drops the shadow map', (
   // People and cars moved meanwhile, so the count comes back close, not equal.
   assert.ok(Math.abs(drawn() - full) < full * 0.02);
   assert.ok(sun.castShadow && sun.shadow.mapSize.x === 1024);
+});
+
+test('the ship with nobody in it is solid only at the berth where she lies', () => {
+  const city = createPhysics(createLayout(1889)), down = new Vector3(0, -1, 0);
+  const deck = (i: number) => city.raycast(new Vector3(BERTHS[i].x + 3, 60, BERTHS[i].z), down, 58)?.distance ?? Infinity;
+  assert.deepEqual([deck(0), deck(1)], [Infinity, Infinity]);
+  city.moor!(0);
+  assert.ok(deck(0) < 55);
+  assert.equal(deck(1), Infinity);
+  city.moor!(1);
+  assert.equal(deck(0), Infinity);
+  assert.ok(deck(1) < 55);
+  const { paint, lights } = buildSteamer();
+  assert.ok((paint.attributes.position.count + lights.attributes.position.count) / 3 < 14000);
 });

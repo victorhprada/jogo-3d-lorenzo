@@ -3,6 +3,7 @@ import type { Hit, World } from '../contracts.ts';
 import { COAST, CURB, SEA_BED, SEA_LEVEL } from './layout.ts';
 import type { Layout } from './layout.ts';
 import { contains, planes } from './polygon.ts';
+import { BERTHS, hulls } from './steamer.ts';
 import { inLake, lakeBed, onLand } from './water.ts';
 
 const CELL = 20;
@@ -22,7 +23,10 @@ const terrain = (x: number, z: number, fromY: number) => (inLake(x, z) ? lakeBed
 const overLake = (top: number) => top <= CURB + 1e-6;
 
 export function createPhysics(layout: Layout): Omit<World, 'update'> {
-  const { solids: s, shapes } = layout;
+  const { shapes } = layout, s = [...layout.solids], moored = s.length;
+  // The ship of Porto Áureo, once for each berth, sunk out of reach until she comes alongside.
+  const ships = layout.crafts ? [] : BERTHS.map(hulls);
+  for (const [x0, , z0, x1, , z1] of ships.flat()) s.push(x0, -99, z0, x1, -99, z1);
   const walls = new Map([...shapes].map(([i, p]) => [i, planes(p)]));
   const grid: number[][] = Array.from({ length: NX * NZ }, () => []);
   for (let i = 0; i < s.length; i += 6)
@@ -183,5 +187,13 @@ export function createPhysics(layout: Layout): Omit<World, 'update'> {
     return { distance: best, point: origin.clone().addScaledVector(dir, best), normal: n };
   }
 
-  return { spawn: new Vector3(layout.spawn.x, layout.spawn.y, layout.spawn.z), groundHeight, collide, raycast };
+  function moor(berth: number) {
+    ships.flat().forEach(([, y0, , , y1], i) => {
+      const here = Math.floor(i / ships[0].length) === berth;
+      s[moored + i * 6 + 1] = here ? y0 : -99;
+      s[moored + i * 6 + 4] = here ? y1 : -99;
+    });
+  }
+
+  return { moor, spawn: new Vector3(layout.spawn.x, layout.spawn.y, layout.spawn.z), groundHeight, collide, raycast };
 }
