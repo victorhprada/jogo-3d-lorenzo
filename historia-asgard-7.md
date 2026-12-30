@@ -35,6 +35,8 @@ Toda noite, três batidas na porta. Quem abre encontra um senhor altíssimo, de 
 - **Charada:** "Sou um senhor alto e muito comum. Repare: não estou balançando."
 - **Gancho:** no bolso do casaco há uma colher, brilhando como nova, e um mapa desenhado a lápis: uma caverna, uma seta e a palavra "PAI", com um sofá.
 
+**No jogo:** para sair na terça, 7 de dezembro. A chave é `treze`. Cada passada para um lado conta quando dá pouco mais de 50 graus em volta dele, e as quatro primeiras alternadas derrubam a torre. Dar voltas sempre no mesmo sentido não faz nada, para não repetir o segredo do Baugi.
+
 ## Capítulo 2: "O Pai no Sofá"
 
 As pegadas acabam numa ladeira. No alto dela há um sofá com esquis. E, no sofá, o dono da casa, que garante não ter visto nada, porque teria de virar a cabeça.

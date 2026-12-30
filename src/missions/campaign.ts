@@ -15,7 +15,7 @@ export const SEASON_LENGTH = 4;
 /** Not Nina: the question mark is the clue. */
 const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', LOBISOMEM = 'Lobisomem', IARA = 'Iara', CURUPIRA = 'Curupira', CABRA = 'Cabra Cabriola', VAQUEIRO = 'Vaqueiro Misterioso', MAE = 'Mãe do Ouro', BOI = 'O Boi', FULO = 'Comadre Fulozinha', PISA = 'Pisadeira', ROMAO = 'Romãozinho', ALAMOA = 'Alamoa, a moça de luz', BARBA = 'Barba Ruiva, em alguma idade', HONORATO = 'Honorato, uma voz da noite', CANINANA = 'Maria Caninana, a irmã divertida', COBRA = 'Cobra Grande, a anfitriã', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', CUCA = 'A Cuca', RATATOSK = 'Ratatosk, de Asgard', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
 
-const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', ALVISS = 'Alvíss, o Sabe-Tudo', VELHA = 'Velha do Bosque de Ferro', SKRYMIR = 'Skrymir, o Dorminhoco', HUGI = 'Hugi, o Veloz', ELLI = 'Elli, a Vovó Campeã', UTGARDA = 'Utgarda-Loki', BRAGI = 'Bragi, o poeta', ANOES = 'Fjalar e Galar', BAUGI = 'Baugi, o Furador', GUNNLOD = 'Gunnlöð, a guardiã', MAES = 'As nove mães do Heimdall', RAN = 'Rán, a dona da rede', GARM = 'Garm, o cão da porta', NOTT = 'Nótt, a senhora de preto', SURT = 'Surt, o vigia do fogo', FILHA = 'A filha da Sól', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
+const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', ALVISS = 'Alvíss, o Sabe-Tudo', VELHA = 'Velha do Bosque de Ferro', SKRYMIR = 'Skrymir, o Dorminhoco', HUGI = 'Hugi, o Veloz', ELLI = 'Elli, a Vovó Campeã', UTGARDA = 'Utgarda-Loki', BRAGI = 'Bragi, o poeta', ANOES = 'Fjalar e Galar', BAUGI = 'Baugi, o Furador', GUNNLOD = 'Gunnlöð, a guardiã', MAES = 'As nove mães do Heimdall', RAN = 'Rán, a dona da rede', GARM = 'Garm, o cão da porta', NOTT = 'Nótt, a senhora de preto', SURT = 'Surt, o vigia do fogo', TREZE = 'Um senhor muito comum', CACULA = 'Uma vozinha no rádio', NOEL = 'Noel Malandro', FILHA = 'A filha da Sól', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
 
 // The whole season is planned in historia-asgard.md.
 const ASGARD: Season[] = [
@@ -687,6 +687,38 @@ const ASGARD: Season[] = [
               'Que música linda. Eu não estou com sono. Eu só vou fechar um olh… zzz.',
               { who: HEIMDALL, text: 'Nina? Aqui é o Heimdall, de Asgard. Dormi oito horas. Agora escuto muito melhor. Por que tem um navio todo aceso chegando ao Porto, sem ninguém dentro?' },
             ],
+          },
+        ],
+      },
+    ],
+  },
+  // Planned in historia-asgard-7.md.
+  {
+    name: 'Treze Batidas na Porta', until: '2028-01-09',
+    chapters: [
+      {
+        name: 'Um Homem Muito Comum', villain: 'treze',
+        about: 'Sumiram todas as colheres de Asgard. Toda noite, três batidas na porta e um senhor altíssimo, de casaco até o chão, que se diz inspetor. Ele anda torto. E a barriga dele espirra.',
+        steps: [
+          {
+            kind: 'delivery', goal: 'Entregue as conchas de feijão',
+            before: ['Eu contei. TODAS as colheres. Sumiram! Tomei sopa de garfo, levei três horas, e isso é PESSOAL. A Hel emprestou conchas de feijão para os casos urgentes. Leve às torres, no feixe amarelo!', { who: HEL_LADY, text: 'Eu tenho uma colher só. Emprestei para uma visita muito alta. Gostaria dela de volta.' }],
+            after: ['Todo mundo diz a mesma coisa: três batidas na porta, um senhor alto, muito educado, e pronto. Cadê a colher? Eu vou pegar o meu caderno. E a minha lupa. Isto agora é uma INVESTIGAÇÃO.'],
+          },
+          {
+            kind: 'tour', goal: 'Conte as pegadas do visitante',
+            before: ['Pegadas! O visitante deu a volta na cidade inteira. Siga pelos feixes brancos e conte. Eu anoto!', { who: NOEL, text: 'Ho, ho… é verdade que tem treze sujeitos batendo de porta em porta? DE GRAÇA? Isso é concorrência desleal! Vou reclamar com o sindicato!' }],
+            after: ['Um par de botas. Um só. E treze assobios diferentes, todos desafinados. Achei também uma colher caída… Que estranho. Está mais brilhante do que quando sumiu.', { who: CACULA, text: 'Moço? Desculpa ligar. Sobrou alguma vela? …Ih, vem vindo gente.' }],
+          },
+          {
+            kind: 'race', goal: 'Siga o inspetor',
+            before: ['Lá vai ele! O senhor alto! Está correndo com um saco que faz TLIM TLIM TLIM! Passe pelos anéis azuis e não perca esse homem de vista!', { who: HEIMDALL, text: 'Eu estou vendo daqui. Ele corre com duas pernas e discute com umas vinte.' }],
+            after: ['Ele parou para respirar. Treze vezes. Anotei: “fôlego suspeito”.'],
+          },
+          {
+            kind: 'treze', goal: 'Desmascare o inspetor',
+            before: [{ who: TREZE, text: 'Boa noite. Inspeção de colheres. Documentos? Tenho treze. Quer dizer, um. Atchim. Saúde. Obrigado. De nada.' }, 'Está no X cor de caramelo! Herói, repare bem: a barriga dele tem um NARIZ. E ele não para quieto, parece varal em dia de vento.'],
+            after: ['TREZE IRMÃOS! Um em cima do outro! Eu sabia! Eu escrevi “uns doze”, mas eu sabia! Ei! Voltem aqui! Fugiram, e deixaram o casaco.', { who: CACULA, text: 'Não conta que eu liguei. A gente não é ladrão, moço. A gente só… é segredo.' }, 'No bolso tinha uma colher, polida que dá para se ver nela. E um mapa a lápis: uma montanha, uma seta e a palavra “PAI”. Com um desenho de um… sofá?'],
           },
         ],
       },

@@ -67,6 +67,7 @@ export const KINDS = {
   barba: { name: 'Barba Ruiva, o das Três Idades', brief: 'Na água eu nasço de novo todo dia. Longe dela, nem quero saber', color: 0xff5a26, fight: true },
   caninana: { name: 'Maria Caninana, a Irmã Divertida', brief: 'Sempre tenho uma saída. E ninguém nunca foi me esperar na porta', color: 0xffc81f, fight: true },
   cobra: { name: 'Cobra Grande, a Anfitriã', brief: 'Venho acesa, de porta aberta e mesa posta. Todos olham. Ninguém entra', color: 0xffdf94, fight: true },
+  treze: { name: 'Senhor Treze, um Homem Muito Comum', brief: 'Sou um senhor alto e muito comum. Repare: não estou balançando', color: 0xc98a4b, fight: true },
   velha: { name: 'Velha do Bosque de Ferro', brief: 'O que é de ferro vem para o meu colo. O que não é, eu nem enxergo', color: 0x9fb4c8, fight: true },
   alviss: { name: 'Alvíss, o Sabe-Tudo', brief: 'Sei o nome de tudo, em todas as línguas. Só não me pergunte que horas são', color: 0xb08aff, fight: true },
   logi: { name: 'Logi, o Fogo Comilão', brief: 'Como a carne, o osso e o prato. Só não aceito o que me servem no copo', color: 0xff6a14, fight: true },
@@ -131,6 +132,7 @@ const LINES: Record<Villain, [string, string]> = {
   barba: ['“Vem cá! Ninguém mais me abraça! Vem cá!”', 'Você deu o abraço. Ele chorou um pouquinho, mas já estava molhado mesmo.'],
   caninana: ['“Quer ver como se vira um herói?”', 'Ela cruzou os braços. “Está bem. Você é divertido. Um POUCO.” E devolveu o quepe. De quem era o quepe?'],
   cobra: ['“Boa noite. A mesa está posta há sessenta anos.”', 'Ela apitou, baixinho, só para você. “Obrigada pela visita. Eu estava com tanta saudade de ter visita.”'],
+  treze: ['“Boa noite. Inspeção de colheres. Sou um adulto. Tenho até boletos.”', '“Está bem! Somos treze!” E o casaco espirrou treze vezes, uma de cada voz.'],
   velha: ['Leve tudo. Menos a lanterna. Por favor, menos a lanterna.', 'A Velha do Bosque de Ferro baixou as agulhas. No vaso vazio dela, alguma coisa verde se mexeu.'],
   alviss: ['Na verdade, tecnicamente, você está errado.', 'O Alvíss fechou o livro, coçou a barba e disse três palavras que nunca tinha dito: “eu não sei”.'],
   logi: ['Você vai terminar esse telhado?', 'Buuurp! O Logi pediu desculpas e devolveu os bancos da praça. Meio chamuscados.'],
@@ -694,6 +696,7 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
         : missions.active === 'barba' ? (villains.act === 'stun' ? 'A barba dele secou!' : villains.act === 'dash' ? 'Ele correu de volta para a poça!' : villains.puddle.wet > 0.95 ? 'A água o deixa novo a cada golpe.' : villains.puddle.wet > 0.5 ? 'Ele vem atrás de você, pingando.' : 'Ele quase não pinga mais.')
         : missions.active === 'caninana' ? (villains.act === 'stun' ? 'Ela ficou entalada!' : villains.act === 'dash' ? 'Ela sumiu. Por onde ela sai?' : 'Ela se dobra, e nenhum golpe pega.')
         : missions.active === 'cobra' ? (villains.act === 'stun' ? 'Ela está feliz demais para se defender!' : villains.act === 'dash' ? 'A porta está aberta.' : 'O casco dela aguenta tudo.')
+        : missions.active === 'treze' ? (villains.act === 'stun' ? 'São treze! E estão discutindo.' : 'O casaco abafa todos os golpes.')
         : missions.active === 'velha' ? (villains.act === 'stun' ? 'Ela está tonta e sem o xale!' : villains.act === 'dash' ? 'Tudo o que é de ferro está indo para o colo dela…' : 'O xale dela apara tudo.')
         : missions.active === 'alviss' ? (villains.act === 'stun' ? 'Os pés dele viraram pedra!' : villains.sunned > 0.3 ? 'Ele está suando atrás do guarda-chuva…' : 'Ele tem resposta para tudo.')
         : missions.active === 'logi' ? (villains.act === 'stun' ? 'Virou uma brasinha com soluço!' : villains.swell > 1.3 ? 'Ele está cada vez maior!' : 'Ele ainda está com fome.')
