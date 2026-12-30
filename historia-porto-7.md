@@ -91,6 +91,8 @@ O navio apita e solta as cordas. Se ninguém embarcar, vai embora, com todas as 
 
 **Insígnia da temporada:** "A Passagem", para quem terminar até 5 de dezembro. Um bilhete dourado com um navio que, visto de lado, é uma cobra.
 
+**No jogo:** para sair na terça, 23 de novembro. A chave é `cobra`. No duelo o cais fica vazio: o navio é ela. Um golpe na porta aberta faz a porta se fechar. Quem termina o capítulo não vê mais o navio, que foi embora de manhã.
+
 ## O que vem das tradições e o que mudamos
 
 | Na tradição | Na nossa história |

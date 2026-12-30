@@ -13,7 +13,7 @@ export interface Season { name: string; until: string; chapters: Chapter[] }
 export const SEASON_LENGTH = 4;
 
 /** Not Nina: the question mark is the clue. */
-const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', LOBISOMEM = 'Lobisomem', IARA = 'Iara', CURUPIRA = 'Curupira', CABRA = 'Cabra Cabriola', VAQUEIRO = 'Vaqueiro Misterioso', MAE = 'Mãe do Ouro', BOI = 'O Boi', FULO = 'Comadre Fulozinha', PISA = 'Pisadeira', ROMAO = 'Romãozinho', ALAMOA = 'Alamoa, a moça de luz', BARBA = 'Barba Ruiva, em alguma idade', HONORATO = 'Honorato, uma voz da noite', CANINANA = 'Maria Caninana, a irmã divertida', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', CUCA = 'A Cuca', RATATOSK = 'Ratatosk, de Asgard', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
+const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', LOBISOMEM = 'Lobisomem', IARA = 'Iara', CURUPIRA = 'Curupira', CABRA = 'Cabra Cabriola', VAQUEIRO = 'Vaqueiro Misterioso', MAE = 'Mãe do Ouro', BOI = 'O Boi', FULO = 'Comadre Fulozinha', PISA = 'Pisadeira', ROMAO = 'Romãozinho', ALAMOA = 'Alamoa, a moça de luz', BARBA = 'Barba Ruiva, em alguma idade', HONORATO = 'Honorato, uma voz da noite', CANINANA = 'Maria Caninana, a irmã divertida', COBRA = 'Cobra Grande, a anfitriã', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', CUCA = 'A Cuca', RATATOSK = 'Ratatosk, de Asgard', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
 
 const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', ALVISS = 'Alvíss, o Sabe-Tudo', VELHA = 'Velha do Bosque de Ferro', SKRYMIR = 'Skrymir, o Dorminhoco', HUGI = 'Hugi, o Veloz', ELLI = 'Elli, a Vovó Campeã', UTGARDA = 'Utgarda-Loki', BRAGI = 'Bragi, o poeta', ANOES = 'Fjalar e Galar', BAUGI = 'Baugi, o Furador', GUNNLOD = 'Gunnlöð, a guardiã', MAES = 'As nove mães do Heimdall', RAN = 'Rán, a dona da rede', GARM = 'Garm, o cão da porta', NOTT = 'Nótt, a senhora de preto', SURT = 'Surt, o vigia do fogo', FILHA = 'A filha da Sól', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
 
@@ -1448,6 +1448,32 @@ const PORTO: Season[] = [
             kind: 'caninana', goal: 'Encontre a irmã divertida',
             before: [{ who: CANINANA, text: 'Ele é o bonzinho. Eu sou a divertida. Quer ver como se vira um herói?' }, 'Está no X amarelo! Ela tirou as escotilhas do navio e pôs no meio da rua. Quem é que anda por aí com as próprias portas?'],
             after: [{ who: CANINANA, text: 'Sabe por que eu estou brava? Vocês entraram, jantaram e limparam os pés. Na MINHA MÃE.' }, 'Eu… o quê? Quem? ONDE é que eu limpei os pés?', { who: MAROLA, text: 'Nina, minha filha. Sente-se. Está na hora de eu contar um causo. O único que eu nunca contei.' }],
+          },
+        ],
+      },
+      {
+        name: 'Subam a Bordo', villain: 'cobra',
+        about: 'A Dona Marola conta, enfim, o causo que faltava. Ela tinha sete anos quando um navio aceso encostou no cais, e subiu sozinha. Prometeu voltar e trazer todo mundo. O navio esperou.',
+        steps: [
+          {
+            kind: 'guard', goal: 'Ponha o causo no ar',
+            before: [{ who: MAROLA, text: 'Vou contar ao vivo, para a cidade inteira. Protejam essa antena, no feixe anil. Eu demorei sessenta anos para ter coragem. Não quero começar de novo.' }, { who: MAROLA, text: 'Eu tinha sete anos. Não era um navio. Era uma cobra do tamanho de um rio, acesa por dentro, e a pessoa mais educada que eu já conheci. Jantei lá. Prometi voltar com todo mundo.' }],
+            after: [{ who: MAROLA, text: 'Contei em casa. Riram. Contei na escola. Riram mais. Aí parei de contar. E comecei a contar OUTRAS histórias, para ninguém reparar na que faltava.' }, 'Dona Marola… ninguém está rindo. O telefone da rádio não para. Todo mundo quer saber a que horas é o embarque.'],
+          },
+          {
+            kind: 'delivery', goal: 'Entregue as passagens',
+            before: ['Imprimi uma passagem para cada um! Leve aos telhados, no feixe amarelo. O preço está escrito no verso: uma história.', { who: SACI, text: 'Eu quero três! Uma para mim, uma para o gorro e uma para a sopa.' }],
+            after: [{ who: BARBA, text: 'Eu vou! Eu já estava lá! Eu vou de novo!' }, { who: ALAMOA, text: 'Primeira classe. Perto de um espelho, por favor.' }],
+          },
+          {
+            kind: 'race', goal: 'Alcance o navio',
+            before: ['O navio soltou as cordas! Ela acha que ninguém vem! Passe pelos anéis azuis e alcance o navio antes que ele desapareça!', { who: HONORATO, text: 'Mamãe é orgulhosa. Ela não diz que está triste. Ela diz que está tarde.' }],
+            after: ['Ela parou! Ela virou! Ela está… saindo da água. Gente, ela é ENORME.'],
+          },
+          {
+            kind: 'cobra', goal: 'Aceite o convite',
+            before: [{ who: COBRA, text: 'Boa noite. A mesa está posta há sessenta anos. Vocês me olham da calçada, tiram retrato e vão embora. Hoje eu fecho a cidade inteira aqui dentro, se for preciso. Com sobremesa.' }, { who: CANINANA, text: 'Mãe! MÃE! Que vergonha.' }, 'Está no X dourado! Cuidado, ela está magoada. E é muito, muito comprida.'],
+            after: [{ who: COBRA, text: 'Você voltou. Está mais alta.' }, { who: MAROLA, text: 'E você está do mesmo tamanho. Trouxe todo mundo. Desculpe a demora.' }, { who: HONORATO, text: 'O sol já vai nascer, e eu ainda estou em pé, e ainda sou eu. Alguém guardou o meu casaco? …Podem ficar com ele.' }, 'Jantamos todos! O navio partiu de manhã, com as janelas cheias. Ela disse que volta todo ano. E a Dona Marola desceu cantando.', { who: RATATOSK, text: 'Psiu. Nina? Está me ouvindo? Estou falando BAIXO, repare. Está chegando a noite mais comprida do ano, e tem alguém batendo de porta em porta aqui. São treze. Eu contei. E sumiram TODAS as colheres.' }],
           },
         ],
       },

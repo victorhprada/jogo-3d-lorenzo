@@ -74,12 +74,12 @@ const outfit = createOutfit(scene, hero);
 outfit.wear(wallet.look);
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-/** What a season changes while it lasts. In Porto Áureo, the ship of the seventh, which the second chapter finds at the other side of the bay. What is missing in Asgard: a piece of the sun in the third, the red of the rainbow bridge in the sixth. */
+/** What a season changes while it lasts. In Porto Áureo, the ship of the seventh, which the second chapter finds at the other side of the bay and which leaves the pier for the last duel: it is her. What is missing in Asgard: a piece of the sun in the third, the red of the rainbow bridge in the sixth. */
 const changeCity = () => {
   const during = (season: number, world: 'porto' | 'asgard' = 'asgard') => ASGARD === (world === 'asgard') && campaign.season === season && !seasonsDone(world, campaign.done).includes(season);
   sky.uBite.value = during(3) ? 1 : 0;
   world.fadeRed?.(during(6));
-  world.moor?.(during(7, 'porto') ? (campaign.chapter === 2 ? 1 : 0) : -1);
+  world.moor?.(during(7, 'porto') ? (campaign.step?.kind === 'cobra' ? -1 : campaign.chapter === 2 ? 1 : 0) : -1);
 };
 changeCity();
 const nightfall = createNightfall($('nightfall'));
