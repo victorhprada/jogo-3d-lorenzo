@@ -284,7 +284,7 @@ export function createEffects(scene: THREE.Scene, rig: Rig) {
           b.left -= d;
           if (b.left <= 0 && b.hits && !b.target && b.at.y < (world.water?.(b.at.x, b.at.z) ?? -Infinity) + 0.3) world.splash?.(b.at.x, b.at.z, 0.16);
           else if (b.left <= 0 && b.hits) {
-            b.target?.hurt(1);
+            b.target?.hurt(1, 'bolt');
             particles.emit(b.at.x - b.dir.x * 0.2, b.at.y - b.dir.y * 0.2, b.at.z - b.dir.z * 0.2, 0, 0, 0, 0.13, 2.2, 0xffa040, 0);
             for (let k = 0; k < 7; k++) particles.emit(b.at.x, b.at.y, b.at.z, rand(6) - b.dir.x * 5, rand(5) + 2, rand(6) - b.dir.z * 5, 0.2 + Math.random() * 0.25, 0.13, 0xffc070, 0);
           }
