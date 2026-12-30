@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { createSpoonStar } from './spoonstar.ts';
 import { detail } from './detail.ts';
 import { ASGARD, BIFROST, BRIDGE, COAST, CRAFTS, CURB, DIAGONAL, GROUND, LAKE, PARK, SEA_BED, SEA_LEVEL, STYLE, lifted, random } from './layout.ts';
 import type { Craft, Layout, Prism, Thing } from './layout.ts';
@@ -15,6 +16,7 @@ import type { People } from './people.ts';
 import { loadTrees } from './trees.ts';
 import { loadPortals } from './valhalla.ts';
 import { box, createModels, createNorseModels, merge } from './props.ts';
+import { BERTHS, buildSteamer } from './steamer.ts';
 import { TUFT_REACH, barkOver, loadYggdrasil } from './yggdrasil.ts';
 
 const color = new THREE.Color();
@@ -379,6 +381,7 @@ function screenGeometry(screens: Layout['screens']) {
 }
 
 const REFILL = 24;
+const LAMPLIGHT = new THREE.Color(0xffb03a).multiplyScalar(2.2);
 /** How far away the objects of Asgard are drawn and whether they cast shadows, where it is not 200 m with shadows. */
 const CRAFT_REACH: Partial<Record<Craft, [number, boolean]>> = { doors: [260, false], barrels: [140, true], crates: [140, true], wood: [170, true], banners: [420, true], ships: [1100, true], boats: [420, true], hay: [320, true], stalls: [320, true], smoke: [300, false] };
 const LEAF_TINTS = [0x6f8a3a, 0x5f7d36, 0x77893c, 0x557234, 0x858a3e, 0x728c44];
@@ -405,8 +408,27 @@ export function createScenery(layout: Layout) {
   if (!ASGARD) add(farShore(), facade, false, false); // Asgard stands alone in its sea
   add(groundGeometry(layout), createGroundMaterial());
   if (layout.bridges.length) add(bridgeGeometry(layout.bridges), props, true);
-  if (ASGARD) add(merge([0xff3b30, 0xff9500, 0xffd60a, 0x34c759, 0x32ade6, 0x5856d6, 0xaf52de].map((hue, i) =>
-    box(BIFROST.x1 - BIFROST.x0, 0.06, 2.4, hue, [0.25, 0, 1.6, 0], (BIFROST.x0 + BIFROST.x1) / 2, CURB + 0.03, (i - 3) * 2.4))), props);
+  // The red of the rainbow bridge is on its own: there are days when it is out.
+  const band = (hue: number, i: number, shine = 1.6) => box(BIFROST.x1 - BIFROST.x0, 0.06, 2.4, hue, [0.25, 0, shine, 0], (BIFROST.x0 + BIFROST.x1) / 2, CURB + 0.03, (i - 3) * 2.4);
+  const red = ASGARD ? add(band(0xff3b30, 0), props) : null, ash = ASGARD ? add(band(0x0b0a10, 0, 0), props) : null;
+  if (ash) ash.visible = false;
+  if (ASGARD) add(merge([0xff9500, 0xffd60a, 0x34c759, 0x32ade6, 0x5856d6, 0xaf52de].map((hue, i) => band(hue, i + 1))), props);
+  // The star of spoons, built the first time there is one.
+  let star: ReturnType<typeof createSpoonStar> | null = null;
+  // The ship with nobody in it, built the first time she comes.
+  let steamer: { group: THREE.Group; lights: THREE.MeshBasicMaterial } | null = null, tide = 0;
+  function moor(berth: number) {
+    if (steamer) steamer.group.visible = berth >= 0;
+    if (berth < 0) return;
+    if (!steamer) {
+      const { paint, lights } = buildSteamer(), ship = new THREE.Group(), hull = new THREE.Mesh(paint, props), shine = new THREE.Mesh(lights, new THREE.MeshBasicMaterial({ color: LAMPLIGHT }));
+      hull.castShadow = hull.receiveShadow = true;
+      ship.add(hull, shine);
+      group.add(ship);
+      steamer = { group: ship, lights: shine.material };
+    }
+    steamer.group.position.set(BERTHS[berth].x, 0, BERTHS[berth].z);
+  }
   if (ASGARD) loadDragons().then((dragons) => add(dragons, props, true), (error) => console.error('Dragões de Valhalla:', error));
   if (ASGARD) loadPortals().then((halves) => halves.forEach((half) => add(half, props, true)), (error) => console.error('Portal de Valhalla:', error));
   add(seaGeometry(), createWaterMaterial(false), false, false);
@@ -472,9 +494,20 @@ export function createScenery(layout: Layout) {
     group, cars, crowd,
     /** Call after update, once the camera is in place: leaves out what cannot show in this frame. */
     view(sight: Sight) { for (const o of group.children) culls.get(o)?.(sight); },
+    /** Puts out the red of the rainbow bridge, or lights it again. */
+    fadeRed(out: boolean) { if (red && ash) { red.visible = !out; ash.visible = out; } },
+    moor,
+    growStar(stage: number) { if (ASGARD && stage) star ??= createSpoonStar(group); star?.grow(stage); },
     /** Fills the rings again on the next update, after detail.reach changed. */
     refill() { filled.setX(Infinity); },
     update(dt: number, focus: THREE.Vector3) {
+      if (steamer?.group.visible) { // she breathes with the water, and all her lights blink at once, twice
+        tide += dt;
+        const blink = tide % 9;
+        steamer.group.position.y = Math.sin(tide * 0.7) * 0.1;
+        steamer.group.rotation.x = Math.sin(tide * 0.5) * 0.004;
+        steamer.lights.color.copy(LAMPLIGHT).multiplyScalar(blink < 0.16 || blink > 0.42 && blink < 0.58 ? 0.12 : 1);
+      }
       cars.update(Math.min(dt, 0.1), focus);
       crowd.update(Math.min(dt, 0.1), focus);
       grass.visible = focus.y < 40 && focus.x > PARK.x0 - GRASS_REACH && focus.x < PARK.x1 + GRASS_REACH && focus.z > PARK.z0 - GRASS_REACH && focus.z < PARK.z1 + GRASS_REACH;
