@@ -40,6 +40,8 @@ export interface World {
   update(dt: number, focus: Vector3): void;
   /** Call after update, with the camera as it will draw: what it cannot see is left out of the frame. Never called, all is drawn. */
   view?(camera: Camera): void;
+  /** Porto Áureo: brings the ship with nobody in it to one of its berths, or sends it away (-1). */
+  moor?(berth: number): void;
   /** Asgard: puts out the red of the rainbow bridge, or lights it again. */
   fadeRed?(out: boolean): void;
   /** Has `view` leave out the copies of this mesh too. Call what it returns with how many copies were written, each time they change. */

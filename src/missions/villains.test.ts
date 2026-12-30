@@ -17,7 +17,7 @@ import { createMissions, KINDS } from './missions.ts';
 import { bodyParts, createBody, HAND_MADE, parentOf, rosterOf, TIDE, VILLAINS, walks } from './villain-body.ts';
 import type { Act, Part, Villain } from './villain-body.ts';
 import { SUN } from '../city/materials.ts';
-import { BITES, EMBER, BURNT, CORE_HEALTH, CRACKED, CRATE, ABREAST, AWAKE, CALM, CURIOUS, DEEP, EMBRACE, EXPOSED, DIZZY, FILING, GUST, LURKING, LOCK, PLEA, RESTING, SCREECH, SHY, SPRAWLED, TANGLED, TREMOR, WARNING, TWIGS, LOSE, ADRIFT, HEALS, NAPS, OAR, PERCHED, REFLECTIONS, REAL, RETURNED, SEEK, SHELL, SIP, SPLASH, SPUN, TRACK, TURNS, WEAK_BACK, WHISK, WOUND, FALLEN, JERK, ASTONISHED, BURNING, NUGGETS, PALM, COMPANY, FELLED, MERCY, NEARBY, HEAVE, SEEING_STARS, BAREHEADED, SPINNING, LISTENING, REPLY, SPEECHLESS, HOP, HOP_TIME, UPENDED, COMBED, OFFER, OVER, TEETER, GROUNDED, CAPLESS, CATCHES, KNOTTED, BELLY, DAYBREAK, WATCH, SEATED_DOWN } from './villains.ts';
+import { BITES, EMBER, BURNT, CORE_HEALTH, CRACKED, CRATE, ABREAST, AWAKE, CALM, CURIOUS, DEEP, EMBRACE, EXPOSED, DIZZY, FILING, GUST, LURKING, LOCK, PLEA, RESTING, SCREECH, SHY, SPRAWLED, TANGLED, TREMOR, WARNING, TWIGS, LOSE, ADRIFT, HEALS, NAPS, OAR, PERCHED, REFLECTIONS, REAL, RETURNED, SEEK, SHELL, SIP, SPLASH, SPUN, TRACK, TURNS, WEAK_BACK, WHISK, WOUND, FALLEN, JERK, ASTONISHED, BURNING, NUGGETS, PALM, COMPANY, FELLED, MERCY, NEARBY, HEAVE, SEEING_STARS, BAREHEADED, SPINNING, LISTENING, REPLY, SPEECHLESS, HOP, HOP_TIME, UPENDED, COMBED, OFFER, OVER, TEETER, GROUNDED, CAPLESS, CATCHES, KNOTTED, BELLY, DAYBREAK, WATCH, SEATED_DOWN, VANITY, LIMELIGHT } from './villains.ts';
 import { setLevel } from '../difficulty.ts';
 import { BEAM_TIME, TICK } from '../hero/beam.ts';
 import { STYLE } from '../hero/storm.ts';
@@ -308,6 +308,17 @@ function light({ hero, missions, villains, run }: ReturnType<typeof duel>) {
 /** Stands at the post of Surt until he sits down. */
 function relieve({ hero, missions, villains, run }: ReturnType<typeof duel>) {
   assert.ok(run(60, () => { missions.shield = 1; hero.velocity.set(0, 0, 0); hero.position.copy(villains.post.at); return villains.act === 'stun'; }), 'he never sat down');
+}
+
+/** Stands behind a mirror of the Alamoa until her own light comes back to her. */
+function reflect({ hero, missions, villains, run, boss }: ReturnType<typeof duel>) {
+  assert.ok(run(90, () => {
+    missions.shield = 1;
+    hero.velocity.set(0, 0, 0);
+    const { at } = villains.mirrors.reduce((a, b) => (a.at.distanceTo(boss.feet) < b.at.distanceTo(boss.feet) ? a : b));
+    hero.position.copy(at).addScaledVector(new Vector3().subVectors(at, boss.feet).setY(0).normalize(), 2);
+    return villains.act === 'stun';
+  }), 'she never saw herself');
 }
 
 /** Stands without armour before the Old Lady of the Iron Wood when she pulls. */
@@ -1235,6 +1246,28 @@ test('Surt sits down only when somebody stands in for him', () => {
   assert.equal(boss.health, full - 10);
 });
 
+test('the Alamoa is light, until one of her mirrors shows her to herself', () => {
+  const fight = duel('alamoa'), { hero, missions, villains, run, boss } = fight, { full } = boss, safe = () => { missions.shield = 1; };
+  run(1, safe);
+  boss.hurt(10);
+  assert.equal(boss.health, full);
+  // In the open, the light hurts and nothing else happens.
+  let least = 1;
+  const open = () => { const [a] = villains.mirrors, d = new Vector3().subVectors(a.at, boss.feet).setY(0).normalize(); hero.velocity.set(0, 0, 0); hero.position.set(boss.feet.x - d.x * 6, boss.feet.y, boss.feet.z - d.z * 6); };
+  assert.ok(run(30, () => { safe(); open(); return villains.act === 'dash'; }), 'she never lit the lamp');
+  run(LIMELIGHT + 0.5, () => { least = Math.min(least, missions.shield); open(); return villains.act !== 'dash'; });
+  assert.ok(least < 0.95, 'the light hurts');
+  assert.notEqual(villains.act, 'stun');
+  boss.hurt(10);
+  assert.equal(boss.health, full);
+  reflect(fight);
+  boss.hurt(10);
+  assert.equal(boss.health, full - 10);
+  assert.ok(run(VANITY + 1, () => { safe(); return villains.act !== 'stun'; }));
+  boss.hurt(10);
+  assert.equal(boss.health, full - 10);
+});
+
 test('the shawl of the Old Lady keeps every blow until she pulls and there is no iron to pull', () => {
   const fight = duel('velha'), { hero, missions, villains, run, boss } = fight, { full } = boss;
   // In armour: she pulls the hero, and the blows are lost on her.
@@ -1691,6 +1724,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
     if (kind === 'hel') { sit(fight); missions.update(0, false); }
     if (kind === 'papao') meet(fight);
     if (kind === 'mapinguari') alarm(fight);
+    if (kind === 'alamoa' && villains.act !== 'stun') reflect(fight);
     if (kind === 'surt' && villains.act !== 'stun') relieve(fight);
     if (kind === 'nott' && villains.act !== 'stun') light(fight);
     if (kind === 'garm' && villains.act !== 'stun') play(fight);
@@ -1730,6 +1764,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
       if (kind === 'papao') meet(fight);
       if (kind === 'mapinguari') alarm(fight);
+      if (kind === 'alamoa' && villains.act !== 'stun') reflect(fight);
       if (kind === 'surt' && villains.act !== 'stun') relieve(fight);
       if (kind === 'nott' && villains.act !== 'stun') light(fight);
       if (kind === 'garm' && villains.act !== 'stun') play(fight);
@@ -1789,6 +1824,7 @@ test('no villain falls to two of the strongest attacks, even on a weak spot and 
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
       if (kind === 'papao') meet(fight);
       if (kind === 'mapinguari') alarm(fight);
+      if (kind === 'alamoa' && villains.act !== 'stun') reflect(fight);
       if (kind === 'surt' && villains.act !== 'stun') relieve(fight);
       if (kind === 'nott' && villains.act !== 'stun') light(fight);
       if (kind === 'garm' && villains.act !== 'stun') play(fight);

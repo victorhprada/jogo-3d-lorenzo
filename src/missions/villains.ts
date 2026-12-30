@@ -23,6 +23,7 @@ import { buildHoney } from './bodies/fulo.ts';
 import { buildTiles } from './bodies/pisa.ts';
 import { buildNet } from './bodies/ran.ts';
 import { buildPost } from './bodies/surt.ts';
+import { buildMirror } from './bodies/alamoa.ts';
 import { buildLantern, buildSteed } from './bodies/nott.ts';
 import { buildToy } from './bodies/garm.ts';
 import { buildWhirl } from './bodies/romao.ts';
@@ -79,6 +80,7 @@ const LOOKS: Record<Villain, { size: number; middle: number; radius: number; hea
   garm: { size: 2.3, middle: 2.6, radius: 2.4, health: 395 },
   nott: { size: 2.2, middle: 2.8, radius: 2.3, health: 400 },
   surt: { size: 2.5, middle: 2.8, radius: 2.6, health: 420 },
+  alamoa: { size: 2.2, middle: 2.8, radius: 2.2, health: 400 },
   velha: { size: 2.7, middle: 2.8, radius: 2.2, health: 400 },
   alviss: { size: 2.6, middle: 2.6, radius: 2.1, health: 400 },
   logi: { size: 2.5, middle: 2.6, radius: 2.1, health: 390 },
@@ -213,6 +215,9 @@ const LAMP_TALL = 3.6, LAMP_REACH = 3.6; // how tall a lantern is, and how close
 /** Surt: whoever attacks the post meets his sword, and no blow gets through. Beside him there is a circle worn into the ground. Whoever lands in it and stays, for WATCH seconds in all, without attacking him, takes over the watch: he looks at the hero, looks at the post, and sits down for the first time ever, for SEATED_DOWN seconds. Out of the circle the count runs back; a blow starts it again. */
 export const WATCH = 6, SEATED_DOWN = 12;
 const POST = 3.3, SPARK_FALL = 1.15, SPARK_WIDE = 1.5; // radius of the circle (m), seconds a spark takes to come down, and how wide it lands (m)
+/** The Alamoa is made of light, and every blow goes through her. Every now and then she turns her lamp on the hero and follows them with it, for LIMELIGHT seconds, as one follows an actor on a stage. Three mirrors of the ship stand around her. Whoever keeps one of them between the two sends the light back: after GLANCE seconds of it she sees herself for the first time, and stops to do her hair, solid as anybody, for VANITY seconds. */
+export const VANITY = 10, LIMELIGHT = 5.5, GLANCE = 0.45;
+const MIRROR = { half: 1.7, tall: 5.4 }, LAMP_AT = [-0.3, 1.86, 0.5], DAZZLE = 0.035; // size of a mirror (m), the lamp in her hand in the space of the model, and what each half second in the light costs
 /** The Old Lady of the Iron Wood: her shawl of mail stops everything. When she lifts her needles she pulls all the iron there is, the armour of the hero too. Without his armour there is nothing to pull: what she had gathered flies back at her all at once, and she is dizzy, without the shawl. Estrondo cannot undress, but his axe, thrown while she pulls, arrives so fast that it does the same. Seconds of pulling and of being dizzy, how far (m) and how hard (m/s²) she pulls, how near (m) is in her lap and what that costs, seconds from the needles going up until the pull works. */
 export const SPUN = 13;
 const PULLING = 5.5, MAGNET = 55, TOW = 15, LAP = 5.5, HUG = 0.24, HUM = 0.5;
@@ -226,8 +231,8 @@ const COFFEES = 4, BESIDE = 4.5, MANNERS = 0.7, DESCENT = 1.3, SWOOP = 44, SWOOP
 const BITE_REACH = 27, GNAW = 43, GNAW_DAMAGE = 0.2, MAW_UP = [0.62, 1.55], MAW_DOWN = [1.21, 0.28], DIG = 2, RUNGS = 34;
 const DASH = 58, DASH_DAMAGE = 0.2, HELPERS = 3, OPEN_TIME = 11;
 
-/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, a lady who has company at last, somebody's grandmother, whoever sleeps under the bed, who keeps a promise, who never knew what comes after, who only had an appetite, who has understood everything at last, whose pot has a flower, who only needed somebody to stand in for him, who only covers the colours and gives them back every morning, who only wanted somebody to throw the ball, whose grandson finally sleeps, who is only naughty, who hates to look up, who only wants somebody to knock first, who never leaves the ground while somebody pokes her, who has not had an idea in a hundred years, who sings to three pots, who measures twice and gets it wrong both times, who finished each other, who dances, who is fond of gold, a man of few words, who is good at imitations, who learned to lose, who enjoyed the match more than anybody, who was, for once, second, who finally had a good night, who found his way home, who came to see who was not looking, who had company, who found every receipt, or who has just fallen asleep. */
-const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll', 'logi', 'alviss', 'velha', 'lobisomem', 'mula', 'iara', 'curupira', 'skrymir', 'hugi', 'elli', 'utgarda', 'cabra', 'vaqueiro', 'mae', 'boi', 'anoes', 'baugi', 'gunnlod', 'bragi', 'perna', 'fulo', 'pisa', 'romao', 'ran', 'garm', 'nott', 'surt'];
+/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, a lady who has company at last, somebody's grandmother, whoever sleeps under the bed, who keeps a promise, who never knew what comes after, who only had an appetite, who has understood everything at last, whose pot has a flower, who only wanted to be looked at, who only needed somebody to stand in for him, who only covers the colours and gives them back every morning, who only wanted somebody to throw the ball, whose grandson finally sleeps, who is only naughty, who hates to look up, who only wants somebody to knock first, who never leaves the ground while somebody pokes her, who has not had an idea in a hundred years, who sings to three pots, who measures twice and gets it wrong both times, who finished each other, who dances, who is fond of gold, a man of few words, who is good at imitations, who learned to lose, who enjoyed the match more than anybody, who was, for once, second, who finally had a good night, who found his way home, who came to see who was not looking, who had company, who found every receipt, or who has just fallen asleep. */
+const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll', 'logi', 'alviss', 'velha', 'lobisomem', 'mula', 'iara', 'curupira', 'skrymir', 'hugi', 'elli', 'utgarda', 'cabra', 'vaqueiro', 'mae', 'boi', 'anoes', 'baugi', 'gunnlod', 'bragi', 'perna', 'fulo', 'pisa', 'romao', 'ran', 'garm', 'nott', 'surt', 'alamoa'];
 
 const rand = (n: number) => (Math.random() - 0.5) * 2 * n;
 const between = (a: number, b: number) => a + Math.random() * (b - a);
@@ -300,6 +305,28 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
   const potOf = (size: number) => { const mesh = add(new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(jar!, clay)); mesh.scale.setScalar(size); mesh.castShadow = true; mesh.visible = false; return mesh; };
   const honeys = jar ? Array.from({ length: 5 }, () => ({ at: new THREE.Vector3(), full: false, mesh: potOf(1.35) })) : [], carried = jar ? potOf(0.5) : null;
   if (typeof document !== 'undefined' && carried) { const skin = createSkin('fulo'); for (const { mesh } of honeys) mesh.material = skin; carried.material = skin; }
+  // The mirrors of the Alamoa, and her light: the one she sends and the one that comes back.
+  const ballroom = roster.includes('alamoa') ? (() => {
+    const { frame, glass, back } = buildMirror(MIRROR.half, MIRROR.tall), gilt = new THREE.MeshStandardMaterial({ color: 0xe0ac48, roughness: 0.32, metalness: 0.75 }), wood = new THREE.MeshStandardMaterial({ color: 0x6b4630, roughness: 0.8 });
+    const stands = [0, 1, 2].map(() => {
+      const group = add(new THREE.Group()), silver = new THREE.MeshStandardMaterial({ color: 0xdfeaf0, roughness: 0.06, metalness: 1, emissive: 0xfff3c0, emissiveIntensity: 0 }), body = new THREE.Mesh(frame, gilt);
+      body.castShadow = true;
+      group.add(body, new THREE.Mesh(glass, silver), new THREE.Mesh(back, wood));
+      group.visible = false;
+      return { group, silver };
+    });
+    const ray = (near: number, far: number, opacity: number) => {
+      const mesh = add(new THREE.Mesh(new THREE.CylinderGeometry(far, near, 1, 20, 1, true).translate(0, 0.5, 0).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffedb0, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })));
+      mesh.visible = false;
+      return mesh;
+    };
+    const soft = new Uint8Array(64 * 64 * 4).map((_, k) => { const n = k >> 2, d = Math.hypot((n % 64) - 31.5, (n >> 6) - 31.5) / 31.5; return k % 4 === 3 ? 255 * Math.max(0, 1 - d) ** 2 : 255; });
+    const blur = new THREE.DataTexture(soft, 64, 64), halo = add(new THREE.Sprite(new THREE.SpriteMaterial({ map: blur, color: 0xffe2a0, transparent: true, opacity: 0.4, depthWrite: false, blending: THREE.AdditiveBlending })));
+    blur.magFilter = THREE.LinearFilter;
+    blur.needsUpdate = true;
+    halo.visible = false;
+    return { stands, wide: ray(0.2, 1.5, 0.3), core: ray(0.1, 0.6, 0.4), echo: ray(1.1, 0.5, 0.3), halo };
+  })() : null;
   // The post of Surt, and the embers that fall on it.
   const watchpost = roster.includes('surt') ? (() => {
     const { stones, floor: ground, steps, disc, rim } = buildPost(POST), group = add(new THREE.Group()), flat = (color: number, opacity: number) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false });
@@ -484,6 +511,11 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
   let frights = 0, lapse = 0, noticed = 0;
   const track = new THREE.Vector3(), course = new THREE.Vector3();
   let swell = 1, meals = 0, sunned = 0, note = 0, shade = 0, stayed = 0, hugged = 0;
+  /** The mirrors of the Alamoa, and how long the light has been on each; the one she is looking at. */
+  const mirrors = Array.from({ length: 3 }, () => ({ at: new THREE.Vector3(), lit: 0 }));
+  let seen = mirrors[0], scald = 0; // and how long the hero has been in the light
+  /** Her light: where it starts and where it goes, how far, and whether the hero is in it. */
+  const beam = { from: new THREE.Vector3(), way: new THREE.Vector3(0, 0, 1), yaw: 0, pitch: 0, reach: 0, on: false };
   /** The post of Surt: where it is, how long the hero has stood there, how long he has been out of it, seconds until the next ember, and the embers on their way down. */
   const post = new THREE.Vector3(), cinders = Array.from({ length: 3 }, () => ({ at: new THREE.Vector3(), t: 0 }));
   let duty = 0, astray = 0, ember = 0;
@@ -790,6 +822,12 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       else if (hint <= 0) { say(['A espada parou o golpe. Ele nem olhou. “O posto está guardado.”', '“Alto.” Clang. “Ninguém passa.” Clang. “Desculpe.”', 'Ele aparou o golpe bocejando.'][tries++ % 3]); hint = 9; }
       duty = 0;
       if (act === 'dash') { go('walk'); cool = 0.8; }
+      return;
+    }
+    if (who === 'alamoa' && act !== 'stun') {
+      f.flash = 0;
+      puff(f.position, 0xfff3c0, 5);
+      if (hint <= 0) { say(['O golpe passou direto, como se passa por um raio de sol. “Aplausos, por favor!”', 'Não dá para acertar a luz. “Mais para a direita! Essa é a minha melhor pose!”', '“Silêncio na plateia.” O golpe atravessou e saiu do outro lado.'][tries++ % 3]); hint = 9; }
       return;
     }
     if (who === 'velha' && act !== 'stun') {
@@ -3213,25 +3251,26 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     }, { near: 10, rest: [1.2, 2], wind: 0.8, walk: WALK * 1.2 });
   }
 
+  /** A free place in sight of a villain, some metres from `base` and away from the others of its kind. */
+  function roomFor(f: Figure, base: THREE.Vector3, angle: number, radii: number[], out: THREE.Vector3, others: THREE.Vector3[]) {
+    for (const r of radii) for (const lean of [0, 0.35, -0.35, 0.7, -0.7]) {
+      const x = base.x + Math.sin(angle + lean) * r, z = base.z + Math.cos(angle + lean) * r;
+      if (!contains(INNER, x, z)) continue;
+      const y = floor(x, z, base.y + 1);
+      if (y < 0 || Math.abs(y - base.y) > 2 || combat.blocked(spot.set(x, y + 2.4, z), 1.6) || others.some((at) => at !== out && at.distanceTo(spot) < 7)) continue;
+      const d = to.subVectors(spot, f.position).length();
+      if (city.raycast(f.position, to.divideScalar(d), d)) continue;
+      return out.set(x, y, z);
+    }
+    return out.copy(landing() ? aimed : base);
+  }
   // --- Nótt: there is always a corner left for her. ---
   /** Sets the lanterns around a place, and her horse near by. */
   function plant(f: Figure) {
-    const turn = Math.random() * 6.3, base = f.feet.clone();
-    const find = (angle: number, radii: number[], out: THREE.Vector3) => {
-      for (const r of radii) for (const lean of [0, 0.35, -0.35, 0.7, -0.7]) {
-        const x = base.x + Math.sin(angle + lean) * r, z = base.z + Math.cos(angle + lean) * r;
-        if (!contains(INNER, x, z)) continue;
-        const y = floor(x, z, base.y + 1);
-        if (y < 0 || Math.abs(y - base.y) > 2 || combat.blocked(spot.set(x, y + 2.4, z), 1.6) || lamps.some((l) => l.at !== out && l.at.distanceTo(spot) < 7)) continue;
-        const d = to.subVectors(spot, f.position).length();
-        if (city.raycast(f.position, to.divideScalar(d), d)) continue;
-        return out.set(x, y, z);
-      }
-      return out.copy(landing() ? aimed : base);
-    };
+    const turn = Math.random() * 6.3, base = f.feet.clone(), others = lamps.map((l) => l.at);
     for (const l of lamps) l.at.set(1e4, 0, 1e4);
-    lamps.forEach((l, i) => { l.lit = 0; find(turn + (i * Math.PI * 2) / 3, [13, 11, 15, 9, 17, 20], l.at); });
-    find(turn + Math.PI / 3, [7, 9, 11, 6], horse);
+    lamps.forEach((l, i) => { l.lit = 0; roomFor(f, base, turn + (i * Math.PI * 2) / 3, [13, 11, 15, 9, 17, 20], l.at, others); });
+    roomFor(f, base, turn + Math.PI / 3, [7, 9, 11, 6], horse, others);
     wick = SNUFF;
   }
   const shining = () => lamps.filter((l) => l.lit > 0);
@@ -3340,6 +3379,89 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     const leaping = act === 'leap';
     brawl(f, dt, (flat, up) => { if (flat < 12 && up < 6) quake(f.feet); else fan(f, 4, 0.15, 0.045, 1.9); puff(f.position, 0xff7a1a, 10); }, { walk: 0, near: 0, rest: [1.5, 2.4], wind: 1.05 });
     if (leaping && act !== 'leap') { setPost(f); if (hint <= 0) { say('Onde ele para, o chão já está gasto. Como se ele sempre tivesse estado ali.'); hint = 9; } }
+  }
+
+  // --- The Alamoa: she lights everybody, and nobody ever lit her. ---
+  /** Stands the mirrors around her. */
+  function furnishBall(f: Figure) {
+    const turn = Math.random() * 6.3, base = f.feet.clone(), others = mirrors.map((m) => m.at);
+    for (const at of others) at.set(1e4, 0, 1e4);
+    mirrors.forEach((m, i) => { m.lit = 0; roomFor(f, base, turn + (i * Math.PI * 2) / 3, [9, 8, 11, 7, 13], m.at, others); });
+  }
+  /** Follows the hero with the lamp; returns the mirror the light falls on, if it does before it gets to them. */
+  function shine(f: Figure, dt: number) {
+    onBody(f, LAMP_AT, beam.from);
+    to.subVectors(chest, beam.from);
+    const far = to.length(), late = clock < 0.9 ? 6 : 1.5 * level.speed, turn = Math.atan2(to.x, to.z), tilt = Math.asin(to.y / far);
+    beam.yaw += THREE.MathUtils.clamp(Math.atan2(Math.sin(turn - beam.yaw), Math.cos(turn - beam.yaw)), -late * dt, late * dt);
+    beam.pitch += THREE.MathUtils.clamp(tilt - beam.pitch, -late * dt, late * dt);
+    beam.way.set(Math.sin(beam.yaw) * Math.cos(beam.pitch), Math.sin(beam.pitch), Math.cos(beam.yaw) * Math.cos(beam.pitch));
+    beam.on = to.dot(beam.way) > 0 && beam.way.angleTo(to) < 1.7 / Math.max(6, far);
+    beam.reach = far + 5;
+    const wall = city.raycast(beam.from, beam.way, beam.reach);
+    if (wall) { beam.reach = wall.distance; if (wall.distance < far - 1) beam.on = false; }
+    for (const m of mirrors) {
+      const x = m.at.x - beam.from.x, z = m.at.z - beam.from.z, s = Math.sin(beam.yaw), c = Math.cos(beam.yaw), along = x * s + z * c, d = along / Math.cos(beam.pitch);
+      if (along < 1.5 || Math.abs(x * c - z * s) > MIRROR.half || d > beam.reach || d > far - 0.8) continue;
+      const y = beam.from.y + d * beam.way.y - m.at.y;
+      if (y < 0.3 || y > MIRROR.tall) continue;
+      beam.reach = d;
+      beam.on = false;
+      return m;
+    }
+    return null;
+  }
+  function limelight(f: Figure, dt: number) {
+    for (const m of mirrors) if (m.lit > 0 && act !== 'stun') m.lit = Math.max(0, m.lit - dt * 0.6);
+    if (act === 'stun') {
+      settle(f, dt);
+      face(f, dt, 5, seen.at);
+      if (Math.random() < dt * 8) combat.particles.emit(f.feet.x + rand(1.5), f.feet.y + 3 + rand(1.5), f.feet.z + rand(1.5), rand(0.3), 0.6, rand(0.3), 1.2, 0.3, 0xfff3c0, 1);
+      if (clock < length) return;
+      seen.lit = 0;
+      say(['Ela piscou, deu um passo para trás e apagou um pouquinho. “Onde é que eu estava? Ah, sim. No centro do palco.”', '“Intervalo encerrado!” Ela virou luz outra vez.'][bites++ % 2]);
+      go('strike', 0.6);
+      cool = pause(1.2, 1.8);
+      return;
+    }
+    if (act === 'dash') {
+      settle(f, dt);
+      const glass = shine(f, dt);
+      face(f, dt, 3);
+      if (clock < 0.9) return;
+      if (glass) {
+        glass.lit += dt * 1.6;
+        if (glass.lit >= GLANCE) {
+          seen = glass;
+          glass.lit = 1;
+          puff(spot.copy(glass.at).setY(glass.at.y + 3), 0xfff3c0, 40);
+          say(['A luz bateu no espelho e voltou. Ela parou. “Quem… quem é aquela moça linda?”', '“Um momento. Este cabelo está assim desde que século?”', 'Ela se viu inteira, da lanterna até a barra do vestido. “Ninguém me contou.”'][round++ % 3]);
+          hint = 6;
+          velocity.set(0, 0, 0);
+          go('stun', VANITY);
+          return;
+        }
+      }
+      if (beam.on && (scald += dt) > 0.5) {
+        scald = 0;
+        strike(DAZZLE);
+        puff(chest, 0xfff3c0, 8);
+        if (hint <= 0) { say(['A luz não larga você! “Aí está! O meu ajudante de palco!”', '“Não fuja do holofote, querido. Todo mundo quer um.”', 'É luz demais! Não dá para ver nada além dela.'][frights++ % 3]); hint = 8; }
+      }
+      if (clock >= length) { go('strike', 0.5); cool = pause(1.1, 1.7); }
+      return;
+    }
+    if (act === 'walk' && Math.min(...mirrors.map((m) => Math.hypot(m.at.x - chest.x, m.at.z - chest.z))) > 42) { furnishBall(f); for (const m of mirrors) puff(m.at, 0xf2c25a, 14); if (hint <= 0) { say('Os espelhos do salão vieram atrás dela, rangendo as rodinhas.'); hint = 9; } }
+    brawl(f, dt, () => { fan(f, 4, 0.15, 0.045, 1.8); puff(f.position, 0xfff3c0, 8); }, { near: 14, rest: [1.2, 1.9], wind: 0.9, trick: () => {
+      if (++meals % 2 === 0) return false;
+      onBody(f, LAMP_AT, beam.from);
+      beam.yaw = Math.atan2(chest.x - beam.from.x, chest.z - beam.from.z);
+      beam.pitch = scald = 0;
+      velocity.set(0, 0, 0);
+      go('dash', LIMELIGHT);
+      if (lies++ % 3 === 0) { say(['Ela ergueu a lanterna. “E agora, com vocês… EU!”', '“Luz! …Eu mesma faço.”'][(lies >> 2) % 2]); hint = 5; }
+      return true;
+    } });
   }
 
   // --- The Old Lady: everything made of iron comes to her lap. ---
@@ -4032,7 +4154,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     placeCores(dt);
   }
 
-  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady, matinta: whistler, papao: bogey, mapinguari: keeper, cuca: sleepless, skoll: runner, logi: glutton, alviss: scholar, velha: weaver, surt: watchman, nott: night, garm: mutt, ran: angler, romao: rascal, pisa: stamper, fulo: hostess, perna: hopper, bragi: poet, gunnlod: songstress, baugi: driller, anoes: siblings, boi: star, mae: gilded, vaqueiro: drover, cabra: mimic, utgarda: trickery, elli: champion, hugi: thought, skrymir: sleeper, curupira: guardian, iara: siren, mula: mare, lobisomem: clerk };
+  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady, matinta: whistler, papao: bogey, mapinguari: keeper, cuca: sleepless, skoll: runner, logi: glutton, alviss: scholar, velha: weaver, alamoa: limelight, surt: watchman, nott: night, garm: mutt, ran: angler, romao: rascal, pisa: stamper, fulo: hostess, perna: hopper, bragi: poet, gunnlod: songstress, baugi: driller, anoes: siblings, boi: star, mae: gilded, vaqueiro: drover, cabra: mimic, utgarda: trickery, elli: champion, hugi: thought, skrymir: sleeper, curupira: guardian, iara: siren, mula: mare, lobisomem: clerk };
 
   function place(body: Body, feet: THREE.Vector3, yaw: number) {
     body.object.visible = true;
@@ -4067,6 +4189,8 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     nuggets,
     /** The Vaqueiro: does his rope hold the hero? */
     get roped() { return noosed === 2; },
+    /** The mirrors of the Alamoa, and her light. */
+    mirrors, beam,
     /** The post of Surt: where it is, how long the hero has stood there, and the embers coming down. */
     post: { at: post, get duty() { return duty; }, cinders },
     /** The lanterns of Nótt. */
@@ -4226,6 +4350,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       if (name === 'garm' && toy) { frights = tries = bites = lies = round = 0; dropBall(); Object.assign(toy, { wait: 0, health: 1, radius: TOY + 0.35, reload: 0, flash: 0, hostile: false }); }
       if (name === 'nott') { frights = tries = bites = lies = round = sparks = 0; plant(boss); }
       if (name === 'surt') { frights = tries = bites = lies = round = duty = astray = 0; for (const c of cinders) c.t = 0; setPost(boss); }
+      if (name === 'alamoa') { frights = tries = bites = lies = round = meals = 0; furnishBall(boss); }
       if (name === 'velha') hugged = frights = round = 0;
       if (name === 'alviss') sunned = note = shade = stayed = frights = 0;
       if (name === 'logi') { swell = 1; meals = frights = 0; barrels.forEach(pour); }
@@ -4311,6 +4436,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
           else if (falling.name === 'garm') for (let i = 0; i < 3; i++) puff(spot.copy(falling.feet).setY(falling.feet.y + 1 + i), [0xc8803a, 0xc4122a, 0xd6f24a][i], 26);
           else if (falling.name === 'nott') for (let i = 0; i < 3; i++) puff(spot.copy(falling.feet).setY(falling.feet.y + 1 + i * 1.6), [0xffc35e, 0xf08aa6, 0x9a7be0][i], 34);
           else if (falling.name === 'surt') for (let i = 0; i < 3; i++) puff(spot.copy(falling.feet).setY(falling.feet.y + 1 + i * 1.6), [0xff3b30, 0xffb45a, 0xff7a1a][i], 36);
+          else if (falling.name === 'alamoa') for (let i = 0; i < 3; i++) puff(spot.copy(falling.feet).setY(falling.feet.y + 1 + i * 1.6), [0xfff3c0, 0xff8c78, 0xffffff][i], 32);
           else if (falling.name === 'velha') puff(spot.copy(falling.feet).setY(falling.feet.y + 3), 0xffd23e, 60);
           else if (falling.name === 'alviss') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xf4e6c4, 50);
           else if (falling.name === 'logi') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xffb060, 50);
@@ -4560,6 +4686,29 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
         const far = spot.length();
         if (far > 0.001 && far < 3 && ballIs !== 'mouth') toy.mesh.rotateOnWorldAxis(to.set(spot.z, 0, -spot.x).divideScalar(far), far / TOY); // it rolls
         toy.mesh.position.copy(toy.position);
+      }
+      if (ballroom) {
+        const { stands, wide, core, echo, halo } = ballroom, on = who === 'alamoa';
+        stands.forEach(({ group, silver }, i) => {
+          if (!(group.visible = on)) return;
+          const m = mirrors[i];
+          group.position.copy(m.at);
+          group.rotation.y = Math.atan2(boss.feet.x - m.at.x, boss.feet.z - m.at.z);
+          silver.emissiveIntensity = Math.min(1, m.lit * 1.4) * 0.9;
+        });
+        const lit = on && act === 'dash', grown = Math.min(1, clock / 0.9);
+        wide.visible = lit; core.visible = lit;
+        if (lit) for (const mesh of [wide, core]) {
+          mesh.position.copy(beam.from);
+          mesh.lookAt(spot.copy(beam.from).add(beam.way));
+          mesh.scale.set(grown * beam.reach / 16, grown * beam.reach / 16, Math.max(0.1, beam.reach));
+        }
+        if (echo.visible = on && act === 'stun') {
+          echo.position.copy(seen.at).y += MIRROR.tall / 2 + 0.4;
+          echo.lookAt(boss.position);
+          echo.scale.set(1, 1, echo.position.distanceTo(boss.position));
+        }
+        if (halo.visible = on && act !== 'stun') { halo.position.copy(boss.position); halo.scale.set(8, 10, 1).multiplyScalar(1 + Math.sin(clock * 3) * 0.03); }
       }
       if (watchpost) {
         const { group, fill, falls } = watchpost, on = who === 'surt';

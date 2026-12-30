@@ -27,9 +27,11 @@ O navio amanhece no cais. Dentro há mesa posta, sopa quente e uma vitrola tocan
 | Vigília | Segure a antena enquanto a Nina chama o capitão. Ninguém atende, mas alguém aumenta a música. |
 | Alamoa | "Silêncio na plateia. A luz sou eu." |
 
-- **Como vencer:** os golpes atravessam a luz. De tempos em tempos, ela varre a rua com o facho do farol. Em volta há três espelhos grandes, tirados do salão do navio. Fique atrás de um deles, com o espelho entre os dois, quando o facho passar: a luz volta, e ela se vê pela primeira vez. Para tudo, ajeita o cabelo e fica de carne e osso enquanto se admira.
+- **Como vencer:** os golpes atravessam a luz. De tempos em tempos, ela vira a lanterna para o herói e o segue com o facho, como se segue um ator no palco. Em volta há três espelhos grandes, tirados do salão do navio. Fique atrás de um deles, com o espelho entre os dois: a luz volta, e ela se vê pela primeira vez. Para tudo, ajeita o cabelo e fica de carne e osso enquanto se admira.
 - **Charada:** "Ilumino todo mundo. E a mim, quem ilumina?"
 - **Gancho:** "Vim de navio, claro. Primeira classe. O capitão? Que capitão?" E, dobrado no cais como um casaco, há um couro comprido, de escamas, com um bilhete: "Desculpe. Busco de manhã. H."
+
+**No jogo:** capítulo 1, para sair na terça, 2 de novembro. A chave dela é `alamoa`. O navio (`src/city/steamer.ts`) tem dois lugares para encostar, e `changeCity`, em `main.ts`, diz em qual está: no segundo capítulo ele amanhece do outro lado da ilha. As luzes dele piscam juntas, duas vezes, de tempos em tempos.
 
 ## Capítulo 2: "Três Idades"
 

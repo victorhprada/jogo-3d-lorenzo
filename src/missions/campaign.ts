@@ -13,7 +13,7 @@ export interface Season { name: string; until: string; chapters: Chapter[] }
 export const SEASON_LENGTH = 4;
 
 /** Not Nina: the question mark is the clue. */
-const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', LOBISOMEM = 'Lobisomem', IARA = 'Iara', CURUPIRA = 'Curupira', CABRA = 'Cabra Cabriola', VAQUEIRO = 'Vaqueiro Misterioso', MAE = 'Mãe do Ouro', BOI = 'O Boi', FULO = 'Comadre Fulozinha', PISA = 'Pisadeira', ROMAO = 'Romãozinho', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', CUCA = 'A Cuca', RATATOSK = 'Ratatosk, de Asgard', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
+const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', LOBISOMEM = 'Lobisomem', IARA = 'Iara', CURUPIRA = 'Curupira', CABRA = 'Cabra Cabriola', VAQUEIRO = 'Vaqueiro Misterioso', MAE = 'Mãe do Ouro', BOI = 'O Boi', FULO = 'Comadre Fulozinha', PISA = 'Pisadeira', ROMAO = 'Romãozinho', ALAMOA = 'Alamoa, a moça de luz', HONORATO = 'Honorato, uma voz da noite', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', CUCA = 'A Cuca', RATATOSK = 'Ratatosk, de Asgard', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
 
 const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', ALVISS = 'Alvíss, o Sabe-Tudo', VELHA = 'Velha do Bosque de Ferro', SKRYMIR = 'Skrymir, o Dorminhoco', HUGI = 'Hugi, o Veloz', ELLI = 'Elli, a Vovó Campeã', UTGARDA = 'Utgarda-Loki', BRAGI = 'Bragi, o poeta', ANOES = 'Fjalar e Galar', BAUGI = 'Baugi, o Furador', GUNNLOD = 'Gunnlöð, a guardiã', MAES = 'As nove mães do Heimdall', RAN = 'Rán, a dona da rede', GARM = 'Garm, o cão da porta', NOTT = 'Nótt, a senhora de preto', SURT = 'Surt, o vigia do fogo', FILHA = 'A filha da Sól', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
 
@@ -1369,6 +1369,38 @@ const PORTO: Season[] = [
       },
     ],
   },
+  // Planned in historia-porto-7.md.
+  {
+    name: 'O Navio sem Ninguém', until: '2027-12-05',
+    chapters: [
+      {
+        name: 'Todo Aceso', villain: 'alamoa',
+        about: 'Um navio com todas as luzes acesas encostou no cais. Mesa posta, sopa quente, música tocando. Ninguém dentro. E a Dona Marola, que tem causo até sobre parafuso, diz que não sabe de nada.',
+        steps: [
+          {
+            kind: 'tour', goal: 'Conte os passageiros do navio',
+            before: ['O Heimdall tinha razão! Tem um navio todo aceso no cais, do lado oeste. Eu entrei. A mesa está posta, a sopa está quente e tem uma vitrola tocando. Gente? Nenhuma. Dê uma volta pelos feixes brancos e conte você também.', { who: SACI, text: 'Sopa quente? E ninguém para tomar? Que desperdício. Eu volto já.' }],
+            after: ['Zero passageiros. Eu medi o casco: está morno. Navio não fica morno. Dona Marola, a senhora já viu uma coisa dessas?', { who: MAROLA, text: 'Eu? Não. Nunca. Não sei de navio nenhum. Que navio? Tenho que ir. O peixe está no fogo.' }],
+          },
+          {
+            kind: 'race', goal: 'Mostre o caminho aos barcos',
+            before: ['Apareceu uma luz branca no alto do prédio mais alto, e os barcos estão indo todos para o lado errado! Passe pelos anéis azuis, para eles seguirem você!', { who: SACI, text: 'A sopa é ótima. Tinha um lugar com o meu nome. Quer dizer: agora tem.' }],
+            after: ['Deu certo! Mas a luz não apagou. Ela… fez uma reverência?'],
+          },
+          {
+            kind: 'guard', goal: 'Chame o capitão pelo rádio',
+            before: ['Vou chamar o capitão do navio. Proteja a antena no feixe anil: esse sinal tem que chegar!', { who: HONORATO, text: 'Boa noite. Desculpe a hora. É que eu só falo à noite. Se acharem um casaco comprido no cais, é meu. Busco de manhã.' }],
+            after: ['O capitão não atendeu. Mas alguém lá dentro aumentou a música. E quem é esse moço educado? Dona Marola?', { who: MAROLA, text: 'Não conheço nenhum Honorato.' }, 'Dona Marola… ele não disse o nome.'],
+          },
+          {
+            kind: 'alamoa', goal: 'Apague o espetáculo',
+            before: [{ who: ALAMOA, text: 'Respeitável público! Olhem para cá! Todos! Não, você aí atrás também!' }, 'É ela a luz! Está no X cor de coral. Trouxe a própria plateia… são espelhos? Ela arrumou os espelhos do salão do navio e nem olhou para eles.'],
+            after: [{ who: ALAMOA, text: 'Vim de navio, claro. Primeira classe. O capitão? Que capitão? Querida, naquele navio só tem passageiro.' }, { who: SACI, text: 'Nina, achei o casaco do moço. Está dobrado no cais. É bem comprido. E é de… escama.' }, { who: MAROLA, text: 'Deixem o casaco aí. Ele busca de manhã. Quer dizer… eu acho. Sei lá. Boa noite.' }],
+          },
+        ],
+      },
+    ],
+  },
 ];
 
 /** The browser remembers how many steps were won in each world, counted from its first chapter: add new ones only at the end. */
@@ -1409,6 +1441,8 @@ export function createCampaign(world: WorldName, done: number) {
     get speaker() { return queue[0]?.who ?? speaker; },
     /** Steps written so far; none while the world waits for its story. */
     steps: PLAN.length,
+    /** Number of the chapter being played, 0 when the story is over. */
+    get chapter() { return PLAN[done]?.number ?? 0; },
     get season() { return PLAN[done]?.season ?? seasons.length; },
     get title() {
       const told = ended ?? PLAN[done];
