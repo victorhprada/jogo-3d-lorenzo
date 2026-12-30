@@ -3,7 +3,9 @@ import type { Finish, TRAILS } from './shop/catalog.ts';
 
 // Units: metres, seconds. Y is up. The hero model faces -Z at yaw 0.
 
-export interface Target { hurt(damage: number): void }
+/** What a blow came from: each hero has four or five of these. */
+export type Weapon = 'bolt' | 'missile' | 'chest' | 'hands' | 'axe' | 'throw' | 'thunder';
+export interface Target { hurt(damage: number, by?: Weapon): void }
 
 /** Something missiles can chase. */
 export interface Prey extends Target {
@@ -19,6 +21,8 @@ export interface Foe extends Prey {
   visible: boolean;
   /** Shoots back, so missiles go for it first. */
   hostile?: boolean;
+  /** Missiles and the aim never lock on it: that would give it away. */
+  secret?: boolean;
 }
 
 export interface Hit { distance: number; point: Vector3; normal: Vector3; /** Set when something destructible was hit. */ target?: Target }
@@ -36,6 +40,10 @@ export interface World {
   update(dt: number, focus: Vector3): void;
   /** Call after update, with the camera as it will draw: what it cannot see is left out of the frame. Never called, all is drawn. */
   view?(camera: Camera): void;
+  /** Porto Áureo: brings the ship with nobody in it to one of its berths, or sends it away (-1). */
+  moor?(berth: number): void;
+  /** Asgard: puts out the red of the rainbow bridge, or lights it again. */
+  fadeRed?(out: boolean): void;
   /** Has `view` leave out the copies of this mesh too. Call what it returns with how many copies were written, each time they change. */
   watch?(mesh: InstancedMesh): (count: number) => void;
   /** Graphics level: side of the sun's shadow map in pixels, 0 for none, and a factor on how far away small things are drawn. */
@@ -44,6 +52,8 @@ export interface World {
   water?(x: number, z: number): number;
   /** Something broke the water over (x, z): spray flies and rings spread. power: 0 a swimmer's stroke, 1 an explosion. */
   splash?(x: number, z: number, power: number): void;
+  /** A blow of the hero ended here, on nothing alive. */
+  struck?(at: Vector3): void;
   /** Something frightening happened: people within the radius run from it. */
   scare?(at: Vector3, radius: number): void;
   /** Metres from (x, z) to the nearest tree crown, negative under it. Crowns are not solid, so collide does not feel them. */
@@ -122,6 +132,8 @@ export interface Hero {
     readonly reload: Readonly<Record<BeamKind, number>> };
   /** Thunderstorm, for heroes that have it: charge 1 = full. */
   thunder?: { readonly charge: number; /** Why it cannot start now, while its button is held. */ readonly blocked: string };
+  /** True while the weapon of a hero who throws it is away from his hand. */
+  readonly hurled?: boolean;
   /** Missile launch points on the right and left shoulder. */
   pods: Object3D[];
   /** What the shop changes on him; nothing given means as he was made. */

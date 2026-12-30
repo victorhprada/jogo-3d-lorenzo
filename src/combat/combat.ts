@@ -42,7 +42,7 @@ export function droneGeometry() {
 export interface Solid { object: THREE.Object3D; radius: number; height: number }
 
 export function createCombat(scene: THREE.Scene, hero: Hero, city: World) {
-  const particles = createParticles(scene, 1600, city.cars?.shove);
+  const particles = createParticles(scene, 1600, city.cars?.shove), view = new THREE.Vector3();
   const drones: Drone[] = Array.from({ length: DRONES }, () => {
     const drone: Drone = {
       position: new THREE.Vector3(), home: new THREE.Vector3(), goal: new THREE.Vector3(), velocity: new THREE.Vector3(), health: 0, wait: 0.01, radius: DRONE_RADIUS, visible: false, flash: 0,
@@ -107,8 +107,9 @@ export function createCombat(scene: THREE.Scene, hero: Hero, city: World) {
 
   function explode(at: THREE.Vector3) {
     burst(at, 1);
+    combat.world.struck?.(at);
     if (at.y < (city.water?.(at.x, at.z) ?? -Infinity) + 2.5) city.splash?.(at.x, at.z, 1);
-    for (const list of [drones, combat.foes]) for (const d of list) if (d.wait <= 0 && d.position.distanceTo(at) < Math.max(BLAST, d.radius + 2)) d.hurt(DAMAGE);
+    for (const list of [drones, combat.foes]) for (const d of list) if (d.wait <= 0 && d.position.distanceTo(at) < Math.max(BLAST, d.radius + 2)) d.hurt(DAMAGE, 'missile');
     city.cars?.blast(at, CAR_BLAST, DAMAGE);
   }
 
@@ -214,7 +215,7 @@ export function createCombat(scene: THREE.Scene, hero: Hero, city: World) {
   function look(d: Foe) {
     if (d.wait > 0) return;
     const distance = to.subVectors(d.position, eye).length();
-    d.visible = distance < LOCK_RANGE && !city.raycast(eye, to.divideScalar(distance), distance - d.radius);
+    d.visible = !d.secret && distance < LOCK_RANGE && !city.raycast(eye, to.divideScalar(distance), distance - d.radius);
   }
 
   const push = new THREE.Vector3();
@@ -227,11 +228,15 @@ export function createCombat(scene: THREE.Scene, hero: Hero, city: World) {
     /** What the next missiles will chase: the car in the sight, or the drones ahead, nearest first. */
     locked: [] as Prey[],
     destroyed: 0,
+    /** Where the last blow of the hero that hit nothing alive ended, and how many there were. */
+    mark: new THREE.Vector3(),
+    marks: 0,
     /** 0..1, 1 = ready to fire. */
     ready: 1,
     /** The city plus the drones and solid bodies, for the hero. */
     world: {
       ...city,
+      struck(at) { combat.mark.copy(at); combat.marks++; },
       groundHeight(x, z, fromY) {
         let floor = city.groundHeight(x, z, fromY);
         for (const { object: { visible, position: p }, radius, height } of combat.solids) {
@@ -273,8 +278,11 @@ export function createCombat(scene: THREE.Scene, hero: Hero, city: World) {
         return best;
       },
     } satisfies World as World,
+    /** Where the player is looking, since the last update. */
+    view,
     /** Call after hero.update, so the pods are where they are drawn. */
     update(dt: number, fire: boolean, aim: THREE.Vector3) {
+      view.copy(aim);
       time += dt;
       cone = Math.cos(LOCK_CONE * level.lock);
       eye.copy(hero.position);
