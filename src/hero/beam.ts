@@ -138,7 +138,7 @@ export function createBeams(scene: THREE.Scene, rig: Rig, style = SUIT, source =
             beside.copy(origin).addScaledVector(side, look.spread);
             targets.add(world.raycast(beside, dir, RANGE)?.target);
           }
-          for (const target of targets) target?.hurt(look.damage);
+          for (const target of targets) target?.hurt(look.damage, shown);
           if (!hit) continue;
           if (to.y < (world.water?.(to.x, to.z) ?? -Infinity) + 0.3) world.splash?.(to.x, to.z, 0.45); // the beam boils the water
           if (look.spread) world.cars?.blast(to, look.spread * 2, look.damage);
