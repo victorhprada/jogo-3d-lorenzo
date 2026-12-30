@@ -15,7 +15,7 @@ export const SEASON_LENGTH = 4;
 /** Not Nina: the question mark is the clue. */
 const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', LOBISOMEM = 'Lobisomem', IARA = 'Iara', CURUPIRA = 'Curupira', CABRA = 'Cabra Cabriola', VAQUEIRO = 'Vaqueiro Misterioso', MAE = 'Mãe do Ouro', BOI = 'O Boi', FULO = 'Comadre Fulozinha', PISA = 'Pisadeira', ROMAO = 'Romãozinho', ALAMOA = 'Alamoa, a moça de luz', BARBA = 'Barba Ruiva, em alguma idade', HONORATO = 'Honorato, uma voz da noite', CANINANA = 'Maria Caninana, a irmã divertida', COBRA = 'Cobra Grande, a anfitriã', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', CUCA = 'A Cuca', RATATOSK = 'Ratatosk, de Asgard', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
 
-const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', ALVISS = 'Alvíss, o Sabe-Tudo', VELHA = 'Velha do Bosque de Ferro', SKRYMIR = 'Skrymir, o Dorminhoco', HUGI = 'Hugi, o Veloz', ELLI = 'Elli, a Vovó Campeã', UTGARDA = 'Utgarda-Loki', BRAGI = 'Bragi, o poeta', ANOES = 'Fjalar e Galar', BAUGI = 'Baugi, o Furador', GUNNLOD = 'Gunnlöð, a guardiã', MAES = 'As nove mães do Heimdall', RAN = 'Rán, a dona da rede', GARM = 'Garm, o cão da porta', NOTT = 'Nótt, a senhora de preto', SURT = 'Surt, o vigia do fogo', TREZE = 'Um senhor muito comum', CACULA = 'Uma vozinha no rádio', NOEL = 'Noel Malandro', LEPPALUDI = 'Leppalúði, o pai no sofá', FILHA = 'A filha da Sól', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
+const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', ALVISS = 'Alvíss, o Sabe-Tudo', VELHA = 'Velha do Bosque de Ferro', SKRYMIR = 'Skrymir, o Dorminhoco', HUGI = 'Hugi, o Veloz', ELLI = 'Elli, a Vovó Campeã', UTGARDA = 'Utgarda-Loki', BRAGI = 'Bragi, o poeta', ANOES = 'Fjalar e Galar', BAUGI = 'Baugi, o Furador', GUNNLOD = 'Gunnlöð, a guardiã', MAES = 'As nove mães do Heimdall', RAN = 'Rán, a dona da rede', GARM = 'Garm, o cão da porta', NOTT = 'Nótt, a senhora de preto', SURT = 'Surt, o vigia do fogo', TREZE = 'Um senhor muito comum', CACULA = 'Uma vozinha no rádio', NOEL = 'Noel Malandro', LEPPALUDI = 'Leppalúði, o pai no sofá', GATO = 'O Gato do Natal', FILHA = 'A filha da Sól', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
 
 // The whole season is planned in historia-asgard.md.
 const ASGARD: Season[] = [
@@ -745,6 +745,32 @@ const ASGARD: Season[] = [
             kind: 'leppa', goal: 'Tire o pai do sofá',
             before: [{ who: LEPPALUDI, text: 'Hum? Colher? Ah. Pergunte aos meninos. Eu até me levantava para receber você, mas você já entrou.' }, 'Está no X verde! Herói, eu li a respeito dele. O livro só tinha uma página, e dizia “continua depois”. Repare no que tem embaixo desse sofá.'],
             after: [{ who: LEPPALUDI, text: 'Trezentos invernos… e a vista daqui de pé é bonita, sabia? Os meninos estão fazendo uma coisa. É segredo. Eu ia ajudar, mas aí sentei. Ah: hoje eu esqueci de pôr o gato para dentro.' }, 'Que gato? QUE GATO? …Herói, por que é que a montanha está ronronando?'],
+          },
+        ],
+      },
+      {
+        name: 'A Noite Mais Comprida', villain: 'gato',
+        about: 'É a noite mais comprida do ano, e alguma coisa preta, macia e do tamanho de uma casa anda pelos telhados. Dizem que ela só olha para quem não ganhou roupa nova. Asgard inteira resolveu tricotar.',
+        steps: [
+          {
+            kind: 'delivery', goal: 'Leve meias novas para todos',
+            before: [{ who: HEIMDALL, text: 'Atenção: o Gato do Natal desceu a montanha. Ele repara em quem não tem roupa nova. Repito: ele REPARA.' }, 'Meias! Todo mundo precisa de meias novas! Eu fiz doze pares e uma luva que saiu meia. No feixe amarelo, antes que ele chegue!'],
+            after: ['Todos de meia nova. Eu também: a minha é um dedal de crochê. Espera. Cadê o sol? Já era para ter… ah. Noite mais comprida. É hoje.'],
+          },
+          {
+            kind: 'guard', goal: 'Guarde a fogueira da praça',
+            before: ['As velas acabaram! TODAS! Só sobrou a fogueira da praça, e tem gente querendo levar até ela. Fique no feixe anil até eles desistirem.', { who: CACULA, text: 'A vela fui eu, moço. Foi UMA. Eu precisava de uma que durasse a noite toda. Eu devolvo, prometo.' }],
+            after: ['A fogueira aguentou! E os treze passaram correndo, com uma coisa brilhante embaixo de um lençol. Uma coisa pontuda. Anotei: “pontuda”.'],
+          },
+          {
+            kind: 'tour', goal: 'Siga o fio de lã',
+            before: ['Alguém puxou um fio do meu cachecol, e ele dá a volta na cidade inteira! Siga pelos feixes brancos. No fim desse fio tem um gato. Eu sinto. Os meus pelos sentem.'],
+            after: ['Achei a ponta do fio. Está embaixo de uma pata. A pata é maior que a minha árvore.'],
+          },
+          {
+            kind: 'gato', goal: 'Encontre o Gato do Natal',
+            before: [{ who: GATO, text: 'Miau. Não estou caçando. Estou reparando.' }, 'Está no X lilás! Herói, ele olhou para o seu casaco. Fez aquela cara. EU CONHEÇO AQUELA CARA. E não adianta mirar nele: gato só faz o que ele mesmo inventou de fazer.'],
+            after: ['Um cachecol! Era só isso! Ninguém nunca tinha dado nada de lã para ELE! A rua inteira tricotou, e agora a rua inteira ronrona.', { who: CACULA, text: 'O gato gostou de você! Então eu posso contar. É uma surpresa para a mamãe. A gente ia devolver tudo. Só que ela descobriu… e está descendo a montanha. COM O SACO.' }],
           },
         ],
       },

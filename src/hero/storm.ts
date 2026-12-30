@@ -108,7 +108,7 @@ export const createStorm = (scene: Scene, textureSize?: number, build: BuildArmo
       at.addScaledVector(way, hit ? hit.distance : step);
       left -= step;
       if (hit) {
-        hit.target?.hurt(THROW_DAMAGE, 'throw');
+        if (hit.target) hit.target.hurt(THROW_DAMAGE, 'throw'); else world.struck?.(at);
         particles.emit(at.x, at.y, at.z, 0, 0, 0, 0.16, 4, SPARK, 0);
         for (let i = 0; i < 24; i++) particles.emit(at.x, at.y, at.z, rand(12), rand(9) + 3, rand(12), 0.25 + Math.random() * 0.3, 0.16, i % 2 ? 0xffffff : SPARK, 0);
         world.scare?.(at, 14);

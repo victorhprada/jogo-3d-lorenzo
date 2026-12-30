@@ -52,6 +52,8 @@ export interface World {
   water?(x: number, z: number): number;
   /** Something broke the water over (x, z): spray flies and rings spread. power: 0 a swimmer's stroke, 1 an explosion. */
   splash?(x: number, z: number, power: number): void;
+  /** A blow of the hero ended here, on nothing alive. */
+  struck?(at: Vector3): void;
   /** Something frightening happened: people within the radius run from it. */
   scare?(at: Vector3, radius: number): void;
   /** Metres from (x, z) to the nearest tree crown, negative under it. Crowns are not solid, so collide does not feel them. */

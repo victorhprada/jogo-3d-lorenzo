@@ -27,6 +27,7 @@ import { buildMirror } from './bodies/alamoa.ts';
 import { buildPuddle } from './bodies/barba.ts';
 import { buildHatch } from './bodies/caninana.ts';
 import { buildDrift } from './bodies/leppa.ts';
+import { buildRink } from './bodies/gato.ts';
 import { buildLantern, buildSteed } from './bodies/nott.ts';
 import { buildToy } from './bodies/garm.ts';
 import { buildWhirl } from './bodies/romao.ts';
@@ -89,6 +90,7 @@ const LOOKS: Record<Villain, { size: number; middle: number; radius: number; hea
   cobra: { size: 2.9, middle: 3, radius: 2.7, health: 430 },
   treze: { size: 2.4, middle: 2.8, radius: 1.9, health: 400 },
   leppa: { size: 2.4, middle: 2.6, radius: 2.1, health: 400 },
+  gato: { size: 2.4, middle: 2.6, radius: 2, health: 400 },
   velha: { size: 2.7, middle: 2.8, radius: 2.2, health: 400 },
   alviss: { size: 2.6, middle: 2.6, radius: 2.1, health: 400 },
   logi: { size: 2.5, middle: 2.6, radius: 2.1, health: 390 },
@@ -242,6 +244,9 @@ const SWAY_REST = 3.6, SWAY_NEAR = 16;
 /** Leppalúði never leaves his sofa, and its cushions swallow every blow. But the sofa is on skis: each potato he throws pushes it backwards, away from the hero. After a blow he digs himself in for SNUG seconds, and then it does not move. If it backs into one of the DRIFTS of soft snow, it gets stuck there and he has to stand up, for UPRIGHT seconds. */
 export const UPRIGHT = 10;
 const DRIFTS = 3, DRIFT = 2.5, SNUG = 2.4, INTO = 4.3; // heaps; their radius (m); seconds; how close to the middle of a heap is inside it (m)
+/** The Christmas Cat steps out of the way of every blow. But a blow that lands on the ground leaves a glint there, and he cannot help it: he runs after it, if it is within SPY metres of him. On one of the RINKS of ice his paws go four ways, and he ends up belly up for SPRAWL seconds. */
+export const SPRAWL = 9.5;
+const RINKS = 3, RINK = 4, SPY = 11, GLINT = 1.5; // sheets of ice; their radius (m); metres; how long a glint lives (s)
 /** The Old Lady of the Iron Wood: her shawl of mail stops everything. When she lifts her needles she pulls all the iron there is, the armour of the hero too. Without his armour there is nothing to pull: what she had gathered flies back at her all at once, and she is dizzy, without the shawl. Estrondo cannot undress, but his axe, thrown while she pulls, arrives so fast that it does the same. Seconds of pulling and of being dizzy, how far (m) and how hard (m/s²) she pulls, how near (m) is in her lap and what that costs, seconds from the needles going up until the pull works. */
 export const SPUN = 13;
 const PULLING = 5.5, MAGNET = 55, TOW = 15, LAP = 5.5, HUG = 0.24, HUM = 0.5;
@@ -255,8 +260,8 @@ const COFFEES = 4, BESIDE = 4.5, MANNERS = 0.7, DESCENT = 1.3, SWOOP = 44, SWOOP
 const BITE_REACH = 27, GNAW = 43, GNAW_DAMAGE = 0.2, MAW_UP = [0.62, 1.55], MAW_DOWN = [1.21, 0.28], DIG = 2, RUNGS = 34;
 const DASH = 58, DASH_DAMAGE = 0.2, HELPERS = 3, OPEN_TIME = 11;
 
-/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, a lady who has company at last, somebody's grandmother, whoever sleeps under the bed, who keeps a promise, who never knew what comes after, who only had an appetite, who has understood everything at last, whose pot has a flower, who only wanted to finish his nap, who were thirteen children of the same mother, who only wanted somebody to come in, who always had a way out, who only wanted a hug, who only wanted to be looked at, who only needed somebody to stand in for him, who only covers the colours and gives them back every morning, who only wanted somebody to throw the ball, whose grandson finally sleeps, who is only naughty, who hates to look up, who only wants somebody to knock first, who never leaves the ground while somebody pokes her, who has not had an idea in a hundred years, who sings to three pots, who measures twice and gets it wrong both times, who finished each other, who dances, who is fond of gold, a man of few words, who is good at imitations, who learned to lose, who enjoyed the match more than anybody, who was, for once, second, who finally had a good night, who found his way home, who came to see who was not looking, who had company, who found every receipt, or who has just fallen asleep. */
-const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll', 'logi', 'alviss', 'velha', 'lobisomem', 'mula', 'iara', 'curupira', 'skrymir', 'hugi', 'elli', 'utgarda', 'cabra', 'vaqueiro', 'mae', 'boi', 'anoes', 'baugi', 'gunnlod', 'bragi', 'perna', 'fulo', 'pisa', 'romao', 'ran', 'garm', 'nott', 'surt', 'alamoa', 'barba', 'caninana', 'cobra', 'treze', 'leppa'];
+/** Nobody blows up a puppy, a crab who gave in, a dolphin, a snake who bows or falls asleep, a dragon who only wants an apology, a giant in tears, the driver of a bus, a lady who has company at last, somebody's grandmother, whoever sleeps under the bed, who keeps a promise, who never knew what comes after, who only had an appetite, who has understood everything at last, whose pot has a flower, who only wanted everybody to have a warm coat, who only wanted to finish his nap, who were thirteen children of the same mother, who only wanted somebody to come in, who always had a way out, who only wanted a hug, who only wanted to be looked at, who only needed somebody to stand in for him, who only covers the colours and gives them back every morning, who only wanted somebody to throw the ball, whose grandson finally sleeps, who is only naughty, who hates to look up, who only wants somebody to knock first, who never leaves the ground while somebody pokes her, who has not had an idea in a hundred years, who sings to three pots, who measures twice and gets it wrong both times, who finished each other, who dances, who is fond of gold, a man of few words, who is good at imitations, who learned to lose, who enjoyed the match more than anybody, who was, for once, second, who finally had a good night, who found his way home, who came to see who was not looking, who had company, who found every receipt, or who has just fallen asleep. */
+const GENTLE: Villain[] = ['fenrir', 'tenaz', 'boto', 'boitata', 'jormungandr', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'matinta', 'papao', 'mapinguari', 'cuca', 'skoll', 'logi', 'alviss', 'velha', 'lobisomem', 'mula', 'iara', 'curupira', 'skrymir', 'hugi', 'elli', 'utgarda', 'cabra', 'vaqueiro', 'mae', 'boi', 'anoes', 'baugi', 'gunnlod', 'bragi', 'perna', 'fulo', 'pisa', 'romao', 'ran', 'garm', 'nott', 'surt', 'alamoa', 'barba', 'caninana', 'cobra', 'treze', 'leppa', 'gato'];
 
 const rand = (n: number) => (Math.random() - 0.5) * 2 * n;
 const between = (a: number, b: number) => a + Math.random() * (b - a);
@@ -329,6 +334,16 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
   const potOf = (size: number) => { const mesh = add(new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(jar!, clay)); mesh.scale.setScalar(size); mesh.castShadow = true; mesh.visible = false; return mesh; };
   const honeys = jar ? Array.from({ length: 5 }, () => ({ at: new THREE.Vector3(), full: false, mesh: potOf(1.35) })) : [], carried = jar ? potOf(0.5) : null;
   if (typeof document !== 'undefined' && carried) { const skin = createSkin('fulo'); for (const { mesh } of honeys) mesh.material = skin; carried.material = skin; }
+  // The ice of the Christmas Cat, and what he sees on the ground: a white dot in a ring that closes in.
+  const frozen = roster.includes('gato') ? (() => {
+    const { ice, rim, marks } = buildRink(RINK), blue = new THREE.MeshStandardMaterial({ color: 0x9fd6ee, roughness: 0.05, metalness: 0.3, emissive: 0x2f7fa6, emissiveIntensity: 0.25 }), snow = new THREE.MeshStandardMaterial({ color: 0xd3deec, roughness: 0.95 }), line = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6, depthWrite: false });
+    const sheets = [0, 1, 2].map(() => { const group = add(new THREE.Group()); group.add(new THREE.Mesh(ice, blue), new THREE.Mesh(rim, snow), new THREE.Mesh(marks, line)); group.visible = false; return group; });
+    const spark = add(new THREE.Group()), lit = (color: number) => new THREE.MeshBasicMaterial({ color, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.82, 1, 28).rotateX(-Math.PI / 2), lit(0xffffff));
+    spark.add(new THREE.Mesh(new THREE.CircleGeometry(0.42, 20).rotateX(-Math.PI / 2), lit(0xffffff)), new THREE.Mesh(new THREE.RingGeometry(0.42, 0.58, 20).rotateX(-Math.PI / 2), lit(0xff2f1f)), ring);
+    spark.visible = false;
+    return { sheets, spark, ring };
+  })() : null;
   // The snow behind the sofa of Leppalúði.
   const snowdrifts = roster.includes('leppa') ? (() => {
     const { snow, pole, flag } = buildDrift(DRIFT), white = new THREE.MeshStandardMaterial({ color: 0xd3deec, roughness: 0.95 }), wood = new THREE.MeshStandardMaterial({ color: 0x6b4527, roughness: 0.8 }), red = new THREE.MeshStandardMaterial({ color: 0xd6322c, roughness: 0.7 });
@@ -565,6 +580,9 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
   let frights = 0, lapse = 0, noticed = 0;
   const track = new THREE.Vector3(), course = new THREE.Vector3();
   let swell = 1, meals = 0, sunned = 0, note = 0, shade = 0, stayed = 0, hugged = 0;
+  /** The Christmas Cat: the sheets of ice, the glint he is after and how much longer it lives, how many blows on the ground he knows of, how long he is stepping aside, and to which side or how fast he spins. */
+  const rinks = Array.from({ length: RINKS }, () => new THREE.Vector3()), glint = new THREE.Vector3();
+  let teased = 0, noted = 0, spry = 0, reel = 0;
   /** Leppalúði: the heaps of snow, whether they need a new place, which way the sofa slides and how fast (m/s), and how long he stays dug in. */
   const heaps = Array.from({ length: DRIFTS }, () => new THREE.Vector3()), way = new THREE.Vector3();
   let melted = false, shove = 0, snug = 0, idling = 0;
@@ -950,6 +968,12 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       snug = SNUG;
       puff(f.position, 0xe8a33c, 5);
       if (hint <= 0) { say(['A almofada engoliu o golpe e fez “puf”. Ele se ajeitou melhor no sofá.', '“Mais para a esquerda, por favor. Aí. Que massagem boa.” E afundou mais um pouco.', 'Ele se aninhou nas almofadas. Agora é que esse sofá não sai do lugar.'][tries++ % 3]); hint = 9; }
+      return;
+    }
+    if (who === 'gato' && act !== 'stun') {
+      f.flash = 0;
+      if (spry <= 0 && act !== 'leap') { spry = 0.32; reel = Math.random() < 0.5 ? 1 : -1; puff(f.feet, 0xf4f7ff, 8); }
+      if (hint <= 0) { say(['Ele nem olhou. Só deu um passo para o lado, com muita classe.', 'O golpe passou por onde o gato estava. O gato já não estava.', '“Miau.” Quer dizer: “eu vi esse golpe na semana passada”.'][tries++ % 3]); hint = 9; }
       return;
     }
     if (who === 'velha' && act !== 'stun') {
@@ -3890,6 +3914,69 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     if (act === 'walk' || act === 'idle') { if (Math.hypot(chest.x - f.feet.x, chest.z - f.feet.z) > 30 && landing()) { from.copy(f.feet); go('leap', LEAP_TIME); } }
   }
 
+  // --- The Christmas Cat: not hunting. Noticing. ---
+  function fitRinks(f: Figure) {
+    const turn = Math.random() * 6.3, base = f.feet.clone();
+    for (const at of rinks) at.set(1e4, 0, 1e4);
+    rinks.forEach((at, i) => roomFor(f, base, turn + (i * Math.PI * 2) / RINKS, [16, 14, 18, 12, 20], at, rinks));
+  }
+  function feline(f: Figure, dt: number) {
+    if (combat.marks !== noted) { // something of the hero's has just hit something
+      noted = combat.marks;
+      const { mark } = combat;
+      if (Math.abs(mark.y - floor(mark.x, mark.z, mark.y + 0.5)) < 0.8 && Math.abs(mark.y - f.feet.y) < 3 && Math.hypot(mark.x - f.feet.x, mark.z - f.feet.z) < SPY) { glint.copy(mark); teased = GLINT; }
+    }
+    teased -= dt;
+    if (act === 'stun') {
+      settle(f, dt);
+      f.yaw += reel * dt;
+      reel *= Math.exp(-1.3 * dt);
+      if (clock < length) return;
+      say(['Ele se virou de pé, lambeu a pata e olhou em volta. Ninguém viu nada. Certo?', 'O gato se levantou com dignidade. “Eu quis deitar ali.”'][bites++ % 2]);
+      fitRinks(f);
+      for (const at of rinks) puff(at, 0xdff4ff, 12);
+      teased = 0;
+      go('strike', 0.6);
+      cool = pause(1.2, 1.8);
+      return;
+    }
+    if (act !== 'leap' && Math.min(...rinks.map((r) => Math.hypot(r.x - f.feet.x, r.z - f.feet.z))) > 38) { fitRinks(f); for (const at of rinks) puff(at, 0xdff4ff, 12); }
+    if (spry > 0 && act !== 'leap') { // out of the way
+      spry -= dt;
+      spot.copy(f.feet);
+      f.feet.x += Math.cos(f.yaw) * reel * 13 * dt;
+      f.feet.z -= Math.sin(f.yaw) * reel * 13 * dt;
+      city.collide(f.feet, 1.8, 4.6);
+      if (!contains(INNER, f.feet.x, f.feet.z)) f.feet.copy(spot);
+    }
+    if (teased > 0 && (act === 'walk' || act === 'idle')) {
+      if (hint <= 4 && round++ % 3 === 0) { say(['…O que é aquilo no chão?', 'As pupilas dele viraram dois pratos. O bumbum balançou.', 'Tem um pontinho. TEM UM PONTINHO.'][lies++ % 3]); hint = 7; }
+      go('dash', 60);
+    }
+    if (act === 'dash') {
+      const rink = rinks.find((r) => Math.hypot(r.x - f.feet.x, r.z - f.feet.z) < RINK - 0.8);
+      if (rink) {
+        say(['Gelo! Uma pata para cada lado, uma volta, duas… e a barriga para cima.', 'Ele patinou! Com muita classe nos primeiros dois metros.', 'De novo no gelo! O pontinho não era de confiança.'][frights++ % 3]);
+        hint = 7;
+        reel = 11;
+        spry = teased = 0;
+        velocity.set(Math.sin(f.yaw) * 5, 0, Math.cos(f.yaw) * 5);
+        puff(f.feet, 0xdff4ff, 40);
+        go('stun', SPRAWL);
+        return;
+      }
+      if (teased <= 0) { go('walk'); cool = Math.max(cool, 0.5); return; }
+      if ((cool -= dt) <= 0 && sees(f)) { go('aim', 0.85); return; } // he has not forgotten the coat
+      stride(f, dt, 11.5 * level.speed, 0.9, 10, glint);
+      act = 'dash';
+      return;
+    }
+    brawl(f, dt, (flat, up) => {
+      if (flat < 10 && up < 6) quake(f.feet); // a paw, very slowly, as cats push things off tables
+      else fan(f, 3, 0.13, 0.05, 1.5);
+    }, { walk: 8.5, near: 8, turn: 3.4, wind: 0.85, rest: [1.2, 2] });
+  }
+
   // --- The Old Lady: everything made of iron comes to her lap. ---
   function backfire(f: Figure, text: string) {
     velocity.set(0, 0, 0);
@@ -4580,7 +4667,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     placeCores(dt);
   }
 
-  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady, matinta: whistler, papao: bogey, mapinguari: keeper, cuca: sleepless, skoll: runner, logi: glutton, alviss: scholar, velha: weaver, leppa: lazybones, treze: inspector, cobra: matron, caninana: hatcher, barba: hugger, alamoa: limelight, surt: watchman, nott: night, garm: mutt, ran: angler, romao: rascal, pisa: stamper, fulo: hostess, perna: hopper, bragi: poet, gunnlod: songstress, baugi: driller, anoes: siblings, boi: star, mae: gilded, vaqueiro: drover, cabra: mimic, utgarda: trickery, elli: champion, hugi: thought, skrymir: sleeper, curupira: guardian, iara: siren, mula: mare, lobisomem: clerk };
+  const MINDS: Record<Villain, (f: Figure, dt: number) => void> = { ferrugem: brute, vespeira: queen, miragem: trickster, eclipse: tyrant, noel: brute, thrym: brute, thjazi: queen, loki: liar, fenrir: wolf, tenaz: tenant, boto: dancer, boitata: serpent, jormungandr: colossus, nidhogg: gnawer, hrungnir: sentry, hrym: skipper, hel: lady, matinta: whistler, papao: bogey, mapinguari: keeper, cuca: sleepless, skoll: runner, logi: glutton, alviss: scholar, velha: weaver, gato: feline, leppa: lazybones, treze: inspector, cobra: matron, caninana: hatcher, barba: hugger, alamoa: limelight, surt: watchman, nott: night, garm: mutt, ran: angler, romao: rascal, pisa: stamper, fulo: hostess, perna: hopper, bragi: poet, gunnlod: songstress, baugi: driller, anoes: siblings, boi: star, mae: gilded, vaqueiro: drover, cabra: mimic, utgarda: trickery, elli: champion, hugi: thought, skrymir: sleeper, curupira: guardian, iara: siren, mula: mare, lobisomem: clerk };
 
   function place(body: Body, feet: THREE.Vector3, yaw: number) {
     body.object.visible = true;
@@ -4615,6 +4702,8 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
     nuggets,
     /** The Vaqueiro: does his rope hold the hero? */
     get roped() { return noosed === 2; },
+    /** The ice around the Christmas Cat. */
+    rinks,
     /** The heaps of snow around Leppalúði. */
     heaps,
     /** The hatches of Maria Caninana. */
@@ -4790,6 +4879,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
       if (name === 'cobra') frights = tries = bites = lies = round = meals = guests = 0;
       if (name === 'treze') frights = tries = bites = round = sways = swept = undone = lean = leaning = tossed = 0;
       if (name === 'leppa') { frights = tries = bites = round = shove = snug = idling = 0; fitDrifts(boss); }
+      if (name === 'gato') { frights = tries = bites = round = lies = spry = teased = reel = 0; noted = combat.marks; fitRinks(boss); }
       if (name === 'velha') hugged = frights = round = 0;
       if (name === 'alviss') sunned = note = shade = stayed = frights = 0;
       if (name === 'logi') { swell = 1; meals = frights = 0; barrels.forEach(pour); }
@@ -4881,6 +4971,7 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
           else if (falling.name === 'cobra') for (let i = 0; i < 3; i++) puff(spot.copy(falling.feet).setY(falling.feet.y + 1 + i * 1.6), [0xffdf94, 0xf6f1e6, 0xe0452e][i], 40);
           else if (falling.name === 'treze') puff(falling.feet, 0xf4f7ff, 60);
           else if (falling.name === 'leppa') puff(falling.feet, 0xf4f7ff, 60);
+          else if (falling.name === 'gato') puff(falling.feet, 0xd23a3a, 40);
           else if (falling.name === 'velha') puff(spot.copy(falling.feet).setY(falling.feet.y + 3), 0xffd23e, 60);
           else if (falling.name === 'alviss') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xf4e6c4, 50);
           else if (falling.name === 'logi') puff(spot.copy(falling.feet).setY(falling.feet.y + 1), 0xffb060, 50);
@@ -5138,6 +5229,11 @@ export function createVillains(scene: THREE.Scene, arena: Arena, roster: Villain
         bodies.treze.object.rotation.z = down ? 0 : -leaning;
       }
       if (who === 'caninana' && act === 'dash') bodies.caninana.object.position.y -= SUNK; // below the street
+      if (who === 'gato') bodies.gato.show('cachecol', act === 'down');
+      if (frozen) {
+        frozen.sheets.forEach((group, i) => { if ((group.visible = who === 'gato')) group.position.copy(rinks[i]); });
+        if ((frozen.spark.visible = who === 'gato' && teased > 0)) { frozen.spark.position.copy(glint).y += 0.2; frozen.ring.scale.setScalar(0.8 + ((teased * 2.5) % 1) * 1.6); }
+      }
       snowdrifts?.forEach((group, i) => { if ((group.visible = who === 'leppa')) group.position.copy(heaps[i]); });
       doors?.forEach(({ group, cover }, i) => {
         if (!(group.visible = who === 'caninana')) return;

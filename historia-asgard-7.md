@@ -76,6 +76,8 @@ As pegadas acabam numa ladeira. No alto dela há um sofá com esquis. E, no sof�
 
 O capítulo sai na terça, 21 de dezembro. No Brasil, a noite mais longa do norte cai nessa mesma data, pouco antes da meia-noite.
 
+**No jogo:** para sair na terça, 21 de dezembro. A chave é `gato`. São três placas de gelo em volta dele. Qualquer golpe que termina no chão a menos de 11 metros vale: tiro, raio, míssil, machado ou trovão, com o Carcará ou com o Estrondo. O pontinho dura um segundo e meio, com um anel branco que pulsa, para ser visto sem depender da cor.
+
 ## Capítulo 4: "O Fundo do Saco"
 
 O Natal já passou, e a neve range. Do alto da montanha desce a mãe dos treze, furiosa e com vergonha, para devolver tudo e pôr de castigo todo mundo. Todo mundo de Asgard, por via das dúvidas.

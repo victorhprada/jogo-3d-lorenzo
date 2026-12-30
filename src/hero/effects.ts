@@ -216,6 +216,7 @@ export function createEffects(scene: THREE.Scene, rig: Rig) {
     const hit = world.raycast(b.at, b.dir, RANGE);
     b.hits = hit !== null;
     b.target = hit?.target;
+    if (hit && !hit.target) world.struck?.(hit.point);
     b.left = hit ? hit.distance : RANGE;
     particles.emit(b.at.x, b.at.y, b.at.z, m.velocity.x, m.velocity.y, m.velocity.z, 0.07, 0.5, 0xffb347, 0);
     const fired = hand;

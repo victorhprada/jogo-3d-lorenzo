@@ -107,6 +107,7 @@ export function createCombat(scene: THREE.Scene, hero: Hero, city: World) {
 
   function explode(at: THREE.Vector3) {
     burst(at, 1);
+    combat.world.struck?.(at);
     if (at.y < (city.water?.(at.x, at.z) ?? -Infinity) + 2.5) city.splash?.(at.x, at.z, 1);
     for (const list of [drones, combat.foes]) for (const d of list) if (d.wait <= 0 && d.position.distanceTo(at) < Math.max(BLAST, d.radius + 2)) d.hurt(DAMAGE, 'missile');
     city.cars?.blast(at, CAR_BLAST, DAMAGE);
@@ -227,11 +228,15 @@ export function createCombat(scene: THREE.Scene, hero: Hero, city: World) {
     /** What the next missiles will chase: the car in the sight, or the drones ahead, nearest first. */
     locked: [] as Prey[],
     destroyed: 0,
+    /** Where the last blow of the hero that hit nothing alive ended, and how many there were. */
+    mark: new THREE.Vector3(),
+    marks: 0,
     /** 0..1, 1 = ready to fire. */
     ready: 1,
     /** The city plus the drones and solid bodies, for the hero. */
     world: {
       ...city,
+      struck(at) { combat.mark.copy(at); combat.marks++; },
       groundHeight(x, z, fromY) {
         let floor = city.groundHeight(x, z, fromY);
         for (const { object: { visible, position: p }, radius, height } of combat.solids) {
