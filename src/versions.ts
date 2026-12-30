@@ -5,6 +5,11 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 92, day: '2027-11-02', area: 'aventura', title: 'O Navio sem Ninguém: capítulo 1, Todo Aceso', news: [
+    'Uma temporada nova em Porto Áureo: um navio todo aceso encostou no cais. Mesa posta, sopa quente, música tocando e ninguém dentro. Ele está mesmo lá, do lado oeste: dá para pousar nele.',
+    'Alamoa, a Moça de Luz: ela ilumina a cidade inteira, apresenta o próprio espetáculo e pede silêncio na plateia.',
+    'Uma voz educada apareceu no rádio, e só fala de noite. Quem terminar os quatro capítulos até 5 de dezembro pega a insígnia “A Passagem” de graça na loja.',
+  ] },
   { pull: 90, day: '2027-10-26', area: 'aventura', title: 'A Vez do Vigia: capítulo 4, A Outra Ponta', news: [
     'O Heimdall finalmente dormiu. Leve cobertores sem barulho, fique de vigia no lugar dele e corra atrás da última brasa vermelha.',
     'Surt, o Vigia do Fogo: um gigante de carvão, muito cansado e muito educado, que nunca saiu do posto.',
