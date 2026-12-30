@@ -5,6 +5,11 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 96, day: '2027-12-07', area: 'aventura', title: 'Treze Batidas na Porta: capítulo 1, Um Homem Muito Comum', news: [
+    'Sumiram todas as colheres de Asgard. O Ratatosk tomou sopa de garfo e abriu uma investigação, com caderno e lupa.',
+    'Senhor Treze, um Homem Muito Comum: altíssimo, de casaco até o chão e bigode torto. Os narizes entre os botões não são da sua conta.',
+    'Temporada nova, medalha nova: quem completar os quatro capítulos até 9 de janeiro pega A Estrela de Colheres na loja, de graça.',
+  ] },
   { pull: 95, day: '2027-11-23', area: 'aventura', title: 'O Navio sem Ninguém: capítulo 4, Subam a Bordo', news: [
     'A Dona Marola conta, ao vivo, o causo que guardou por sessenta anos. Proteja a antena, entregue as passagens e alcance o navio antes que ele desapareça.',
     'Cobra Grande, a Anfitriã: um navio branco todo aceso que, visto de perto, tem escamas, olhos dourados e muito bons modos. O casco dela aguenta tudo.',
