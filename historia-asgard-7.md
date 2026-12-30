@@ -54,6 +54,8 @@ As pegadas acabam numa ladeira. No alto dela há um sofá com esquis. E, no sof�
 - **Charada:** "Daqui eu não saio. Quem se mexe é o sofá, e só para onde eu não olho."
 - **Gancho:** "Colher? Pergunte aos meninos. É segredo. Eles me contaram, e eu cochilei na metade. Mas cuidado na descida. Hoje eu esqueci de pôr o gato para dentro."
 
+**No jogo:** para sair na terça, 14 de dezembro. A chave é `leppa`. São três montes de neve com bandeira, em volta dele. Cada arremesso empurra o sofá uns 7 metros na direção contrária à do herói; um golpe nas almofadas segura o sofá no lugar por pouco mais de 2 segundos.
+
 ## Capítulo 3: "A Noite Mais Comprida"
 
 É a noite mais longa do ano. Dois olhos verdes, do tamanho de janelas, passam por cima dos telhados e espiam o que cada um está vestindo.

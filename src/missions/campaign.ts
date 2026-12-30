@@ -15,7 +15,7 @@ export const SEASON_LENGTH = 4;
 /** Not Nina: the question mark is the clue. */
 const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', LOBISOMEM = 'Lobisomem', IARA = 'Iara', CURUPIRA = 'Curupira', CABRA = 'Cabra Cabriola', VAQUEIRO = 'Vaqueiro Misterioso', MAE = 'Mãe do Ouro', BOI = 'O Boi', FULO = 'Comadre Fulozinha', PISA = 'Pisadeira', ROMAO = 'Romãozinho', ALAMOA = 'Alamoa, a moça de luz', BARBA = 'Barba Ruiva, em alguma idade', HONORATO = 'Honorato, uma voz da noite', CANINANA = 'Maria Caninana, a irmã divertida', COBRA = 'Cobra Grande, a anfitriã', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', CUCA = 'A Cuca', RATATOSK = 'Ratatosk, de Asgard', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
 
-const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', ALVISS = 'Alvíss, o Sabe-Tudo', VELHA = 'Velha do Bosque de Ferro', SKRYMIR = 'Skrymir, o Dorminhoco', HUGI = 'Hugi, o Veloz', ELLI = 'Elli, a Vovó Campeã', UTGARDA = 'Utgarda-Loki', BRAGI = 'Bragi, o poeta', ANOES = 'Fjalar e Galar', BAUGI = 'Baugi, o Furador', GUNNLOD = 'Gunnlöð, a guardiã', MAES = 'As nove mães do Heimdall', RAN = 'Rán, a dona da rede', GARM = 'Garm, o cão da porta', NOTT = 'Nótt, a senhora de preto', SURT = 'Surt, o vigia do fogo', TREZE = 'Um senhor muito comum', CACULA = 'Uma vozinha no rádio', NOEL = 'Noel Malandro', FILHA = 'A filha da Sól', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
+const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', ALVISS = 'Alvíss, o Sabe-Tudo', VELHA = 'Velha do Bosque de Ferro', SKRYMIR = 'Skrymir, o Dorminhoco', HUGI = 'Hugi, o Veloz', ELLI = 'Elli, a Vovó Campeã', UTGARDA = 'Utgarda-Loki', BRAGI = 'Bragi, o poeta', ANOES = 'Fjalar e Galar', BAUGI = 'Baugi, o Furador', GUNNLOD = 'Gunnlöð, a guardiã', MAES = 'As nove mães do Heimdall', RAN = 'Rán, a dona da rede', GARM = 'Garm, o cão da porta', NOTT = 'Nótt, a senhora de preto', SURT = 'Surt, o vigia do fogo', TREZE = 'Um senhor muito comum', CACULA = 'Uma vozinha no rádio', NOEL = 'Noel Malandro', LEPPALUDI = 'Leppalúði, o pai no sofá', FILHA = 'A filha da Sól', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
 
 // The whole season is planned in historia-asgard.md.
 const ASGARD: Season[] = [
@@ -719,6 +719,32 @@ const ASGARD: Season[] = [
             kind: 'treze', goal: 'Desmascare o inspetor',
             before: [{ who: TREZE, text: 'Boa noite. Inspeção de colheres. Documentos? Tenho treze. Quer dizer, um. Atchim. Saúde. Obrigado. De nada.' }, 'Está no X cor de caramelo! Herói, repare bem: a barriga dele tem um NARIZ. E ele não para quieto, parece varal em dia de vento.'],
             after: ['TREZE IRMÃOS! Um em cima do outro! Eu sabia! Eu escrevi “uns doze”, mas eu sabia! Ei! Voltem aqui! Fugiram, e deixaram o casaco.', { who: CACULA, text: 'Não conta que eu liguei. A gente não é ladrão, moço. A gente só… é segredo.' }, 'No bolso tinha uma colher, polida que dá para se ver nela. E um mapa a lápis: uma montanha, uma seta e a palavra “PAI”. Com um desenho de um… sofá?'],
+          },
+        ],
+      },
+      {
+        name: 'O Pai no Sofá', villain: 'leppa',
+        about: 'O mapa do bolso leva a uma montanha, e a montanha leva a um sofá. Nele mora o pai dos treze, que não se levanta há trezentos invernos. Ele sabe das colheres. Só está com preguiça de contar.',
+        steps: [
+          {
+            kind: 'chase', goal: 'Alcance o trenó da sopeira',
+            before: ['Três dos irmãos passaram de trenó, e o trenó é uma SOPEIRA! Atrás deles, no feixe verde! Se a tampa cair, me avise, que eu estou sem tampa também.', { who: NOEL, text: 'Trenó sem rena, sem farol e sem licença! No meu tempo a gente respeitava a fila!' }],
+            after: ['Escaparam morro acima, rindo em três tons. Um deles gritou “o pai vai ficar bravo!”. O outro gritou “o pai? Bravo dá trabalho!”.'],
+          },
+          {
+            kind: 'delivery', goal: 'Troque as batatas dos sapatos',
+            before: ['Todo mundo deixou o sapato na janela, esperando presente. Amanheceu com BATATA. No meu também, e o meu sapato é um dedal! Leve presentes de verdade às torres, no feixe amarelo.'],
+            after: [{ who: CACULA, text: 'As batatas são do pai, moço. Ele joga tão longe que cai aí. Ele não faz por mal. Ele nem olha.' }, 'E olha só: tinha uma colher num dos sapatos. Brilhando como se fosse nova. Quem é que rouba, dá brilho e DEVOLVE?'],
+          },
+          {
+            kind: 'swarm', goal: 'Proteja as colheres que sobraram',
+            before: ['A Iduna juntou as últimas colheres da cidade num baú, e agora vem um enxame inteiro atrás delas! No feixe rosa, rápido!', { who: IDUNA, text: 'Eu troco qualquer coisa por elas. Maçã, não. Quer dizer… meia maçã.' }],
+            after: ['Salvamos o baú! Eu contei as colheres. Contei de novo. Dormi abraçado com uma. Agora vamos à montanha do mapa.'],
+          },
+          {
+            kind: 'leppa', goal: 'Tire o pai do sofá',
+            before: [{ who: LEPPALUDI, text: 'Hum? Colher? Ah. Pergunte aos meninos. Eu até me levantava para receber você, mas você já entrou.' }, 'Está no X verde! Herói, eu li a respeito dele. O livro só tinha uma página, e dizia “continua depois”. Repare no que tem embaixo desse sofá.'],
+            after: [{ who: LEPPALUDI, text: 'Trezentos invernos… e a vista daqui de pé é bonita, sabia? Os meninos estão fazendo uma coisa. É segredo. Eu ia ajudar, mas aí sentei. Ah: hoje eu esqueci de pôr o gato para dentro.' }, 'Que gato? QUE GATO? …Herói, por que é que a montanha está ronronando?'],
           },
         ],
       },
