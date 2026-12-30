@@ -17,7 +17,7 @@ import { createMissions, KINDS } from './missions.ts';
 import { bodyParts, createBody, HAND_MADE, parentOf, rosterOf, TIDE, VILLAINS, walks } from './villain-body.ts';
 import type { Act, Part, Villain } from './villain-body.ts';
 import { SUN } from '../city/materials.ts';
-import { BITES, EMBER, BURNT, CORE_HEALTH, CRACKED, CRATE, ABREAST, AWAKE, CALM, CURIOUS, DEEP, EMBRACE, EXPOSED, DIZZY, FILING, GUST, LURKING, LOCK, PLEA, RESTING, SCREECH, SHY, SPRAWLED, TANGLED, TREMOR, WARNING, TWIGS, LOSE, ADRIFT, HEALS, NAPS, OAR, PERCHED, REFLECTIONS, REAL, RETURNED, SEEK, SHELL, SIP, SPLASH, SPUN, TRACK, TURNS, WEAK_BACK, WHISK, WOUND, FALLEN, JERK, ASTONISHED, BURNING, NUGGETS, PALM, COMPANY, FELLED, MERCY, NEARBY, HEAVE, SEEING_STARS, BAREHEADED, SPINNING, LISTENING, REPLY, SPEECHLESS, HOP, HOP_TIME, UPENDED, COMBED, OFFER, OVER, TEETER, GROUNDED, CAPLESS, CATCHES, KNOTTED, BELLY, DAYBREAK, WATCH, SEATED_DOWN, VANITY, LIMELIGHT, PUFFED, UNDERNEATH, WEDGED, AT_TABLE, HEAP, UPRIGHT, SPRAWL } from './villains.ts';
+import { BITES, EMBER, BURNT, CORE_HEALTH, CRACKED, CRATE, ABREAST, AWAKE, CALM, CURIOUS, DEEP, EMBRACE, EXPOSED, DIZZY, FILING, GUST, LURKING, LOCK, PLEA, RESTING, SCREECH, SHY, SPRAWLED, TANGLED, TREMOR, WARNING, TWIGS, LOSE, ADRIFT, HEALS, NAPS, OAR, PERCHED, REFLECTIONS, REAL, RETURNED, SEEK, SHELL, SIP, SPLASH, SPUN, TRACK, TURNS, WEAK_BACK, WHISK, WOUND, FALLEN, JERK, ASTONISHED, BURNING, NUGGETS, PALM, COMPANY, FELLED, MERCY, NEARBY, HEAVE, SEEING_STARS, BAREHEADED, SPINNING, LISTENING, REPLY, SPEECHLESS, HOP, HOP_TIME, UPENDED, COMBED, OFFER, OVER, TEETER, GROUNDED, CAPLESS, CATCHES, KNOTTED, BELLY, DAYBREAK, WATCH, SEATED_DOWN, VANITY, LIMELIGHT, PUFFED, UNDERNEATH, WEDGED, AT_TABLE, HEAP, UPRIGHT, SPRAWL, SACKFUL, GATHERING } from './villains.ts';
 import { setLevel } from '../difficulty.ts';
 import { BEAM_TIME, TICK } from '../hero/beam.ts';
 import { STYLE } from '../hero/storm.ts';
@@ -391,6 +391,15 @@ function sparkle({ combat, missions, villains, run, boss }: ReturnType<typeof du
   }), 'he never slipped');
 }
 
+/** Fills the sack of Grýla, holds fire, goes round her and hits the patch. */
+function unstitch({ hero, missions, villains, run, boss }: ReturnType<typeof duel>) {
+  const ahead = (side: number) => { missions.shield = 1; hero.velocity.set(0, 0, 0); hero.position.copy(boss.feet).add(new Vector3(Math.sin(boss.yaw), 0, Math.cos(boss.yaw)).multiplyScalar(9 * side)); hero.position.y += 2; };
+  assert.ok(run(20, () => { ahead(1); if (villains.act !== 'leap') boss.hurt(1); return villains.act === 'dash'; }), 'the sack never got full');
+  run(0.5, () => ahead(-1));
+  boss.hurt(1);
+  assert.equal(villains.act, 'stun', 'the patch held');
+}
+
 /** Stands without armour before the Old Lady of the Iron Wood when she pulls. */
 function undress({ hero, missions, villains, run }: ReturnType<typeof duel>) {
   assert.ok(run(60, () => { missions.shield = 1; hero.velocity.set(0, 0, 0); hero.suited = villains.act !== 'dash'; return villains.act === 'stun'; }), 'she never pulled');
@@ -612,7 +621,7 @@ test('the ice of Thrym only cracks after he hits the ground, and only from the f
 
 test('the villains of Asgard never leave it, and those of the tide never go there', () => {
   for (const name of TIDE) assert.ok(rosterOf(false, false).includes(name) && !rosterOf(true, true).includes(name));
-  for (const name of ['thrym', 'thjazi', 'loki', 'fenrir', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'skoll', 'logi', 'alviss', 'velha', 'gato', 'leppa', 'treze', 'surt', 'nott', 'garm', 'ran', 'bragi', 'gunnlod', 'baugi', 'anoes', 'utgarda', 'elli', 'hugi', 'skrymir'] as const) {
+  for (const name of ['thrym', 'thjazi', 'loki', 'fenrir', 'nidhogg', 'hrungnir', 'hrym', 'hel', 'skoll', 'logi', 'alviss', 'velha', 'gryla', 'gato', 'leppa', 'treze', 'surt', 'nott', 'garm', 'ran', 'bragi', 'gunnlod', 'baugi', 'anoes', 'utgarda', 'elli', 'hugi', 'skrymir'] as const) {
     assert.ok(rosterOf(true, true).includes(name));
     assert.ok(!rosterOf(true, false).includes(name));
   }
@@ -1451,6 +1460,32 @@ test('the Christmas Cat steps aside, and slips on the ice after a glint', () => 
   assert.equal(boss.health, full - 10);
 });
 
+test('the sack of Grýla swallows everything but a blow on its patch', () => {
+  const fight = duel('gryla'), { hero, missions, villains, run, boss } = fight, { full } = boss, safe = () => { missions.shield = 1; };
+  const stand = (side: number) => () => { safe(); hero.velocity.set(0, 0, 0); hero.position.copy(boss.feet).add(new Vector3(Math.sin(boss.yaw), 0, Math.cos(boss.yaw)).multiplyScalar(9 * side)); hero.position.y += 2; };
+  run(1, safe);
+  const fill = () => { run(5, () => { stand(1)(); return villains.act === 'walk'; }); for (let i = 0; i < 5; i++) boss.hurt(SACKFUL / 5 + 0.01); assert.equal(villains.act, 'dash'); };
+  // From behind, while there is still room in it, a blow goes the way of all the others.
+  run(3, () => { stand(-1)(); return villains.act === 'walk'; });
+  stand(-1)();
+  boss.hurt(1);
+  assert.notEqual(villains.act, 'stun');
+  assert.equal(boss.health, full);
+  // Full, one more from the front empties it over the hero.
+  fill();
+  run(2, stand(1));
+  assert.equal(villains.act, 'dash');
+  boss.hurt(1);
+  assert.equal(villains.act, 'strike');
+  assert.equal(boss.health, full);
+  unstitch(fight);
+  boss.hurt(10);
+  assert.equal(boss.health, full - 10);
+  assert.ok(run(GATHERING + 1, () => { safe(); return villains.act !== 'stun'; }));
+  boss.hurt(10);
+  assert.equal(boss.health, full - 10);
+});
+
 test('the shawl of the Old Lady keeps every blow until she pulls and there is no iron to pull', () => {
   const fight = duel('velha'), { hero, missions, villains, run, boss } = fight, { full } = boss;
   // In armour: she pulls the hero, and the blows are lost on her.
@@ -1907,6 +1942,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
     if (kind === 'hel') { sit(fight); missions.update(0, false); }
     if (kind === 'papao') meet(fight);
     if (kind === 'mapinguari') alarm(fight);
+    if (kind === 'gryla' && villains.act !== 'stun') unstitch(fight);
     if (kind === 'gato' && villains.act !== 'stun') sparkle(fight);
     if (kind === 'leppa' && villains.act !== 'stun') scoot(fight);
     if (kind === 'treze' && villains.act !== 'stun') wobble(fight);
@@ -1953,6 +1989,7 @@ test('beating a villain counts, clears the fight and moves the duel', () => {
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
       if (kind === 'papao') meet(fight);
       if (kind === 'mapinguari') alarm(fight);
+      if (kind === 'gryla' && villains.act !== 'stun') unstitch(fight);
       if (kind === 'gato' && villains.act !== 'stun') sparkle(fight);
       if (kind === 'leppa' && villains.act !== 'stun') scoot(fight);
       if (kind === 'treze' && villains.act !== 'stun') wobble(fight);
@@ -2019,6 +2056,7 @@ test('no villain falls to two of the strongest attacks, even on a weak spot and 
       if (kind === 'hel') { sit(fight); missions.update(0, false); }
       if (kind === 'papao') meet(fight);
       if (kind === 'mapinguari') alarm(fight);
+      if (kind === 'gryla' && villains.act !== 'stun') unstitch(fight);
       if (kind === 'gato' && villains.act !== 'stun') sparkle(fight);
       if (kind === 'leppa' && villains.act !== 'stun') scoot(fight);
       if (kind === 'treze' && villains.act !== 'stun') wobble(fight);

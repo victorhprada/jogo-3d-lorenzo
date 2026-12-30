@@ -15,7 +15,7 @@ export const SEASON_LENGTH = 4;
 /** Not Nina: the question mark is the clue. */
 const FAKE = 'Nina, da torre de rádio?', SACI = 'O Saci', LOBISOMEM = 'Lobisomem', IARA = 'Iara', CURUPIRA = 'Curupira', CABRA = 'Cabra Cabriola', VAQUEIRO = 'Vaqueiro Misterioso', MAE = 'Mãe do Ouro', BOI = 'O Boi', FULO = 'Comadre Fulozinha', PISA = 'Pisadeira', ROMAO = 'Romãozinho', ALAMOA = 'Alamoa, a moça de luz', BARBA = 'Barba Ruiva, em alguma idade', HONORATO = 'Honorato, uma voz da noite', CANINANA = 'Maria Caninana, a irmã divertida', COBRA = 'Cobra Grande, a anfitriã', MATINTA = 'Matinta Perera', PAPAO = 'Bicho-Papão', MAPINGUARI = 'Mapinguari', CUCA = 'A Cuca', RATATOSK = 'Ratatosk, de Asgard', BARON = 'Barão Eclipse', MAROLA = 'Dona Marola, a pescadora mais velha do porto', TENAZ = 'Mestre Tenaz', BOTO = 'O Boto', BOITATA = 'O Boitatá', SERPENT = 'Jörmungandr, a Serpente do Mundo', COLD = 'Uma voz gelada';
 
-const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', ALVISS = 'Alvíss, o Sabe-Tudo', VELHA = 'Velha do Bosque de Ferro', SKRYMIR = 'Skrymir, o Dorminhoco', HUGI = 'Hugi, o Veloz', ELLI = 'Elli, a Vovó Campeã', UTGARDA = 'Utgarda-Loki', BRAGI = 'Bragi, o poeta', ANOES = 'Fjalar e Galar', BAUGI = 'Baugi, o Furador', GUNNLOD = 'Gunnlöð, a guardiã', MAES = 'As nove mães do Heimdall', RAN = 'Rán, a dona da rede', GARM = 'Garm, o cão da porta', NOTT = 'Nótt, a senhora de preto', SURT = 'Surt, o vigia do fogo', TREZE = 'Um senhor muito comum', CACULA = 'Uma vozinha no rádio', NOEL = 'Noel Malandro', LEPPALUDI = 'Leppalúði, o pai no sofá', GATO = 'O Gato do Natal', FILHA = 'A filha da Sól', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
+const HEIMDALL = 'Heimdall, o vigia da ponte', THRYM = 'Thrym, o Rei do Gelo', IDUNA = 'Iduna, das maçãs', LOKI = 'Loki', NINA = 'Nina, da torre de rádio', HERMOD = 'Hermod, o mensageiro', NIDHOGG = 'Nidhogg, o Dragão Roedor', HRUNGNIR = 'Hrungnir, o Gigante de Pedra', HRYM = 'Hrym, o Capitão do Naglfar', SOL = 'Sól, a motorista do sol', SKOLL = 'Sköll, o Lobo que Alcançou o Sol', LOGI = 'Logi, o Fogo Comilão', ALVISS = 'Alvíss, o Sabe-Tudo', VELHA = 'Velha do Bosque de Ferro', SKRYMIR = 'Skrymir, o Dorminhoco', HUGI = 'Hugi, o Veloz', ELLI = 'Elli, a Vovó Campeã', UTGARDA = 'Utgarda-Loki', BRAGI = 'Bragi, o poeta', ANOES = 'Fjalar e Galar', BAUGI = 'Baugi, o Furador', GUNNLOD = 'Gunnlöð, a guardiã', MAES = 'As nove mães do Heimdall', RAN = 'Rán, a dona da rede', GARM = 'Garm, o cão da porta', NOTT = 'Nótt, a senhora de preto', SURT = 'Surt, o vigia do fogo', TREZE = 'Um senhor muito comum', CACULA = 'Uma vozinha no rádio', NOEL = 'Noel Malandro', LEPPALUDI = 'Leppalúði, o pai no sofá', GATO = 'O Gato do Natal', GRYLA = 'Grýla, a mãe dos treze', FILHA = 'A filha da Sól', HEL_LADY = 'Hel, a Senhora do Mundo de Baixo', HEL = 'Um bilhete com letra bonita';
 
 // The whole season is planned in historia-asgard.md.
 const ASGARD: Season[] = [
@@ -771,6 +771,32 @@ const ASGARD: Season[] = [
             kind: 'gato', goal: 'Encontre o Gato do Natal',
             before: [{ who: GATO, text: 'Miau. Não estou caçando. Estou reparando.' }, 'Está no X lilás! Herói, ele olhou para o seu casaco. Fez aquela cara. EU CONHEÇO AQUELA CARA. E não adianta mirar nele: gato só faz o que ele mesmo inventou de fazer.'],
             after: ['Um cachecol! Era só isso! Ninguém nunca tinha dado nada de lã para ELE! A rua inteira tricotou, e agora a rua inteira ronrona.', { who: CACULA, text: 'O gato gostou de você! Então eu posso contar. É uma surpresa para a mamãe. A gente ia devolver tudo. Só que ela descobriu… e está descendo a montanha. COM O SACO.' }],
+          },
+        ],
+      },
+      {
+        name: 'O Fundo do Saco', villain: 'gryla',
+        about: 'Do alto da montanha desce a mãe dos treze, furiosa, com vergonha e com uma lista que não acaba mais. Ela vai devolver tudo e pôr todo mundo de castigo. Asgard inteira, por via das dúvidas.',
+        steps: [
+          {
+            kind: 'chase', goal: 'Pegue a lista que o vento levou',
+            before: [{ who: GRYLA, text: 'QUEM ABRIU A JANELA? A minha lista! Trezentos anos em ordem alfabética!' }, 'O vento levou a lista dela! Atrás, no feixe verde! Não leia. Quer dizer: leia só o R. De Ratatosk. Por curiosidade.'],
+            after: ['Peguei. Li o R. Está escrito: “fala demais, mas devolve as nozes”. Eu… preciso de um minuto.'],
+          },
+          {
+            kind: 'race', goal: 'Mostre o caminho aos irmãos',
+            before: [{ who: CACULA, text: 'Moço, é uma estrela. De colher. Para a mamãe. A gente poliu todas. Mas está de noite, ela é grande, e o que vai na frente está carregando de costas.' }, 'Uma ESTRELA! Era isso! Vá na frente pelos anéis azuis, que eles seguem a sua luz!'],
+            after: ['Chegaram! Só bateram em quatro árvores, e pediram desculpa a todas. Uma era poste.'],
+          },
+          {
+            kind: 'guard', goal: 'Dê tempo a quem faz a surpresa',
+            before: ['Faltam doze colheres, e ela já está no portão! Segure o posto no feixe anil. Eu dou a minha colher. A MINHA. Escreva isso em algum lugar.', { who: HEL_LADY, text: 'Podem ficar com a minha também. Eu tomo na xícara.' }],
+            after: [{ who: NOEL, text: 'Está bem, está bem, eu ajudei. Emprestei a escada. Mas não espalhem: eu tenho uma reputação de concorrente.' }, 'Pronto! Agora só falta ela NÃO olhar para cima antes da hora.'],
+          },
+          {
+            kind: 'gryla', goal: 'Converse com a dona da lista',
+            before: [{ who: GRYLA, text: 'Você se comportou este ano? Pense BEM antes de responder. Eu tenho saco para isso. Literalmente.' }, 'No X cor de uva! Herói, esse saco nunca diz não. E o remendo dele foi feito às pressas, dá para ver daqui. Boa sorte. Fique de costas retas.'],
+            after: [{ who: GRYLA, text: 'O que é aquilo ali em cima? São… colheres? As mil? Mas vocês estão na lista!' }, { who: CACULA, text: 'Estamos. É presente, mãe. Não é prêmio.' }, { who: GRYLA, text: 'Eu… deixa eu anotar isso. Que caneta é essa que não… É um cisco. Nos dois olhos. Venham cá. Os treze. Você também, de armadura.' }, 'As colheres voltam amanhã. Hoje, não: hoje a noite está clara. Nina? Os treze vão embora um por um, mas a estrela dá para ver de MUITO longe. Tem três viajantes na estrada, cantando, de roupa colorida, perguntando para que lado ela fica. Eu disse que era para aí. Fiz mal?'],
           },
         ],
       },

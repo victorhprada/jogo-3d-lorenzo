@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { createSpoonStar } from './spoonstar.ts';
 import { detail } from './detail.ts';
 import { ASGARD, BIFROST, BRIDGE, COAST, CRAFTS, CURB, DIAGONAL, GROUND, LAKE, PARK, SEA_BED, SEA_LEVEL, STYLE, lifted, random } from './layout.ts';
 import type { Craft, Layout, Prism, Thing } from './layout.ts';
@@ -412,6 +413,8 @@ export function createScenery(layout: Layout) {
   const red = ASGARD ? add(band(0xff3b30, 0), props) : null, ash = ASGARD ? add(band(0x0b0a10, 0, 0), props) : null;
   if (ash) ash.visible = false;
   if (ASGARD) add(merge([0xff9500, 0xffd60a, 0x34c759, 0x32ade6, 0x5856d6, 0xaf52de].map((hue, i) => band(hue, i + 1))), props);
+  // The star of spoons, built the first time there is one.
+  let star: ReturnType<typeof createSpoonStar> | null = null;
   // The ship with nobody in it, built the first time she comes.
   let steamer: { group: THREE.Group; lights: THREE.MeshBasicMaterial } | null = null, tide = 0;
   function moor(berth: number) {
@@ -494,6 +497,7 @@ export function createScenery(layout: Layout) {
     /** Puts out the red of the rainbow bridge, or lights it again. */
     fadeRed(out: boolean) { if (red && ash) { red.visible = !out; ash.visible = out; } },
     moor,
+    growStar(stage: number) { if (ASGARD && stage) star ??= createSpoonStar(group); star?.grow(stage); },
     /** Fills the rings again on the next update, after detail.reach changed. */
     refill() { filled.setX(Infinity); },
     update(dt: number, focus: THREE.Vector3) {

@@ -70,6 +70,7 @@ export const KINDS = {
   treze: { name: 'Senhor Treze, um Homem Muito Comum', brief: 'Sou um senhor alto e muito comum. Repare: não estou balançando', color: 0xc98a4b, fight: true },
   leppa: { name: 'Leppalúði, o Pai no Sofá', brief: 'Daqui eu não saio. Quem se mexe é o sofá, e só para onde eu não olho', color: 0x5fae7f, fight: true },
   gato: { name: 'O Gato do Natal', brief: 'Não corro atrás de ninguém. Quem corre atrás é cachorro. …O que é aquilo no chão?', color: 0x9a86e8, fight: true },
+  gryla: { name: 'Grýla, a Dona da Lista', brief: 'No meu saco cabe tudo. Já coube até um inverno. Só nunca olhei o fundo dele', color: 0xc77bd8, fight: true },
   velha: { name: 'Velha do Bosque de Ferro', brief: 'O que é de ferro vem para o meu colo. O que não é, eu nem enxergo', color: 0x9fb4c8, fight: true },
   alviss: { name: 'Alvíss, o Sabe-Tudo', brief: 'Sei o nome de tudo, em todas as línguas. Só não me pergunte que horas são', color: 0xb08aff, fight: true },
   logi: { name: 'Logi, o Fogo Comilão', brief: 'Como a carne, o osso e o prato. Só não aceito o que me servem no copo', color: 0xff6a14, fight: true },
@@ -137,6 +138,7 @@ const LINES: Record<Villain, [string, string]> = {
   treze: ['“Boa noite. Inspeção de colheres. Sou um adulto. Tenho até boletos.”', '“Está bem! Somos treze!” E o casaco espirrou treze vezes, uma de cada voz.'],
   leppa: ['“Visita? A essa hora? Pode começar sem mim.” Ele nem se levantou.', '“Pronto. Cansei.” E dormiu no mesmo instante, de boca aberta.'],
   gato: ['“Miau.” …Isso é um casaco do ano PASSADO?', 'Ele parou, cheirou o cachecol que a cidade fez para ele, deu três voltas e se deitou em cima da rua. RONROM.'],
+  gryla: ['“Quem foi? Não precisa falar. Eu sei quem foi. Foram TODOS.”', 'Do fundo do saco saiu a lista mais antiga. Nela, com letra de criança, havia um nome só: “Grýla”.'],
   velha: ['Leve tudo. Menos a lanterna. Por favor, menos a lanterna.', 'A Velha do Bosque de Ferro baixou as agulhas. No vaso vazio dela, alguma coisa verde se mexeu.'],
   alviss: ['Na verdade, tecnicamente, você está errado.', 'O Alvíss fechou o livro, coçou a barba e disse três palavras que nunca tinha dito: “eu não sei”.'],
   logi: ['Você vai terminar esse telhado?', 'Buuurp! O Logi pediu desculpas e devolveu os bancos da praça. Meio chamuscados.'],
@@ -703,6 +705,7 @@ export function createMissions(scene: THREE.Scene, hero: Hero, city: World, comb
         : missions.active === 'treze' ? (villains.act === 'stun' ? 'São treze! E estão discutindo.' : 'O casaco abafa todos os golpes.')
         : missions.active === 'leppa' ? (villains.act === 'stun' ? 'Ele se levantou! Está procurando a outra pantufa.' : 'As almofadas engolem todos os golpes.')
         : missions.active === 'gato' ? (villains.act === 'stun' ? 'Barriga para cima! Mas não faça cócegas.' : villains.act === 'dash' ? 'Ele viu um pontinho no chão!' : 'Ele sai da frente de todos os golpes, sem pressa.')
+        : missions.active === 'gryla' ? (villains.act === 'stun' ? 'O saco rasgou! Ela está catando as listas!' : villains.act === 'dash' ? 'O saco está cheio! Ela mal consegue se virar.' : 'O saco engole todos os golpes, e cresce.')
         : missions.active === 'velha' ? (villains.act === 'stun' ? 'Ela está tonta e sem o xale!' : villains.act === 'dash' ? 'Tudo o que é de ferro está indo para o colo dela…' : 'O xale dela apara tudo.')
         : missions.active === 'alviss' ? (villains.act === 'stun' ? 'Os pés dele viraram pedra!' : villains.sunned > 0.3 ? 'Ele está suando atrás do guarda-chuva…' : 'Ele tem resposta para tudo.')
         : missions.active === 'logi' ? (villains.act === 'stun' ? 'Virou uma brasinha com soluço!' : villains.swell > 1.3 ? 'Ele está cada vez maior!' : 'Ele ainda está com fome.')

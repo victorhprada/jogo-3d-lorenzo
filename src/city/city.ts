@@ -106,7 +106,7 @@ export const createCity: CreateCity = (scene) => {
   const { cars } = scenery, nearRoad = createRoads(layout.streets);
   const sight = { view: new THREE.Frustum(), shadow: null as THREE.Frustum | null }, seen = new THREE.Matrix4(), watched: ((sight: Sight) => void)[] = [];
   return {
-    ...physics, moor(berth) { physics.moor?.(berth); scenery.moor(berth); }, update, cars, scare: scenery.crowd.scare, fadeRed: scenery.fadeRed, water: waterLevel, splash: splashes.splash,
+    ...physics, moor(berth) { physics.moor?.(berth); scenery.moor(berth); }, update, cars, scare: scenery.crowd.scare, fadeRed: scenery.fadeRed, growStar: scenery.growStar, water: waterLevel, splash: splashes.splash,
     raycast(origin, dir, max) {
       const hit = physics.raycast(origin, dir, max);
       return cars.raycast(origin, dir, hit ? hit.distance : max) ?? hit;

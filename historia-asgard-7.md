@@ -96,6 +96,8 @@ O Natal já passou, e a neve range. Do alto da montanha desce a mãe dos treze, 
 - **Final:** do fundo do saco saem listas e mais listas, de todos os anos, e a mais antiga tem um nome só, com letra de criança: "Grýla." Os treze aparecem, empurrando a estrela. O Caçula acende a vela no meio dela, e a luz bate em mil colheres e enche a montanha. "Mas vocês estão na lista!", diz ela. "Estamos", diz o Caçula. "É presente, mãe. Não é prêmio." Ela procura a caneta para anotar isso, e não consegue ler o papel, por causa de um cisco. Nos dois olhos.
 - **Última cena, para puxar janeiro em Porto Áureo:** as colheres voltam, polidas. O Ratatosk toma três sopas. E avisa: "Nina? Os treze foram embora, um por noite. Mas a estrela dá para ver de MUITO longe. Tem três viajantes na estrada, cantando, de roupa colorida, perguntando para que lado ela fica. Eu disse que era para aí. Fiz mal?"
 
+**No jogo:** para sair na terça, 28 de dezembro. A chave é `gryla`. O saco enche com 32 de dano, e ela o arrasta por 11 segundos. No primeiro segundo e meio, um golpe de frente ainda é perdoado, para dar tempo de parar. A estrela (`src/city/spoonstar.ts`) fica sobre Valhalla: ganha duas pontas a cada capítulo vencido e acende no fim.
+
 **Insígnia da temporada:** "A Estrela de Colheres", para quem terminar os quatro capítulos até 9 de janeiro de 2028.
 
 ## Como combina com as festas

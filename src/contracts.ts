@@ -44,6 +44,8 @@ export interface World {
   moor?(berth: number): void;
   /** Asgard: puts out the red of the rainbow bridge, or lights it again. */
   fadeRed?(out: boolean): void;
+  /** Asgard: the star made of spoons, from 0 (none) to 4 (finished and lit). */
+  growStar?(stage: number): void;
   /** Has `view` leave out the copies of this mesh too. Call what it returns with how many copies were written, each time they change. */
   watch?(mesh: InstancedMesh): (count: number) => void;
   /** Graphics level: side of the sun's shadow map in pixels, 0 for none, and a factor on how far away small things are drawn. */
