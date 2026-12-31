@@ -5,6 +5,10 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 100, day: '2026-12-31', area: 'jogar', title: 'Insígnia em 3D no tablet', news: [
+    'Nos tablets Android que abriam o jogo como se fossem computador, a loja só deixava baixar o arquivo. Agora o botão “Ver em 3D na sua casa” aparece neles também.',
+    'Com o tablet deitado, os cartões das insígnias na loja não ficam mais espremidos pela medalha.',
+  ] },
   { pull: 91, day: '2026-12-31', area: 'aventura', title: 'Um livro para cada personagem', news: [
     'Todos os personagens agora têm o seu livro ilustrado, na página Personagens: primeiro a história no jogo, depois o mito, a festa ou o fato de verdade que o inspirou.',
     'Em Asgard: por que o martelo do Thor tem o cabo curto, o casamento mais estranho dos mitos, as maçãs que deixam jovem e as mil caras do Loki.',

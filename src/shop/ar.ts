@@ -3,13 +3,19 @@
 import type { ItemId } from './catalog.ts';
 
 const fileOf = (id: ItemId) => `${import.meta.env.BASE_URL}loja/${id}.glb`;
-const link = (set: (a: HTMLAnchorElement) => void) => { const a = document.createElement('a'); set(a); a.click(); };
+/** The link is in the page while it is clicked: not every browser follows one that is out of it. */
+const link = (set: (a: HTMLAnchorElement) => void) => { const a = document.createElement('a'); set(a); a.hidden = true; document.body.append(a); a.click(); a.remove(); };
 
-/** How this device shows a model: 'quick-look' on iPhone and iPad, 'scene-viewer' on Android, and a file to keep anywhere else. */
-export function viewer(): 'quick-look' | 'scene-viewer' | 'file' {
-  if (document.createElement('a').relList.supports('ar')) return 'quick-look';
-  return /android/i.test(navigator.userAgent) ? 'scene-viewer' : 'file';
+export type Viewer = 'quick-look' | 'scene-viewer' | 'file';
+/** ar: the browser says it opens Apple's viewer. touch: the finger is the main pointer. */
+export function viewerFor(agent: string, ar: boolean, touch: boolean): Viewer {
+  // The other browsers of iPhone and iPad open Apple's viewer too, but do not say so.
+  if (ar || /CriOS|EdgiOS|FxiOS/.test(agent)) return 'quick-look';
+  // Chrome on the larger Android tablets asks for the page of a computer and says it is a Linux one: only the finger gives it away.
+  return /android/i.test(agent) || (touch && /X11; Linux/.test(agent)) ? 'scene-viewer' : 'file';
 }
+/** How this device shows a model: 'quick-look' on iPhone and iPad, 'scene-viewer' on Android, and a file to keep anywhere else. */
+export const viewer = () => viewerFor(navigator.userAgent, document.createElement('a').relList.supports('ar'), matchMedia('(pointer: coarse)').matches);
 /** What the button says. */
 export const viewLabel = () => (viewer() === 'file' ? 'Baixar em 3D' : 'Ver em 3D na sua casa');
 
