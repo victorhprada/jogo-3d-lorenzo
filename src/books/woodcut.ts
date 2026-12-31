@@ -2,16 +2,16 @@
 // Solid black, cuts of paper that follow the shape of things and widen in the light, flat colour on what is vivid, and a sun or a moon with rays.
 import * as THREE from 'three';
 
-/** sun: its place on the picture, -1 to 1, and its radius. night: a black sky and a pale moon. rays: how many. */
-export interface Cut { sun: [x: number, y: number, r: number]; night?: boolean; rays?: number }
+/** sun: its place on the picture, -1 to 1, and its radius. night: a black sky and a pale moon. dark: the sun of an eclipse, black with a ring of light. rays: how many. */
+export interface Cut { sun: [x: number, y: number, r: number]; night?: boolean; dark?: boolean; rays?: number }
 
-export function cutUniforms({ sun, night = false, rays = 34 }: Cut, camera: THREE.PerspectiveCamera) {
+export function cutUniforms({ sun, night = false, dark = false, rays = 34 }: Cut, camera: THREE.PerspectiveCamera) {
   camera.updateMatrixWorld(true);
-  return { sun: { value: new THREE.Vector3(...sun) }, night: { value: night ? 1 : 0 }, rays: { value: rays }, unproject: { value: camera.projectionMatrixInverse.clone() }, world: { value: camera.matrixWorld.clone() } };
+  return { sun: { value: new THREE.Vector3(...sun) }, night: { value: night ? 1 : 0 }, eclipsed: { value: dark ? 1 : 0 }, rays: { value: rays }, unproject: { value: camera.projectionMatrixInverse.clone() }, world: { value: camera.matrixWorld.clone() } };
 }
 
 export const WOODCUT = /* glsl */`
-uniform sampler2D image, depth; uniform vec2 size, range; uniform vec3 sun; uniform float night, rays; uniform mat4 unproject, world; varying vec2 at;
+uniform sampler2D image, depth; uniform vec2 size, range; uniform vec3 sun; uniform float night, eclipsed, rays; uniform mat4 unproject, world; varying vec2 at;
 const vec3 INK = vec3(.075, .07, .1), SUN = vec3(1., .73, .16);
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f *= f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y); }
@@ -38,6 +38,11 @@ void main() {
       vec2 cell = at * ratio * 13., in_ = fract(cell) - .5, spot = vec2(hash(floor(cell)), hash(floor(cell) + 7.)) - .5;
       float star = step(.62, hash(floor(cell) + 21.)) * smoothstep(.09, .06, abs(in_.x - spot.x * .6) + abs(in_.y - spot.y * .6)) * step(reach * 1.5, out_);
       float paper = max(disc, max(ray, star));
+      if (eclipsed > .5) { // the moon in front: ink again, inside a ring of fire
+        float hole = smoothstep(e, -e, d - sun.z * .86); paper = max(paper - disc, 0.);
+        float ring = disc * (1. - hole);
+        gl_FragColor = vec4(mix(INK * (1. - paper), SUN, ring), max(1. - paper, ring)); return;
+      }
       gl_FragColor = vec4(INK * (1. - paper), 1. - paper);
     } else {
       float ray = smoothstep(edge, -edge, wedge - .3 * (1. - out_ / reach)) * gap * step(0., out_);
