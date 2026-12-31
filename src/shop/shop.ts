@@ -11,7 +11,7 @@ const $ = (id: string) => document.getElementById(id)!;
 
 /** wear: shows a look on the hero, bought or only being tried on. */
 export function createShop(wallet: Wallet, wear: (look: Look) => void, closed: () => void) {
-  const dialog = $('shop') as HTMLDialogElement, shelves = $('shelves'), goods = $('goods'), act = $('item-act') as HTMLButtonElement, take = $('item-view') as HTMLButtonElement;
+  const dialog = $('shop') as HTMLDialogElement, shelves = $('shelves'), goods = $('goods'), act = $('item-act') as HTMLButtonElement, take = $('item-view') as HTMLButtonElement, keepsake = $('keepsake') as HTMLDialogElement;
   let shelf: Shelf = 'skin', picked: ItemId = itemsOn(shelf)[0];
   // The insignias are also shown in 3D, above their text; the stage only lives while their shelf is open.
   let stage: ReturnType<typeof createStage> | null = null, staged: string | null = null;
@@ -104,13 +104,15 @@ export function createShop(wallet: Wallet, wear: (look: Look) => void, closed: (
       if (id) browse(itemOf(id).shelf, id); else browse(shelf);
       focusPicked();
     },
-    close() { dialog.close(); },
+    /** With a keepsake open over the shop, that one goes first. */
+    close() { if (keepsake.open) keepsake.close(); else dialog.close(); },
     /** Gamepad: goes to the closest button on that side. */
     move(right: number, down: number) {
-      moveFocus(dialog, right, down);
+      moveFocus(keepsake.open ? keepsake : dialog, right, down);
     },
     /** Gamepad: L1 and R1 change shelf. */
     turn(step: number) {
+      if (keepsake.open) return;
       const all = Object.keys(SHELVES) as Shelf[];
       browse(all[(all.indexOf(shelf) + step + all.length) % all.length]);
       focusPicked();

@@ -5,6 +5,12 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 101, day: '2026-12-31', area: 'jogar', title: 'Loja do tamanho do celular e 3D no Android', news: [
+    'No Android, a lembrança em 3D abre dentro do próprio jogo: gire, aproxime e, onde o navegador permitir, ponha em cima da mesa pela câmera. Antes, em alguns aparelhos, a tela abria e fechava sozinha.',
+    'No celular, deitado ou em pé, os cartões da loja aparecem inteiros, com as prateleiras e os botões em uma linha só.',
+    'A câmera do iPhone não cobre mais o canto da loja.',
+    'Com o celular deitado, o Perfil mostra a insígnia logo ao abrir.',
+  ] },
   { pull: 100, day: '2026-12-31', area: 'jogar', title: 'Insígnia em 3D no tablet', news: [
     'Nos tablets Android que abriam o jogo como se fossem computador, a loja só deixava baixar o arquivo. Agora o botão “Ver em 3D na sua casa” aparece neles também.',
     'Com o tablet deitado, os cartões das insígnias na loja não ficam mais espremidos pela medalha.',
