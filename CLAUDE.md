@@ -39,7 +39,8 @@ Textos do jogo, documentos, commits e scripts do Blender em português; código 
   Um evento de cada vez: na release só aparece o que está em cartaz. O calendário mostra todos, mas a insígnia é surpresa até o evento começar (`shownOn`, em `badges.ts`).
   A insígnia de um evento tem `party`, com os dias, no lugar de `world` e `season`. Ano novo, insígnia nova no catálogo.
 - Cada item da loja tem um jeito próprio, tudo no catálogo: `finish` nas skins (`src/hero/dye.ts`), `style` nos rastros (`createTrails`, em `effects.ts`), `paint` e `glow` nos companheiros.
-- Lembranças (`src/shop/keepsake.ts`): a estatueta de cada item, que quem comprou abre em 3D no próprio aparelho (`ar.ts`: câmera no celular, arquivo no computador).
+- Lembranças (`src/shop/keepsake.ts`): a estatueta de cada item, que quem comprou abre em 3D no próprio aparelho (`ar.ts`: visor da Apple no iPhone e no iPad, arquivo no computador e, no Android, a tela do próprio jogo, em `keepsake-viewer.ts`, com a câmera por WebXR).
+  Não volte ao visor do Google (Scene Viewer): desde o fim de 2026 ele fecha sozinho ao abrir, com qualquer modelo.
   Os arquivos ficam em `public/loja/<item>.glb`. **Mudou um item, a medalha ou o modelo do Carcará ou de uma nave? Grave de novo:** `node loja/lembrancas.mjs`, com o `npm run dev` aberto.
   Veja em `lembranca.html?nome=skin-gelo` (`&arquivo` mostra o arquivo já gravado). Só materiais simples: o que o jogo faz por shader é pintado na textura ou nos cantos. Não ficam guardadas para jogar sem internet.
 - As skins acham as placas dos heróis pela cor da textura (`src/hero/dye.ts`). Mudou as cores no Blender, confira as skins na loja.

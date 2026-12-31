@@ -185,7 +185,7 @@ function start() {
   settings.close();
   tutorial.close();
   closeCover();
-  if (shop.open) shop.close();
+  while (shop.open) shop.close();
   if (profile.open) profile.close();
   account.close();
   setPlaying(true);
