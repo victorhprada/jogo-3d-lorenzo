@@ -10,7 +10,7 @@ const RADIUS = 275, NEARBY = 600;
 const DETAIL = 0.6, REACH = BRIDGE.end;
 /** Device pixels anything on the map may be out of place before it is drawn again. */
 const SHIFT = 0.25;
-const INK = '#16143a', IVORY = '#f6ead4', AMBER = '#ffb547', COIN = '#ffd84a';
+const INK = '#0c0d0e', IVORY = '#f3f4f5', AMBER = '#ffb547', COIN = '#ffd84a';
 const PAINTS = { water: '#1f5078', street: NATAL ? '#e4ebf3' : '#a9a3b4', block: '#3d3c62', green: NATAL ? '#bcd6cc' : '#3f7d56', promenade: '#75708a' };
 
 /** Offset from the hero in metres -> offset from the map centre (y down, camera direction up), kept within rim. */

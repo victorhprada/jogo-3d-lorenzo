@@ -33,7 +33,7 @@ const explain = (error: unknown) => SAY[(error as { code?: string })?.code ?? ''
 async function setUp({ auth, store, erase }: Cloud, came?: string) {
   const dialog = $<HTMLDialogElement>('account'), form = $<HTMLFormElement>('account-form'), email = $<HTMLInputElement>('account-email'), password = $<HTMLInputElement>('account-password');
   const agree = $<HTMLInputElement>('account-agree'), status = $('account-status'), open = $<HTMLButtonElement>('open-account');
-  let user: { id: string; email?: string } | null = null, creating = false, busy = false, starting = true;
+  let user: { id: string; email?: string } | null = null, creating = false, child = false, busy = false, starting = true;
 
   function draw() {
     open.textContent = user ? 'Conta' : 'Entrar';
@@ -42,7 +42,13 @@ async function setUp({ auth, store, erase }: Cloud, came?: string) {
     $('account-who').textContent = user?.email ?? '';
     $('account-enter').setAttribute('aria-pressed', String(!creating));
     $('account-create').setAttribute('aria-pressed', String(creating));
-    $('account-about').textContent = creating ? 'É de graça e opcional. O que você já jogou neste aparelho vai junto.' : 'Continue de onde parou, em qualquer aparelho. Esqueceu a senha? Entre pelo link e escolha outra.';
+    $('account-whose').hidden = !creating;
+    $('account-me').setAttribute('aria-pressed', String(!child));
+    $('account-child').setAttribute('aria-pressed', String(child));
+    $('account-about').textContent = !creating ? 'Continue de onde parou, em qualquer aparelho. Esqueceu a senha? Entre pelo link e escolha outra.'
+      : child ? 'Chame quem cuida de você para preencher esta parte. Depois é só jogar: este aparelho continua na conta, sem pedir e-mail nem senha.'
+      : 'É de graça e opcional. O que você já jogou neste aparelho vai junto.';
+    $('account-promise').textContent = child ? 'Sou o pai, a mãe ou o responsável, tenho 18 anos ou mais, o e-mail é meu e eu autorizo esta conta.' : 'Tenho 18 anos ou mais.';
     $('account-adult').hidden = !creating;
     agree.required = creating;
     password.autocomplete = creating ? 'new-password' : 'current-password';
@@ -71,7 +77,8 @@ async function setUp({ auth, store, erase }: Cloud, came?: string) {
     dialog.removeAttribute('aria-busy');
   }
   const check = ({ error }: { error: unknown }) => { if (error) throw error; };
-  const home = `${location.origin}/`, consent = () => ({ responsavel: true, autorizado_em: new Date().toISOString() });
+  /** responsavel: an adult made the account for a child. Nothing about the child is kept. */
+  const home = `${location.origin}/`, consent = () => ({ responsavel: child, autorizado_em: new Date().toISOString() });
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -96,6 +103,9 @@ async function setUp({ auth, store, erase }: Cloud, came?: string) {
     });
   });
   for (const id of ['account-enter', 'account-create']) $(id).addEventListener('click', () => { creating = id === 'account-create'; status.textContent = ''; draw(); });
+
+  for (const id of ['account-me', 'account-child']) $(id).addEventListener('click', () => { child = id === 'account-child'; agree.checked = false; draw(); }); // each one promises something else
+  $('account-without').addEventListener('click', () => { dialog.close(); $('play').click(); });
 
   /** After entering: the game loads again, with the progress of both sides together. */
   async function arrive() {

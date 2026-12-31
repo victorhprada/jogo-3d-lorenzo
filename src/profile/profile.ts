@@ -42,7 +42,7 @@ export function createProfile(wallet: Wallet, figures: () => [string, number][],
     canvas.height = 1350;
     const sky = ctx.createRadialGradient(540, 520, 60, 540, 560, 900);
     sky.addColorStop(0, `#${item.enamel.toString(16).padStart(6, '0')}`);
-    sky.addColorStop(1, '#100e2c');
+    sky.addColorStop(1, '#0c0d0e');
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, 1080, 1350);
     ctx.strokeStyle = '#ffb547';
@@ -51,11 +51,11 @@ export function createProfile(wallet: Wallet, figures: () => [string, number][],
     stage!.print(ctx, 140, 110, 800);
     ctx.textAlign = 'center';
     const face = getComputedStyle(document.body).fontFamily;
-    const line = (text: string, y: number, size: number, color: string) => { ctx.font = `700 ${size}px ${face}`; ctx.fillStyle = color; ctx.fillText(text, 540, y, 940); };
-    line(name.value.trim() || 'Herói de Porto Áureo', 985, 76, '#f6ead4');
+    const line = (text: string, y: number, size: number, color: string) => { ctx.font = `400 ${size}px ${face}`; ctx.fillStyle = color; ctx.fillText(text, 540, y, 940); };
+    line(name.value.trim() || 'Herói de Porto Áureo', 985, 76, '#f3f4f5');
     line(`Insígnia ${item.name}`, 1070, 50, '#ffb547');
-    line(`Conquistada em ${spoken(prize.day)} de ${prize.day.slice(0, 4)}`, 1140, 36, '#f6ead4');
-    line(prize.code, 1195, 32, '#b9b2c8');
+    line(`Conquistada em ${spoken(prize.day)} de ${prize.day.slice(0, 4)}`, 1140, 36, '#f3f4f5');
+    line(prize.code, 1195, 32, '#a5abb0');
     line('Carcará: Porto Áureo', 1270, 32, '#ffb547');
     const link = document.createElement('a');
     link.download = `${picked}.png`;

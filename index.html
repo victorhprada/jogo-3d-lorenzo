@@ -7,34 +7,36 @@
 <link rel="icon" href="/icone-192.png" type="image/png">
 <link rel="apple-touch-icon" href="/icone.png">
 <link rel="manifest" href="/jogo.webmanifest">
-<meta name="theme-color" content="#16143a">
+<meta name="theme-color" content="#0c0d0e">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Carcará">
 <style>
-  :root { --ivory: #f6ead4; --amber: #ffb547; --ink: #16143a; }
+  /* The dark theme of the release page: the names and the uses are in design.md. Amber is only for coins and parties. */
+  :root { color-scheme: dark; --paper: #0c0d0e; --card: #191b1d; --well: #282b2e; --tile: #434a51; --hover: #353a3e; --text: #f3f4f5; --soft: #a5abb0; --blue: #6d8aff; --amber: #ffb547;
+    --solid: linear-gradient(#fff, #d5d9dc); --on-solid: #101112; --stage: radial-gradient(circle at 50% 45%, #59616a, #202428 75%); }
   * { box-sizing: border-box; margin: 0; }
-  body { overflow: hidden; background: var(--ink); color: var(--ivory); font: 500 15px/1.5 "Avenir Next", "Segoe UI", system-ui, sans-serif; }
+  body { overflow: hidden; background: var(--paper); color: var(--text); font: 400 16px/1.45 "Helvetica Neue", Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
   canvas { display: block; }
   [hidden] { display: none !important; }
-  .hud { position: fixed; pointer-events: none; text-shadow: 0 1px 6px #16143acc; font-variant-numeric: tabular-nums; }
+  .hud { position: fixed; pointer-events: none; text-shadow: 0 1px 6px #0c0d0ecc; font-variant-numeric: tabular-nums; }
   #status { left: 32px; bottom: 28px; width: 230px; }
-  #speed { font-size: 52px; font-weight: 700; line-height: 1; }
+  #speed { font-size: 52px; font-weight: 400; line-height: 1; }
   .row { display: flex; justify-content: space-between; margin: 4px 0 8px; }
-  .bar { height: 6px; background: #16143a99; }
-  .bar div { height: 100%; background: var(--amber); transform-origin: left; }
+  .bar { height: 6px; background: #0c0d0e99; }
+  .bar div { height: 100%; background: var(--text); transform-origin: left; }
   .bar #reload { background: #ff6a2b; }
   .bar #chest-charge { background: #4fb4ff; }
   .bar #hands-charge { background: #ff3b30; }
   .bar #thunder-charge { background: #a866ff; }
   #minimap { left: 32px; top: 24px; width: 160px; height: 160px; border-radius: 50%; }
-  #event { left: 32px; top: 192px; width: 160px; text-align: center; font-size: 14px; font-weight: 700; }
-  #party-count { left: 50%; top: 30%; transform: translate(-50%, -50%); font-size: min(34vh, 40vw); font-weight: 800; line-height: 1; color: var(--amber); text-shadow: 0 6px 40px #16143a; }
+  #event { left: 32px; top: 192px; width: 160px; text-align: center; font-size: 14px; font-weight: 400; }
+  #party-count { left: 50%; top: 30%; transform: translate(-50%, -50%); font-size: min(34vh, 40vw); font-weight: 800; line-height: 1; color: var(--amber); text-shadow: 0 6px 40px #0c0d0e; }
   #party-count.year { font-size: min(18vh, 15vw); white-space: nowrap; }
   #arms { right: 32px; bottom: 28px; width: 230px; }
   @media (max-width: 560px) { #arms { right: auto; left: 32px; bottom: 150px; } }
-  #pad-log { right: 20px; top: 44px; z-index: 1; max-width: min(460px, 60vw); padding: 12px; background: #16143ae6; font-size: 13px; white-space: pre-wrap; }
+  #pad-log { right: 20px; top: 44px; z-index: 1; max-width: min(460px, 60vw); padding: 12px; background: #0c0d0ee6; font-size: 13px; white-space: pre-wrap; }
   #fps { right: 20px; top: 16px; font-size: 13px; }
-  #reticle { left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: var(--ivory); box-shadow: 0 0 0 1px #16143a99; }
+  #reticle { left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px #0c0d0e99; }
   /* The texts over the game are cards like those of the release page (design.md), always the dark ones, and see-through as smoked glass: the hero and the city stay in sight behind them, and the blur keeps the letters readable over a bright sky and a night party alike. */
   #mission, #story, #notice:not(:empty) { --soft: #d3d7da; --well: #ffffff1a; padding: 14px 18px; border-radius: 24px; background: #191b1d73; -webkit-backdrop-filter: blur(6px) saturate(1.2); backdrop-filter: blur(6px) saturate(1.2);
     box-shadow: inset 0 0 0 1px #ffffff1f, 0 12px 32px -16px #000; color: #fff; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 400; line-height: 1.4; text-shadow: 0 1px 3px #101112b3; }
@@ -57,180 +59,166 @@
   #marker::before { content: ""; display: block; width: 12px; height: 12px; margin: 0 auto 6px; border: 2px solid var(--amber); transform: rotate(45deg); }
   #hurt { inset: 0; opacity: 0; box-shadow: inset 0 0 160px 30px #ff2f6d; }
   @media (max-width: 560px) { #notice { bottom: 370px; } #minimap { left: 16px; top: 130px; width: 110px; height: 110px; } #purse { left: 138px; top: 130px; } #event { left: 16px; top: 246px; width: 110px; font-size: 11px; } }
-  #menu { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: safe flex-end; align-items: flex-start; gap: 18px; padding: 5vh 5vw; overflow: auto; background: linear-gradient(90deg, #16143ae6, #16143a00 70%); }
+  #menu { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: safe flex-end; align-items: flex-start; gap: 20px; padding: 5vh 5vw; overflow: auto; }
   /* Paused: the game stays in sight behind the menu, without its panels. */
-  #menu:has(#cover[hidden]) { justify-content: safe center; background: linear-gradient(90deg, #16143af2 25%, #16143a66); }
+  #menu:has(#cover[hidden]) { justify-content: safe center; background: linear-gradient(90deg, #0c0d0ee6 25%, #0c0d0e4d); }
   body:has(#menu:not([hidden])) .hud:not(#pad-log) { visibility: hidden; }
-  #menu p { max-width: 52ch; text-shadow: 0 1px 8px #0b0a1f; }
-  h1 { font-size: clamp(56px, 11vw, 150px); line-height: .88; letter-spacing: -.04em; text-shadow: 0 4px 40px #0b0a1f99; }
+  #menu > p { max-width: 52ch; text-shadow: 0 1px 8px #0c0d0e; text-wrap: pretty; }
+  h1, h2, h3, b { font-weight: 400; }
+  h1 { font-size: clamp(56px, 11vw, 150px); line-height: .92; letter-spacing: -.045em; text-shadow: 0 4px 40px #0c0d0e99; }
+  h2 { font-size: 32px; line-height: 1.05; letter-spacing: -.035em; }
   /* The animated cover, until the first game starts. The art keeps its faces high, so the text goes low. */
-  #cover { position: fixed; inset: 0; z-index: -1; background: #0b0a1f; }
+  #cover { position: fixed; inset: 0; z-index: -1; background: #0c0d0e; }
   #cover > img, #cover > canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   #cover > canvas { opacity: 0; transition: opacity 1s; }
   #cover > canvas.ready { opacity: 1; }
-  #cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, #0b0a1ff2, #0b0a1fb3 26%, #0b0a1f00 58%); }
+  #cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, #0c0d0ef2, #0c0d0eb3 26%, #0c0d0e00 62%); }
   @media (prefers-reduced-motion: no-preference) {
     #menu:has(#cover:not([hidden])) > :not(#cover) { animation: rise .8s cubic-bezier(.2, .8, .2, 1) backwards; }
     #tutorial section { animation: rise .35s cubic-bezier(.2, .8, .2, 1); }
+    button, .actions a { transition: transform .3s ease-out, background .2s; }
   }
   @keyframes rise { from { opacity: 0; transform: translateY(24px); } }
 
-  #tutorial { margin: auto; padding: 0; border: 0; width: min(680px, 94vw); max-height: 94vh; background: var(--ink); color: var(--ivory); }
+  /* The pieces of every screen, from design.md: round buttons with one light main one (dark, as in the release page), and cards. */
+  button, .actions a { display: inline-flex; justify-content: center; align-items: center; min-height: 52px; padding: 0 26px; border: 0; border-radius: 99px; background: var(--well); color: var(--text); font: inherit; font-size: 17px; line-height: 1.2; text-decoration: none; cursor: pointer; }
+  button:hover, .actions a:hover { background: var(--hover); }
+  button:active, .actions a:active { transform: scale(.95); }
+  button.dark, button.dark:hover { background: var(--solid); color: var(--on-solid); }
+  button:disabled { opacity: .5; cursor: default; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  /* Over the art and the game the buttons are smoked glass, like the texts of the missions. */
+  #menu button:not(.dark), #menu a { background: #191b1db3; -webkit-backdrop-filter: blur(6px) saturate(1.2); backdrop-filter: blur(6px) saturate(1.2); box-shadow: inset 0 0 0 1px #ffffff1f; }
+  #menu button:not(.dark):hover, #menu a:hover { background: #353a3ee6; }
+  #news { display: grid; gap: 6px; max-width: min(560px, 100%); padding: 14px 18px; border-radius: 24px; background: #191b1d99; -webkit-backdrop-filter: blur(6px) saturate(1.2); backdrop-filter: blur(6px) saturate(1.2); box-shadow: inset 0 0 0 1px #ffffff1f; text-wrap: pretty; }
+  #prize { color: var(--soft); }
+  #prize:empty { display: none; }
+  .soft { color: var(--soft); font-size: 15px; text-wrap: pretty; }
+  /* Plain :focus in the panels, because browsers may not show :focus-visible for a gamepad. */
+  :is(button, a, select, input, canvas):focus-visible, dialog button:focus, #hero-name:focus, .pills label:has(:focus) { outline: 3px solid var(--blue); outline-offset: 3px; }
+
+  dialog { margin: auto; padding: 24px; border: 0; border-radius: 28px; width: min(var(--wide, 480px), 100% - 24px - 2 * max(env(safe-area-inset-left), env(safe-area-inset-right))); max-width: none; max-height: calc(100dvh - 24px); overflow: auto; background: var(--card); box-shadow: inset 0 1px 0 #ffffff0f, 0 12px 32px -12px #000; color: var(--text); font-size: 17px; line-height: 1.45; }
+  dialog::backdrop { background: #0c0d0ea6; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  dialog header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .close { flex: none; width: 44px; min-height: 44px; padding: 0; }
+  .close svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .pills { display: flex; gap: 2px; padding: 6px; border-radius: 22px; background: var(--well); }
+  .pills > * { flex: 1 1 auto; min-height: 44px; padding: 0 10px; border-radius: 16px; background: none; }
+  @media (max-width: 380px) { .pills > * { padding: 0 6px; font-size: 15px; } }
+  .pills [aria-pressed=true], .pills [aria-pressed=true]:hover { background: var(--solid); color: var(--on-solid); }
+
+  #tutorial { --wide: 680px; padding: 12px; }
   #tutorial[open] { display: flex; flex-direction: column; }
-  #tutorial::backdrop, #settings::backdrop { background: #0b0a1fb3; }
+  #tutorial > .close { position: absolute; top: 24px; right: 24px; z-index: 1; background: #191b1db3; }
   #tutorial section { flex: 1 1 auto; overflow: auto; }
   body:not(.touch) #tutorial section { min-height: min(490px, 70vh); }
-  #tutorial-count { white-space: nowrap; }
-  #tutorial h2 { display: flex; align-items: flex-end; height: clamp(90px, 26vh, 200px); padding: 16px 28px; font-size: clamp(32px, 6vw, 52px); line-height: 1; letter-spacing: -.02em; text-shadow: 0 2px 16px #0b0a1f; background: linear-gradient(0deg, var(--ink), #16143a00 70%), var(--arte) 50% 22% / cover; }
-  #tutorial section > :not(h2) { margin: 14px 28px; }
-  #tutorial table { width: calc(100% - 56px); border-collapse: collapse; }
-  #tutorial th { padding: 0 16px 6px 0; text-align: left; font-size: 13px; color: var(--amber); }
-  #tutorial td { padding: 7px 16px 7px 0; border-top: 1px solid #f6ead426; }
+  #tutorial-count { margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  #tutorial h2 { display: flex; align-items: flex-end; height: clamp(90px, 26vh, 200px); padding: 16px; border-radius: 20px; font-size: clamp(32px, 6vw, 52px); line-height: 1; text-shadow: 0 2px 16px #0c0d0e; background: linear-gradient(0deg, #0c0d0ecc, #0c0d0e00 70%), var(--arte) 50% 22% / cover; }
+  #tutorial section > :not(h2) { margin: 16px; }
+  #tutorial table { width: calc(100% - 32px); border-collapse: collapse; font-size: 16px; }
+  #tutorial th { padding: 0 16px 6px 0; text-align: left; font-size: 14px; font-weight: 400; color: var(--soft); }
+  #tutorial td { padding: 7px 16px 7px 0; border-top: 1px solid var(--well); }
   #tutorial td:not(:last-child) { white-space: nowrap; }
-  kbd { display: inline-block; min-width: 30px; padding: 3px 9px; border: 1px solid #f6ead480; border-bottom-width: 3px; border-radius: 6px; font: inherit; font-size: 14px; font-weight: 700; text-align: center; }
-  .turn { display: flex; align-items: center; gap: 12px; padding: 16px 28px 22px; }
-  .turn button { padding: 12px 26px; }
-  .turn #close-tutorial { margin-left: auto; padding: 12px 0; background: none; box-shadow: none; color: var(--ivory); font-size: 16px; text-decoration: underline; }
-  button:disabled { opacity: .55; cursor: default; }
-  button:disabled:hover { background: var(--amber); }
-  button.quiet:disabled:hover { background: none; color: var(--ivory); }
-  button, .actions a { padding: 14px 36px; border: 0; background: var(--amber); color: var(--ink); font: inherit; font-size: 18px; font-weight: 700; text-decoration: none; cursor: pointer; }
-  select { display: block; max-width: 100%; margin-top: 4px; padding: 8px; font: inherit; }
-  button:hover { background: var(--ivory); }
-  #settings { margin: auto; padding: 32px; border: 0; max-width: min(520px, 92vw); background: var(--ink); color: var(--ivory); }
-  #settings form { display: grid; gap: 24px; }
-  fieldset { display: flex; flex-wrap: wrap; gap: 12px; padding: 0; border: 0; }
-  legend { padding: 0 0 8px; color: var(--amber); }
-  fieldset label { position: relative; padding: 12px 24px; border: 2px solid var(--amber); font-size: 18px; font-weight: 700; cursor: pointer; }
-  fieldset input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
-  fieldset label:has(:checked) { background: var(--amber); color: var(--ink); }
-  /* Plain :focus, because browsers may not show :focus-visible for a gamepad. */
-  fieldset label:has(:focus), #settings button:focus { outline: 3px solid var(--ivory); outline-offset: 3px; }
-  #level-help, #graphics-help { flex-basis: 100%; margin: 0; }
+  kbd { display: inline-block; min-width: 30px; padding: 3px 9px; border-radius: 8px; background: var(--well); font: inherit; font-size: 15px; text-align: center; }
+  .turn { display: flex; align-items: center; gap: 10px; padding: 8px 16px 12px 12px; }
+
+  #settings { --wide: 540px; }
+  #settings form { display: grid; gap: 20px; }
+  fieldset { min-width: 0; padding: 0; border: 0; }
+  legend, #settings label[for=motion] { padding: 0 0 8px; color: var(--soft); font-size: 15px; }
+  .pills label { position: relative; display: grid; place-items: center; cursor: pointer; }
+  .pills input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+  .pills label:has(:checked) { background: var(--solid); color: var(--on-solid); }
+  #level-help, #graphics-help { margin: 8px 0 0; }
+  select { display: block; width: 100%; min-height: 52px; margin-top: 6px; padding: 0 16px; border: 0; border-radius: 16px; background: var(--well); color: var(--text); font: inherit; }
   [data-level] { display: none; }
   fieldset:has([value=facil]:checked) [data-level=facil], fieldset:has([value=medio]:checked) [data-level=medio], fieldset:has([value=dificil]:checked) [data-level=dificil] { display: inline; }
+
   .coin { width: 1.3em; height: 1.3em; vertical-align: -.28em; margin-right: .35em; }
-  #purse { left: 208px; top: 24px; font-size: 22px; font-weight: 700; white-space: nowrap; }
+  #purse { left: 208px; top: 24px; font-size: 22px; white-space: nowrap; }
   #gain { color: var(--amber); }
-  /* The shop leaves the hero in sight: he tries on what is selected. */
+  /* The shop leaves the hero in sight: he tries on what is selected. The camera island and the bar at the bottom of a phone stay clear of it. */
   .shopping #menu, .shopping .hud { display: none; }
-  #shop { inset: 0 auto 0 0; width: min(600px, 56vw); height: 100%; max-height: none; margin: 0; padding: 28px 32px; border: 0; flex-direction: column; gap: 16px; background: #16143af2; color: var(--ivory); }
+  #shop { inset: 12px auto auto max(12px, env(safe-area-inset-left)); width: min(588px, 56vw); max-height: calc(100dvh - 12px - max(12px, env(safe-area-inset-bottom))); margin: 0; flex-direction: column; gap: 16px; }
   #shop[open] { display: flex; }
-  #shop::backdrop { background: none; }
-  .shop-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 20px; font-weight: 700; }
-  #shelves { display: flex; flex-wrap: wrap; gap: 8px; }
-  #shelves button { padding: 8px 18px; background: none; box-shadow: inset 0 0 0 2px var(--amber); color: var(--ivory); font-size: 16px; }
-  #shelves [aria-pressed=true] { background: var(--amber); color: var(--ink); }
-  #goods { flex: 0 1 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; padding: 6px; overflow: auto; }
-  #goods button { display: grid; justify-items: center; gap: 6px; padding: 14px 8px; background: #ffffff12; color: var(--ivory); font-size: 14px; line-height: 1.25; }
-  #goods button:hover { background: #ffffff26; }
-  #goods [aria-pressed=true] { background: #ffffff26; box-shadow: inset 0 0 0 2px var(--amber); }
+  #shop::backdrop { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  #shop header p { margin-left: auto; font-variant-numeric: tabular-nums; }
+  #shelves button { padding: 0 8px; font-size: 16px; }
+  #goods { flex: 0 1 auto; display: grid; grid-auto-rows: max-content; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin: -6px; padding: 6px; overflow: auto; }
+  #goods button, #badges button { display: grid; justify-items: center; align-content: start; gap: 6px; min-height: 0; padding: 14px 8px; border-radius: 20px; background: var(--tile); font-size: 15px; line-height: 1.25; }
+  #goods button:hover, #badges button:hover { background: #4f575f; }
+  #goods [aria-pressed=true], #badges [aria-pressed=true] { box-shadow: inset 0 0 0 3px var(--blue); }
   #goods svg, #goods i { width: 64px; height: 64px; }
-  #goods i { width: 100px; height: 12px; margin: 26px 0; border-radius: 6px; }
-  #goods b { font-size: 16px; }
-  #goods span { color: var(--amber); font-weight: 700; }
-  #goods .dear span { color: #b9b2c8; }
-  #item-act[aria-disabled=true] { background: #ffffff26; color: var(--ivory); cursor: default; }
-  #shop button:focus { outline: 3px solid var(--ivory); outline-offset: 2px; }
-  @media (orientation: portrait) { #shop { inset: auto 0 0; width: 100%; max-width: none; height: 58%; padding: 18px; gap: 12px; } #shop .about { flex-direction: row; align-items: center; } #shop #shop-medal { width: 92px; height: 92px; } }
+  #goods i { width: 100px; max-width: 100%; height: 12px; margin: 26px 0; border-radius: 6px; }
+  #goods .dear span { color: #c3c9ce; }
+  #item-act[aria-disabled=true], #item-act[aria-disabled=true]:hover { background: var(--well); color: var(--soft); cursor: default; }
+  .about { display: flex; flex-direction: column; gap: 12px; flex: none; }
+  #shop-medal { display: block; width: 100%; height: 190px; cursor: grab; touch-action: none; flex: none; }
+  @media (orientation: portrait) { #shop { inset: auto 12px max(12px, env(safe-area-inset-bottom)); width: auto; height: 58%; max-height: none; padding: 16px; gap: 12px; } #shop .about { flex-direction: row; align-items: center; } #shop #shop-medal { width: 92px; height: 92px; } }
   /* A tablet lying down: the medal goes beside its text, so that the cards keep their room. */
   @media (max-height: 860px) { #shop .about { flex-direction: row; align-items: center; } #shop #shop-medal { width: 110px; height: 110px; } }
-  /* A phone lying down: everything smaller, and the shelves in one row, so that the cards fit whole. */
+  /* A phone lying down: everything smaller, so that the cards fit whole. */
   @media (max-height: 480px) {
-    #shop { padding: 10px 20px; gap: 8px; } .shop-top { font-size: 16px; } #shop h2 { font-size: 22px; line-height: 1.1; } .shop-top p { margin: 0; }
-    #shelves { flex-wrap: nowrap; gap: 6px; } #shelves button { flex: 1 1 auto; padding: 7px 4px; font-size: 13px; }
-    #goods { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; padding: 5px; } #goods button { gap: 3px; padding: 7px 4px; font-size: 12px; } #goods b { font-size: 14px; } #goods svg { width: 40px; height: 40px; } #goods i { margin: 14px 0; }
+    #shop { padding: 12px 14px; gap: 8px; } #shop h2 { font-size: 22px; } #shop header { font-size: 15px; } #shop .close { min-height: 40px; width: 40px; }
+    #shelves { padding: 3px; border-radius: 18px; } #shelves button { min-height: 38px; padding: 0 4px; font-size: 14px; }
+    #goods { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; } #goods button { gap: 3px; padding: 8px 4px; font-size: 14px; } #goods svg { width: 36px; height: 36px; } #goods i { margin: 12px 0; }
     #shop .about p { font-size: 14px; line-height: 1.3; } #shop #shop-medal { display: none; }
-    #shop .actions { flex-wrap: nowrap; gap: 8px; } #shop .actions button { flex: 0 1 auto; padding: 9px 14px; font-size: 14px; }
+    #shop .actions { flex-wrap: nowrap; } #shop .actions button { min-height: 44px; padding: 0 16px; font-size: 15px; }
   }
   /* A phone standing: one row of shelves and one of buttons. */
   @media (max-width: 480px) {
-    #shelves { flex-wrap: nowrap; gap: 5px; } #shelves button { flex: 1 1 auto; padding: 8px 2px; font-size: clamp(11px, 3.1vw, 13px); }
-    #goods { grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 8px; } #goods button { padding: 10px 4px; font-size: 13px; } #goods svg { width: 48px; height: 48px; } #goods b { font-size: 14px; }
-    #shop #shop-medal { width: 76px; height: 76px; } #shop .about p { font-size: 15px; }
-    #shop { height: max(58%, min(440px, 80%)); }
-    #shop .actions { flex-wrap: nowrap; gap: 8px; } #shop .actions button { flex: 0 1 auto; padding: 11px 12px; font-size: 14px; }
+    #shelves { padding: 4px; } #shelves button { padding: 0 2px; font-size: clamp(12px, 3.4vw, 14px); }
+    #goods { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; } #goods button { padding: 10px 4px; font-size: 14px; } #goods svg { width: 48px; height: 48px; }
+    #shop #shop-medal { width: 76px; height: 76px; } #shop .about p { font-size: 15px; line-height: 1.35; }
+    #shop { height: max(58%, min(460px, 80%)); }
+    #shop .actions { flex-wrap: nowrap; } #shop .actions button { flex: 0 1 auto; padding: 0 18px; font-size: 15px; }
   }
-  /* The camera island and the bar at the bottom of the phone stay clear of the shop: on its left lying down, below it standing. */
-  #shop { box-sizing: border-box; border: 0 solid transparent; border-left-width: env(safe-area-inset-left); border-bottom-width: env(safe-area-inset-bottom); }
-  @media (orientation: landscape) { #shop { width: calc(min(600px, 56vw) + env(safe-area-inset-left) * .5); } }
-  #prize { color: var(--amber); font-weight: 700; }
-  #prize:empty { display: none; }
-  #profile { margin: auto; padding: 28px 32px; border: 0; width: min(760px, 94vw, 100vw - 2 * max(env(safe-area-inset-left), env(safe-area-inset-right))); max-height: 94vh; overflow: auto; background: var(--ink); color: var(--ivory); }
-  #profile[open] { display: grid; gap: 18px; }
-  #profile::backdrop { background: #0b0a1fb3; }
-  .who { display: flex; flex-wrap: wrap; align-items: end; gap: 14px 32px; }
-  .name { font-size: 14px; color: var(--amber); }
-  #hero-name { display: block; width: min(270px, 100%); margin-top: 4px; padding: 10px 14px; border: 2px solid var(--amber); background: #ffffff12; color: var(--ivory); font: inherit; font-size: 22px; font-weight: 700; }
-  #hero-name::placeholder { color: #b9b2c8; font-weight: 400; }
-  #figures { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0; }
-  #figures dt { font-size: 14px; }
-  #figures dd { margin: 0; font-size: 28px; font-weight: 700; line-height: 1.1; }
-  .prize { display: grid; grid-template-columns: 230px 1fr; gap: 24px; align-items: center; }
-  #medal { display: block; width: 230px; height: 280px; cursor: grab; touch-action: none; }
-  .medal-box { display: grid; justify-items: center; gap: 8px; }
-  #medal-near { padding: 8px 18px; font-size: 14px; }
-  #profile.near #medal { position: fixed; inset: 0; z-index: 1; width: 100vw; height: 100vh; height: 100dvh; background: radial-gradient(circle at 50% 45%, #2b2760, #0b0a1f 75%); }
-  #profile.near #medal-near { position: fixed; z-index: 2; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 12px 28px; font-size: 16px; background: var(--amber); color: var(--ink); }
-  .about { display: flex; flex-direction: column; gap: 12px; flex: none; }
-  .about p { margin: 0; }
-  #shop-medal { display: block; width: 100%; height: 190px; cursor: grab; touch-action: none; flex: none; }
-  #shop-medal[hidden] { display: none; }
-  #badge-name { font-size: 26px; line-height: 1.1; }
-  .prize p { margin: 8px 0 16px; }
-  .prize button { padding: 12px 22px; }
-  #badges { display: flex; flex-wrap: wrap; gap: 12px; }
-  #badges button { display: grid; justify-items: center; gap: 6px; width: 128px; padding: 12px 8px; background: #ffffff12; color: var(--ivory); font-size: 14px; line-height: 1.2; }
-  #badges [aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--amber); }
+
+  #profile { --wide: 760px; }
+  #profile[open], #account[open], #account form, #account-mine { display: grid; gap: 16px; }
+  .who { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 14px 24px; }
+  .name, #account label { color: var(--soft); font-size: 15px; }
+  #hero-name, #account input:not([type=checkbox]) { display: block; width: 100%; min-height: 52px; margin-top: 6px; padding: 0 16px; border: 0; border-radius: 16px; background: var(--well); color: var(--text); font: inherit; font-size: 17px; }
+  #hero-name { width: min(270px, 100%); }
+  #hero-name::placeholder { color: var(--soft); }
+  #figures { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 0; }
+  #figures dt { color: var(--soft); font-size: 14px; }
+  #figures dd { margin: 0; font-size: 30px; line-height: 1.1; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+  .prize { display: grid; grid-template-columns: 254px 1fr; gap: 24px; align-items: center; }
+  .medal-box { display: grid; justify-items: center; gap: 8px; padding: 12px; border-radius: 20px; background: var(--stage); }
+  #medal { display: block; width: 230px; height: 270px; cursor: grab; touch-action: none; }
+  #medal-near { min-height: 44px; padding: 0 18px; font-size: 15px; }
+  #profile.near { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  #profile.near #medal { position: fixed; inset: 0; z-index: 1; width: 100vw; height: 100vh; height: 100dvh; background: var(--stage); }
+  #profile.near #medal-near { position: fixed; z-index: 2; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); translate: -50% 0; min-height: 52px; padding: 0 28px; font-size: 17px; background: var(--solid); color: var(--on-solid); }
+  #badge-name { font-size: 26px; line-height: 1.1; letter-spacing: -.025em; }
+  .prize p { margin: 8px 0 16px; text-wrap: pretty; }
+  #badges { display: flex; flex-wrap: wrap; gap: 10px; }
+  #badges button { width: 128px; padding: 12px 8px; font-size: 14px; }
   #badges svg { width: 56px; height: 56px; }
   #badges .locked svg { filter: grayscale(1) brightness(.55); }
-  #profile button:focus, #hero-name:focus { outline: 3px solid var(--ivory); outline-offset: 2px; }
-  @media (max-width: 640px) { #profile { padding: 18px; } .prize { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 8px; } .prize .actions { justify-content: center; } #medal { width: 200px; height: 250px; } }
-  /* The account follows the release page (design.md), always in its dark theme, like the texts over the game. */
-  #account { color-scheme: dark; --card: #191b1d; --well: #282b2e; --soft: #a5abb0; --text: #f3f4f5; --blue: #6d8aff; --solid: linear-gradient(#fff, #d5d9dc);
-    margin: auto; padding: 24px; border: 0; border-radius: 28px; width: min(480px, 100% - 24px); max-height: calc(100dvh - 24px); overflow: auto; background: var(--card); box-shadow: inset 0 1px 0 #ffffff0f, 0 12px 32px -12px #000; color: var(--text); font: 400 17px/1.45 "Helvetica Neue", Helvetica, Arial, sans-serif; }
-  #account[open], #account form, #account-mine { display: grid; gap: 16px; }
-  #account::backdrop { background: #0c0d0ea6; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-  #account header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-  #account h2 { font-size: 32px; font-weight: 400; line-height: 1.05; letter-spacing: -.035em; }
-  #account p { margin: 0; max-width: none; text-wrap: pretty; }
-  #account b { font-weight: 400; overflow-wrap: anywhere; }
-  #account .soft, #account label { color: var(--soft); font-size: 15px; }
-  #account input:not([type=checkbox]) { display: block; width: 100%; min-height: 52px; margin-top: 6px; padding: 0 16px; border: 0; border-radius: 16px; background: var(--well); color: var(--text); font: inherit; font-size: 17px; }
+  @media (max-width: 640px) { .prize { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 12px; } .medal-box { width: 100%; } .prize .actions { justify-content: center; } #medal { width: 200px; height: 240px; } #badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } #badges button { width: auto; } }
+  /* Lying down, the name and the figures share a row and the medal shrinks to fit with its text. */
+  @media (max-height: 480px) and (orientation: landscape) { #profile { padding: 14px 20px; } #profile[open] { gap: 10px; } #profile h2 { font-size: 22px; } .who { gap: 8px 20px; } #hero-name { width: 180px; min-height: 44px; } #figures dd { font-size: 22px; } .prize { grid-template-columns: 154px 1fr; } #medal { width: 120px; height: 130px; } .prize p { margin: 4px 0 8px; font-size: 15px; } .prize button { min-height: 44px; padding: 0 16px; font-size: 15px; } }
+
+  #account b { overflow-wrap: anywhere; }
   #account .check { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; padding: 14px 16px; border-radius: 20px; background: var(--well); color: var(--text); cursor: pointer; }
   #account .check input { width: 24px; height: 24px; margin: 0; accent-color: var(--blue); }
-  #account button { min-height: 52px; padding: 0 26px; border: 0; border-radius: 99px; background: var(--well); box-shadow: none; color: var(--text); font: inherit; letter-spacing: 0; text-transform: none; transition: transform .3s ease-out; }
-  #account button:hover { background: #353a3e; color: var(--text); }
-  #account button:active { transform: scale(.95); }
-  #account button.dark, #account button.dark:hover { background: var(--solid); color: #101112; }
-  #account .actions { gap: 10px; }
   #account .actions button { flex: 1 0 auto; }
-  #account #close-account { display: grid; flex: none; place-items: center; width: 44px; min-height: 44px; padding: 0; }
-  #close-account svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-  #account .pills { display: flex; gap: 2px; padding: 6px; border-radius: 22px; background: var(--well); }
-  #account .pills button { flex: 1; min-height: 44px; padding: 0 12px; border-radius: 16px; background: none; }
-  #account .pills [aria-pressed=true] { background: var(--solid); color: #101112; }
   /* The blue dot: something is going on now. */
   #account-status { display: flex; align-items: baseline; gap: 10px; padding: 12px 16px; border-radius: 16px; background: var(--well); }
   #account-status::before { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--blue); content: ""; }
   #account-status:empty { display: none; }
-  #account .whole { white-space: nowrap; }
-  #account :is(button, input):focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
-  @media (prefers-reduced-motion: reduce) { #account button { transition: none; } }
+  .whole { white-space: nowrap; }
+
   /* A keepsake fills the screen; through the camera, only the words and the buttons stay over the picture. */
-  #keepsake { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: radial-gradient(circle at 50% 45%, #2b2760, #0b0a1f 75%); color: var(--ivory); }
+  #keepsake { width: 100%; height: 100%; max-height: none; margin: 0; padding: 0; border-radius: 0; overflow: hidden; background: var(--stage); }
   #keepsake-box { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); text-align: center; background: none; }
   #keepsake-3d { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
   .ar #keepsake-3d { visibility: hidden; }
-  .keepsake-top { position: relative; pointer-events: none; text-shadow: 0 1px 6px #0b0a1f; } .keepsake-top h2 { font-size: 24px; } .keepsake-top p { margin: 4px 0 0; }
-  #keepsake .actions { position: relative; justify-content: center; } #keepsake .actions button { padding: 12px 24px; font-size: 16px; } #keepsake button.quiet { background: #16143acc; }
-  @media (max-height: 480px) and (orientation: landscape) { #keepsake-box { flex-direction: row; } .keepsake-top { width: 28%; text-align: left; } #keepsake .actions { flex-direction: column; width: 28%; align-items: flex-end; } #keepsake .actions button { padding: 10px 18px; } }
-  /* Lying down, the name and the figures share a row and the medal shrinks to fit with its text. */
-  @media (max-height: 480px) and (orientation: landscape) { #profile { padding: 14px 20px; } #profile[open] { gap: 10px; } #profile h2 { font-size: 20px; } .who { gap: 8px 20px; } #hero-name { width: 170px; padding: 5px 10px; font-size: 16px; } #figures dt { font-size: 12px; } #figures dd { font-size: 20px; } .prize { grid-template-columns: 130px 1fr; } #medal { width: 120px; height: 146px; } #medal-near { padding: 6px 14px; } .prize p { margin: 4px 0 8px; font-size: 14px; } .prize button { padding: 8px 14px; font-size: 14px; } }
-  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
-  button.quiet, .actions a { background: none; box-shadow: inset 0 0 0 2px var(--amber); color: var(--ivory); }
-  button.quiet:hover, .actions a:hover { background: var(--ivory); color: var(--ink); }
-  button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid var(--ivory); outline-offset: 3px; }
+  .keepsake-top { position: relative; pointer-events: none; text-shadow: 0 1px 6px #0c0d0e; } .keepsake-top p { margin: 4px 0 0; }
+  #keepsake .actions { position: relative; justify-content: center; } #keepsake button:not(.dark) { background: #191b1dcc; }
+  @media (max-height: 480px) and (orientation: landscape) { #keepsake-box { flex-direction: row; } .keepsake-top { width: 28%; text-align: left; } #keepsake .actions { flex-direction: column; width: 28%; align-items: flex-end; } }
 
   /* Phones and tablets: see-through controls over the game, and a HUD that leaves room for the thumbs. */
   #touch, .touch-only, body.touch .no-touch { display: none; }
@@ -239,15 +227,15 @@
   body.touch canvas { touch-action: none; }
   body.touch #touch { display: block; position: fixed; inset: 0; z-index: 2; pointer-events: none; touch-action: none; }
   #stick-zone { position: absolute; left: 0; bottom: 0; width: 45%; height: 60%; pointer-events: auto; }
-  #stick { position: absolute; left: calc(var(--left) + 14px); bottom: calc(var(--bottom) + 8px); width: 128px; height: 128px; border: 2px solid #f6ead44d; border-radius: 50%; background: #16143a33; pointer-events: none; }
-  #stick div { position: absolute; inset: 36px; border-radius: 50%; background: #f6ead466; }
-  #stick.on { border-color: #f6ead499; }
-  #stick.on div { background: #ffb547b3; }
-  .key { --fill: #f6ead4; position: absolute; right: var(--r); bottom: var(--b); display: grid; place-items: center; width: var(--d, 52px); height: var(--d, 52px); border: 2px solid #f6ead466; border-radius: 50%;
+  #stick { position: absolute; left: calc(var(--left) + 14px); bottom: calc(var(--bottom) + 8px); width: 128px; height: 128px; border: 2px solid #f3f4f54d; border-radius: 50%; background: #0c0d0e33; pointer-events: none; }
+  #stick div { position: absolute; inset: 36px; border-radius: 50%; background: #f3f4f566; }
+  #stick.on { border-color: #f3f4f599; }
+  #stick.on div { background: #ffffffb3; }
+  .key { --fill: #f3f4f5; position: absolute; right: var(--r); bottom: var(--b); display: grid; place-items: center; width: var(--d, 52px); height: var(--d, 52px); border: 2px solid #f3f4f566; border-radius: 50%;
     /* The weapon keys fill up from the bottom as they recharge. */
-    background: linear-gradient(to top, color-mix(in srgb, var(--fill) 28%, #16143a59) calc(var(--charge, 0) * 100%), #16143a59 0);
-    font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; text-align: center; line-height: 1.1; text-shadow: 0 1px 4px #16143a; pointer-events: auto; }
-  .key.on { border-color: var(--amber); background: #ffb54799; color: var(--ink); text-shadow: none; }
+    background: linear-gradient(to top, color-mix(in srgb, var(--fill) 28%, #0c0d0e59) calc(var(--charge, 0) * 100%), #0c0d0e59 0);
+    font-size: 10px; font-weight: 400; letter-spacing: .04em; text-transform: uppercase; text-align: center; line-height: 1.1; text-shadow: 0 1px 4px #0c0d0e; pointer-events: auto; }
+  .key.on { border-color: #fff; background: #ffffffcc; color: var(--on-solid); text-shadow: none; }
   #pad { position: absolute; right: var(--right); bottom: var(--bottom); width: 222px; height: 194px; }
   #weapons, #tools { position: absolute; display: flex; gap: 8px; }
   #weapons { right: var(--right); bottom: calc(var(--bottom) + 204px); }
@@ -271,8 +259,8 @@
   body.touch #mission-name, body.touch #story-goal { font-size: 16px; }
     body.touch #notice { bottom: calc(var(--bottom) + 56px); max-width: min(420px, 42vw); padding: 8px 14px; border-radius: 18px; font-size: 14px; line-height: 1.3; }
   body.touch #menu { gap: 14px; padding: 24px max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left)); }
-  @media (max-height: 480px) { h1 { font-size: 60px; } #menu .actions > * { padding: 12px 18px; font-size: 16px; } #tutorial h2 { height: 76px; } .turn { padding: 8px 28px 14px; } }
-  @media (max-width: 560px) { #menu .actions > * { padding: 12px 20px; font-size: 16px; } #tutorial section > :not(h2) { margin: 14px 16px; } #tutorial table { width: calc(100% - 32px); font-size: 14px; } #tutorial td { padding-right: 8px; } #tutorial td:not(:last-child) { white-space: normal; } .turn { padding: 12px 16px 16px; } .turn button { padding: 12px 16px; font-size: 16px; } }
+  @media (max-height: 480px) { h1 { font-size: 60px; } #menu { gap: 12px; } #menu .actions > * { min-height: 44px; padding: 0 18px; font-size: 16px; } #tutorial h2 { height: 76px; } .turn { padding: 4px 12px 6px; } .turn button { min-height: 44px; } }
+  @media (max-width: 560px) { #menu .actions > * { min-height: 48px; padding: 0 20px; font-size: 16px; } #tutorial section > :not(h2) { margin: 14px 8px; } #tutorial table { width: calc(100% - 16px); font-size: 15px; } #tutorial td { padding-right: 8px; } #tutorial td:not(:last-child) { white-space: normal; } .turn { padding: 8px; } .turn button { padding: 0 20px; } }
   @media (orientation: portrait) {
     body.touch #tools { left: var(--left); bottom: calc(var(--bottom) + 262px); transform: none; }
     /* The cards keep to the top, beside the minimap and under the counters: the middle of the screen is the hero's. */
@@ -372,14 +360,14 @@
   <div id="cover" aria-hidden="true"><img alt=""><canvas></canvas></div>
   <h1 data-estrondo="Estrondo">Carcará</h1>
   <p>Decole, enfrente os vilões e defenda <span id="place">Porto Áureo</span>.<span id="natal-dica" hidden> No especial de Natal apareceu mais um, o Noel Malandro: siga o gorro vermelho no mapa.</span><span id="virada-dica" hidden> É noite de virada: siga o feixe dourado e acenda os fogos.</span><span id="pipas-dica" hidden> É o Festival de Pipas: siga o feixe rosa e alcance as que se soltaram.</span></p>
-  <div class="actions"><button id="play" disabled>Carregando…</button><button id="open-tutorial" class="quiet">Tutorial</button><button id="open-shop" class="quiet" disabled>Loja</button><button id="open-profile" class="quiet" disabled>Perfil</button><button id="open-account" class="quiet" hidden>Entrar</button><button id="open-settings" class="quiet" disabled>Configurações</button><button id="install" class="quiet" hidden>Instalar</button><a href="/release.html">Conheça o jogo</a></div>
-  <p id="campaign"></p>
-  <p id="prize"></p>
-  <button id="update" hidden>Versão nova pronta: atualizar</button>
-  <p id="offline" hidden>Pronto para jogar sem internet neste aparelho.</p>
-  <p class="no-touch" style="max-width: none">No controle do PS5: X joga, Quadrado abre o tutorial, Triângulo abre a loja, R1 abre o perfil.</p>
+  <div class="actions"><button id="play" class="dark" disabled>Carregando…</button><button id="open-tutorial">Tutorial</button><button id="open-shop" disabled>Loja</button><button id="open-profile" disabled>Perfil</button><button id="open-account" hidden>Entrar</button><button id="open-settings" disabled>Configurações</button><button id="install" hidden>Instalar</button><a href="/release.html">Conheça o jogo</a></div>
+  <div id="news"><p id="campaign"></p><p id="prize"></p></div>
+  <button id="update" class="dark" hidden>Versão nova pronta: atualizar</button>
+  <p id="offline" class="soft" hidden>Pronto para jogar sem internet neste aparelho.</p>
+  <p class="no-touch soft" style="max-width: none">No controle do PS5: X joga, Quadrado abre o tutorial, Triângulo abre a loja, R1 abre o perfil.</p>
 </main>
 <dialog id="tutorial" aria-label="Tutorial">
+  <button type="button" id="close-tutorial" class="close" aria-label="Fechar o tutorial"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button>
   <section data-arte="portal" data-arte-estrondo="portal">
     <h2>Mover</h2>
     <table class="no-touch">
@@ -437,47 +425,47 @@
     <p class="touch-only">Chegue perto de um feixe e toque em Missão para começar; toque de novo para sair. Marcador alterna entre a campanha, a missão mais próxima e nenhuma, e Pausa volta ao menu.</p>
   </section>
   <div class="turn">
-    <button type="button" id="tutorial-back" class="quiet">Anterior</button>
-    <button type="button" id="tutorial-next">Próximo</button>
-    <span id="tutorial-count" role="status"></span>
-    <button type="button" id="close-tutorial">Fechar</button>
+    <button type="button" id="tutorial-back">Anterior</button>
+    <button type="button" id="tutorial-next" class="dark">Próximo</button>
+    <span id="tutorial-count" class="soft" role="status"></span>
   </div>
 </dialog>
 <dialog id="shop" aria-labelledby="shop-title">
-  <div class="shop-top"><h2 id="shop-title">Loja</h2><p><svg class="coin" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#ffc23a"/><circle cx="50" cy="50" r="38" fill="#c47a12"/><path fill="#ffe08a" d="M50 20c-16 0-24 10-24 24v13l7 14 8 6h18l8-6 7-14V44c0-14-8-24-24-24z"/><path fill="#6b3a08" d="M29 45h42v9l-9 8H38l-9-8z"/></svg><span id="shop-coins">0</span> moedas</p></div>
-  <div id="shelves" role="group" aria-label="Prateleiras"></div>
+  <header><h2 id="shop-title">Loja</h2><p><svg class="coin" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#ffc23a"/><circle cx="50" cy="50" r="38" fill="#c47a12"/><path fill="#ffe08a" d="M50 20c-16 0-24 10-24 24v13l7 14 8 6h18l8-6 7-14V44c0-14-8-24-24-24z"/><path fill="#6b3a08" d="M29 45h42v9l-9 8H38l-9-8z"/></svg><span id="shop-coins">0</span> moedas</p><button type="button" id="close-shop" class="close" aria-label="Voltar ao menu"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button></header>
+  <div id="shelves" class="pills" role="group" aria-label="Prateleiras"></div>
   <div id="goods"></div>
   <div class="about"><canvas id="shop-medal" hidden role="img" aria-label="Insígnia em 3D: arraste para girar"></canvas><p id="item-about" role="status"></p></div>
-  <div class="actions"><button type="button" id="item-act">Comprar</button><button type="button" id="item-view" class="quiet" hidden>Ver em 3D</button><button type="button" id="close-shop" class="quiet">Voltar</button></div>
-  <p class="no-touch">No controle: L1 e R1 trocam de prateleira, X compra ou usa, Círculo volta.</p>
+  <div class="actions"><button type="button" id="item-act" class="dark">Comprar</button><button type="button" id="item-view" hidden>Ver em 3D</button></div>
+  <p class="no-touch soft">No controle: L1 e R1 trocam de prateleira, X compra ou usa, Círculo volta.</p>
 </dialog>
 <dialog id="keepsake" aria-labelledby="keepsake-name">
   <div id="keepsake-box">
     <canvas id="keepsake-3d" role="img"></canvas>
     <div class="keepsake-top"><h2 id="keepsake-name"></h2><p id="keepsake-hint" role="status"></p></div>
-    <div class="actions"><button type="button" id="keepsake-put" hidden>Pôr na sua mesa</button><button type="button" id="keepsake-back" class="quiet">Voltar</button></div>
+    <div class="actions"><button type="button" id="keepsake-put" class="dark" hidden>Pôr na sua mesa</button><button type="button" id="keepsake-back">Voltar</button></div>
   </div>
 </dialog>
 <dialog id="profile" aria-labelledby="profile-title">
-  <h2 id="profile-title">Perfil do herói</h2>
+  <header><h2 id="profile-title">Perfil do herói</h2><button type="button" id="close-profile" class="close" aria-label="Voltar ao menu"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button></header>
   <div class="who"><label class="name">Nome de herói <input id="hero-name" maxlength="18" autocomplete="off" spellcheck="false" placeholder="Escolha um apelido"></label>
   <dl id="figures"></dl></div>
   <div class="prize">
-    <div class="medal-box"><canvas id="medal" tabindex="0" role="img" aria-label="Insígnia em 3D: arraste para girar para qualquer lado; role ou afaste dois dedos para aproximar"></canvas><button type="button" id="medal-near" class="quiet" aria-pressed="false">Ver de perto</button></div>
-    <div><h3 id="badge-name"></h3><p id="badge-text" role="status"></p><div class="actions"><button type="button" id="badge-use"></button><button type="button" id="badge-keep" class="quiet">Guardar cartão</button></div></div>
+    <div class="medal-box"><canvas id="medal" tabindex="0" role="img" aria-label="Insígnia em 3D: arraste para girar para qualquer lado; role ou afaste dois dedos para aproximar"></canvas><button type="button" id="medal-near" aria-pressed="false">Ver de perto</button></div>
+    <div><h3 id="badge-name"></h3><p id="badge-text" role="status"></p><div class="actions"><button type="button" id="badge-use" class="dark"></button><button type="button" id="badge-keep">Guardar cartão</button></div></div>
   </div>
   <div id="badges" role="group" aria-label="Insígnias"></div>
-  <div class="actions"><button type="button" id="close-profile" class="quiet">Voltar</button></div>
 </dialog>
 <dialog id="account" aria-labelledby="account-title">
-  <header><h2 id="account-title">Sua conta</h2><button type="button" id="close-account" aria-label="Voltar ao menu"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button></header>
+  <header><h2 id="account-title">Sua conta</h2><button type="button" id="close-account" class="close" aria-label="Voltar ao menu"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button></header>
   <form id="account-form">
     <div class="pills" role="group" aria-label="O que você quer fazer"><button type="button" id="account-enter">Entrar</button><button type="button" id="account-create">Criar conta</button></div>
+    <div id="account-whose" class="pills" role="group" aria-label="Para quem é a conta"><button type="button" id="account-me">Para mim</button><button type="button" id="account-child">Para uma criança</button></div>
     <p id="account-about"></p>
     <label>E-mail<input id="account-email" type="email" name="email" autocomplete="email" maxlength="254" required></label>
     <label>Senha<input id="account-password" type="password" name="password" autocomplete="current-password" minlength="8" maxlength="72"></label>
-    <label id="account-adult" class="check"><input id="account-agree" type="checkbox"> <span>Tenho 18 anos ou mais. Se a conta é de uma criança ou adolescente, sou o responsável, este <span class="whole">e-mail</span> é meu e eu autorizo a conta.</span></label>
+    <label id="account-adult" class="check"><input id="account-agree" type="checkbox"> <span id="account-promise"></span></label>
     <div class="actions"><button id="account-go" class="dark">Entrar</button><button type="button" id="account-link">Receber link por e-mail</button></div>
+    <button type="button" id="account-without">Jogar sem conta</button>
   </form>
   <div id="account-mine">
     <p>Você entrou como <b id="account-who"></b>. Moedas, itens, insígnias e campanha acompanham você em qualquer aparelho.</p>
@@ -490,23 +478,29 @@
 <dialog id="settings" aria-labelledby="settings-title">
   <form>
     <input type="hidden" name="log" value="1" id="keep-log" disabled>
-    <h2 id="settings-title">Configurações</h2>
+    <header><h2 id="settings-title">Configurações</h2><button type="button" id="close-settings" class="close" aria-label="Voltar ao menu"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button></header>
     <fieldset>
       <legend>Personagem</legend>
-      <label><input type="radio" name="heroi" value="carcara" checked>Carcará</label>
-      <label><input type="radio" name="heroi" value="estrondo">Estrondo</label>
+      <div class="pills">
+        <label><input type="radio" name="heroi" value="carcara" checked>Carcará</label>
+        <label><input type="radio" name="heroi" value="estrondo">Estrondo</label>
+      </div>
     </fieldset>
     <fieldset>
       <legend>Mundo</legend>
-      <label><input type="radio" name="mundo" value="porto" checked>Porto Áureo</label>
-      <label><input type="radio" name="mundo" value="asgard">Asgard</label>
+      <div class="pills">
+        <label><input type="radio" name="mundo" value="porto" checked>Porto Áureo</label>
+        <label><input type="radio" name="mundo" value="asgard">Asgard</label>
+      </div>
     </fieldset>
     <fieldset aria-describedby="level-help">
       <legend>Dificuldade</legend>
-      <label><input type="radio" name="dificuldade" value="facil">Fácil</label>
-      <label><input type="radio" name="dificuldade" value="medio" checked>Médio</label>
-      <label><input type="radio" name="dificuldade" value="dificil">Difícil</label>
-      <p id="level-help">
+      <div class="pills">
+        <label><input type="radio" name="dificuldade" value="facil">Fácil</label>
+        <label><input type="radio" name="dificuldade" value="medio" checked>Médio</label>
+        <label><input type="radio" name="dificuldade" value="dificil">Difícil</label>
+      </div>
+      <p id="level-help" class="soft">
         <span data-level="facil">Oponentes mais fracos e lentos. A mira ajuda nos ataques e nada acerta você durante a esquiva.</span>
         <span data-level="medio">O jogo como ele foi feito, sem ajuda na mira.</span>
         <span data-level="dificil">Oponentes mais fortes e rápidos. O herói responde mais devagar, a esquiva demora mais a voltar e a mira treme ao atirar.</span>
@@ -514,11 +508,13 @@
     </fieldset>
     <fieldset aria-describedby="graphics-help">
       <legend>Gráficos</legend>
-      <label><input type="radio" name="graficos" value="auto" checked>Automático</label>
-      <label><input type="radio" name="graficos" value="alto">Alto</label>
-      <label><input type="radio" name="graficos" value="medio">Médio</label>
-      <label><input type="radio" name="graficos" value="baixo">Baixo</label>
-      <p id="graphics-help">No automático, o jogo baixa a qualidade sozinho quando fica lento, e devolve a nitidez se ela não era o problema. O nível em uso aparece ao lado dos fps.</p>
+      <div class="pills">
+        <label><input type="radio" name="graficos" value="auto" checked>Automático</label>
+        <label><input type="radio" name="graficos" value="alto">Alto</label>
+        <label><input type="radio" name="graficos" value="medio">Médio</label>
+        <label><input type="radio" name="graficos" value="baixo">Baixo</label>
+      </div>
+      <p id="graphics-help" class="soft">No automático, o jogo baixa a qualidade sozinho quando fica lento, e devolve a nitidez se ela não era o problema. O nível em uso aparece ao lado dos fps.</p>
     </fieldset>
     <div class="no-touch">
       <label for="motion">Movimento do controle (teste)</label>
@@ -528,11 +524,11 @@
         <option value="tilt">Voar: incline o controle no voo rápido (L2)</option>
         <option value="shake">Sacudir: para os lados esquiva, para cima mergulha</option>
       </select>
-      <p id="motion-status" role="status"></p>
+      <p id="motion-status" class="soft" role="status"></p>
     </div>
-    <p>A dificuldade e os gráficos mudam na hora. Trocar personagem ou mundo recomeça a partida. Missões concluídas e drones destruídos continuam salvos.</p>
-    <div class="actions"><button>Jogar</button><button type="button" id="close-settings" class="quiet">Voltar</button></div>
-    <p class="no-touch">No controle: setas ou analógico esquerdo escolhem, X avança e confirma, Círculo volta.</p>
+    <p class="soft">A dificuldade e os gráficos mudam na hora. Trocar personagem ou mundo recomeça a partida. Missões concluídas e drones destruídos continuam salvos.</p>
+    <div class="actions"><button class="dark">Jogar</button></div>
+    <p class="no-touch soft">No controle: setas ou analógico esquerdo escolhem, X avança e confirma, Círculo volta.</p>
   </form>
 </dialog>
 <script type="module" src="/src/start.ts"></script>

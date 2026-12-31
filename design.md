@@ -1,6 +1,6 @@
 # Design das páginas de release
 
-Diretrizes do visual de `release.html`, `personagens.html`, `eventos.html` e `historico.html`. Valem para tudo o que entrar nelas. Os textos que aparecem sobre o jogo e a tela de conta também seguem este visual: veja “Textos sobre o jogo” e “Tela de conta”. O menu do jogo, a capa, o tutorial, a loja, o perfil e as configurações ainda têm o visual antigo e vão passar para este.
+Diretrizes do visual de `release.html`, `personagens.html`, `eventos.html` e `historico.html`. Valem para tudo o que entrar nelas. O jogo inteiro também segue este visual: veja “Textos sobre o jogo” e “Telas do jogo”.
 
 Os valores vivem nas variáveis do `:root`, em `src/release.css`, que as quatro páginas usam. Se este texto e o código discordarem, corrija um dos dois.
 
@@ -140,13 +140,20 @@ As falas da campanha (`#story`), o painel da missão (`#mission`) e os avisos (`
 - No celular ficam menores, para não cobrir a mira nem os botões. Com ele em pé, sobem para o lado do minimapa: o meio da tela é do herói.
 - Em tela pequena (até 380 px de largura em pé, ou 370 px de altura deitado) saem os contadores, o nome do evento, o nome do capítulo e a dica de sair da missão. Deitado, a fala ocupa o lugar do objetivo enquanto é dita.
 
-## Tela de conta
+## Telas do jogo
 
-A janela `#account`, no `index.html`. Serve de modelo para as outras janelas do jogo.
+Menu, tutorial, loja, perfil, configurações, conta e lembrança, no `index.html`. As cores ficam no `:root` dele, com os valores do tema escuro daqui: as telas do jogo são sempre escuras.
 
-- Um cartão do tema escuro, sem transparência, com o jogo desfocado atrás: aqui se lê e se digita.
-- Fechar fica no alto, à direita. A escolha entre entrar e criar conta é uma pílula, e há um botão claro (`dark`) só, o principal.
-- Campos e avisos são áreas fundas, sem contorno. O ponto azul ao lado do aviso diz que algo está acontecendo.
+- As janelas são um cartão do tema escuro, sem transparência, com o jogo desfocado atrás: aqui se lê e se digita. A loja não desfoca nada, porque o herói ao lado prova o item.
+- Fechar é sempre o X redondo (`close`), no alto à direita, com nome (`aria-label`).
+- Um botão claro (`dark`) por tela, o principal. Os outros não precisam de classe.
+- Escolha entre poucas opções é uma pílula (`pills`), com botões ou com `label` e `radio`.
+- Campos, avisos e teclas são áreas fundas, sem contorno. Itens da loja e insígnias usam `--tile`, e o escolhido ganha um contorno azul.
+- Sobre a capa e a cidade, os botões e a campanha são vidro fumê, como as falas.
+- O contorno azul de foco aparece também para quem usa o controle: por isso as janelas usam `:focus`, e não só `:focus-visible`.
+- O âmbar ficou só nas moedas, no marcador e na contagem da virada.
+- Dá para jogar sem conta, e a tela de conta diz isso. Conta de criança é feita por quem cuida dela, e o texto muda para falar com os dois.
+- Janela nova: `<dialog>` com `<header>`, título e X. O resto vem pronto. Confira também em 844 × 390 e 360 × 640.
 
 ## Antes de enviar
 
