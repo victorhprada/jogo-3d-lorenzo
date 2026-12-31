@@ -40,13 +40,13 @@ async function setUp({ auth, store, erase }: Cloud, came?: string) {
     form.hidden = !!user;
     $('account-mine').hidden = !user;
     $('account-who').textContent = user?.email ?? '';
-    $('account-title').textContent = user ? 'Sua conta' : creating ? 'Criar conta' : 'Entrar na conta';
+    $('account-enter').setAttribute('aria-pressed', String(!creating));
+    $('account-create').setAttribute('aria-pressed', String(creating));
     $('account-about').textContent = creating ? 'É de graça e opcional. O que você já jogou neste aparelho vai junto.' : 'Continue de onde parou, em qualquer aparelho. Esqueceu a senha? Entre pelo link e escolha outra.';
     $('account-adult').hidden = !creating;
     agree.required = creating;
     password.autocomplete = creating ? 'new-password' : 'current-password';
     $('account-go').textContent = creating ? 'Criar conta' : 'Entrar';
-    $('account-switch').textContent = creating ? 'Já tenho conta' : 'Ainda não tenho conta';
   }
 
   // One at a time: two together would read the same account and add the same coins.
@@ -66,6 +66,7 @@ async function setUp({ auth, store, erase }: Cloud, came?: string) {
       console.warn(error);
       status.textContent = explain(error);
     }
+    status.scrollIntoView({ block: 'nearest' }); // a phone lying down shows only part of the panel
     busy = false;
     dialog.removeAttribute('aria-busy');
   }
@@ -94,7 +95,7 @@ async function setUp({ auth, store, erase }: Cloud, came?: string) {
       return creating ? 'Enviamos um link. Abra o e-mail para entrar.' : 'Se este e-mail tem conta, o link está a caminho. Abra o e-mail para entrar.';
     });
   });
-  $('account-switch').addEventListener('click', () => { creating = !creating; status.textContent = ''; draw(); });
+  for (const id of ['account-enter', 'account-create']) $(id).addEventListener('click', () => { creating = id === 'account-create'; status.textContent = ''; draw(); });
 
   /** After entering: the game loads again, with the progress of both sides together. */
   async function arrive() {

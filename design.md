@@ -1,6 +1,6 @@
 # Design das páginas de release
 
-Diretrizes do visual de `release.html`, `personagens.html`, `eventos.html` e `historico.html`. Valem para tudo o que entrar nelas. O menu do jogo, a capa, o tutorial e a loja de dentro do jogo têm outro visual; os textos que aparecem sobre o jogo seguem este: veja “Textos sobre o jogo”.
+Diretrizes do visual de `release.html`, `personagens.html`, `eventos.html` e `historico.html`. Valem para tudo o que entrar nelas. Os textos que aparecem sobre o jogo e a tela de conta também seguem este visual: veja “Textos sobre o jogo” e “Tela de conta”. O menu do jogo, a capa, o tutorial, a loja, o perfil e as configurações ainda têm o visual antigo e vão passar para este.
 
 Os valores vivem nas variáveis do `:root`, em `src/release.css`, que as quatro páginas usam. Se este texto e o código discordarem, corrija um dos dois.
 
@@ -139,6 +139,14 @@ As falas da campanha (`#story`), o painel da missão (`#mission`) e os avisos (`
 - O ponto azul ao lado do nome diz quem está falando agora. As barras do vilão e do escudo mantêm as cores do jogo.
 - No celular ficam menores, para não cobrir a mira nem os botões. Com ele em pé, sobem para o lado do minimapa: o meio da tela é do herói.
 - Em tela pequena (até 380 px de largura em pé, ou 370 px de altura deitado) saem os contadores, o nome do evento, o nome do capítulo e a dica de sair da missão. Deitado, a fala ocupa o lugar do objetivo enquanto é dita.
+
+## Tela de conta
+
+A janela `#account`, no `index.html`. Serve de modelo para as outras janelas do jogo.
+
+- Um cartão do tema escuro, sem transparência, com o jogo desfocado atrás: aqui se lê e se digita.
+- Fechar fica no alto, à direita. A escolha entre entrar e criar conta é uma pílula, e há um botão claro (`dark`) só, o principal.
+- Campos e avisos são áreas fundas, sem contorno. O ponto azul ao lado do aviso diz que algo está acontecendo.
 
 ## Antes de enviar
 
