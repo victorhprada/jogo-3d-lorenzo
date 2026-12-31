@@ -98,7 +98,8 @@ export function createProfile(wallet: Wallet, figures: () => [string, number][],
       dialog.showModal();
       stage = createStage(canvas);
       pick(wallet.look.badge ?? all.find((id) => badgeState(id, wallet) !== 'open') ?? all[0]);
-      wall.querySelector<HTMLElement>('[aria-pressed=true]')!.focus();
+      // On a short screen the medal stays in sight.
+      wall.querySelector<HTMLElement>('[aria-pressed=true]')!.focus({ preventScroll: true });
     },
     close() { if (dialog.classList.contains('near')) look(false); else dialog.close(); },
     move(right: number, down: number) { moveFocus(dialog, right, down); },
