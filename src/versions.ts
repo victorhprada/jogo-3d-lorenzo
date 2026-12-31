@@ -5,6 +5,10 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
+  { pull: 100, day: '2026-12-31', area: 'jogar', title: 'Insígnia em 3D no tablet', news: [
+    'Nos tablets Android que abriam o jogo como se fossem computador, a loja só deixava baixar o arquivo. Agora o botão “Ver em 3D na sua casa” aparece neles também.',
+    'Com o tablet deitado, os cartões das insígnias na loja não ficam mais espremidos pela medalha.',
+  ] },
   { pull: 84, day: '2026-12-29', area: 'visual', title: 'Falas e avisos de cara nova', news: [
     'Durante o jogo, as falas da campanha, os avisos e o painel da missão aparecem em cartões de cantos redondos, mais fáceis de ler sobre a cidade.',
     'Um ponto azul ao lado do nome mostra quem está falando.',

@@ -134,6 +134,8 @@
   #shop button:focus { outline: 3px solid var(--ivory); outline-offset: 2px; }
   @media (max-width: 480px) { #shelves { gap: 5px; } #shelves button { padding: 8px 7px; font-size: 13px; } }
   @media (orientation: portrait) { #shop { inset: auto 0 0; width: 100%; max-width: none; height: 58%; padding: 18px; gap: 12px; } #shop .about { flex-direction: row; align-items: center; } #shop #shop-medal { width: 92px; height: 92px; } }
+  /* A tablet lying down: the medal goes beside its text, so that the cards keep their room. */
+  @media (max-height: 860px) { #shop .about { flex-direction: row; align-items: center; } #shop #shop-medal { width: 110px; height: 110px; } }
   @media (max-height: 480px) { #shop { padding: 14px 20px; gap: 8px; } #goods svg { width: 40px; height: 40px; } #goods i { margin: 14px 0; } #shop .actions button { padding: 8px 24px; } #shop #shop-medal { display: none; } }
   #prize { color: var(--amber); font-weight: 700; }
   #prize:empty { display: none; }
