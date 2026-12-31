@@ -161,6 +161,7 @@ $('open-shop').addEventListener('click', () => openShop());
 const profile = createProfile(wallet, () => [['Missões', missions.done], ['Vilões vencidos', missions.beaten.size], ['Drones derrubados', combat.destroyed], ['Passos da campanha', stepsWon().campaign + stepsWon().saga]], openShop, () => outfit.wear(wallet.look));
 $('open-profile').addEventListener('click', () => profile.show());
 ($('open-profile') as HTMLButtonElement).disabled = false;
+const account = $('account') as HTMLDialogElement; // see account/account.ts
 const rows = [...choices.querySelectorAll('fieldset, .actions')].map((row) => [...row.querySelectorAll<HTMLElement>('input, button')]);
 /** Gamepad in the settings: down and up change row, right and left pick an option or a button of it. */
 function moveChoice(right: number, down: number) {
@@ -186,6 +187,7 @@ function start() {
   closeCover();
   if (shop.open) shop.close();
   if (profile.open) profile.close();
+  account.close();
   setPlaying(true);
   if (!suited) hero.suitUp();
   suited = true;
@@ -332,6 +334,8 @@ function readInput(dt: number, now: number) {
     profile.move(Number(!!hit(PAD.right)) - Number(!!hit(PAD.left)) || pushX, Number(!!hit(PAD.down)) - Number(!!hit(PAD.up)) || pushY);
     if (hit(PAD.cross)) profile.confirm();
     else if (hit(PAD.circle)) profile.close();
+  } else if (account.open) {
+    if (hit(PAD.circle)) account.close(); // an e-mail and a password need a keyboard
   } else if (!playing && hit(PAD.r1)) profile.show();
   else if (!playing && hit(PAD.triangle)) openShop();
   else if (!playing && hit(PAD.square)) tutorial.show();

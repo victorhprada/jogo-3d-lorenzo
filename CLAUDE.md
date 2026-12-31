@@ -25,6 +25,9 @@ Textos do jogo, documentos, commits e scripts do Blender em português; código 
   Tem tema claro e escuro: cor nova entra como variável nos dois `:root`, e a do mapa em `looks`. Confira nos dois.
 - `src/offline`: jogo sem internet. O `npm run build` lista todos os arquivos em `dist/sw.js`; no `npm run dev` fica desligado.
   A versão nova entra sozinha: nas páginas, assim que termina de baixar; no jogo, só no menu e se ninguém jogou ainda, senão espera o botão `#update` (`src/start.ts`). Página nova chama `watchVersion()`.
+- Contas (`src/account`): opcionais, no Supabase. O jogo continua lendo e gravando no navegador; `sync.ts` junta isso com a conta ao abrir e de minuto em minuto, e `save.ts` diz o que vai e como dois aparelhos se somam.
+  Coisa nova que o jogador ganha e não pode perder: ponha em `Save` e em `merge`. O banco e as regras de quem lê o quê saem de `supabase/migrations`: mudança, só em arquivo novo.
+  Sem `VITE_SUPABASE_URL` e `VITE_SUPABASE_KEY` (`.env.example`) o botão Entrar não aparece. A chave secreta nunca entra no repositório. Há crianças jogando: não peça nem guarde nenhum dado pessoal além do e-mail.
 - `src/shop`: moedas e loja. Preços e itens em `catalog.ts`, quanto se ganha em `PAY` (`wallet.ts`). As chaves do catálogo ficam salvas no navegador de quem comprou: não renomeie.
 - Insígnias (`src/shop/badges.ts`, `medal.ts`): quem termina os quatro capítulos até o dia `until` da temporada (`campaign.ts`) pega a medalha de graça na loja e a vê no Perfil (`src/profile`).
   O palco 3D dela (`medal-stage.ts`) é o mesmo no Perfil e na loja; a fita só aparece nele. Para ver sozinha: `medalha.html?nome=insignia-porto-1`.

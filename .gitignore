@@ -2,6 +2,7 @@ node_modules
 dist
 .DS_Store
 .env*
+!.env.example
 .claude/settings.local.json
 # Vídeo de apresentação: cenas brutas, áudio e vídeos prontos ficam fora do repositório
 video/cenas/

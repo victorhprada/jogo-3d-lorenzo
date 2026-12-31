@@ -8,6 +8,7 @@
     "test": "node --test \"src/**/*.test.ts\""
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
     "three": "^0.188.0"
   },
   "devDependencies": {

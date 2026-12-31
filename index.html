@@ -169,6 +169,23 @@
   #badges .locked svg { filter: grayscale(1) brightness(.55); }
   #profile button:focus, #hero-name:focus { outline: 3px solid var(--ivory); outline-offset: 2px; }
   @media (max-width: 640px) { #profile { padding: 18px; } .prize { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 8px; } .prize .actions { justify-content: center; } #medal { width: 200px; height: 250px; } }
+  #account { margin: auto; padding: 28px 32px; border: 0; width: min(560px, 94vw); max-height: 94vh; overflow: auto; background: var(--ink); color: var(--ivory); }
+  #account[open], #account form, #account-mine { display: grid; gap: 16px; }
+  #account::backdrop { background: #0b0a1fb3; }
+  #account p { margin: 0; }
+  #account [hidden] { display: none; }
+  #account label { font-size: 14px; color: var(--amber); }
+  #account input:not([type=checkbox]) { display: block; box-sizing: border-box; width: 100%; margin-top: 4px; padding: 10px 14px; border: 2px solid var(--amber); background: #ffffff12; color: var(--ivory); font: inherit; font-size: 18px; }
+  #account .check { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; color: var(--ivory); }
+  #account .check input { width: 22px; height: 22px; margin: 0; accent-color: var(--amber); }
+  #account .actions button, #account-new button { padding: 12px 22px; }
+  #account-new button { justify-self: start; }
+  #account .plain { justify-self: start; padding: 4px 0; background: none; color: var(--ivory); font-size: 15px; text-decoration: underline; }
+  #account-status { color: var(--amber); font-weight: 700; }
+  #account-status:empty { display: none; }
+  #account .small { font-size: 13px; }
+  #account-who { overflow-wrap: anywhere; }
+  #account :is(button, input):focus-visible { outline: 3px solid var(--ivory); outline-offset: 2px; }
   .actions { display: flex; flex-wrap: wrap; gap: 12px; }
   button.quiet, .actions a { background: none; box-shadow: inset 0 0 0 2px var(--amber); color: var(--ivory); }
   button.quiet:hover, .actions a:hover { background: var(--ivory); color: var(--ink); }
@@ -314,7 +331,7 @@
   <div id="cover" aria-hidden="true"><img alt=""><canvas></canvas></div>
   <h1 data-estrondo="Estrondo">Carcará</h1>
   <p>Decole, enfrente os vilões e defenda <span id="place">Porto Áureo</span>.<span id="natal-dica" hidden> No especial de Natal apareceu mais um, o Noel Malandro: siga o gorro vermelho no mapa.</span><span id="virada-dica" hidden> É noite de virada: siga o feixe dourado e acenda os fogos.</span><span id="pipas-dica" hidden> É o Festival de Pipas: siga o feixe rosa e alcance as que se soltaram.</span></p>
-  <div class="actions"><button id="play" disabled>Carregando…</button><button id="open-tutorial" class="quiet">Tutorial</button><button id="open-shop" class="quiet" disabled>Loja</button><button id="open-profile" class="quiet" disabled>Perfil</button><button id="open-settings" class="quiet" disabled>Configurações</button><button id="install" class="quiet" hidden>Instalar</button><a href="/release.html">Conheça o jogo</a></div>
+  <div class="actions"><button id="play" disabled>Carregando…</button><button id="open-tutorial" class="quiet">Tutorial</button><button id="open-shop" class="quiet" disabled>Loja</button><button id="open-profile" class="quiet" disabled>Perfil</button><button id="open-account" class="quiet" hidden>Entrar</button><button id="open-settings" class="quiet" disabled>Configurações</button><button id="install" class="quiet" hidden>Instalar</button><a href="/release.html">Conheça o jogo</a></div>
   <p id="campaign"></p>
   <p id="prize"></p>
   <button id="update" hidden>Versão nova pronta: atualizar</button>
@@ -403,6 +420,25 @@
   </div>
   <div id="badges" role="group" aria-label="Insígnias"></div>
   <div class="actions"><button type="button" id="close-profile" class="quiet">Voltar</button></div>
+</dialog>
+<dialog id="account" aria-labelledby="account-title">
+  <h2 id="account-title">Sua conta</h2>
+  <form id="account-form">
+    <p id="account-about"></p>
+    <label>E-mail <input id="account-email" type="email" name="email" autocomplete="email" maxlength="254" required></label>
+    <label id="account-secret">Senha <input id="account-password" type="password" name="password" autocomplete="current-password" minlength="8" maxlength="72"></label>
+    <label id="account-adult" class="check"><input id="account-agree" type="checkbox"> <span>Tenho 18 anos ou mais. Se a conta é de uma criança ou adolescente, sou o responsável, este e-mail é meu e eu autorizo a conta.</span></label>
+    <div class="actions"><button id="account-go">Entrar</button><button type="button" id="account-link" class="quiet">Receber link por e-mail</button></div>
+    <button type="button" id="account-switch" class="plain"></button>
+  </form>
+  <div id="account-mine">
+    <p>Você entrou como <b id="account-who"></b>. Moedas, itens, insígnias e campanha acompanham você em qualquer aparelho.</p>
+    <form id="account-new"><label>Criar ou trocar a senha <input id="account-new-password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></label><button class="quiet">Salvar senha</button></form>
+    <div class="actions"><button type="button" id="account-leave" class="quiet">Sair da conta</button><button type="button" id="account-delete" class="quiet">Apagar a conta</button></div>
+  </div>
+  <p id="account-status" role="status"></p>
+  <p class="small">Guardamos só o e-mail, a senha protegida, o nome de herói e o progresso no jogo. Nenhum outro jogador vê esses dados. Use um apelido, e não o nome verdadeiro. Você pode apagar tudo quando quiser.</p>
+  <div class="actions"><button type="button" id="close-account" class="quiet">Voltar</button></div>
 </dialog>
 <dialog id="settings" aria-labelledby="settings-title">
   <form>
