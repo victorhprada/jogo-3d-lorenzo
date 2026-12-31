@@ -5,7 +5,7 @@ export type Area = keyof typeof AREAS;
 export interface Version { pull: number; day: string; area: Area; title: string; news: string[]; from?: string }
 
 export const VERSIONS: Version[] = [
-  { pull: 91, day: '2026-12-29', area: 'aventura', title: 'Um livro para cada personagem', news: [
+  { pull: 91, day: '2026-12-31', area: 'aventura', title: 'Um livro para cada personagem', news: [
     'Todos os personagens agora têm o seu livro ilustrado, na página Personagens: primeiro a história no jogo, depois o mito, a festa ou o fato de verdade que o inspirou.',
     'Em Asgard: por que o martelo do Thor tem o cabo curto, o casamento mais estranho dos mitos, as maçãs que deixam jovem e as mil caras do Loki.',
     'Em Porto Áureo: de onde vem a ferrugem, vespas que fazem papel, miragens que enganam até câmera e o eclipse que ficou famoso no Ceará.',
